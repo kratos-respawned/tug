@@ -14,6 +14,7 @@ final class MacFolderWatcher: @unchecked Sendable {
 
     private static let latency: CFTimeInterval = 0.03
     private static let rescanLimit = 20000
+    private static let newFileAge: Double = 5
     private static let flags = FSEventStreamCreateFlags(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagUseCFTypes
         | kFSEventStreamCreateFlagUseExtendedData | kFSEventStreamCreateFlagNoDefer | kFSEventStreamCreateFlagIgnoreSelf)
 
@@ -63,10 +64,20 @@ final class MacFolderWatcher: @unchecked Sendable {
         if let last { lastEvent = last }
         var rescanBudget = Self.rescanLimit
         let expanded = changes.flatMap { change in
-            change.flags & UInt32(kFSEventStreamEventFlagMustScanSubDirs) != 0 ? Self.everything(in: change.path, budget: &rescanBudget) : [change]
+            change.flags & UInt32(kFSEventStreamEventFlagMustScanSubDirs) != 0
+                ? Self.everything(in: change.path, budget: &rescanBudget) : [Self.withoutOldCreation(change)]
         }
         guard let batch = MacChanges.batch(expanded, within: folders) else { return }
         send(batch)
+    }
+
+    // FSEvents keeps flagging a file as created in later events for it; one born seconds ago is not new now.
+    private static func withoutOldCreation(_ change: MacChange) -> MacChange {
+        let created = UInt32(kFSEventStreamEventFlagItemCreated)
+        var info = stat()
+        guard change.flags & created != 0, !change.isFolder, lstat(change.path, &info) == 0,
+              Double(info.st_birthtimespec.tv_sec) < Date().timeIntervalSince1970 - Self.newFileAge else { return change }
+        return MacChange(path: change.path, flags: change.flags & ~created, fileID: change.fileID)
     }
 
     // FSEvents dropped the details under this folder, so every path in it is offered to the guest. Files the

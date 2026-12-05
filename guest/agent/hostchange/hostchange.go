@@ -19,10 +19,10 @@ const (
 )
 
 // _IOWR(229, 64, struct fuse_host_change)
-const request = 3<<30 | 72<<16 | 229<<8 | 64
+const request = 3<<30 | 80<<16 | 229<<8 | 64
 
 // What the guest had cached for a path before a change; the kernel fills it in and reads it back.
-type Cached [56]byte
+type Cached [64]byte
 
 type change struct {
 	path   uint64

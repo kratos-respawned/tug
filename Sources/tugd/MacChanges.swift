@@ -16,6 +16,10 @@ struct MacChange: Equatable, Sendable {
     var isRename: Bool { flags & UInt32(kFSEventStreamEventFlagItemRenamed) != 0 }
     var isFolder: Bool { flags & UInt32(kFSEventStreamEventFlagItemIsDir) != 0 }
     var isNewFolder: Bool { isFolder && flags & UInt32(kFSEventStreamEventFlagItemCreated) != 0 }
+    var isEditedFile: Bool {
+        flags & UInt32(kFSEventStreamEventFlagItemIsFile) != 0
+            && flags & UInt32(kFSEventStreamEventFlagItemCreated | kFSEventStreamEventFlagItemRenamed) == 0
+    }
 }
 
 // The guest agent's wire format: a 4 byte length, then per change a flags byte (the guest kernel's
@@ -25,11 +29,13 @@ enum MacChanges {
     static let movedTo: UInt8 = 1 << 2
     static let folder: UInt8 = 1 << 3
     static let newFolder: UInt8 = 1 << 4
+    static let existed: UInt8 = 1 << 5
 
     // FSEvents flags pile up over a file's life, so they only say which paths to look at; the guest compares
-    // what it cached with a fresh lookup to tell create, change and delete apart. A lookup cannot see two
-    // things: a rename, which FSEvents reports as two adjacent events for the same file ID, and a new folder
-    // that a process in the guest found before its event arrived.
+    // what it cached with a fresh lookup to tell create, change and delete apart. A lookup cannot see three
+    // things: a rename, which FSEvents reports as two adjacent events for the same file ID, a new folder
+    // that a process in the guest found before its event arrived, and an edit of a file the guest never
+    // looked up, which it would take for a new one.
     static func batch(_ changes: [MacChange], within folders: WatchedFolders) -> Data? {
         var entries: [(path: String, flags: UInt8)] = []
         var seen: Set<String> = []
@@ -46,7 +52,7 @@ enum MacChanges {
                 continue
             }
             if folders.contains(change.path), seen.insert(change.path).inserted {
-                entries.append((change.path, (change.isFolder ? folder : 0) | (change.isNewFolder ? newFolder : 0)))
+                entries.append((change.path, (change.isFolder ? folder : 0) | (change.isNewFolder ? newFolder : 0) | (change.isEditedFile ? existed : 0)))
             }
             index = next
         }
