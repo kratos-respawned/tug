@@ -7,7 +7,8 @@ let usage = """
            tug clock --project <compose project> <time|reset>
 
     <time> is the same as the tug.clock label: -30d, +2h, +90m, +45s,
-    2026-01-01T09:00:00 (UTC) or 2026-01-01T09:00:00+05:30.
+    2026-01-01T09:00:00 (UTC) or 2026-01-01T09:00:00+05:30. Any running container
+    can be moved; reset puts it back on its tug.clock label, or on the Mac's clock.
     """
 
 do {

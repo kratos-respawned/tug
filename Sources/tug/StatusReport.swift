@@ -21,9 +21,10 @@ enum StatusReport {
         let width = max(status.containers.map(\.name.count).max() ?? 0, 4) + 2
         print("\n" + "NAME".padding(toLength: width, withPad: " ", startingAt: 0) + "CLOCK")
         for container in status.containers.sorted(by: { $0.name < $1.name }) {
-            let clock = container.label.map { label in
-                "\(ClockText.time(now, offset: container.offsetSeconds))  (now \(ClockText.offset(container.offsetSeconds)), label tug.clock=\(label))"
-            } ?? "follows the Mac"
+            let label = container.label.map { ", label tug.clock=\($0)" } ?? ""
+            let clock = container.offsetSeconds == 0 && container.label == nil
+                ? "follows the Mac"
+                : "\(ClockText.time(now, offset: container.offsetSeconds))  (now \(ClockText.offset(container.offsetSeconds))\(label))"
             print(container.name.padding(toLength: width, withPad: " ", startingAt: 0) + clock)
         }
     }

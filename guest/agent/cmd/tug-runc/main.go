@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -80,19 +81,23 @@ func refreshBoundFolders(bundle string) {
 	}
 }
 
+// Every container gets a time namespace, so its clock can be moved while it runs; one that joins another
+// container's processes joins its clock too. With the host's processes, only a label asks for one.
 func addClock(bundle string) error {
 	value, err := clock.ContainerLabel(filepath.Base(bundle))
-	if err != nil || value == "" {
+	if err != nil || value == clock.None {
 		return err
 	}
-	offset, err := clock.Offset(value, time.Now())
-	if err != nil {
-		return fmt.Errorf("label %s: %w", clock.Label, err)
+	var offset int64
+	if value != "" {
+		if offset, err = clock.Offset(value, time.Now()); err != nil {
+			return fmt.Errorf("label %s: %w", clock.Label, err)
+		}
 	}
-	return setTimeOffset(filepath.Join(bundle, "config.json"), offset)
+	return setTimeNamespace(filepath.Join(bundle, "config.json"), offset, value != "")
 }
 
-func setTimeOffset(path string, seconds int64) error {
+func setTimeNamespace(path string, seconds int64, labelled bool) error {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return err
@@ -108,13 +113,32 @@ func setTimeOffset(path string, seconds int64) error {
 		return fmt.Errorf("%s has no linux section", path)
 	}
 	namespaces, _ := linux["namespaces"].([]any)
-	linux["namespaces"] = append(withoutTimeNamespace(namespaces), map[string]any{"type": "time"})
-	linux["timeOffsets"] = map[string]any{"realtime": map[string]any{"secs": seconds, "nanosecs": 0}}
+	timeNamespace := map[string]any{"type": "time"}
+	switch processes, own := namespaceOf(namespaces, "pid"); {
+	case !own && !labelled:
+		return nil
+	case processes != "":
+		timeNamespace["path"] = strings.TrimSuffix(processes, "/pid") + "/time"
+	case seconds != 0:
+		linux["timeOffsets"] = map[string]any{"realtime": map[string]any{"secs": seconds, "nanosecs": 0}}
+	}
+	linux["namespaces"] = append(withoutTimeNamespace(namespaces), timeNamespace)
 	data, err = json.Marshal(config)
 	if err != nil {
 		return err
 	}
 	return os.WriteFile(path, data, 0o600)
+}
+
+// Whether the container has a namespace of this type, and the path of another one it joins.
+func namespaceOf(namespaces []any, kind string) (path string, found bool) {
+	for _, namespace := range namespaces {
+		if entry, _ := namespace.(map[string]any); entry["type"] == kind {
+			path, _ = entry["path"].(string)
+			return path, true
+		}
+	}
+	return "", false
 }
 
 func withoutTimeNamespace(namespaces []any) []any {

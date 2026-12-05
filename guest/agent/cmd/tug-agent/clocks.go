@@ -15,14 +15,22 @@ func changeClocks(when, kind, name string) (string, error) {
 	}
 	now := time.Now()
 	offsets := make([]int64, len(targets))
+	own := make([]bool, len(targets))
+	var fixed []string
 	for i, target := range targets {
-		label := target.Config.Labels[clock.Label]
-		if label == "" {
-			return "", fmt.Errorf("%s was started without a %s label, so its clock cannot change; recreate it with the label %s=+0s", target.Name, clock.Label, clock.Label)
+		if own[i] = clock.Own(target.State.Pid); !own[i] {
+			if kind == "container" {
+				return "", fmt.Errorf("%s shares the VM's clock (label %s=%s, or the host's processes), so its clock cannot change", target.Name, clock.Label, clock.None)
+			}
+			fixed = append(fixed, target.Name+" shares the VM's clock, not changed")
+			continue
 		}
 		value := when
 		if when == "reset" {
-			value = label
+			value = target.Config.Labels[clock.Label]
+			if value == "" {
+				value = "+0s"
+			}
 		}
 		if offsets[i], err = clock.Offset(value, now); err != nil {
 			return "", err
@@ -31,11 +39,15 @@ func changeClocks(when, kind, name string) (string, error) {
 	// Offsets are worked out first so the containers of a project change within the same second.
 	var changed []string
 	for i, target := range targets {
+		if !own[i] {
+			continue
+		}
 		if err := clock.Set(target.State.Pid, offsets[i]); err != nil {
 			return "", fmt.Errorf("%s: %w", target.Name, err)
 		}
 		changed = append(changed, fmt.Sprintf("%s %d", target.Name, offsets[i]))
 	}
+	changed = append(changed, fixed...)
 	return strings.Join(changed, "\n"), nil
 }
 

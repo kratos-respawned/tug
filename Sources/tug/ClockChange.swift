@@ -16,7 +16,10 @@ enum ClockChange {
         let now = Date()
         for line in reply.split(separator: "\n") {
             let parts = line.split(separator: " ")
-            guard parts.count == 2, let offset = Int64(parts[1]) else { continue }
+            guard parts.count == 2, let offset = Int64(parts[1]) else {
+                print(line)
+                continue
+            }
             print("\(parts[0])  \(ClockText.time(now, offset: offset))  (\(ClockText.offset(offset)))")
         }
     }

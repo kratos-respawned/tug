@@ -11,7 +11,11 @@ import (
 	"time"
 )
 
-const Label = "tug.clock"
+const (
+	Label = "tug.clock"
+	// A container with this label shares the VM's clock and cannot be moved, for programs that must.
+	None = "none"
+)
 
 var units = map[byte]int64{'s': 1, 'm': 60, 'h': 3600, 'd': 86400}
 
@@ -68,6 +72,13 @@ func ContainerLabel(id string) (string, error) {
 func Set(pid int, seconds int64) error {
 	line := fmt.Sprintf("realtime %d 0\n", seconds)
 	return os.WriteFile(fmt.Sprintf("/proc/%d/timens_offsets", pid), []byte(line), 0)
+}
+
+// Own reports whether a process has a time namespace of its own rather than the VM's.
+func Own(pid int) bool {
+	mine, err := os.Readlink(fmt.Sprintf("/proc/%d/ns/time", pid))
+	vm, _ := os.Readlink("/proc/1/ns/time")
+	return err == nil && mine != vm
 }
 
 func Current(pid int) (int64, error) {

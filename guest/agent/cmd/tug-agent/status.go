@@ -33,9 +33,7 @@ func status() (string, error) {
 	report.Translator = strings.TrimSpace(string(translator))
 	for _, found := range containers {
 		entry := containerStatus{Name: found.Name, Image: found.Config.Image, Label: found.Config.Labels[clock.Label]}
-		if entry.Label != "" {
-			entry.OffsetSeconds, _ = clock.Current(found.State.Pid)
-		}
+		entry.OffsetSeconds, _ = clock.Current(found.State.Pid)
 		report.Containers = append(report.Containers, entry)
 	}
 	data, err := json.Marshal(report)
