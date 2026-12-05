@@ -20,6 +20,8 @@ build/tug/bin/tug install
 
 `tug install` adds a launchd agent that owns `~/.tug/docker.sock` and starts `tugd` on the first connection, and a docker context called `tug`. It does not change your current docker context. Use Tug with `docker --context tug`, `DOCKER_CONTEXT=tug`, or `docker context use tug`.
 
+Tools that do not read docker contexts, such as Testcontainers, find Tug through `DOCKER_HOST=unix://$HOME/.tug/docker.sock`; Testcontainers also reads `docker.host=unix:///Users/<you>/.tug/docker.sock` from `~/.testcontainers.properties`. Tug does not create `/var/run/docker.sock`, which needs root, so `docker buildx ls` lists the `default` context with an error; the `tug` builder is the one in use.
+
 `tug uninstall` removes the agent and the context. It keeps `~/.tug`, which holds your images, containers and volumes on `data.img`.
 
 ## Commands
@@ -37,22 +39,34 @@ tug clock --project <compose project> <time|reset>
 `~/.tug/config.json`, every key optional:
 
 ```
-{ "idleStopSeconds": 60, "cpus": 4, "memoryMiB": 8192, "diskFlush": "fsync", "subnet": "192.168.205.0" }
+{ "idleStopSeconds": 60, "cpus": 4, "memoryMiB": 8192, "diskFlush": "fsync", "subnet": "192.168.205.0", "portsOnAllAddresses": false }
 ```
 
-`idleStopSeconds` is how long the VM waits with no running container and no connected Docker client before it stops. `diskFlush` is `fsync` by default: when a program in a container calls fsync, the data reaches the disk image file with an `fsync` on the Mac before the call returns. `none` skips that and is faster, and a crash or power loss of the Mac can then lose recent writes.
+`idleStopSeconds` is how long the VM waits with no running container and no connected Docker client before it stops. `diskFlush` is `fsync` by default: when a program in a container calls fsync, the data reaches the disk image file with an `fsync` on the Mac before the call returns. `none` skips that and is faster, and a crash or power loss of the Mac can then lose recent writes. An fsync on a bind mounted file is always an `fsync` of that file on the Mac before the call returns.
+
+`portsOnAllAddresses` opens published ports that name no address on every address of the Mac, as stock Docker does, instead of on localhost only.
 
 `subnet` is the /24 the VM network uses on the Mac. Without it Tug takes the first of 192.168.205.0, 192.168.215.0 and 192.168.225.0 that no interface on the Mac uses, such as your LAN or another VM tool. If none is free, Docker commands fail with a message that names what uses each one.
 
 ## Container clocks
 
-A container started with the label `tug.clock` runs on its own clock:
+Every container runs on its own clock, which follows the Mac's until you move it:
+
+```
+tug clock my-container -30d
+tug clock --project my-compose-project +60d
+tug clock --project my-compose-project reset
+```
+
+The value is an offset from the Mac's clock (`-30d`, `+2h`, `+90m`, `+45s`) or a moment the container's clock moves to, in UTC (`2026-01-01T09:00:00`) or with a zone (`2026-01-01T09:00:00+05:30`). `--project` moves every running container of a compose project by the same amount at once, so they agree to the second. `reset` puts each container back on its `tug.clock` label, or on the Mac's clock if it has none.
+
+A container can also start on a moved clock, with the label `tug.clock` and the same values:
 
 ```
 docker run --label tug.clock=-30d alpine date
 ```
 
-The value is an offset from the Mac's clock (`-30d`, `+2h`, `+90m`, `+45s`) or a moment the container starts at, in UTC (`2026-01-01T09:00:00`) or with a zone (`2026-01-01T09:00:00+05:30`). In compose, put the label on each service of the project:
+In compose, put the label on each service:
 
 ```
 services:
@@ -60,7 +74,7 @@ services:
     labels: { tug.clock: "-30d" }
 ```
 
-`tug clock` moves the clock of running containers that have the label, with the same syntax. `--project` moves every container of a compose project by the same amount at once, so they agree to the second. `reset` goes back to each container's label. `tug.clock=+0s` means the Mac's time, but changeable later. Containers without the label always follow the Mac's clock and cannot be changed.
+`tug.clock=none` keeps a container on the VM's own clock, for the rare program that must share it; its clock cannot be moved. A container that shares another container's processes (`--pid=container:<name>`, compose `pid: service:<name>`) shares that container's clock. Only the wall clock moves: `CLOCK_MONOTONIC`, `CLOCK_BOOTTIME` and uptime stay as they are.
 
 Every container follows the Mac's clock by default, also after the Mac sleeps or its clock is set.
 
@@ -85,7 +99,13 @@ FEX is built from source by `guest/fex/build.sh` with the patches in `guest/fex/
 
 ## Ports
 
-A published port opens on the Mac at the same address and port: `-p 8080:80` on 127.0.0.1, `-p 0.0.0.0:8080:80` on every address of the Mac. TCP and UDP both work. If the port is taken on the Mac, `docker run` fails with Docker's own "port is already allocated" message.
+Inside the VM a published port behaves as with stock Docker: it listens on every address, so other containers reach it at the bridge gateway (172.17.0.1) and Testcontainers running in a container can connect back. On the Mac, `-p 8080:80` opens only on localhost (127.0.0.1 and ::1), so a database is not open to your network by default, while `-p 0.0.0.0:8080:80` or `-p [::]:8080:80` opens on every address as asked. Set `"portsOnAllAddresses": true` in `~/.tug/config.json` to get Docker's stock behaviour for ports that name no address; TCP and UDP follow the same rules.
+
+If the port is taken on the Mac, `docker run` fails with Docker's own "port is already allocated" message. `docker port` shows the address in the VM, so it says 0.0.0.0 for a port that is on localhost on the Mac. A random port with an explicit address (`-p 0.0.0.0::80`) opens on localhost only.
+
+`host.docker.internal` and `gateway.docker.internal` resolve in every container to the Mac's end of the VM network. A server on the Mac that listens on every address (0.0.0.0) answers there; one that listens only on 127.0.0.1 does not.
+
+With `--network=host` a container shares the VM's network, so its ports are on the VM's address (`192.168.205.2` by default), not on the Mac's localhost.
 
 ## Known limits
 
@@ -93,7 +113,8 @@ A published port opens on the Mac at the same address and port: `-p 8080:80` on 
 - Files in a bind mount keep the Mac's owner. A container user other than root cannot write to a Mac folder unless the folder lets others write.
 - Go programs in x86 images run without Go's asynchronous preemption (`GODEBUG=asyncpreemptoff=1`), because with it they crash under FEX. A goroutine in a long loop without function calls can then hold up the others.
 - A shifted clock does not change file times, process start times or kernel log times, and services outside the VM see the real time, so certificates can look expired or not yet valid.
-- `docker restart` puts a container back on its label clock.
+- `docker restart` puts a container back on its label clock, or on the Mac's clock if it has none.
+- `docker network create --ipv6` works and containers on such a network reach each other over IPv6, but nothing reaches the internet over IPv6: the VM's network on the Mac carries IPv4 out only.
 - Published ports on a specific address other than 127.0.0.1, ::1, 0.0.0.0 or :: do not work.
 - Ports are reached through the VM's internal channel, not its network address. Throughput from the Mac to a container is 7 to 9 Gbit/s, because macOS local network privacy keeps a launchd agent off the VM subnet.
 - Killing `tugd` stops the VM at once, as a power cut would. Data a container had not flushed is lost; the next Docker command starts the VM again.

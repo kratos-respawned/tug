@@ -128,7 +128,7 @@ verdict "git status shows a same-size Mac edit made in the same second as the co
 
 echo "== npm ci on the bind mount, then require('express')"
 mkdir -p $work/npm && cp $tug_root/bench/tmp/proj-large/package*.json $work/npm/
-out=$(docker run --rm -v tugbench-npmcache:/root/.npm -v $work/npm:/app -w /app $img sh -c \
+out=$(docker run --rm -e NPM_CONFIG_UPDATE_NOTIFIER=false -v tugbench-npmcache:/root/.npm -v $work/npm:/app -w /app $img sh -c \
   'npm ci --prefer-offline --no-audit --no-fund --loglevel=error >/dev/null && node -e "require(\"express\"); require(\"next\"); console.log(\"ok\")"' 2>&1)
 verdict "npm ci then require('express') in the container" $([[ $out == ok ]] && echo 1 || echo 0) "$out"
 out=$(cd $work/npm && node -e 'require("express"); console.log(require("express/package.json").version)' 2>&1)
