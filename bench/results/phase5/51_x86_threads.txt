@@ -1,0 +1,14 @@
+== mt.go, arm64, one round
+round 1 ok in 0.25 s (arm64, 4 CPUs)
+== mt.go, amd64, 300 s
+round 1 ok in 0.26 s (amd64, 4 CPUs)
+round 2 ok in 0.29 s (amd64, 4 CPUs)
+round 1039 ok in 0.29 s (amd64, 4 CPUs)
+== 8 sha256sum at once, 5 rounds, against the Mac
+round 1: 8 of 8 sums equal the Mac sum: yes
+round 2: 8 of 8 sums equal the Mac sum: yes
+round 3: 8 of 8 sums equal the Mac sum: yes
+round 4: 8 of 8 sums equal the Mac sum: yes
+round 5: 8 of 8 sums equal the Mac sum: yes
+== mt.go, amd64, FEX told not to keep x86 memory order (FEX_TSOENABLED=0), 20 s
+round 1 FAIL messages: 24 payload words read before they were written

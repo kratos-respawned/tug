@@ -1,0 +1,24 @@
+$ ls -ln on the Mac
+total 8
+-rw-r--r--@ 1 501  20  3  5 Dec 00:40 edit.txt
+$ docker run --rm -v $PWD/tmp/bind:/w alpine sh -c "ls -ln /w; id; touch /w/from-root; ls -ln /w"
+total 4
+-rw-r--r--    1 501      20               3 Dec  4 19:10 edit.txt
+uid=0(root) gid=0(root) groups=0(root),0(root),1(bin),2(daemon),3(sys),4(adm),6(disk),10(wheel),11(floppy),20(dialout),26(tape),27(video)
+total 4
+-rw-r--r--    1 501      20               3 Dec  4 19:10 edit.txt
+-rw-r--r--    1 0        0                0 Dec  4 19:10 from-root
+$ docker run --rm --user 1000:1000 -v ... touch /w/from-1000
+touch: /w/from-1000: Permission denied
+$ ls -ln on the Mac after
+total 8
+-rw-r--r--@ 1 501  20  3  5 Dec 00:40 edit.txt
+-rw-------@ 1 501  20  0  5 Dec 00:40 from-root
+$ edit on the Mac while a container polls the file every 10 ms
+mac wrote v2 1796411428.212
+mac wrote v3 1796411429.249
+mac wrote v4 1796411430.286
+1796411427. v1
+1796411428. v2
+1796411429. v3
+1796411430. v4

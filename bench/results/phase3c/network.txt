@@ -1,0 +1,27 @@
+WindowServer 50.8;spotlightknowled 32.1;corespotlightd 14.5;ghostty 13.8;kernel_task 12.1;
+14:19  up 1 day, 20:23, 3 users, load averages: 2.17 2.38 2.17
+== iperf3 container->container, 10s, 1 and 4 streams
+P=1 138 Gbits/sec
+P=4 350 Gbits/sec
+P=1 138 Gbits/sec
+P=4 379 Gbits/sec
+P=1 133 Gbits/sec
+P=4 337 Gbits/sec
+== mac->container via published port, 4 GiB through nc
+mac_to_container 4.73 s  6.76 Gbit/s
+mac_to_container 4.73 s  6.76 Gbit/s
+mac_to_container 4.72 s  6.78 Gbit/s
+== http latency to nginx on 127.0.0.1:58080
+curl_loop_1000 total=5.67s per_req_ms=5.667
+curl_loop_1000 total=5.41s per_req_ms=5.412
+curl_loop_1000 total=5.45s per_req_ms=5.450
+Requests per second: 2893.28 [#/sec] (mean) Time per request: 0.346 [ms] (mean)  (c=1)
+Requests per second: 11064.14 [#/sec] (mean)
+ (c=16)
+Requests per second: 3578.44 [#/sec] (mean) Time per request: 0.279 [ms] (mean)  (c=1)
+Requests per second: 11193.04 [#/sec] (mean)
+ (c=16)
+Requests per second: 3201.34 [#/sec] (mean) Time per request: 0.312 [ms] (mean)  (c=1)
+Requests per second: 11263.60 [#/sec] (mean)
+ (c=16)
+BENCH-DONE

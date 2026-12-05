@@ -1,0 +1,14 @@
+lo0 gif0 stf0 anpi1 anpi0 anpi2 en4 en5 en6 en1 en2 en3 bridge0 utun0 utun1 ap1 en0 awdl0 llw0 nan0 utun2 utun3 vmenet0 bridge100 utun4 utun5 utun6 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102
+vmenet0 vmenet0: flags=8963<UP,BROADCAST,SMART,RUNNING,PROMISC,SIMPLEX,MULTICAST> mtu 1500;
+bridge100 bridge100: flags=8a63<UP,BROADCAST,SMART,RUNNING,ALLMULTI,SIMPLEX,MULTICAST> mtu 1500; inet 192.168.139.3 netmask 0xfffffe00 broadcast 192.168.139.255; ipfilter disabled flags 0x0; member: vmenet0 flags=10003<LEARNING,DISCOVER,CSUM>; da:9b:d0:54:e0:2 Vlan1 vmenet0 401 flags=0<>;
+vmenet2 vmenet2: flags=8822<BROADCAST,SMART,SIMPLEX,MULTICAST> mtu 1500;
+vmenet1 vmenet1: flags=8822<BROADCAST,SMART,SIMPLEX,MULTICAST> mtu 1500;
+vmenet3 vmenet3: flags=8822<BROADCAST,SMART,SIMPLEX,MULTICAST> mtu 1500;
+vmenet4 vmenet4: flags=8822<BROADCAST,SMART,SIMPLEX,MULTICAST> mtu 1500;
+vmenet5 vmenet5: flags=8822<BROADCAST,SMART,SIMPLEX,MULTICAST> mtu 1500;
+vmenet6 vmenet6: flags=8822<BROADCAST,SMART,SIMPLEX,MULTICAST> mtu 1500;
+vmenet7 vmenet7: flags=8822<BROADCAST,SMART,SIMPLEX,MULTICAST> mtu 1500;
+vmenet8 vmenet8: flags=8963<UP,BROADCAST,SMART,RUNNING,PROMISC,SIMPLEX,MULTICAST> mtu 1500;
+bridge101 bridge101: flags=8a63<UP,BROADCAST,SMART,RUNNING,ALLMULTI,SIMPLEX,MULTICAST> mtu 1500; inet 192.168.215.0 netmask 0xffffff00 broadcast 192.168.215.255; ipfilter disabled flags 0x0; member: vmenet8 flags=10003<LEARNING,DISCOVER,CSUM>; da:9b:d0:54:e2:80 Vlan1 vmenet8 1175 flags=0<>;
+vmenet9 
+bridge102 

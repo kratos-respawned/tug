@@ -1,0 +1,13 @@
+alpine:latest 694479177966
+bitnamilegacy/kafka:latest f45d5b813412
+core_dev_setup-rabbitmq:latest aeff65496595
+docker:cli 4e60c31615e8
+dpage/pgadmin4:latest 2f4ce946ddf8
+grafana/mcp-grafana:latest fcdba8b0cbab
+postgres:16.4 e62fbf9d3e2b
+redis:latest 691577adaf11
+rediscommander/redis-commander:latest 19cd0c49f418
+redpandadata/console:v2.8.7 bcff1e942d8d
+sface-telemetry-lens-check:latest eca64f783584
+sitespeedio/node:ubuntu-22.04-nodejs-16.15.0 d009e0a7feb0
+tonistiigi/binfmt:<none> 400a4873b838

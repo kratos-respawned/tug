@@ -1,0 +1,54 @@
+Trust cached names for 0.5 s and attributes for 0.1 s instead of 5 s
+
+The guest kept LOOKUP and GETATTR answers for 5 s, so a program that polls
+stat() (nodemon --legacy-watch, webpack polling, tail -F) saw a change made
+on the Mac up to 5 s late. Tug promises 1 s.
+
+Attributes get a shorter time than names because git keeps what stat()
+said in its index: when the Mac changed a file without changing its size,
+in the same second as the write before, and git in the guest refreshed
+its index while the old mtime was still cached, git reported the file
+clean for good. With 0.5 s that happened in 1 of 10 tries, with 0.1 s in 0
+of 50.
+
+With these times npm ci, find and tar on a 44,439 file tree measured the
+same as with 5 s (within run to run noise), because each of them visits a
+file within a fraction of a second or not again. Attributes not cached at
+all doubled npm ci time.
+
+Measured: see bench/phase4.md, change 6.
+
+diff --git a/src/devices/src/virtio/fs/device.rs b/src/devices/src/virtio/fs/device.rs
+index f538e408..353ebd1a 100644
+--- a/src/devices/src/virtio/fs/device.rs
++++ b/src/devices/src/virtio/fs/device.rs
+@@ -44,6 +44,12 @@ impl Default for VirtioFsConfig {
+ 
+ unsafe impl ByteValued for VirtioFsConfig {}
+ 
++// How long the guest may trust a name it got from the host. A file the Mac
++// adds, removes or renames shows in the guest after at most this long.
++const CACHE_TIMEOUT: Duration = Duration::from_millis(500);
++// Shorter for attributes: git keeps a cached mtime and size in its index.
++const ATTR_TIMEOUT: Duration = Duration::from_millis(100);
++
+ pub struct Fs {
+     avail_features: u64,
+     acked_features: u64,
+@@ -82,14 +88,14 @@ impl Fs {
+             // As uid/gid are context-dependent, attributes can't be cached.
+             Duration::from_secs(0)
+         } else {
+-            // The value defined as default in virtio-fs.
+-            Duration::from_secs(5)
++            ATTR_TIMEOUT
+         };
+ 
+         let fs_cfg = shared_dir.map(|root_dir| passthrough::Config {
+             root_dir,
+             semantics,
+             attr_timeout,
++            entry_timeout: CACHE_TIMEOUT,
+             ..Default::default()
+         });
+ 

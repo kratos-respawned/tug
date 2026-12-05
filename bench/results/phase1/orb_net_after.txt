@@ -1,0 +1,5 @@
+NETWORK ID     NAME                     DRIVER    SCOPE
+ba5227ac3d00   bridge                   bridge    local
+00e1b88ec2ea   core_dev_setup_default   bridge    local
+b98577b79145   host                     host      local
+3d0ea1d295cb   none                     null      local

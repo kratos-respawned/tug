@@ -1,0 +1,12 @@
+9-create-no-lookup npm 8.09471 rc=0
+9-create-no-lookup npm 8.0958 rc=0
+9-create-no-lookup npm 8.21657 rc=0
+9-create-no-lookup find 1.46455 rc=0
+9-create-no-lookup tar 3.44441 rc=0
+9-create-no-lookup find 0.468552 rc=0
+9-create-no-lookup tar 1.91256 rc=0
+9-create-no-lookup find 0.469773 rc=0
+9-create-no-lookup tar 1.89094 rc=0
+9-create-no-lookup npm n=3 median=8.0958 min=8.0947 max=8.2166
+9-create-no-lookup find n=3 median=0.4698 min=0.4686 max=1.4646
+9-create-no-lookup tar n=3 median=1.9126 min=1.8909 max=3.4444

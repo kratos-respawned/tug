@@ -1,0 +1,22 @@
+OrbStack work containers stopped by the user at 09:31 UTC
+WindowServer 44.2;ghostty 14.0;Burrow 10.7;kernel_task 9.6 ;top 8.4 ;
+15:18  up 1 day, 21:23, 3 users, load averages: 2.51 2.69 2.95
+Docker is ready (506 ms)
+== split, back to back
+total: median 108 ms, range 100 to 182 ms, n=10
+create: median 41 ms, range 37 to 102 ms, n=10
+start: median 28 ms, range 27 to 41 ms, n=10
+run: median 30 ms, range 24 to 38 ms, n=10
+remove: median 3 ms, range 3 to 4 ms, n=10
+exit: median 6 ms, range 4 to 8 ms, n=10
+== split, 0.5 s apart
+total: median 167 ms, range 157 to 169 ms, n=10
+create: median 85 ms, range 79 to 91 ms, n=10
+start: median 42 ms, range 40 to 44 ms, n=10
+run: median 28 ms, range 21 to 32 ms, n=10
+remove: median 3 ms, range 3 to 3 ms, n=10
+exit: median 7 ms, range 5 to 12 ms, n=10
+== phase 1 method, 03_latency.sh
+run: n=10 median=0.1007 min=0.0938 max=0.1282
+version: n=10 median=0.0225 min=0.0195 max=0.0328
+ps: n=10 median=0.0170 min=0.0162 max=0.0194

@@ -1,0 +1,24 @@
+removed launchd agent dev.tug.daemon
+removed docker context tug
+kept /Users/kratos/.tug, which holds the images, containers and volumes; delete it to remove them
+== fresh tug install, empty data disk
+launchd agent dev.tug.daemon listens on /Users/kratos/.tug/docker.sock
+docker context tug, use it with DOCKER_CONTEXT=tug or docker --context tug
+13:36  up 1 day, 19:41, 3 users, load averages: 4.20 4.47 4.08
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+58dee6a49ef1: Pulling fs layer
+c3bdf82c34d1: Download complete
+58dee6a49ef1: Download complete
+58dee6a49ef1: Pull complete
+Digest: sha256:1e4c05b897a751332ce85c7e9449da2d93514ea2dea6dbb0e2753c9e949b2bfa
+Status: Downloaded newer image for hello-world:latest
+Hello from Docker!
+cold hello-world with pull: 11.8874012 s
+cold hello-world, VM stopped, image present: .564086 s
+cold hello-world, VM stopped, image present: .5531548 s
+cold hello-world, VM stopped, image present: .631406 s
+cold hello-world, VM stopped, image present: .541990 s
+cold hello-world, VM stopped, image present: .689672 s
+stopped
+  "ProcessType" => "Interactive"

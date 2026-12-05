@@ -1,0 +1,12 @@
+13-dir-mode-kept npm 7.47127 rc=0
+13-dir-mode-kept npm 7.37622 rc=0
+13-dir-mode-kept npm 7.27185 rc=0
+13-dir-mode-kept find 0.56627 rc=0
+13-dir-mode-kept tar 3.43144 rc=0
+13-dir-mode-kept find 0.244525 rc=0
+13-dir-mode-kept tar 1.06667 rc=0
+13-dir-mode-kept find 0.192242 rc=0
+13-dir-mode-kept tar 1.04803 rc=0
+13-dir-mode-kept npm n=3 median=7.3762 min=7.2718 max=7.4713
+13-dir-mode-kept find n=3 median=0.2445 min=0.1922 max=0.5663
+13-dir-mode-kept tar n=3 median=1.0667 min=1.0480 max=3.4314

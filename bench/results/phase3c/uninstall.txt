@@ -1,0 +1,3 @@
+removed launchd agent dev.tug.daemon
+removed docker context tug
+kept /Users/kratos/.tug, which holds the images, containers and volumes; delete it to remove them

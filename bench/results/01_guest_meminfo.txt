@@ -1,0 +1,12 @@
+MemTotal:       12303924 kB
+MemFree:         9479140 kB
+MemAvailable:    9933792 kB
+Buffers:             156 kB
+Cached:           504352 kB
+SwapTotal:      13352492 kB
+SwapFree:       13352492 kB
+Shmem:            168360 kB
+Slab:             463376 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+Linux 798ac6cab6c4 7.2.12-orbstack-00394-gbecdd6130068 #1 SMP PREEMPT Thu Oct 22 22:17:17 UTC 2026 aarch64 Linux

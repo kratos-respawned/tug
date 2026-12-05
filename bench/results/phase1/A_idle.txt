@@ -1,0 +1,26 @@
+tugd ready, pid 72854
+== containers: 0
+== run 1 15:53:11
+pid=72854 name="tugd" rss_kb=22576 footprint_tool="14 MB" vmmap_phys="13.7M peak 13.7M " top_mem=14M
+pid=72856 name="com.apple.Virtualization.VirtualMachine" rss_kb=689424 footprint_tool="529 MB" vmmap_phys="529.2M peak 529.2M " top_mem=529M
+== run 2 15:53:17
+pid=72854 name="tugd" rss_kb=22704 footprint_tool="14 MB" vmmap_phys="13.8M peak 13.8M " top_mem=14M
+pid=72856 name="com.apple.Virtualization.VirtualMachine" rss_kb=689696 footprint_tool="529 MB" vmmap_phys="529.3M peak 529.3M " top_mem=529M
+== run 3 15:53:24
+pid=72854 name="tugd" rss_kb=22704 footprint_tool="14 MB" vmmap_phys="13.7M peak 13.8M " top_mem=14M
+pid=72856 name="com.apple.Virtualization.VirtualMachine" rss_kb=689920 footprint_tool="530 MB" vmmap_phys="529.5M peak 529.5M " top_mem=530M
+== run 1 15:53:31 60s
+pid=72854 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.0 avg_power=0.00
+pid=72856 samples=60 avg_cpu=0.40 idle_wakeups_per_s=1.6 avg_power=0.48
+== run 2 15:54:35 60s
+pid=72854 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.0 avg_power=0.00
+pid=72856 samples=60 avg_cpu=0.41 idle_wakeups_per_s=2.0 avg_power=0.51
+== run 3 15:55:39 60s
+pid=72854 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.0 avg_power=0.00
+pid=72856 samples=60 avg_cpu=0.42 idle_wakeups_per_s=2.1 avg_power=0.52
+== guest meminfo
+MemTotal:        8132612 kB
+MemFree:         7830256 kB
+Cached:           162296 kB
+Shmem:                24 kB
+Slab:              20664 kB

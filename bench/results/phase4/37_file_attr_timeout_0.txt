@@ -1,0 +1,12 @@
+files-attr-0 npm 8.15161 rc=0
+files-attr-0 npm 8.06622 rc=0
+files-attr-0 npm 8.05225 rc=0
+files-attr-0 find 0.721199 rc=0
+files-attr-0 tar 5.19962 rc=0
+files-attr-0 find 0.211082 rc=0
+files-attr-0 tar 3.46184 rc=0
+files-attr-0 find 0.349619 rc=0
+files-attr-0 tar 4.03197 rc=0
+files-attr-0 npm n=3 median=8.0662 min=8.0523 max=8.1516
+files-attr-0 find n=3 median=0.3496 min=0.2111 max=0.7212
+files-attr-0 tar n=3 median=4.0320 min=3.4618 max=5.1996

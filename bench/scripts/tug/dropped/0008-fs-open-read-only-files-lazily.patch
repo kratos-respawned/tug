@@ -1,0 +1,162 @@
+Open read-only files on the host only when the guest reads them
+
+With pages kept across opens (change 0006), reading a tree the guest has
+read before needs no READ at all, but every open() still cost a host
+open() and every close() a host close(). For tar over node_modules that was
+44,340 opens at 15 to 17 us each: most of it is XNU resolving the
+/.vol/<dev>/<ino> path, which walks the whole path again, and node_modules
+paths are deep.
+
+A read-only OPEN without O_TRUNC now returns a handle with no host file,
+and the handle opens it the first time a request needs a descriptor.
+Handles that write are opened at once, as before. The guest checks file
+permissions itself (virtiofs mounts with default_permissions), so this
+skips no permission check the guest relied on.
+
+What changes: a file the Mac user cannot read, or that the Mac deletes or
+replaces between the guest's open() and its first read the page cache
+cannot serve, fails at that read instead of at open(), and a replaced
+file then reads as gone instead of as its old content.
+
+Measured: see bench/phase4.md, change 10.
+
+diff --git a/src/devices/src/virtio/fs/macos/passthrough.rs b/src/devices/src/virtio/fs/macos/passthrough.rs
+index 7f44fb64..0f20e40c 100644
+--- a/src/devices/src/virtio/fs/macos/passthrough.rs
++++ b/src/devices/src/virtio/fs/macos/passthrough.rs
+@@ -15,7 +15,7 @@ use std::path::Path;
+ use std::ptr::null_mut;
+ use std::str::FromStr;
+ use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
+-use std::sync::{Arc, Mutex, RwLock};
++use std::sync::{Arc, Mutex, OnceLock, RwLock};
+ use std::time::Duration;
+ 
+ use crossbeam_channel::{unbounded, Sender};
+@@ -214,7 +214,7 @@ impl DirStream {
+ 
+ struct HandleData {
+     inode: Inode,
+-    file: RwLock<File>,
++    file: OnceLock<File>,
+     dirstream: Mutex<DirStream>,
+ }
+ 
+@@ -881,7 +881,7 @@ impl PassthroughFs {
+         // stream or a stream that has been rewound. If that's the case, make sure
+         // the cache will be refreshed.
+         if offset == 0 && ds.ready {
+-            let fd = data.file.write().unwrap().as_raw_fd();
++            let fd = self.file_of(&data)?.as_raw_fd();
+             unsafe { libc::lseek(fd, 0, libc::SEEK_SET) };
+             ds.entries.clear();
+             ds.ready = false;
+@@ -889,7 +889,7 @@ impl PassthroughFs {
+ 
+         if !ds.ready {
+             // Fill the cache on first call
+-            if let Err(e) = ds.fill_from_fd(data.file.write().unwrap().as_raw_fd()) {
++            if let Err(e) = ds.fill_from_fd(self.file_of(&data)?.as_raw_fd()) {
+                 if ds.entries.is_empty() {
+                     return Err(e);
+                 }
+@@ -925,6 +925,14 @@ impl PassthroughFs {
+         Ok(())
+     }
+ 
++    fn file_of<'a>(&self, data: &'a HandleData) -> io::Result<&'a File> {
++        if let Some(file) = data.file.get() {
++            return Ok(file);
++        }
++        let file = self.open_inode(data.inode, libc::O_RDONLY)?;
++        Ok(data.file.get_or_init(|| file))
++    }
++
+     fn do_open(
+         &self,
+         ctx: &Context,
+@@ -935,11 +943,17 @@ impl PassthroughFs {
+     ) -> io::Result<(Option<Handle>, OpenOptions)> {
+         let flags = self.parse_open_flags(flags as i32);
+ 
+-        let file = RwLock::new(self.open_inode(inode, flags)?);
++        // The guest checks permissions itself (default_permissions), so a
++        // read-only open can wait for the first read that needs the host file.
++        let file = if !directory && flags & (libc::O_ACCMODE | libc::O_TRUNC) == libc::O_RDONLY {
++            OnceLock::new()
++        } else {
++            OnceLock::from(self.open_inode(inode, flags)?)
++        };
+ 
+         // If O_TRUNC and kill_priv (OPEN_KILL_SUIDGID), clear security.capability and suid/sgid
+         if (flags & libc::O_TRUNC) != 0 && kill_priv {
+-            let fd = file.read().unwrap().as_raw_fd();
++            let fd = file.get().ok_or_else(ebadf)?.as_raw_fd();
+             let ihandle = InodeHandle::Fd(fd);
+ 
+             remove_security_capability(&ihandle);
+@@ -1802,7 +1816,7 @@ impl FileSystem for PassthroughFs {
+         }
+ 
+         // Safe because we just opened this fd.
+-        let file = RwLock::new(unsafe { File::from_raw_fd(fd) });
++        let file = OnceLock::from(unsafe { File::from_raw_fd(fd) });
+ 
+         // The owner and mode were just written, so the entry needs no lookup.
+         let entry = if complete && is_valid_owner(Some((ctx.uid, ctx.gid))) {
+@@ -1868,8 +1882,8 @@ impl FileSystem for PassthroughFs {
+ 
+         // This is safe because write_from uses preadv64, so the underlying file descriptor
+         // offset is not affected by this operation.
+-        let f = data.file.read().unwrap();
+-        w.write_from(&f, size as usize, offset)
++        let f = self.file_of(&data)?;
++        w.write_from(f, size as usize, offset)
+     }
+ 
+     fn write<R: io::Read + ZeroCopyReader>(
+@@ -1896,7 +1910,7 @@ impl FileSystem for PassthroughFs {
+ 
+         // This is safe because read_to uses pwritev64, so the underlying file descriptor
+         // offset is not affected by this operation.
+-        let f = data.file.read().unwrap();
++        let f = self.file_of(&data)?;
+         let inode_data = self.inodes.read().unwrap().get(&inode).cloned();
+         let before = ctime_of(f.as_raw_fd())
+             .filter(|ctime| inode_data.as_ref().and_then(|d| d.cached_ctime()) == Some(*ctime));
+@@ -1965,7 +1979,7 @@ impl FileSystem for PassthroughFs {
+                 .cloned()
+                 .ok_or_else(ebadf)?;
+ 
+-            let fd = hd.file.write().unwrap().as_raw_fd();
++            let fd = self.file_of(&hd)?.as_raw_fd();
+             InodeHandle::Fd(fd)
+         } else {
+             self.inode_to_handle(inode, true)?
+@@ -2360,7 +2374,7 @@ impl FileSystem for PassthroughFs {
+             .cloned()
+             .ok_or_else(ebadf)?;
+ 
+-        let fd = data.file.write().unwrap().as_raw_fd();
++        let fd = self.file_of(&data)?.as_raw_fd();
+ 
+         // Safe because this doesn't modify any memory and we check the return value.
+         let res = unsafe { libc::fsync(fd) };
+@@ -2687,7 +2701,7 @@ impl FileSystem for PassthroughFs {
+             .cloned()
+             .ok_or_else(ebadf)?;
+ 
+-        let fd = data.file.write().unwrap().as_raw_fd();
++        let fd = self.file_of(&data)?.as_raw_fd();
+ 
+         const SUPPORTED_FLAGS: i32 = bindings::LINUX_FALLOC_FL_ALLOCATE_RANGE
+             | bindings::LINUX_FALLOC_FL_KEEP_SIZE
+@@ -2793,7 +2807,7 @@ impl FileSystem for PassthroughFs {
+             whence as i32
+         };
+ 
+-        let fd = data.file.write().unwrap().as_raw_fd();
++        let fd = self.file_of(&data)?.as_raw_fd();
+ 
+         // Safe because this doesn't modify any memory and we check the return value.
+         let res = unsafe { libc::lseek(fd, offset as bindings::off64_t, mwhence as libc::c_int) };

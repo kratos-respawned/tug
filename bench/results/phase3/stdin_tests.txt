@@ -1,0 +1,32 @@
+$ echo hi | docker run --rm -i alpine cat
+Unable to find image 'alpine:latest' locally
+latest: Pulling from library/alpine
+9da433b04da5: Pulling fs layer
+9da433b04da5: Download complete
+9da433b04da5: Pull complete
+bc9f99a64695: Download complete
+f9bb1b4e8e51: Download complete
+Digest: sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+Status: Downloaded newer image for alpine:latest
+hi
+exit 0
+$ dd if=/dev/urandom bs=1M count=64 | docker run --rm -i alpine sha256sum   (vs local sha256)
+a5efddea7346ef22f114f34cad34b94a5b3331f7658df139ef7a1704916f0e5c
+a5efddea7346ef22f114f34cad34b94a5b3331f7658df139ef7a1704916f0e5c  -
+$ printf "a
+b
+c
+" | docker exec -i tugbench-stdin wc -l
+3
+exit 0
+$ printf "FROM alpine
+RUN echo built > /f
+CMD cat /f
+" | docker build -t tugbench-stdin-build -
+sha256:7c2d73bd153697dd1fafe3a04ac3aa21dab231af71d21746f444d2a6fe8692a6
+exit 0
+built
+$ tar context from stdin: tar c Dockerfile | docker build -
+sha256:430a8bcbc0584a3b21c1e7ce8d88db18111ccaa7cb426f3e54e7ef4cf20e3dc2
+from tar context
+exit 0

@@ -1,0 +1,14 @@
+v1 seen after 0.008 s
+v2 seen after 0.005 s
+v3 seen after 0.009 s
+ seen after 0.001 s
+v4 seen after 0.001 s
+v5 seen after 0.001 s
+v6 seen after 0.001 s
+11 seen after 2.009 s
+12 seen after 2.007 s
+13 seen after 2.007 s
+14 seen after 2.017 s
+15 seen after 2.007 s
+16 seen after 2.008 s
+17 seen after 2.013 s

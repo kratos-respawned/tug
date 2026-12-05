@@ -1,0 +1,11 @@
+# Two services on one shifted clock, for the tug clock acceptance test.
+name: tugbench-clock
+services:
+  api:
+    image: alpine
+    command: sleep 3600
+    labels: { tug.clock: "-30d" }
+  worker:
+    image: alpine
+    command: sleep 3600
+    labels: { tug.clock: "-30d" }

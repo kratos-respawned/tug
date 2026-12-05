@@ -1,0 +1,12 @@
+12-closer-thread npm 7.33791 rc=0
+12-closer-thread npm 7.35749 rc=0
+12-closer-thread npm 7.35251 rc=0
+12-closer-thread find 0.665282 rc=0
+12-closer-thread tar 3.69632 rc=0
+12-closer-thread find 0.215843 rc=0
+12-closer-thread tar 1.16361 rc=0
+12-closer-thread find 0.202461 rc=0
+12-closer-thread tar 1.14913 rc=0
+12-closer-thread npm n=3 median=7.3525 min=7.3379 max=7.3575
+12-closer-thread find n=3 median=0.2158 min=0.2025 max=0.6653
+12-closer-thread tar n=3 median=1.1636 min=1.1491 max=3.6963

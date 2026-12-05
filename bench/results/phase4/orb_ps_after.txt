@@ -1,0 +1,9 @@
+sface-lambda-local Exited (1) 5 weeks ago
+sface-lambda Exited (137) 6 weeks ago
+redpanda-console Exited (0) 3 months ago
+core_pg_db Exited (0) 4 hours ago
+core_dev_setup-redis-1 Exited (0) 4 hours ago
+core_dev_setup-pgadmin-1 Exited (0) 4 hours ago
+core_dev_setup-rabbitmq-1 Exited (0) 4 hours ago
+kafka Exited (143) 4 hours ago
+core_dev_setup-redis-commander-1 Exited (143) 4 hours ago

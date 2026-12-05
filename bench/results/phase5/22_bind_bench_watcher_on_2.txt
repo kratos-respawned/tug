@@ -1,0 +1,12 @@
+watcher-on-2 npm 7.38192 rc=0
+watcher-on-2 npm 7.45733 rc=0
+watcher-on-2 npm 7.42639 rc=0
+watcher-on-2 find 0.703154 rc=0
+watcher-on-2 tar 3.71512 rc=0
+watcher-on-2 find 0.218848 rc=0
+watcher-on-2 tar 1.92368 rc=0
+watcher-on-2 find 0.250232 rc=0
+watcher-on-2 tar 1.99617 rc=0
+watcher-on-2 npm n=3 median=7.4264 min=7.3819 max=7.4573
+watcher-on-2 find n=3 median=0.2502 min=0.2188 max=0.7032
+watcher-on-2 tar n=3 median=1.9962 min=1.9237 max=3.7151

@@ -1,0 +1,12 @@
+orbstack-final npm 7.72996 rc=0
+orbstack-final npm 6.14685 rc=0
+orbstack-final npm 6.09298 rc=0
+orbstack-final find 0.328031 rc=0
+orbstack-final tar 1.85352 rc=0
+orbstack-final find 0.266826 rc=0
+orbstack-final tar 1.3999 rc=0
+orbstack-final find 0.267721 rc=0
+orbstack-final tar 1.39852 rc=0
+orbstack-final npm n=3 median=6.1468 min=6.0930 max=7.7300
+orbstack-final find n=3 median=0.2677 min=0.2668 max=0.3280
+orbstack-final tar n=3 median=1.3999 min=1.3985 max=1.8535

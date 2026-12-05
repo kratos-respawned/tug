@@ -1,0 +1,16 @@
+start 4.6G
+ok
+balloon 512 MiB +10s 4.6G
+balloon 512 MiB +20s 4.6G
+balloon 512 MiB +30s 4.6G
+balloon 512 MiB +40s 4.6G
+balloon 512 MiB +50s 4.6G
+balloon 512 MiB +60s 4.6G
+balloon 512 MiB +70s 4.6G
+balloon 512 MiB +80s 4.6G
+balloon 512 MiB +90s 4.6G
+balloon 512 MiB +100s 4.6G
+balloon 512 MiB +110s 4.6G
+balloon 512 MiB +120s 4.6G
+ok
+released +10s 4.6G

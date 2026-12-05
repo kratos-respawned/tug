@@ -1,0 +1,12 @@
+interfaces before: lo0 gif0 stf0 anpi1 anpi0 anpi2 en4 en5 en6 en1 en2 en3 bridge0 utun0 utun1 ap1 en0 awdl0 llw0 nan0 utun2 utun3 vmenet0 bridge100 utun4 vmenet1 bridge101 utun5 utun6 vmenet2
+== another program holds a vmnet network on 192.168.205.0/24 for 15 s
+bridge102: flags=8a63<UP,BROADCAST,SMART,RUNNING,ALLMULTI,SIMPLEX,MULTICAST> mtu 1500
+	inet 192.168.205.1 netmask 0xffffff00 broadcast 192.168.205.255
+Docker is ready (463 ms)
+07:52:32.739 VM ready at 192.168.215.2 in 0.24 s
+    inet 172.17.0.2/16 brd 172.17.255.255 scope global eth0
+outbound-ok
+stopped
+legacy start 1000 192.168.205.1
+stop 1000
+interfaces after: lo0 gif0 stf0 anpi1 anpi0 anpi2 en4 en5 en6 en1 en2 en3 bridge0 utun0 utun1 ap1 en0 awdl0 llw0 nan0 utun2 utun3 vmenet0 bridge100 utun4 vmenet1 bridge101 utun5 utun6 vmenet2

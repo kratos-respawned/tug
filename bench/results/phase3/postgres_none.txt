@@ -1,0 +1,11 @@
+== diskFlush none
+done in 0.37 s (drop tables 0.00 s, create tables 0.00 s, client-side generate 0.25 s, vacuum 0.03 s, primary keys 0.08 s).
+latency average = 0.297 ms tps = 26920.857454 (without initial connection time) 
+done in 0.37 s (drop tables 0.01 s, create tables 0.00 s, client-side generate 0.24 s, vacuum 0.03 s, primary keys 0.09 s).
+latency average = 0.297 ms tps = 26937.608932 (without initial connection time) 
+done in 1.42 s (drop tables 1.07 s, create tables 0.00 s, client-side generate 0.23 s, vacuum 0.03 s, primary keys 0.08 s).
+latency average = 0.300 ms tps = 26652.658279 (without initial connection time) 
+host pgbench not installed, skipped
+run: n=10 median=0.8025 min=0.6033 max=1.0121
+version: n=10 median=0.0228 min=0.0217 max=0.0276
+ps: n=10 median=0.0175 min=0.0170 max=0.0185

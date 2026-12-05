@@ -1,0 +1,26 @@
+arm64: aarch64
+start_arm64 0.2732 rc=0
+start_arm64 0.2693 rc=0
+start_arm64 0.3091 rc=0
+start_arm64 0.3318 rc=0
+start_arm64 0.3067 rc=0
+start_arm64 0.3930 rc=0
+sha256_300MB_arm64 0.87
+shloop_1M_arm64 0.85
+sha256_300MB_arm64 0.87
+shloop_1M_arm64 0.87
+sha256_300MB_arm64 0.86
+shloop_1M_arm64 0.85
+amd64: x86_64
+start_amd64 0.3055 rc=0
+start_amd64 0.2939 rc=0
+start_amd64 0.3238 rc=0
+start_amd64 0.3476 rc=0
+start_amd64 0.3439 rc=0
+start_amd64 0.2967 rc=0
+sha256_300MB_amd64 3.29
+shloop_1M_amd64 8.69
+sha256_300MB_amd64 3.26
+shloop_1M_amd64 8.61
+sha256_300MB_amd64 3.22
+shloop_1M_amd64 8.77

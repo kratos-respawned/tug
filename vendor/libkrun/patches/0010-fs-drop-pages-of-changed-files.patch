@@ -1,0 +1,87 @@
+Keep a file's cached pages only if it is unchanged since the last open
+
+Change 0006 lets the guest keep a file's pages across opens. The guest
+drops them when it sees a new mtime, but it sees that only after its
+cached attributes expire. In that window an open() and read() returned
+the old content. git made this permanent: when the Mac changed a file
+without changing its size, in the same second as the write before, git
+in the guest hashed the old content, found it equal to the index, and
+wrote the new mtime into the index as clean. In 4 of 20 tries git then
+never showed the change.
+
+do_open() now remembers the file's mtime at each open and sets KEEP_CACHE
+only when it equals the mtime at the previous open, so a file changed on
+the Mac (or written by the guest) is read from the host after its next
+open. A file nobody changed keeps its pages as before. Costs one fstat()
+per open.
+
+Measured: 40 of 40 tries correct; npm ci, find and tar as before, see
+bench/phase4.md.
+
+diff --git a/src/devices/src/virtio/fs/macos/passthrough.rs b/src/devices/src/virtio/fs/macos/passthrough.rs
+index adc3a366..0c2f23e0 100644
+--- a/src/devices/src/virtio/fs/macos/passthrough.rs
++++ b/src/devices/src/virtio/fs/macos/passthrough.rs
+@@ -57,6 +57,7 @@ struct InodeData {
+     refcount: AtomicU64,
+     unlinked_fd: AtomicI64,
+     owner: Mutex<Option<OwnerOverride>>,
++    opened_mtime: Mutex<Option<(i64, i64)>>,
+ }
+ 
+ /// The owner and mode last read from the override xattr, valid while the
+@@ -935,6 +936,19 @@ impl PassthroughFs {
+         Ok(())
+     }
+ 
++    fn unchanged_since_last_open(&self, ctx: &Context, inode: Inode, file: &RwLock<File>) -> bool {
++        let Some(data) = self.inodes.read().unwrap().get(&inode).cloned() else {
++            return false;
++        };
++        let fd = file.read().unwrap().as_raw_fd();
++        let Ok(st) = fstat(ctx, self.cfg.semantics, fd, true) else {
++            return false;
++        };
++        let mtime = (st.st_mtime, st.st_mtime_nsec);
++        let previous = data.opened_mtime.lock().unwrap().replace(mtime);
++        previous == Some(mtime)
++    }
++
+     fn do_open(
+         &self,
+         ctx: &Context,
+@@ -971,6 +985,7 @@ impl PassthroughFs {
+             }
+         }
+ 
++        let unchanged = self.unchanged_since_last_open(ctx, inode, &file);
+         let handle = self.next_handle.fetch_add(1, Ordering::Relaxed);
+         let data = HandleData {
+             inode,
+@@ -985,7 +1000,9 @@ impl PassthroughFs {
+             // We only set the direct I/O option on files.
+             CachePolicy::Never => opts.set(OpenOptions::DIRECT_IO, !directory),
+             CachePolicy::Always => {
+-                opts |= OpenOptions::KEEP_CACHE;
++                // Within the attribute timeout the guest does not know yet that the
++                // Mac changed the file, so drop what it cached whenever mtime moved.
++                opts.set(OpenOptions::KEEP_CACHE, unchanged);
+                 if directory {
+                     opts |= OpenOptions::CACHE_DIR;
+                 }
+@@ -1034,6 +1051,7 @@ impl PassthroughFs {
+                 refcount: AtomicU64::new(1),
+                 unlinked_fd: AtomicI64::new(-1),
+                 owner: Mutex::new(None),
++                opened_mtime: Mutex::new(None),
+             });
+             self.inodes
+                 .write()
+@@ -1512,6 +1530,7 @@ impl FileSystem for PassthroughFs {
+                 refcount: AtomicU64::new(2),
+                 unlinked_fd: AtomicI64::new(-1),
+                 owner: Mutex::new(None),
++                opened_mtime: Mutex::new(None),
+             }),
+         );
+ 

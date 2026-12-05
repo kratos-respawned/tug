@@ -1,0 +1,35 @@
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+== npm ci
+bind 15.0373 rc=0
+volume 6.52891 rc=0
+native 4.4616 rc=0
+bind 14.3679 rc=0
+volume 6.7756 rc=0
+native 4.4246 rc=0
+bind 14.3508 rc=0
+volume 6.84503 rc=0
+native 4.3909 rc=0
+== file count in node_modules: 44439 files, 715M
+== recursive read (warm cache)
+find_bind 2.19091 rc=0
+tar_bind 12.5459 rc=0
+find_volume 0.0425341 rc=0
+tar_volume 0.359717 rc=0
+find_native 0.2915
+tar_native 16.9459
+find_bind 1.6468 rc=0
+tar_bind 9.24427 rc=0
+find_volume 0.0341275 rc=0
+tar_volume 0.312068 rc=0
+find_native 0.2873
+tar_native 16.6905
+find_bind 1.60816 rc=0
+tar_bind 9.24026 rc=0
+find_volume 0.0341604 rc=0
+tar_volume 0.296898 rc=0
+find_native 0.2994
+tar_native 17.8367

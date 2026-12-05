@@ -1,0 +1,26 @@
+== size
+app 702M
+data_img allocated=7.39 GB logical=494.4 GB
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          15        10        6.504GB   2.074GB (31%)
+Containers      13        10        27.46MB   434.2kB (1%)
+Local Volumes   9         3         1.892GB   754.6MB (39%)
+Build Cache     0         0         0B        0B
+== clock skew (container date minus mac date, ms; includes half the docker exec round trip)
+skew_ms=26.09 roundtrip_ms=58.6
+skew_ms=19.96 roundtrip_ms=45.6
+skew_ms=21.63 roundtrip_ms=48.9
+skew_ms=17.60 roundtrip_ms=40.3
+skew_ms=14.80 roundtrip_ms=34.8
+skew_ms=14.58 roundtrip_ms=34.2
+skew_ms=15.29 roundtrip_ms=35.5
+skew_ms=16.26 roundtrip_ms=37.3
+skew_ms=15.92 roundtrip_ms=36.8
+skew_ms=14.91 roundtrip_ms=35.1
+skew: n=10 median=16.0899 min=14.5848 max=26.0906
+mac  Fri Dec  4 15:24:27 UTC 2026
+ctr  Fri Dec  4 15:24:27 UTC 2026
+== versions
+Version: 2.2.5 (2020500)
+docker server 29.8.2
+kernel 7.2.12-orbstack-00394-gbecdd6130068 ncpu=12 mem=12599218176

@@ -1,0 +1,26 @@
+tugkrun ready, pid 89945
+== containers: 0
+== run 1 16:52:34
+pid=89942 name="gvproxy" rss_kb=24560 footprint_tool="14 MB" vmmap_phys="13.8M peak 13.8M " top_mem=14M
+pid=89945 name="tugkrun" rss_kb=695840 footprint_tool="218 MB" vmmap_phys="671.1M peak 671.1M " top_mem=671M
+== run 2 16:52:41
+pid=89942 name="gvproxy" rss_kb=24560 footprint_tool="14 MB" vmmap_phys="13.8M peak 13.8M " top_mem=14M
+pid=89945 name="tugkrun" rss_kb=696064 footprint_tool="218 MB" vmmap_phys="671.3M peak 671.4M " top_mem=671M
+== run 3 16:52:48
+pid=89942 name="gvproxy" rss_kb=24560 footprint_tool="14 MB" vmmap_phys="13.8M peak 13.8M " top_mem=14M
+pid=89945 name="tugkrun" rss_kb=696208 footprint_tool="218 MB" vmmap_phys="671.5M peak 671.6M " top_mem=671M
+== run 1 16:52:54 60s
+pid=89942 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.2 avg_power=0.01
+pid=89945 samples=60 avg_cpu=0.44 idle_wakeups_per_s=1.9 avg_power=0.52
+== run 2 16:53:59 60s
+pid=89942 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.1 avg_power=0.00
+pid=89945 samples=60 avg_cpu=0.49 idle_wakeups_per_s=3.9 avg_power=0.66
+== run 3 16:55:04 60s
+pid=89942 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.1 avg_power=0.00
+pid=89945 samples=60 avg_cpu=0.46 idle_wakeups_per_s=3.0 avg_power=0.61
+== guest meminfo
+MemTotal:        8132620 kB
+MemFree:         7849972 kB
+Cached:           162120 kB
+Shmem:                24 kB
+Slab:              20196 kB

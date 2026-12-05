@@ -1,0 +1,12 @@
+8-no-cap-probe npm 8.20697 rc=0
+8-no-cap-probe npm 8.07734 rc=0
+8-no-cap-probe npm 7.95549 rc=0
+8-no-cap-probe find 1.46466 rc=0
+8-no-cap-probe tar 2.97024 rc=0
+8-no-cap-probe find 0.469387 rc=0
+8-no-cap-probe tar 1.92465 rc=0
+8-no-cap-probe find 0.475634 rc=0
+8-no-cap-probe tar 1.98397 rc=0
+8-no-cap-probe npm n=3 median=8.0773 min=7.9555 max=8.2070
+8-no-cap-probe find n=3 median=0.4756 min=0.4694 max=1.4647
+8-no-cap-probe tar n=3 median=1.9840 min=1.9246 max=2.9702

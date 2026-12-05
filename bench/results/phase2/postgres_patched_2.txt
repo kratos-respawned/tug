@@ -1,0 +1,7 @@
+done in 0.47 s (drop tables 0.00 s, create tables 0.00 s, client-side generate 0.31 s, vacuum 0.05 s, primary keys 0.10 s).
+latency average = 0.444 ms tps = 18037.623201 (without initial connection time) 
+done in 0.44 s (drop tables 0.01 s, create tables 0.00 s, client-side generate 0.29 s, vacuum 0.04 s, primary keys 0.11 s).
+latency average = 0.438 ms tps = 18250.803609 (without initial connection time) 
+done in 1.37 s (drop tables 0.91 s, create tables 0.00 s, client-side generate 0.30 s, vacuum 0.04 s, primary keys 0.11 s).
+latency average = 0.435 ms tps = 18394.447728 (without initial connection time) 
+host pgbench not installed, skipped

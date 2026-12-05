@@ -1,0 +1,4 @@
+tugd    27155 kratos  120u  IPv4 0xba30371dd3fe9512      0t0  TCP *:58082 (LISTEN)
+0.0.0.0:58082 via 127.0.0.1 -> 200
+tugd    27155 kratos  120u  IPv6 0xba30371dd3fe9512      0t0  TCP [::1]:58083 (LISTEN)
+[::1]:58083 -> 200

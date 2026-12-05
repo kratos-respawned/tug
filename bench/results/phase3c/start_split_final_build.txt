@@ -1,0 +1,61 @@
+== top before
+PID    COMMAND          %CPU
+408    WindowServer     53.2
+706    ghostty          14.4
+72114  Burrow           10.5
+0      kernel_task      9.1 
+43077  2.1.336          7.4 
+91376  top              7.1 
+13:22  up 1 day, 19:27, 3 users, load averages: 3.38 3.07 2.48
+Docker is ready (481 ms)
+== back to back, 10 runs
+tugbench-split-0 total=424 create=54 start=45 run=306 remove=15 exit=4
+tugbench-split-1 total=482 create=61 start=48 run=352 remove=14 exit=6
+tugbench-split-2 total=605 create=66 start=56 run=462 remove=15 exit=6
+tugbench-split-3 total=431 create=67 start=54 run=290 remove=13 exit=6
+tugbench-split-4 total=444 create=65 start=49 run=311 remove=15 exit=4
+tugbench-split-5 total=508 create=66 start=46 run=379 remove=14 exit=3
+tugbench-split-6 total=512 create=65 start=51 run=373 remove=17 exit=6
+tugbench-split-7 total=466 create=67 start=54 run=334 remove=9 exit=2
+tugbench-split-8 total=480 create=49 start=43 run=369 remove=16 exit=3
+tugbench-split-9 total=477 create=50 start=46 run=360 remove=16 exit=6
+total: median 479 ms, range 424 to 605 ms, n=10
+create: median 65 ms, range 49 to 67 ms, n=10
+start: median 49 ms, range 43 to 56 ms, n=10
+run: median 356 ms, range 290 to 462 ms, n=10
+remove: median 15 ms, range 9 to 17 ms, n=10
+exit: median 5 ms, range 2 to 6 ms, n=10
+== 0.5 s gap, 10 runs
+tugbench-split-0 total=339 create=72 start=49 run=203 remove=11 exit=4
+tugbench-split-1 total=480 create=67 start=39 run=359 remove=11 exit=4
+tugbench-split-2 total=385 create=67 start=48 run=250 remove=14 exit=6
+tugbench-split-3 total=361 create=76 start=44 run=222 remove=15 exit=5
+tugbench-split-4 total=343 create=71 start=47 run=207 remove=15 exit=4
+tugbench-split-5 total=378 create=70 start=53 run=237 remove=13 exit=6
+tugbench-split-6 total=353 create=68 start=47 run=213 remove=19 exit=6
+tugbench-split-7 total=374 create=77 start=48 run=236 remove=10 exit=4
+tugbench-split-8 total=385 create=64 start=50 run=252 remove=12 exit=7
+tugbench-split-9 total=349 create=70 start=47 run=216 remove=10 exit=6
+total: median 368 ms, range 339 to 480 ms, n=10
+create: median 70 ms, range 64 to 77 ms, n=10
+start: median 47 ms, range 39 to 53 ms, n=10
+run: median 229 ms, range 203 to 359 ms, n=10
+remove: median 12 ms, range 10 to 19 ms, n=10
+exit: median 5 ms, range 4 to 7 ms, n=10
+== --network none, 10 runs
+tugbench-split-0 total=136 create=75 start=41 run=13 remove=4 exit=3
+tugbench-split-1 total=86 create=40 start=29 run=11 remove=4 exit=2
+tugbench-split-2 total=83 create=37 start=28 run=11 remove=5 exit=2
+tugbench-split-3 total=80 create=36 start=27 run=11 remove=4 exit=2
+tugbench-split-4 total=83 create=37 start=28 run=12 remove=4 exit=2
+tugbench-split-5 total=81 create=36 start=28 run=11 remove=4 exit=2
+tugbench-split-6 total=80 create=35 start=28 run=11 remove=4 exit=2
+tugbench-split-7 total=82 create=35 start=28 run=13 remove=4 exit=2
+tugbench-split-8 total=79 create=34 start=27 run=11 remove=4 exit=2
+tugbench-split-9 total=76 create=33 start=28 run=10 remove=3 exit=2
+total: median 82 ms, range 76 to 136 ms, n=10
+create: median 36 ms, range 33 to 75 ms, n=10
+start: median 28 ms, range 27 to 41 ms, n=10
+run: median 11 ms, range 10 to 13 ms, n=10
+remove: median 4 ms, range 3 to 5 ms, n=10
+exit: median 2 ms, range 2 to 3 ms, n=10

@@ -1,0 +1,13 @@
+blissful_payne	grafana/mcp-grafana	Up 3 hours
+core_dev_setup-pgadmin-1	dpage/pgadmin4	Up 27 hours
+core_dev_setup-rabbitmq-1	core_dev_setup-rabbitmq	Up 27 hours
+core_dev_setup-redis-1	redis	Up 27 hours
+core_dev_setup-redis-commander-1	rediscommander/redis-commander:latest	Up 27 hours (healthy)
+core_pg_db	postgres:16.4	Up 26 hours
+hungry_vaughan	grafana/mcp-grafana	Up 5 hours
+kafka	bitnamilegacy/kafka:latest	Up 27 hours
+modest_allen	grafana/mcp-grafana	Up 2 hours
+redpanda-console	redpandadata/console:v2.8.7	Exited (0) 3 months ago
+sface-lambda	sface-telemetry-lens-check	Exited (137) 6 weeks ago
+sface-lambda-local	sitespeedio/node:ubuntu-22.04-nodejs-16.15.0	Exited (1) 5 weeks ago
+tender_bell	grafana/mcp-grafana	Up 8 hours

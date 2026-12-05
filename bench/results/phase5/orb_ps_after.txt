@@ -1,0 +1,9 @@
+core_dev_setup-pgadmin-1	Exited (0) 7 hours ago	dpage/pgadmin4
+core_dev_setup-rabbitmq-1	Exited (0) 7 hours ago	core_dev_setup-rabbitmq
+core_dev_setup-redis-1	Exited (0) 7 hours ago	redis
+core_dev_setup-redis-commander-1	Exited (143) 7 hours ago	rediscommander/redis-commander:latest
+core_pg_db	Exited (0) 7 hours ago	postgres:16.4
+kafka	Exited (143) 7 hours ago	bitnamilegacy/kafka:latest
+redpanda-console	Exited (0) 3 months ago	redpandadata/console:v2.8.7
+sface-lambda	Exited (137) 6 weeks ago	sface-telemetry-lens-check
+sface-lambda-local	Exited (1) 5 weeks ago	sitespeedio/node:ubuntu-22.04-nodejs-16.15.0

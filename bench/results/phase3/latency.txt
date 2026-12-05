@@ -1,0 +1,33 @@
+run 0.6093 rc=0
+run 0.8238 rc=0
+run 0.9520 rc=0
+run 0.7691 rc=0
+run 0.6566 rc=0
+run 0.9448 rc=0
+run 0.8603 rc=0
+run 0.8628 rc=0
+run 0.6521 rc=0
+run 0.6334 rc=0
+run: n=10 median=0.7964 min=0.6093 max=0.9520
+version 0.0323 rc=0
+version 0.0269 rc=0
+version 0.0239 rc=0
+version 0.0222 rc=0
+version 0.0235 rc=0
+version 0.0219 rc=0
+version 0.0218 rc=0
+version 0.0220 rc=0
+version 0.0229 rc=0
+version 0.0217 rc=0
+version: n=10 median=0.0226 min=0.0217 max=0.0323
+ps 0.0164 rc=0
+ps 0.0168 rc=0
+ps 0.0169 rc=0
+ps 0.0163 rc=0
+ps 0.0162 rc=0
+ps 0.0165 rc=0
+ps 0.0163 rc=0
+ps 0.0162 rc=0
+ps 0.0162 rc=0
+ps 0.0164 rc=0
+ps: n=10 median=0.0163 min=0.0162 max=0.0169

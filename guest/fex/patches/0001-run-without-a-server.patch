@@ -1,0 +1,45 @@
+Run without FEXServer when none can be started
+
+What: FEXInterpreter only starts the FEXServer that sits next to it, and
+runs on without a server when that is not possible.
+
+Why: Tug registers FEX with binfmt_misc and the F flag, so it runs x86
+programs inside containers. There FEX's own folder is not visible, nor is a
+FEXServer in PATH, so every x86 program would stop with "Failure to setup
+client". A container is already an x86 root filesystem, so the server's
+rootfs overlay is not needed, and the code cache is off by default.
+
+Effect: with it, x86 containers run under FEX (bench/phase5.md). Without it
+FEX leaves main() with an error whenever FEXServer cannot start, which is
+every time inside a container (read from the code, not run).
+
+--- a/Source/Common/FEXServerClient.cpp
++++ b/Source/Common/FEXServerClient.cpp
+@@ -277,10 +277,9 @@
+   }
+ 
+   fextl::string FEXServerPath = fextl::fmt::format("{}/FEXServer", InterpreterDir);
+-  // Check if a local FEXServer next to FEX exists
+-  // If it does then it takes priority over the installed one
++  // Inside a container FEX's own folder is out of reach, and so is any FEXServer it could start
+   if (!FHU::Filesystem::Exists(FEXServerPath)) {
+-    FEXServerPath = "FEXServer";
++    return -1;
+   }
+ 
+   // Set-up our SIGCHLD handler to ignore the signal.
+--- a/Source/Tools/FEXInterpreter/FEXInterpreter.cpp
++++ b/Source/Tools/FEXInterpreter/FEXInterpreter.cpp
+@@ -446,10 +446,8 @@
+ 
+   // Ensure FEXServer is setup before config options try to pull CONFIG_ROOTFS
+   auto SelfPath = FEX::GetSelfPath();
+-  if (!FEXServerClient::SetupClient(SelfPath.value_or(argv[0]))) {
+-    LogMan::Msg::EFmt("FEXServerClient: Failure to setup client");
+-    return -1;
+-  }
++  // Without a server there is no rootfs overlay or shared code cache, which a container does not need
++  FEXServerClient::SetupClient(SelfPath.value_or(argv[0]));
+ 
+   FEX_CONFIG_OPT(LDPath, ROOTFS);
+   FEX_CONFIG_OPT(Environment, ENV);

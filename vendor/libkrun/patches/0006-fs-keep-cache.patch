@@ -1,0 +1,78 @@
+Keep file and directory pages across opens
+
+Every open() of a file dropped its pages in the guest, and every opendir()
+dropped the directory listing, so reading the same tree twice went to the
+Mac twice. Use the Always cache policy: KEEP_CACHE on files, and KEEP_CACHE
+with CACHE_DIR on directories.
+
+do_open() decided between file and directory by testing O_DIRECTORY after
+parse_open_flags(), which drops that flag, so directories never got
+CACHE_DIR. It now takes the kind as an argument.
+
+Freshness still holds because the server offers AUTO_INVAL_DATA: when the
+cached attributes are older than the 0.5 s timeout, a read refreshes them
+and drops the pages if mtime or size changed, and a directory listing is
+checked against the directory's mtime each time it is read from the start.
+So a change made on the Mac shows within 0.5 s. A change that keeps both
+mtime and size, which needs a tool that resets mtime on purpose, is not
+seen until the pages leave the cache.
+
+Measured: see bench/phase4.md, change 7.
+
+diff --git a/src/devices/src/virtio/fs/device.rs b/src/devices/src/virtio/fs/device.rs
+index 353ebd1a..0d10632a 100644
+--- a/src/devices/src/virtio/fs/device.rs
++++ b/src/devices/src/virtio/fs/device.rs
+@@ -94,6 +94,7 @@ impl Fs {
+             semantics,
+             attr_timeout,
+             entry_timeout: CACHE_TIMEOUT,
++            cache_policy: passthrough::CachePolicy::Always,
+             ..Default::default()
+         });
+ 
+diff --git a/src/devices/src/virtio/fs/macos/passthrough.rs b/src/devices/src/virtio/fs/macos/passthrough.rs
+index c2905538..5feab0cc 100644
+--- a/src/devices/src/virtio/fs/macos/passthrough.rs
++++ b/src/devices/src/virtio/fs/macos/passthrough.rs
+@@ -892,6 +892,7 @@ impl PassthroughFs {
+         inode: Inode,
+         kill_priv: bool,
+         flags: u32,
++        directory: bool,
+     ) -> io::Result<(Option<Handle>, OpenOptions)> {
+         let flags = self.parse_open_flags(flags as i32);
+ 
+@@ -933,11 +934,10 @@ impl PassthroughFs {
+         let mut opts = OpenOptions::empty();
+         match self.cfg.cache_policy {
+             // We only set the direct I/O option on files.
+-            CachePolicy::Never => opts.set(OpenOptions::DIRECT_IO, flags & libc::O_DIRECTORY == 0),
++            CachePolicy::Never => opts.set(OpenOptions::DIRECT_IO, !directory),
+             CachePolicy::Always => {
+-                if flags & libc::O_DIRECTORY == 0 {
+-                    opts |= OpenOptions::KEEP_CACHE;
+-                } else {
++                opts |= OpenOptions::KEEP_CACHE;
++                if directory {
+                     opts |= OpenOptions::CACHE_DIR;
+                 }
+             }
+@@ -1560,7 +1560,7 @@ impl FileSystem for PassthroughFs {
+         inode: Inode,
+         flags: u32,
+     ) -> io::Result<(Option<Handle>, OpenOptions)> {
+-        self.do_open(&ctx, inode, false, flags | libc::O_DIRECTORY as u32)
++        self.do_open(&ctx, inode, false, flags, true)
+     }
+ 
+     fn releasedir(
+@@ -1680,7 +1680,7 @@ impl FileSystem for PassthroughFs {
+         kill_priv: bool,
+         flags: u32,
+     ) -> io::Result<(Option<Handle>, OpenOptions)> {
+-        self.do_open(&ctx, inode, kill_priv, flags)
++        self.do_open(&ctx, inode, kill_priv, flags, false)
+     }
+ 
+     fn release(

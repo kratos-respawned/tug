@@ -1,0 +1,12 @@
+final-9-patches npm 7.56319 rc=0
+final-9-patches npm 7.37839 rc=0
+final-9-patches npm 7.498 rc=0
+final-9-patches find 0.549433 rc=0
+final-9-patches tar 3.34527 rc=0
+final-9-patches find 0.204858 rc=0
+final-9-patches tar 1.91033 rc=0
+final-9-patches find 0.203138 rc=0
+final-9-patches tar 1.88626 rc=0
+final-9-patches npm n=3 median=7.4980 min=7.3784 max=7.5632
+final-9-patches find n=3 median=0.2049 min=0.2031 max=0.5494
+final-9-patches tar n=3 median=1.9103 min=1.8863 max=3.3453

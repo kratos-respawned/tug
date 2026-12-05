@@ -1,0 +1,34 @@
+import Foundation
+import TugCore
+
+enum StatusReport {
+    static func show() async throws {
+        guard let reply = try await Daemon.ask("status") else {
+            print("VM          stopped")
+            return
+        }
+        let status = try JSONDecoder().decode(Status.self, from: Data(reply.utf8))
+        let now = Date()
+        let uptime = Duration.seconds(now.timeIntervalSince(status.startedAt)).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow))
+        let guestUsed = status.guestMemoryTotal - status.guestMemoryAvailable
+        print("VM          running for \(uptime), \(status.cpus) CPUs")
+        print("Memory      \(bytes(Int64(status.hostMemoryBytes))) on the Mac, \(bytes(guestUsed)) in use of \(bytes(status.guestMemoryTotal)) in the VM")
+        print("CPU         \(String(format: "%.1f", status.cpuPercent))% of one core")
+        print("x86 images  \(status.translator)")
+        print("Containers  \(status.containers.count) running")
+        guard !status.containers.isEmpty else { return }
+
+        let width = max(status.containers.map(\.name.count).max() ?? 0, 4) + 2
+        print("\n" + "NAME".padding(toLength: width, withPad: " ", startingAt: 0) + "CLOCK")
+        for container in status.containers.sorted(by: { $0.name < $1.name }) {
+            let clock = container.label.map { label in
+                "\(ClockText.time(now, offset: container.offsetSeconds))  (now \(ClockText.offset(container.offsetSeconds)), label tug.clock=\(label))"
+            } ?? "follows the Mac"
+            print(container.name.padding(toLength: width, withPad: " ", startingAt: 0) + clock)
+        }
+    }
+
+    private static func bytes(_ count: Int64) -> String {
+        count.formatted(.byteCount(style: .memory))
+    }
+}

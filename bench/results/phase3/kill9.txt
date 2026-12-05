@@ -1,0 +1,28 @@
+INSERT 0 1
+$ kill -9 28568 (tugd)
+tug processes: none
+$ docker ps
+tugbench-stack-database-1 Up Less than a second
+tugbench-stack-redis-1 Up Less than a second
+tugbench-stack-rabbitmq-1 Up Less than a second
+tugbench-stack-pgadmin-1 Up Less than a second
+tugbench-stack-kafka-1 Up Less than a second
+tugbench-stack-redis-commander-1 Up Less than a second (health: starting)
+docker ps answered in 0.77 s
+$ docker ps after 20 s
+tugbench-stack-database-1 Up 20 seconds
+tugbench-stack-redis-1 Up 20 seconds
+tugbench-stack-rabbitmq-1 Up 20 seconds
+tugbench-stack-pgadmin-1 Up 20 seconds
+tugbench-stack-kafka-1 Up 20 seconds
+tugbench-stack-redis-commander-1 Up 20 seconds (health: starting)
+written 19:18:44
+committed before kill 19:26:40
+database-1  | 2026-12-04 19:26:42.432 UTC [28] LOG:  redo starts at 0/1549930
+database-1  | 2026-12-04 19:26:42.432 UTC [28] LOG:  redo done at 0/1549AD8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+database-1  | 2026-12-04 19:26:42.433 UTC [26] LOG:  checkpoint starting: end-of-recovery immediate wait
+database-1  | 2026-12-04 19:26:42.443 UTC [26] LOG:  checkpoint complete: wrote 4 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.010 s; sync files=3, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1549B00, redo lsn=0/1549B00
+$ published ports after recovery
+postgres answered message type b'R' (R = authentication request)
+redis PING -> +PONG
+rabbitmq AMQP answered with frame type 1 (1 = method, connection.start)

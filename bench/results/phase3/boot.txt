@@ -1,0 +1,5 @@
+run 1 cold_docker_ps 0.473 stop 0.022
+run 2 cold_docker_ps 0.449 stop 0.024
+run 3 cold_docker_ps 0.467 stop 0.019
+run 4 cold_docker_ps 0.468 stop 0.031
+run 5 cold_docker_ps 0.525 stop 0.022

@@ -1,0 +1,14 @@
+$ redis-commander -> redis by name (its own redis connection list)
+{"ok":true,"connections":[{"label":"local","conId":"R:redis:6379:0","options":{"db":0,"host":"redis","port":6379}}]}
+$ docker compose exec redis redis-cli -h redis ping
+PONG
+$ docker compose exec database psql -U postgres -h database   (first try without a password: reached database at 172.18.0.7, refused for no password)
+$ docker compose exec pgadmin python3: TCP to database:5432, rabbitmq:5672, kafka:9092
+database 5432 reachable
+rabbitmq 5672 reachable
+kafka 9092 reachable
+redis 6379 reachable
+$ kafka topics through kafka:9092 inside the network
+tugbench-6036329b
+$ docker compose exec -e PGPASSWORD=postgres database psql -U postgres -h database
+database by name ok

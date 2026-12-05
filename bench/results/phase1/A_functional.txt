@@ -1,0 +1,9 @@
+Hello from Docker!
+alpine true rc=0
+9b17826f979c3fe6f37706b9b85a00d3558755404acdb0088aa1e1e5a80eab0e
+vm_ip=192.168.64.18
+curl http://192.168.64.18:8080 -> 200 in 0.006231s
+curl http://192.168.64.18:8080 -> 200 in 0.002852s
+curl http://192.168.64.18:8080 -> 200 in 0.002091s
+curl localhost:8080 -> 000 (expected: no localhost forwarding in phase 1)
+tugbench-web

@@ -1,0 +1,37 @@
+== subnet set to the LAN, 192.168.1.0
+state = not running runs = 76 
+-- docker ps attempt 1
+Error response from daemon: Tug cannot start its VM: no free subnet for the VM network, these are in use: 192.168.1.0/24 (en0 has 192.168.1.12). Set "subnet" in ~/.tug/config.json to a free one, such as "10.123.45.0"
+exit 1
+-- docker ps attempt 2
+Error response from daemon: Tug cannot start its VM: no free subnet for the VM network, these are in use: 192.168.1.0/24 (en0 has 192.168.1.12). Set "subnet" in ~/.tug/config.json to a free one, such as "10.123.45.0"
+exit 1
+-- docker ps attempt 3
+Error response from daemon: Tug cannot start its VM: no free subnet for the VM network, these are in use: 192.168.1.0/24 (en0 has 192.168.1.12). Set "subnet" in ~/.tug/config.json to a free one, such as "10.123.45.0"
+exit 1
+-- docker ps attempt 4
+Error response from daemon: Tug cannot start its VM: no free subnet for the VM network, these are in use: 192.168.1.0/24 (en0 has 192.168.1.12). Set "subnet" in ~/.tug/config.json to a free one, such as "10.123.45.0"
+exit 1
+-- docker ps attempt 5
+Error response from daemon: Tug cannot start its VM: no free subnet for the VM network, these are in use: 192.168.1.0/24 (en0 has 192.168.1.12). Set "subnet" in ~/.tug/config.json to a free one, such as "10.123.45.0"
+exit 1
+-- tug start
+tug: Tug cannot start its VM: no free subnet for the VM network, these are in use: 192.168.1.0/24 (en0 has 192.168.1.12). Set "subnet" in ~/.tug/config.json to a free one, such as "10.123.45.0"
+exit 1
+-- docker run
+Error response from daemon: Tug cannot start its VM: no free subnet for the VM network, these are in use: 192.168.1.0/24 (en0 has 192.168.1.12). Set "subnet" in ~/.tug/config.json to a free one, such as "10.123.45.0"
+exit 1
+-- 5 s after the last client
+state = not running runs = 77 
+no tugd running
+-- 20 s after the last client
+state = not running runs = 77 
+== subnet set to the range of an existing VM bridge, 192.168.97.0
+Error response from daemon: Tug cannot start its VM: no free subnet for the VM network, these are in use: 192.168.97.0/24 (bridge101 has 192.168.97.0). Set "subnet" in ~/.tug/config.json to a free one, such as "10.123.45.0"
+== hand-run tugd while the launchd agent is installed and idle
+07:52:21.493 cannot start: launchd owns /Users/kratos/.tug/docker.sock; use tug start, or tug uninstall to run tugd by hand
+exit 1
+== config removed, default subnets
+docker ps ok
+state = running runs = 79 
+stopped

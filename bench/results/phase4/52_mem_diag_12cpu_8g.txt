@@ -1,0 +1,7 @@
+tugd physical footprint: 2.7G
+cpus 12, page size , reporting order 9
+MemTotal: 8131904 kB;MemFree: 6691392 kB;Buffers: 8172 kB;Cached: 326244 kB;AnonPages: 956304 kB;Shmem: 12940 kB;Slab: 58768 kB;SReclaimable: 18828 kB;SUnreclaim: 39940 kB;KernelStack: 12588 kB;PageTables: 10616 kB;Percpu: 2352 kB;
+free DMA: o0=0M o1=0M o2=0M o3=0M o4=0M o5=0M o6=1M o7=1M o8=2M o9=4M o10=1944M total 1953M
+free Normal: o0=0M o1=4M o2=49M o3=46M o4=37M o5=58M o6=64M o7=68M o8=77M o9=58M o10=4120M total 4581M
+pages in per-CPU lists: 48 MiB
+percpu_pagelist_high_fraction 0

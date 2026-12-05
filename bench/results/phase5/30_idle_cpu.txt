@@ -1,0 +1,22 @@
+node_modules files on the Mac:    44439
+=== none:  14:31:50.725 watching no Mac folders
+== run 1 14:32:51 60s
+pid=46431 samples=60 avg_cpu=0.59 idle_wakeups_per_s=0.0 avg_power=0.59
+== run 2 14:33:57 60s
+pid=46431 samples=60 avg_cpu=0.56 idle_wakeups_per_s=0.0 avg_power=0.56
+== run 3 14:35:02 60s
+pid=46431 samples=60 avg_cpu=0.61 idle_wakeups_per_s=0.0 avg_power=0.61
+=== plain: tugbench-idle  14:31:50.725 watching no Mac folders
+== run 1 14:37:09 60s
+pid=48277 samples=60 avg_cpu=0.75 idle_wakeups_per_s=0.0 avg_power=0.75
+== run 2 14:38:14 60s
+pid=48277 samples=60 avg_cpu=0.68 idle_wakeups_per_s=0.0 avg_power=0.68
+== run 3 14:39:20 60s
+pid=48277 samples=60 avg_cpu=0.68 idle_wakeups_per_s=0.3 avg_power=0.69
+=== bound: tugbench-idle  14:40:27.001 watching /Users/kratos/hehe/tug/bench/tmp/proj-large
+== run 1 14:41:27 60s
+pid=49459 samples=60 avg_cpu=0.68 idle_wakeups_per_s=0.2 avg_power=0.69
+== run 2 14:42:32 60s
+pid=49459 samples=60 avg_cpu=0.66 idle_wakeups_per_s=1.2 avg_power=0.71
+== run 3 14:43:38 60s
+pid=49459 samples=60 avg_cpu=0.60 idle_wakeups_per_s=2.3 avg_power=0.71

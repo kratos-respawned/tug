@@ -1,0 +1,11 @@
+== diskFlush fsync (default)
+done in 0.38 s (drop tables 0.00 s, create tables 0.00 s, client-side generate 0.27 s, vacuum 0.03 s, primary keys 0.08 s).
+latency average = 0.502 ms tps = 15944.450624 (without initial connection time) 
+done in 0.41 s (drop tables 0.01 s, create tables 0.00 s, client-side generate 0.27 s, vacuum 0.03 s, primary keys 0.09 s).
+latency average = 0.507 ms tps = 15787.530832 (without initial connection time) 
+done in 1.46 s (drop tables 1.06 s, create tables 0.00 s, client-side generate 0.28 s, vacuum 0.03 s, primary keys 0.09 s).
+latency average = 0.489 ms tps = 16350.179273 (without initial connection time) 
+host pgbench not installed, skipped
+run: n=10 median=0.6662 min=0.5618 max=0.8589
+version: n=10 median=0.0235 min=0.0211 max=0.0327
+ps: n=10 median=0.0168 min=0.0167 max=0.0175

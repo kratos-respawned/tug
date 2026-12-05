@@ -1,0 +1,9 @@
+Docker is ready (445 ms)
+== second tugd by hand while launchd's runs
+07:50:42.160 another tugd is already running (pid 90847), exiting
+exit code 1
+srw-------  1 kratos  staff  0  5 Dec 13:15 /Users/kratos/.tug/docker.sock
+== docker still works
+ok
+90847 /Users/kratos/hehe/tug/build/tug/bin/tugd
+stopped

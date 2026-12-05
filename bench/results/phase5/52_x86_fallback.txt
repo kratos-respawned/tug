@@ -1,0 +1,8 @@
+== guest kernel with 16 KiB pages, which FEX cannot run on
+16384
+x86 images  QEMU, FEX did not start
+x86_64
+35bce4eae54ec8e6cc2868baa8d157914d6ae2858811b4cc0c078c94460fa26f  -
+== back on the normal kernel
+4096
+x86 images  FEX-2612

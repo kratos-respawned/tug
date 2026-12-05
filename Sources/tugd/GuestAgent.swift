@@ -1,0 +1,125 @@
+import Foundation
+import TugCore
+
+// tugd hangs up first on one-shot requests, because libkrun spins a core for 5 s on a connection the guest closed first.
+struct GuestAgent: Sendable {
+    private let connections = AgentConnections()
+
+    func request(_ line: String) async throws -> String {
+        let connection = try AgentConnections.open()
+        defer { close(connection) }
+        try send(line, on: connection)
+        guard let reply = await SocketReader(connection).frame() else { throw AgentError.notReady }
+        if reply.hasPrefix("error: ") {
+            throw AgentError.refused(String(reply.dropFirst(7)).trimmingCharacters(in: .newlines))
+        }
+        return reply.trimmingCharacters(in: .newlines)
+    }
+
+    func relayToDocker(_ client: Int32) {
+        relay(client, request: "docker")
+    }
+
+    func relay(_ client: Int32, to port: PublishedPort) {
+        relay(client, request: "connect tcp \(port.address) \(port.port)")
+    }
+
+    func datagrams(to port: PublishedPort) throws -> Int32 {
+        let connection = try AgentConnections.open()
+        try send("connect udp \(port.address) \(port.port)", on: connection)
+        return connection
+    }
+
+    func portRequests() throws -> Int32 {
+        let connection = try AgentConnections.open()
+        try send("ports", on: connection)
+        return connection
+    }
+
+    func macChanges() throws -> Int32 {
+        let connection = try AgentConnections.open()
+        try send("changes", on: connection)
+        return connection
+    }
+
+    enum ContainerReport: Sendable {
+        case running(Int)
+        case boundFolders([String])
+    }
+
+    func containerReports() -> AsyncThrowingStream<ContainerReport, any Error> {
+        AsyncThrowingStream { continuation in
+            let connection: Int32
+            do {
+                connection = try AgentConnections.open()
+                try send("watch", on: connection)
+            } catch {
+                continuation.finish(throwing: error)
+                return
+            }
+            Task {
+                let reader = SocketReader(connection)
+                while let line = await reader.line() {
+                    let words = line.split(separator: " ", maxSplits: 1).map(String.init)
+                    guard words.count == 2 else { continue }
+                    if words[0] == "running", let count = Int(words[1]) {
+                        continuation.yield(.running(count))
+                    } else if words[0] == "folders", let folders = try? JSONDecoder().decode([String].self, from: Data(words[1].utf8)) {
+                        continuation.yield(.boundFolders(folders))
+                    }
+                }
+                close(connection)
+                continuation.finish()
+            }
+        }
+    }
+
+    func waitUntilReady(timeout: Duration) async throws {
+        let deadline = ContinuousClock.now + timeout
+        while true {
+            do {
+                try await setTime()
+                return
+            } catch AgentError.notReady where ContinuousClock.now < deadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+        }
+    }
+
+    func setTime() async throws {
+        _ = try await request("time \(clock_gettime_nsec_np(CLOCK_REALTIME))")
+    }
+
+    private func relay(_ client: Int32, request: String) {
+        let guest: Int32
+        do {
+            guest = try connections.take()
+        } catch {
+            log("relay to the VM failed: \(error)")
+            close(client)
+            return
+        }
+        guard (try? send(request, on: guest)) != nil, Relay.guestStaysUsable(afterRelaying: client, through: guest) else {
+            close(guest)
+            return
+        }
+        connections.giveBack(guest)
+    }
+
+    private func send(_ line: String, on connection: Int32) throws {
+        let bytes = Array((line + "\n").utf8)
+        guard bytes.withUnsafeBytes({ Relay.writeAll(connection, $0) }) else { throw AgentError.notReady }
+    }
+}
+
+enum AgentError: Error, CustomStringConvertible {
+    case notReady
+    case refused(String)
+
+    var description: String {
+        switch self {
+        case .notReady: "the VM is not answering"
+        case .refused(let reason): reason
+        }
+    }
+}

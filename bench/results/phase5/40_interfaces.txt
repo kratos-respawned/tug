@@ -1,0 +1,70 @@
+00_before: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+== a: 10 start and stop cycles
+a1_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+ifconfig: interface vmenet9 does not exist
+ifconfig: interface bridge102 does not exist
+a1_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+a2_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+ifconfig: interface vmenet9 does not exist
+ifconfig: interface bridge102 does not exist
+a2_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+a3_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+ifconfig: interface vmenet9 does not exist
+ifconfig: interface bridge102 does not exist
+a3_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+a4_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+ifconfig: interface vmenet9 does not exist
+ifconfig: interface bridge102 does not exist
+a4_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+a5_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+ifconfig: interface vmenet9 does not exist
+ifconfig: interface bridge102 does not exist
+a5_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+a6_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+ifconfig: interface vmenet9 does not exist
+ifconfig: interface bridge102 does not exist
+a6_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+a7_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+ifconfig: interface vmenet9 does not exist
+ifconfig: interface bridge102 does not exist
+a7_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+a8_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+ifconfig: interface vmenet9 does not exist
+ifconfig: interface bridge102 does not exist
+a8_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+a9_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+ifconfig: interface vmenet9 does not exist
+ifconfig: interface bridge102 does not exist
+a9_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+a10_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+ifconfig: interface vmenet9 does not exist
+ifconfig: interface bridge102 does not exist
+a10_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+== b: 5 kill -9 of a running tugd
+b1_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+b1_killed: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+b2_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 bridge102 
+b2_killed: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 
+b3_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+b3_killed: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 
+b4_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+b4_killed: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 
+b5_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+b5_killed: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 
+== c: failure paths
+c1_subnet_taken_by_a_mac_interface: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 
+14:46:56.988 cannot start: no free subnet for the VM network, these are in use: 192.168.139.0/24 (bridge100 has 192.168.139.3). Set "subnet" in ~/.tug/config.json to a free one, such as "10.123.45.0"
+c2_vm_fails_after_network_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 
+14:46:59.425 cannot start: vm config: Invalid argument
+c3_1_killed_while_booting: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+c3_2_killed_while_booting: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 
+c3_3_killed_while_booting: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+== d: a tugbench compose project with its own network, on OrbStack
+d1_orbstack_project_up: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 
+d2_orbstack_project_down: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 
+== e: 192.168.205.0 held by another VM network, Tug falls back to .215
+e1_other_network_on_205: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 vmenet10 
+e2_tug_started: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet8 bridge101 vmenet9 vmenet10 
+14:47:07.450 VM ready at 192.168.205.2 in 0.27 s
+e3_tug_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 bridge101 vmenet9 vmenet10 
+e4_other_network_stopped: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9 

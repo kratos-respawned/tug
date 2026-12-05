@@ -1,0 +1,5 @@
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+58dee6a49ef1: Pulling fs layer
+58dee6a49ef1: Download complete
+cold hello-world total 8.6384849548339844 s (includes pull)

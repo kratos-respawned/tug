@@ -1,0 +1,16 @@
+21:27:13 start                              vm=593.5M tugd=13.8M guest: used=161 free=7612 buff_cache=169
+21:27:16 after 4 GiB touched and freed      vm=4.6G tugd=14.0M guest: used=151 free=7621 buff_cache=170
+21:27:19 after 2 GiB page cache file        vm=4.6G tugd=14.0M guest: used=157 free=7616 buff_cache=170
+21:28:20 60 s later, no action              vm=4.6G tugd=9.9M guest: used=154 free=7618 buff_cache=170
+21:28:32 drop_caches + 10 s                 vm=4.6G tugd=6081K guest: used=149 free=7672 buff_cache=120
+21:28:44 compact_memory + 10 s              vm=4.6G tugd=6001K guest: used=152 free=7670 buff_cache=121
+21:29:16 balloon target 1024 MiB + 30 s     vm=2.7G tugd=6097K guest: used=7337 free=484 buff_cache=121
+21:29:27 balloon target 8192 MiB + 10 s     vm=2.7G tugd=6049K guest: used=157 free=7662 buff_cache=123
+21:30:18 1 min after balloon released       vm=2.7G tugd=6001K guest: used=158 free=7661 buff_cache=123
+21:32:20 3 min after balloon released       vm=2.6G tugd=4977K guest: used=156 free=7660 buff_cache=125
+21:34:21 5 min after balloon released       vm=2.6G tugd=4977K guest: used=147 free=7669 buff_cache=126
+== reuse: touch 4 GiB again after the balloon is released
+21:34:24 after second 4 GiB fill            vm=4.6G tugd=4993K guest: used=156 free=7657 buff_cache=128
+MemTotal:        8132612 kB
+MemFree:         7835180 kB
+peak: 4.6G

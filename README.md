@@ -1,0 +1,98 @@
+# Tug
+
+Tug runs Docker on macOS in a small Linux VM. The `docker` command, compose and buildx work as they do with any Docker engine, because the engine inside the VM is stock dockerd. Tug starts the VM when a Docker command needs it and stops it when nothing has used it for a minute, so it costs nothing while you are not using Docker. It can also give a container, or every container of a compose project, its own clock.
+
+Tug needs an Apple silicon Mac with macOS 26 or later. To build it you need Xcode's command line tools, a Rust toolchain (`brew install rustup && rustup default stable`), git, and a Docker engine for the guest build (OrbStack or Tug itself).
+
+## Install
+
+```
+guest/build.sh      # guest kernel, FEX, root disk and guest programs, built in containers
+./build.sh          # libkrun, tug and tugd in build/tug
+build/tug/bin/tug install
+```
+
+`guest/build.sh` runs four steps, which can also run on their own: `guest/kernel/build.sh`, `guest/agent/build.sh`, `guest/fex/build.sh` and `guest/rootfs/build.sh`. The last one packs what the others built, so run it after any of them. `BUILD_CONTEXT` picks the Docker engine they build in, `orbstack` by default.
+
+`./build.sh` first runs `vendor/libkrun/build.sh`. It clones libkrun at the commit pinned in that script into `build/libkrun`, applies `vendor/libkrun/patches/*.patch` in order, and builds it with cargo. The library goes to `build/tug/lib`, next to `tugd`. Each patch starts with what it changes, why, and what it gained. The guest kernel's patches are in `guest/kernel/patches`.
+
+`tug install` adds a launchd agent that owns `~/.tug/docker.sock` and starts `tugd` on the first connection, and a docker context called `tug`. It does not change your current docker context. Use Tug with `docker --context tug`, `DOCKER_CONTEXT=tug`, or `docker context use tug`.
+
+`tug uninstall` removes the agent and the context. It keeps `~/.tug`, which holds your images, containers and volumes on `data.img`.
+
+## Commands
+
+```
+tug start      boot the VM now
+tug stop       stop the containers and the VM
+tug status     VM state, memory and CPU on the Mac, running containers and their clocks
+tug clock <container> <time|reset>
+tug clock --project <compose project> <time|reset>
+```
+
+## Settings
+
+`~/.tug/config.json`, every key optional:
+
+```
+{ "idleStopSeconds": 60, "cpus": 4, "memoryMiB": 8192, "diskFlush": "fsync", "subnet": "192.168.205.0" }
+```
+
+`idleStopSeconds` is how long the VM waits with no running container and no connected Docker client before it stops. `diskFlush` is `fsync` by default: when a program in a container calls fsync, the data reaches the disk image file with an `fsync` on the Mac before the call returns. `none` skips that and is faster, and a crash or power loss of the Mac can then lose recent writes.
+
+`subnet` is the /24 the VM network uses on the Mac. Without it Tug takes the first of 192.168.205.0, 192.168.215.0 and 192.168.225.0 that no interface on the Mac uses, such as your LAN or another VM tool. If none is free, Docker commands fail with a message that names what uses each one.
+
+## Container clocks
+
+A container started with the label `tug.clock` runs on its own clock:
+
+```
+docker run --label tug.clock=-30d alpine date
+```
+
+The value is an offset from the Mac's clock (`-30d`, `+2h`, `+90m`, `+45s`) or a moment the container starts at, in UTC (`2026-01-01T09:00:00`) or with a zone (`2026-01-01T09:00:00+05:30`). In compose, put the label on each service of the project:
+
+```
+services:
+  api:
+    labels: { tug.clock: "-30d" }
+```
+
+`tug clock` moves the clock of running containers that have the label, with the same syntax. `--project` moves every container of a compose project by the same amount at once, so they agree to the second. `reset` goes back to each container's label. `tug.clock=+0s` means the Mac's time, but changeable later. Containers without the label always follow the Mac's clock and cannot be changed.
+
+Every container follows the Mac's clock by default, also after the Mac sleeps or its clock is set.
+
+## File watching
+
+A change made on the Mac to a folder that a running container bind mounts reaches the container as a normal Linux file event, so `inotifywait`, `fs.watch`, chokidar, nodemon, `tsc --watch` and Vite react to it without polling. It arrives 15 to 40 ms after the change.
+
+- Tug watches only the folders that running containers bind mount, and stops watching when they stop. With no bind mount nothing is watched.
+- A change made inside the VM is not sent back to it as an event a second time, and nothing on the Mac is touched: Tug reads file names and attributes, never contents, modes or times.
+- Events: a new file gives `IN_CREATE`, `IN_MODIFY` and `IN_CLOSE_WRITE`; an edit gives `IN_MODIFY` and `IN_CLOSE_WRITE`; a mode or time change gives `IN_ATTRIB`; a delete gives `IN_DELETE` and `IN_DELETE_SELF`; a rename gives `IN_MOVED_FROM` and `IN_MOVED_TO` with a shared cookie. Linux gives one `IN_MODIFY` per write; Tug gives one per change it sees on the Mac, and never `IN_OPEN`, `IN_ACCESS` or `IN_CLOSE_NOWRITE`, because the Mac does not report reads.
+- A rename to or from a folder no container mounts shows as a delete or a create.
+- macOS merges changes to one file within about 30 ms, so a file written twice in quick succession gives one event.
+- When macOS drops events in a storm of changes, such as a large `git checkout`, Tug offers every path in the watched folder to the guest, up to 20,000 at a time. Watchers then get an event for every file in it, changed or not.
+
+## x86 images
+
+`--platform linux/amd64` images run under FEX, which translates x86-64 code to arm64. Long running work takes 1.5 to 2 times as long as on arm64; QEMU took 3.6 to 17 times as long. Work made of many short processes, such as a Go build, pays FEX's translation again in each process and took 8 times as long (QEMU 15).
+
+Rosetta is Apple's, and Apple lets it run only under its own Virtualization framework, which checks that before it starts. Tug runs on Hypervisor.framework through libkrun, so it does not use Rosetta.
+
+FEX is built from source by `guest/fex/build.sh` with the patches in `guest/fex/patches`. If FEX cannot run on the Mac, the VM uses QEMU instead when it boots. `tug status` shows which one is active.
+
+## Ports
+
+A published port opens on the Mac at the same address and port: `-p 8080:80` on 127.0.0.1, `-p 0.0.0.0:8080:80` on every address of the Mac. TCP and UDP both work. If the port is taken on the Mac, `docker run` fails with Docker's own "port is already allocated" message.
+
+## Known limits
+
+- Bind mounts cache what the Mac's files look like for a short time: names for 0.5 s and sizes, times and modes for 0.1 s. A file the Mac creates, changes, renames or deletes shows in a container within that time; `bench/scripts/tug/fresh.sh` checks it.
+- Files in a bind mount keep the Mac's owner. A container user other than root cannot write to a Mac folder unless the folder lets others write.
+- Go programs in x86 images run without Go's asynchronous preemption (`GODEBUG=asyncpreemptoff=1`), because with it they crash under FEX. A goroutine in a long loop without function calls can then hold up the others.
+- A shifted clock does not change file times, process start times or kernel log times, and services outside the VM see the real time, so certificates can look expired or not yet valid.
+- `docker restart` puts a container back on its label clock.
+- Published ports on a specific address other than 127.0.0.1, ::1, 0.0.0.0 or :: do not work.
+- Ports are reached through the VM's internal channel, not its network address. Throughput from the Mac to a container is 7 to 9 Gbit/s, because macOS local network privacy keeps a launchd agent off the VM subnet.
+- Killing `tugd` stops the VM at once, as a power cut would. Data a container had not flushed is lost; the next Docker command starts the VM again.
+- Only one `tugd` runs at a time. While the launchd agent is installed, run Tug through `tug start` and `docker`, not by starting `tugd` yourself.

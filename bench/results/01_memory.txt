@@ -1,0 +1,39 @@
+== run 1 15:05:57
+pid=723 name="OrbStack" rss_kb=58240 footprint_tool="86 MB" vmmap_phys="85.8M peak 199.6M " top_mem=86M
+pid=1111 name="OrbStack Helper" rss_kb=1453728 footprint_tool="152 MB" vmmap_phys="2.9G peak 3.6G " top_mem=3014M
+modest_allen	15.12MiB / 11.73GiB	0.00%
+blissful_payne	15.05MiB / 11.73GiB	0.00%
+hungry_vaughan	16.51MiB / 11.73GiB	0.00%
+tender_bell	16.05MiB / 11.73GiB	0.00%
+core_pg_db	149.8MiB / 11.73GiB	0.00%
+core_dev_setup-redis-1	8.82MiB / 11.73GiB	0.23%
+core_dev_setup-pgadmin-1	249.4MiB / 11.73GiB	0.05%
+core_dev_setup-rabbitmq-1	102.3MiB / 11.73GiB	0.38%
+kafka	1.001GiB / 11.73GiB	1.84%
+core_dev_setup-redis-commander-1	37.82MiB / 11.73GiB	0.00%
+== run 2 15:06:08
+pid=723 name="OrbStack" rss_kb=58256 footprint_tool="86 MB" vmmap_phys="85.8M peak 199.6M " top_mem=86M
+pid=1111 name="OrbStack Helper" rss_kb=1413920 footprint_tool="130 MB" vmmap_phys="2.9G peak 3.6G " top_mem=2967M
+modest_allen	15.12MiB / 11.73GiB	0.00%
+blissful_payne	15.05MiB / 11.73GiB	0.00%
+hungry_vaughan	16.51MiB / 11.73GiB	0.00%
+tender_bell	16.05MiB / 11.73GiB	0.00%
+core_pg_db	149.7MiB / 11.73GiB	1.40%
+core_dev_setup-redis-1	8.805MiB / 11.73GiB	0.31%
+core_dev_setup-pgadmin-1	249.9MiB / 11.73GiB	0.05%
+core_dev_setup-rabbitmq-1	102.1MiB / 11.73GiB	0.42%
+kafka	1.001GiB / 11.73GiB	1.74%
+core_dev_setup-redis-commander-1	37.81MiB / 11.73GiB	0.00%
+== run 3 15:06:18
+pid=723 name="OrbStack" rss_kb=58256 footprint_tool="86 MB" vmmap_phys="85.8M peak 199.6M " top_mem=86M
+pid=1111 name="OrbStack Helper" rss_kb=1520816 footprint_tool="173 MB" vmmap_phys="3.0G peak 3.6G " top_mem=2997M
+modest_allen	15.12MiB / 11.73GiB	0.00%
+blissful_payne	15.05MiB / 11.73GiB	0.00%
+hungry_vaughan	16.51MiB / 11.73GiB	0.00%
+tender_bell	16.05MiB / 11.73GiB	0.00%
+core_pg_db	149.6MiB / 11.73GiB	0.00%
+core_dev_setup-redis-1	8.805MiB / 11.73GiB	0.33%
+core_dev_setup-pgadmin-1	249.7MiB / 11.73GiB	0.05%
+core_dev_setup-rabbitmq-1	101.9MiB / 11.73GiB	0.65%
+kafka	1.001GiB / 11.73GiB	1.38%
+core_dev_setup-redis-commander-1	38.22MiB / 11.73GiB	0.00%

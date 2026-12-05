@@ -1,0 +1,11 @@
+kernel 6.18.66-tug #5 SMP Fri Dec  4 17:18:54 UTC 2026
+patched unshifted 12.28 ns per call
+patched shifted -30d 12.56 ns per call
+patched unshifted 12.56 ns per call
+patched shifted -30d 12.13 ns per call
+patched unshifted 12.40 ns per call
+patched shifted -30d 12.26 ns per call
+kernel 6.18.66-tug #3 SMP Fri Dec  4 15:40:27 UTC 2026
+unpatched unshifted 13.16 ns per call
+unpatched unshifted 13.06 ns per call
+unpatched unshifted 13.05 ns per call

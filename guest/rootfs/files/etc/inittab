@@ -1,0 +1,2 @@
+::sysinit:/etc/tug/boot
+::respawn:/usr/bin/tug-agent

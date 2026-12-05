@@ -1,0 +1,118 @@
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"io"
+	"log"
+	"strconv"
+	"strings"
+
+	"golang.org/x/sys/unix"
+
+	"tug/vsock"
+)
+
+const port = 1024
+
+func main() {
+	log.SetFlags(0)
+	log.SetPrefix("tug-agent: ")
+	services := startServices()
+	published := newPorts()
+	go published.listenForProxies()
+	go returnColdCache()
+	listener, err := vsock.Listen(port)
+	if err != nil {
+		log.Fatal(err)
+	}
+	for {
+		conn, err := listener.Accept()
+		if err != nil {
+			log.Print(err)
+			continue
+		}
+		go serve(conn, services, published)
+	}
+}
+
+func serve(conn vsock.Conn, services *services, published *ports) {
+	defer conn.Close()
+	input := bufio.NewReader(conn)
+	for {
+		line, err := input.ReadString('\n')
+		words := strings.Fields(line)
+		if err != nil || len(words) == 0 {
+			return
+		}
+		switch {
+		case words[0] == "docker":
+			target, err := dialDockerSession()
+			if !session(input, conn, target, err) {
+				return
+			}
+		case words[0] == "connect" && len(words) == 4 && words[1] == "tcp":
+			target, err := dialPortSession(words[2], words[3])
+			if !session(input, conn, target, err) {
+				return
+			}
+		case words[0] == "connect" && len(words) == 4 && words[1] == "udp":
+			relayDatagrams(input, conn, words[2], words[3])
+			return
+		case words[0] == "ports":
+			published.serveHost(input, conn)
+			return
+		case words[0] == "changes":
+			applyMacChanges(input)
+			return
+		default:
+			answer(conn, words, services)
+			// libkrun spins a core for 5 s on a connection the guest closed first, so the host hangs up.
+			io.Copy(io.Discard, input)
+			if words[0] == "halt" {
+				powerOff()
+			}
+			return
+		}
+	}
+}
+
+func answer(conn vsock.Conn, words []string, services *services) {
+	switch {
+	case words[0] == "time" && len(words) == 2:
+		reply(conn, setTime(words[1]))
+	case words[0] == "clock" && len(words) == 4:
+		changed, err := changeClocks(words[1], words[2], words[3])
+		replyWith(conn, changed, err)
+	case words[0] == "status":
+		report, err := status()
+		replyWith(conn, report, err)
+	case words[0] == "watch":
+		watchRunning(conn)
+	case words[0] == "halt":
+		prepareHalt(services)
+		reply(conn, nil)
+	default:
+		replyWith(conn, "", fmt.Errorf("unknown request %q", strings.Join(words, " ")))
+	}
+}
+
+func reply(conn vsock.Conn, err error) {
+	replyWith(conn, "ok", err)
+}
+
+func replyWith(conn vsock.Conn, text string, err error) {
+	if err != nil {
+		text = "error: " + err.Error()
+	}
+	writeFrame(conn, []byte(text))
+}
+
+func setTime(nanoseconds string) error {
+	value, err := strconv.ParseInt(nanoseconds, 10, 64)
+	if err != nil {
+		return err
+	}
+	spec := unix.NsecToTimespec(value)
+	return unix.ClockSettime(unix.CLOCK_REALTIME, &spec)
+}

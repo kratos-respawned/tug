@@ -1,0 +1,12 @@
+1-vcpu-thread npm 10.8741 rc=0
+1-vcpu-thread npm 11.1055 rc=0
+1-vcpu-thread npm 10.5242 rc=0
+1-vcpu-thread find 1.57443 rc=0
+1-vcpu-thread tar 8.07073 rc=0
+1-vcpu-thread find 1.43018 rc=0
+1-vcpu-thread tar 8.03077 rc=0
+1-vcpu-thread find 1.42346 rc=0
+1-vcpu-thread tar 8.01104 rc=0
+1-vcpu-thread npm n=3 median=10.8741 min=10.5242 max=11.1055
+1-vcpu-thread find n=3 median=1.4302 min=1.4235 max=1.5744
+1-vcpu-thread tar n=3 median=8.0308 min=8.0110 max=8.0707

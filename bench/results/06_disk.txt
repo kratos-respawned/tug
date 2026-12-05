@@ -1,0 +1,20 @@
+== dd (debian coreutils dd, 1 GiB, bs=1M)
+write_fsync 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.492805 s, 2.2 GB/s
+write_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.202576 s, 5.3 GB/s
+read_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.0807003 s, 13.3 GB/s
+read_cold 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.149898 s, 7.2 GB/s
+write_fsync 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.702038 s, 1.5 GB/s
+write_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.226612 s, 4.7 GB/s
+read_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.0813119 s, 13.2 GB/s
+read_cold 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.0700448 s, 15.3 GB/s
+write_fsync 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.383254 s, 2.8 GB/s
+write_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.285097 s, 3.8 GB/s
+read_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.0795244 s, 13.5 GB/s
+read_cold 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.0628798 s, 17.1 GB/s
+== fio 4k random, 30s each, 512 MiB file, iodepth 32, direct
+randread iops=472947 bw_kib=1891788
+randwrite iops=64894 bw_kib=259577
+randread iops=473327 bw_kib=1893311
+randwrite iops=66833 bw_kib=267335
+randread iops=475536 bw_kib=1902146
+randwrite iops=67971 bw_kib=271886

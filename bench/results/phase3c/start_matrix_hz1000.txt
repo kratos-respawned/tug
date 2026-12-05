@@ -1,0 +1,46 @@
+#### HZ=1000 kernel, ProcessType Interactive
+WindowServer 30.3;launchd 21.2;ghostty 12.2;Burrow 8.1 ;top 7.3 ;
+13:30  up 1 day, 19:35, 3 users, load averages: 7.29 6.93 4.57
+Docker is ready (490 ms)
+== back to back 
+total: median 93 ms, range 89 to 156 ms, n=10
+create: median 31 ms, range 28 to 74 ms, n=10
+start: median 29 ms, range 28 to 41 ms, n=10
+run: median 29 ms, range 25 to 36 ms, n=10
+remove: median 3 ms, range 3 to 3 ms, n=10
+exit: median 2 ms, range 2 to 4 ms, n=10
+== 0.5 s apart 
+total: median 146 ms, range 141 to 155 ms, n=10
+create: median 70 ms, range 63 to 74 ms, n=10
+start: median 43 ms, range 42 to 44 ms, n=10
+run: median 28 ms, range 23 to 35 ms, n=10
+remove: median 3 ms, range 3 to 3 ms, n=10
+exit: median 4 ms, range 2 to 4 ms, n=10
+== back to back --runtime runc
+total: median 92 ms, range 80 to 155 ms, n=10
+create: median 30 ms, range 29 to 72 ms, n=10
+start: median 27 ms, range 26 to 41 ms, n=10
+run: median 28 ms, range 18 to 38 ms, n=10
+remove: median 3 ms, range 3 to 3 ms, n=10
+exit: median 2 ms, range 2 to 3 ms, n=10
+== 0.5 s apart --runtime runc
+total: median 147 ms, range 126 to 162 ms, n=10
+create: median 70 ms, range 57 to 76 ms, n=10
+start: median 42 ms, range 41 to 44 ms, n=10
+run: median 28 ms, range 22 to 46 ms, n=10
+remove: median 3 ms, range 3 to 3 ms, n=10
+exit: median 4 ms, range 2 to 5 ms, n=10
+== back to back --network none
+total: median 68 ms, range 67 to 126 ms, n=10
+create: median 30 ms, range 29 to 71 ms, n=10
+start: median 25 ms, range 24 to 39 ms, n=10
+run: median 9 ms, range 9 to 11 ms, n=10
+remove: median 3 ms, range 3 to 3 ms, n=10
+exit: median 2 ms, range 1 to 2 ms, n=10
+== 0.5 s apart --network none
+total: median 124 ms, range 114 to 127 ms, n=10
+create: median 70 ms, range 59 to 73 ms, n=10
+start: median 39 ms, range 36 to 41 ms, n=10
+run: median 10 ms, range 9 to 11 ms, n=10
+remove: median 3 ms, range 3 to 4 ms, n=10
+exit: median 2 ms, range 1 to 2 ms, n=10

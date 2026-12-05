@@ -1,0 +1,12 @@
+10-lazy-open npm 7.83858 rc=0
+10-lazy-open npm 8.10711 rc=0
+10-lazy-open npm 7.84512 rc=0
+10-lazy-open find 0.720929 rc=0
+10-lazy-open tar 4.5765 rc=0
+10-lazy-open find 0.250066 rc=0
+10-lazy-open tar 1.79827 rc=0
+10-lazy-open find 0.244494 rc=0
+10-lazy-open tar 2.09921 rc=0
+10-lazy-open npm n=3 median=7.8451 min=7.8386 max=8.1071
+10-lazy-open find n=3 median=0.2501 min=0.2445 max=0.7209
+10-lazy-open tar n=3 median=2.0992 min=1.7983 max=4.5765

@@ -1,0 +1,7 @@
+postgres answered message type b'R' (R = authentication request)
+redis PING -> +PONG
+rabbitmq AMQP answered with frame type 1 (1 = method, connection.start)
+http://127.0.0.1:25673/api/overview -> HTTP 200
+kafka produce and consume on tugbench-6036329b: [b'hello from the Mac']
+http://127.0.0.1:25480/misc/ping -> HTTP 200
+http://127.0.0.1:26380/ -> HTTP 200

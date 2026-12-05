@@ -1,0 +1,17 @@
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+orbstack npm 8.39622 rc=0
+orbstack npm 6.71272 rc=0
+orbstack npm 6.17691 rc=0
+orbstack find 0.3658 rc=0
+orbstack tar 2.03097 rc=0
+orbstack find 0.277818 rc=0
+orbstack tar 1.3996 rc=0
+orbstack find 0.267946 rc=0
+orbstack tar 1.4425 rc=0
+orbstack npm n=3 median=6.7127 min=6.1769 max=8.3962
+orbstack find n=3 median=0.2778 min=0.2679 max=0.3658
+orbstack tar n=3 median=1.4425 min=1.3996 max=2.0310

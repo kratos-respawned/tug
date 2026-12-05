@@ -1,0 +1,50 @@
+== arm64 linux/arm64: aarch64
+arm64 sha256_300MB 0.86
+arm64 shloop_1M 0.9
+arm64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":1.245}
+arm64 sha256_300MB 0.87
+arm64 shloop_1M 0.92
+arm64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":1.243}
+arm64 sha256_300MB 0.87
+arm64 shloop_1M 0.92
+arm64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":1.211}
+arm64 npm_ci 9.24924 rc=0
+arm64 npm_ci 7.65428 rc=0
+arm64 npm_ci 7.50862 rc=0
+== fex linux/amd64: x86_64
+fex sha256_300MB 1.52
+fex shloop_1M 1.34
+fex node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.408}
+fex sha256_300MB 1.53
+fex shloop_1M 1.36
+fex node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.395}
+fex sha256_300MB 1.52
+fex shloop_1M 1.34
+fex node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.375}
+fex npm_ci 12.6051 rc=0
+fex npm_ci 12.2911 rc=0
+fex npm_ci 12.1842 rc=0
+[38;2;128;128;128mD[0m Couldn't create config directory: '/redis-commander/.config/fex-emu/'
+fex redis_commander_http 0.87 http=200 30775 arch=x86_64
+[38;2;128;128;128mD[0m Couldn't create config directory: '/redis-commander/.config/fex-emu/'
+fex redis_commander_http 0.79 http=200 30775 arch=x86_64
+[38;2;128;128;128mD[0m Couldn't create config directory: '/redis-commander/.config/fex-emu/'
+fex redis_commander_http 0.78 http=200 30775 arch=x86_64
+qemu-x86_64 enabled
+== qemu linux/amd64: x86_64
+qemu sha256_300MB 3.16
+qemu shloop_1M 9.11
+qemu node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":20.76}
+qemu sha256_300MB 3.13
+qemu shloop_1M 9.19
+qemu node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":20.414}
+qemu sha256_300MB 3.11
+qemu shloop_1M 8.97
+qemu node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":20.714}
+qemu npm_ci 30.508 rc=0
+qemu npm_ci 30.1436 rc=0
+qemu npm_ci 31.307 rc=0
+qemu redis_commander_http 2.93 http=200 30775 arch=x86_64
+qemu redis_commander_http 2.94 http=200 30775 arch=x86_64
+qemu redis_commander_http 2.77 http=200 30775 arch=x86_64
+FEX-x86_64 enabled

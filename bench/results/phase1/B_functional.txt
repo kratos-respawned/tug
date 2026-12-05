@@ -1,0 +1,10 @@
+Hello from Docker!
+alpine true rc=0
+docker.io/library/nginx:alpine
+c2e939c877f35acf2f83c3affa763675a7bbc3437b1e131b88cf8f73dfa8c7e8
+vm_ip=192.168.127.3
+curl http://192.168.127.3:8080 -> 000
+curl 127.0.0.1:58081 via gvproxy forward -> 200 in 0.001999s
+curl 127.0.0.1:58081 via gvproxy forward -> 200 in 0.001372s
+curl 127.0.0.1:58081 via gvproxy forward -> 200 in 0.000864s
+tugbench-web

@@ -1,0 +1,7 @@
+before: vm 4752M 0B    | PhysMem: 23G used (2533M wired, 3592M compressor), 110M unused.
+ok
+balloon 1024 +30s: vm 4752M 0B    | PhysMem: 23G used (2528M wired, 3590M compressor), 131M unused.
+after host allocated and freed 6 GiB: vm 4742M 1102M | PhysMem: 19G used (2530M wired, 3649M compressor), 4672M unused.
++20 s: vm 4742M 1102M | PhysMem: 19G used (2529M wired, 3644M compressor), 4514M unused.
+ok
+balloon released +10s: vm 4742M 1102M | PhysMem: 19G used (2535M wired, 3642M compressor), 4512M unused.

@@ -1,0 +1,11 @@
+pid=723 name="OrbStack" rss_kb=94112 footprint_tool="96 MB" vmmap_phys="95.6M peak 199.6M " top_mem=96M
+pid=1111 name="OrbStack Helper" rss_kb=1780912 footprint_tool="179 MB" vmmap_phys="2.8G peak 8.6G " top_mem=2902M
+pid=723 name="OrbStack" rss_kb=94128 footprint_tool="96 MB" vmmap_phys="95.6M peak 199.6M " top_mem=96M
+pid=1111 name="OrbStack Helper" rss_kb=1834592 footprint_tool="301 MB" vmmap_phys="3.0G peak 8.6G " top_mem=3043M
+pid=723 name="OrbStack" rss_kb=94128 footprint_tool="96 MB" vmmap_phys="95.6M peak 199.6M " top_mem=96M
+pid=1111 name="OrbStack Helper" rss_kb=1710144 footprint_tool="179 MB" vmmap_phys="2.8G peak 8.6G " top_mem=2918M
+MemTotal:       12303924 kB
+MemFree:         9764220 kB
+MemAvailable:    9971252 kB
+Buffers:             136 kB
+Cached:           508868 kB

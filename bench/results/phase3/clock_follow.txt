@@ -1,0 +1,12 @@
+Mac 2026-12-04T19:27:33Z  plain 2026-12-04T19:27:33Z  shifted(-30d) 2026-11-04T19:27:33Z
+$ simulated Mac time +2h
+agent: ok
+Mac 2026-12-04T19:27:33Z  plain 2026-12-04T21:27:33Z  shifted(-30d) 2026-11-04T21:27:33Z
+$ simulated Mac time -1d
+agent: ok
+Mac 2026-12-04T19:27:33Z  plain 2026-12-03T19:27:33Z  shifted(-30d) 2026-11-03T19:27:33Z
+$ true time
+agent: ok
+Mac 2026-12-04T19:27:33Z  plain 2026-12-04T19:27:33Z  shifted(-30d) 2026-11-04T19:27:33Z
+$ boot: guest clock right after a cold start
+guest 1796412458. Mac 1796412458.597536000

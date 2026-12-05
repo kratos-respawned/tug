@@ -1,0 +1,6 @@
+timeouts-1000ms npm n=3 median=8.5542 min=8.2546 max=8.6131
+timeouts-1000ms find n=3 median=0.8681 min=0.4780 max=1.5906
+timeouts-1000ms tar n=3 median=3.4742 min=3.4352 max=3.6042
+timeouts-500ms npm n=3 median=8.4635 min=8.3981 max=8.7577
+timeouts-500ms find n=3 median=0.9577 min=0.4725 max=1.1863
+timeouts-500ms tar n=3 median=3.5074 min=3.4247 max=3.5447

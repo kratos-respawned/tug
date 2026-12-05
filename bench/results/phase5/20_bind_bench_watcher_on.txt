@@ -1,0 +1,18 @@
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+watcher-on npm 7.14834 rc=0
+watcher-on npm 7.10435 rc=0
+watcher-on npm 7.50929 rc=0
+watcher-on find 0.725799 rc=0
+watcher-on tar 3.525 rc=0
+watcher-on find 0.213002 rc=0
+watcher-on tar 2.62926 rc=0
+watcher-on find 0.90062 rc=0
+watcher-on tar 2.94743 rc=0
+watcher-on npm n=3 median=7.1483 min=7.1044 max=7.5093
+watcher-on find n=3 median=0.7258 min=0.2130 max=0.9006
+watcher-on tar n=3 median=2.9474 min=2.6293 max=3.5250
+FSEvents events for proj-large during the run (a watcher without IgnoreSelf): 393296

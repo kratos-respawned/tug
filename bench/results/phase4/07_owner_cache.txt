@@ -1,0 +1,12 @@
+4-owner-cache npm 9.03255 rc=0
+4-owner-cache npm 8.98741 rc=0
+4-owner-cache npm 8.88864 rc=0
+4-owner-cache find 1.43641 rc=0
+4-owner-cache tar 3.95363 rc=0
+4-owner-cache find 0.478882 rc=0
+4-owner-cache tar 3.83634 rc=0
+4-owner-cache find 0.765437 rc=0
+4-owner-cache tar 3.27724 rc=0
+4-owner-cache npm n=3 median=8.9874 min=8.8886 max=9.0326
+4-owner-cache find n=3 median=0.7654 min=0.4789 max=1.4364
+4-owner-cache tar n=3 median=3.8363 min=3.2772 max=3.9536

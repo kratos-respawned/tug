@@ -1,0 +1,12 @@
+homebrew npm 13.789 rc=0
+homebrew npm 13.3307 rc=0
+homebrew npm 13.4422 rc=0
+homebrew find 1.46843 rc=0
+homebrew tar 8.49353 rc=0
+homebrew find 1.52464 rc=0
+homebrew tar 8.7306 rc=0
+homebrew find 1.47953 rc=0
+homebrew tar 8.64926 rc=0
+homebrew npm n=3 median=13.4422 min=13.3307 max=13.7890
+homebrew find n=3 median=1.4795 min=1.4684 max=1.5246
+homebrew tar n=3 median=8.6493 min=8.4935 max=8.7306

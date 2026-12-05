@@ -1,0 +1,12 @@
+7b-keep-cache-dirs npm 8.168 rc=0
+7b-keep-cache-dirs npm 7.92689 rc=0
+7b-keep-cache-dirs npm 8.14432 rc=0
+7b-keep-cache-dirs find 1.21317 rc=0
+7b-keep-cache-dirs tar 3.44717 rc=0
+7b-keep-cache-dirs find 0.217903 rc=0
+7b-keep-cache-dirs tar 1.91895 rc=0
+7b-keep-cache-dirs find 0.201624 rc=0
+7b-keep-cache-dirs tar 1.86678 rc=0
+7b-keep-cache-dirs npm n=3 median=8.1443 min=7.9269 max=8.1680
+7b-keep-cache-dirs find n=3 median=0.2179 min=0.2016 max=1.2132
+7b-keep-cache-dirs tar n=3 median=1.9189 min=1.8668 max=3.4472

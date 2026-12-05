@@ -1,0 +1,3 @@
+# Guest pages the same size as the host pages, for the balloon experiment.
+CONFIG_ARM64_16K_PAGES=y
+# CONFIG_ARM64_4K_PAGES is not set

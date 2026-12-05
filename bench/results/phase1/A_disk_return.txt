@@ -1,0 +1,21 @@
+start: 5.65 GB
+docker.io/library/python:3.12
+docker.io/library/golang:1.23
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          7         0         5.252GB   5.252GB (99%)
+after pull: 7.38 GB
+after rmi: 7.38 GB
+/data: 63733223424 bytes trimmed
+after fstrim: 3.90 GB
+== run 2
+start: 3.90 GB
+after pull: 6.17 GB
+after rmi: 6.17 GB
+/data: 3211673600 bytes trimmed
+after fstrim: 3.91 GB
+== run 3
+start: 3.91 GB
+after pull: 6.11 GB
+after rmi: 6.11 GB
+/data: 3303088128 bytes trimmed
+after fstrim: 3.92 GB

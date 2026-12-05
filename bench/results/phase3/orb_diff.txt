@@ -1,0 +1,14 @@
+== docker ps -a names and images: diff before/after (sorted)
+no difference
+== status after
+sface-lambda-local	Exited (1) 5 weeks ago
+sface-lambda	Exited (137) 6 weeks ago
+redpanda-console	Exited (0) 3 months ago
+core_pg_db	Up 31 hours
+core_dev_setup-redis-1	Up 31 hours
+core_dev_setup-pgadmin-1	Up 31 hours
+core_dev_setup-rabbitmq-1	Up 31 hours
+kafka	Up 31 hours
+core_dev_setup-redis-commander-1	Up 31 hours (healthy)
+== docker volume ls -q: diff before/after (sorted)
+no difference

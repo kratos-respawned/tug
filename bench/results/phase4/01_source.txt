@@ -1,0 +1,12 @@
+source npm 13.6728 rc=0
+source npm 13.3302 rc=0
+source npm 13.6249 rc=0
+source find 1.67873 rc=0
+source tar 8.98393 rc=0
+source find 1.58989 rc=0
+source tar 9.66891 rc=0
+source find 1.66079 rc=0
+source tar 10.0116 rc=0
+source npm n=3 median=13.6249 min=13.3302 max=13.6728
+source find n=3 median=1.6608 min=1.5899 max=1.6787
+source tar n=3 median=9.6689 min=8.9839 max=10.0116

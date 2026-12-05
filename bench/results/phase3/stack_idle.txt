@@ -1,0 +1,56 @@
+== 19:13:11 stack up since about 19:15, 6 containers
+== run 1 19:13:11
+pid=27155 name="tugd" rss_kb=7284608 footprint_tool="3105 MB" vmmap_phys="7.5G peak 7.5G " top_mem=7640M
+tugbench-stack-database-1	32.74MiB / 7.756GiB	0.03%
+tugbench-stack-redis-1	6.703MiB / 7.756GiB	0.24%
+tugbench-stack-pgadmin-1	237.4MiB / 7.756GiB	0.05%
+tugbench-stack-rabbitmq-1	79.81MiB / 7.756GiB	1.11%
+tugbench-stack-kafka-1	380.5MiB / 7.756GiB	2.29%
+tugbench-stack-redis-commander-1	108.1MiB / 7.756GiB	0.00%
+== run 2 19:13:20
+pid=27155 name="tugd" rss_kb=7285424 footprint_tool="3106 MB" vmmap_phys="7.5G peak 7.5G " top_mem=7641M
+tugbench-stack-database-1	32.74MiB / 7.756GiB	0.02%
+tugbench-stack-redis-1	6.676MiB / 7.756GiB	0.13%
+tugbench-stack-pgadmin-1	237.4MiB / 7.756GiB	0.05%
+tugbench-stack-rabbitmq-1	79.55MiB / 7.756GiB	0.20%
+tugbench-stack-kafka-1	381MiB / 7.756GiB	3.19%
+tugbench-stack-redis-commander-1	108.1MiB / 7.756GiB	0.00%
+== run 3 19:13:28
+pid=27155 name="tugd" rss_kb=7285984 footprint_tool="3107 MB" vmmap_phys="7.5G peak 7.5G " top_mem=7641M
+tugbench-stack-database-1	32.74MiB / 7.756GiB	0.01%
+tugbench-stack-redis-1	6.637MiB / 7.756GiB	0.16%
+tugbench-stack-pgadmin-1	237.4MiB / 7.756GiB	0.04%
+tugbench-stack-rabbitmq-1	79.97MiB / 7.756GiB	0.23%
+tugbench-stack-kafka-1	381MiB / 7.756GiB	1.49%
+tugbench-stack-redis-commander-1	108.1MiB / 7.756GiB	0.00%
+== run 1 19:13:36 60s
+pid=27155 samples=60 avg_cpu=5.83 idle_wakeups_per_s=0.0 avg_power=5.83
+tugbench-stack-database-1	0.00%
+tugbench-stack-redis-1	0.25%
+tugbench-stack-pgadmin-1	0.13%
+tugbench-stack-rabbitmq-1	0.24%
+tugbench-stack-kafka-1	1.65%
+tugbench-stack-redis-commander-1	0.00%
+== run 2 19:14:42 60s
+pid=27155 samples=60 avg_cpu=5.50 idle_wakeups_per_s=0.0 avg_power=5.50
+tugbench-stack-database-1	0.00%
+tugbench-stack-redis-1	0.15%
+tugbench-stack-pgadmin-1	0.02%
+tugbench-stack-rabbitmq-1	0.16%
+tugbench-stack-kafka-1	0.87%
+tugbench-stack-redis-commander-1	0.00%
+== run 3 19:15:49 60s
+pid=27155 samples=60 avg_cpu=5.32 idle_wakeups_per_s=0.0 avg_power=5.32
+tugbench-stack-database-1	0.01%
+tugbench-stack-redis-1	0.26%
+tugbench-stack-pgadmin-1	0.04%
+tugbench-stack-rabbitmq-1	0.57%
+tugbench-stack-kafka-1	1.40%
+tugbench-stack-redis-commander-1	0.00%
+== guest meminfo
+MemTotal:        8132620 kB
+MemFree:         3856800 kB
+MemAvailable:    6864780 kB
+Cached:          2934776 kB
+Shmem:             14804 kB
+Slab:             229384 kB

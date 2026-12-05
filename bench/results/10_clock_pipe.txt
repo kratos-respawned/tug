@@ -1,0 +1,9 @@
+samples=50 best_rtt_ms=1.72 skew_at_best_rtt_ms=0.17
+skew_ms median=0.62 min=-0.08 max=19.89
+rtt_ms median=3.94
+samples=50 best_rtt_ms=2.35 skew_at_best_rtt_ms=0.17
+skew_ms median=0.65 min=0.04 max=25.35
+rtt_ms median=4.16
+samples=50 best_rtt_ms=1.65 skew_at_best_rtt_ms=0.01
+skew_ms median=0.63 min=0.01 max=26.24
+rtt_ms median=3.98

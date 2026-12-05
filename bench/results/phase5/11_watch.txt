@@ -1,0 +1,74 @@
+== every watcher, 20 rounds of six kinds of Mac change
+== events seen for the first round of each change
+create                   inotify    CREATE /w/new0.txt | MODIFY /w/new0.txt | CLOSE_WRITE,CLOSE /w/new0.txt | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/
+create                   recursive  rename new0.txt | change new0.txt
+create                   flat       rename new0.txt | change new0.txt
+create                   chokidar   add new0.txt
+create                   nodemon    started
+edit in place            inotify    MODIFY /w/edit.txt | CLOSE_WRITE,CLOSE /w/edit.txt | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/
+edit in place            recursive  change edit.txt
+edit in place            flat       change edit.txt
+edit in place            chokidar   change edit.txt
+edit in place            nodemon    started
+save by rename           inotify    MOVED_FROM /w/.save0.tmp | MOVED_TO /w/save.txt | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/
+save by rename           recursive  change save.txt
+save by rename           flat       rename .save0.tmp | rename save.txt
+save by rename           chokidar   change save.txt
+save by rename           nodemon    started
+rename                   inotify    MOVED_FROM /w/new0.txt | MOVED_TO /w/moved0.txt | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | OPEN,ISDIR /w/ | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/
+rename                   recursive  rename new0.txt | rename moved0.txt
+rename                   flat       rename new0.txt | rename moved0.txt
+rename                   chokidar   add moved0.txt | unlink new0.txt
+rename                   nodemon    started | started
+delete                   inotify    DELETE /w/moved0.txt | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/
+delete                   recursive  rename moved0.txt
+delete                   flat       rename moved0.txt
+delete                   chokidar   unlink moved0.txt
+delete                   nodemon    started
+new folder with a file   inotify    CREATE,ISDIR /w/dir0 | OPEN,ISDIR /w/dir0 | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | OPEN,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0 | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0 | OPEN,ISDIR /w/ | ACCESS,ISDIR /w/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/ | ACCESS,ISDIR /w/dir0 | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0 | OPEN,ISDIR /w/dir0 | OPEN,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0 | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0/ | OPEN,ISDIR /w/dir0 | OPEN,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0 | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0/ | CREATE /w/dir0/f.txt | MODIFY /w/dir0/f.txt | CLOSE_WRITE,CLOSE /w/dir0/f.txt | OPEN,ISDIR /w/dir0 | OPEN,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0 | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0/ | OPEN,ISDIR /w/dir0 | OPEN,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0 | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0/ | OPEN,ISDIR /w/dir0 | OPEN,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0 | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0/ | OPEN,ISDIR /w/dir0 | OPEN,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0 | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0/ | MODIFY /w/dir0/f.txt | CLOSE_WRITE,CLOSE /w/dir0/f.txt | OPEN,ISDIR /w/dir0 | OPEN,ISDIR /w/dir0/ | OPEN,ISDIR /w/dir0 | OPEN,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0 | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0/ | ACCESS,ISDIR /w/dir0 | ACCESS,ISDIR /w/dir0/ | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0 | CLOSE_NOWRITE,CLOSE,ISDIR /w/dir0/
+new folder with a file   recursive  rename dir0 | rename dir0/f.txt | change dir0/f.txt | change dir0/f.txt | change dir0/f.txt
+new folder with a file   flat       rename dir0
+new folder with a file   chokidar   addDir dir0 | add dir0/f.txt
+new folder with a file   nodemon    started
+
+== latency from the Mac change to the event in the container, ms, 20 rounds
+change                              inotify          recursive               flat           chokidar            nodemon
+create                              15 / 20            16 / 22            16 / 22            19 / 23            30 / 37
+edit in place                       13 / 26            13 / 26            13 / 27            14 / 27            25 / 32
+save by rename                      14 / 17            14 / 18            14 / 18            14 / 18            26 / 32
+rename                              14 / 17            14 / 17            14 / 18            16 / 20            29 / 33
+delete                              14 / 17            14 / 17            14 / 18          118 / 124          130 / 143
+new folder with a file              15 / 26             6 / 16             5 / 17            10 / 22            21 / 32
+(median / worst)
+all inotify, fs.watch and chokidar events: median 15 ms, worst 124 ms, 480 events
+RESULT PASS events: 0 changes not seen by a watcher within 3 s
+RESULT PASS Mac files untouched: 50 unchanged files keep sha256, mode and mtime: True; 62 files the Mac changed are as the Mac left them after the events: True []
+
+== dev loop: Express under nodemon, edited on the Mac
+seconds from the save on the Mac to the new response (odd: write in place, even: save by rename): 0.105 0.094 0.081 0.080 0.089 0.102 0.083 0.081 0.088 0.099
+RESULT PASS Express restarts and serves the edit  median 0.088 s, worst 0.105 s
+
+== dev loop: tsc --watch, edited on the Mac
+seconds from the save on the Mac to the new dist/index.js on the Mac: 0.284 0.288 0.294 0.273 0.289 0.276 0.288 0.281 0.279 0.288
+RESULT PASS tsc --watch recompiles the edit  median 0.284 s, worst 0.294 s
+
+== 1000 files changed at once by git checkout on the Mac
+checkout b: 1100 files changed, git took 0.139 s, container matched the Mac 0.160 s after git started, watchers done 1.060 s later, chokidar 1151 events, inotify 3096 events
+RESULT PASS checkout b: every file has the Mac's content in the container  after 0.160 s
+RESULT PASS checkout b: chokidar got an event for every changed file  0 of 1100 without an event 
+RESULT PASS checkout b: inotifywait got an event for every changed file, or for its new or removed folder  0 of 1100 without an event 
+checkout a: 1100 files changed, git took 0.118 s, container matched the Mac 0.134 s after git started, watchers done 0.519 s later, chokidar 1120 events, inotify 3138 events
+RESULT PASS checkout a: every file has the Mac's content in the container  after 0.134 s
+RESULT PASS checkout a: chokidar got an event for every changed file  0 of 1100 without an event 
+RESULT PASS checkout a: inotifywait got an event for every changed file, or for its new or removed folder  0 of 1100 without an event 
+checkout b: 1100 files changed, git took 0.116 s, container matched the Mac 0.182 s after git started, watchers done 1.056 s later, chokidar 1431 events, inotify 7200 events
+RESULT PASS checkout b: every file has the Mac's content in the container  after 0.182 s
+RESULT PASS checkout b: chokidar got an event for every changed file  0 of 1100 without an event 
+RESULT PASS checkout b: inotifywait got an event for every changed file, or for its new or removed folder  0 of 1100 without an event 
+
+== a container's own changes give the same events on the bind mount as on a named volume
+bind mount:   CREATE f OPEN f MODIFY f CLOSE_WRITE,CLOSE f OPEN f MODIFY f CLOSE_WRITE,CLOSE f MOVED_FROM f MOVED_TO g ATTRIB g CREATE,ISDIR d OPEN,ISDIR d ACCESS,ISDIR d CLOSE_NOWRITE,CLOSE,ISDIR d CREATE x OPEN x ATTRIB x CLOSE_WRITE,CLOSE x OPEN x MODIFY x MODIFY x CLOSE_WRITE,CLOSE x MOVED_FROM x MOVED_TO z DELETE z DELETE_SELF  DELETE,ISDIR d CREATE s DELETE s DELETE g 
+named volume: CREATE f OPEN f MODIFY f CLOSE_WRITE,CLOSE f OPEN f MODIFY f CLOSE_WRITE,CLOSE f MOVED_FROM f MOVED_TO g ATTRIB g CREATE,ISDIR d OPEN,ISDIR d ACCESS,ISDIR d CLOSE_NOWRITE,CLOSE,ISDIR d CREATE x OPEN x ATTRIB x CLOSE_WRITE,CLOSE x OPEN x MODIFY x MODIFY x CLOSE_WRITE,CLOSE x MOVED_FROM x MOVED_TO z DELETE z DELETE_SELF  DELETE,ISDIR d CREATE s DELETE s DELETE g 
+RESULT PASS container's own events on the bind mount equal a named volume's  29 and 29 events after folding repeats
+== 0 failures
+finished

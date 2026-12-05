@@ -1,0 +1,24 @@
+# Cost of a storm of Mac changes: rm -rf of node_modules (44,439 files) on the Mac while an idle
+# container bind mounts bench/tmp/proj-large. tugd built with a temporary counter in MacFolderWatcher
+# (callbacks, FSEvents events, paths sent, watcher thread CPU), removed afterwards.
+# "tugd cputime" is the whole process from ps, which includes the vCPU threads, so it also holds the
+# guest's work: the kernel's snapshot and report for each path and the lookups they cause.
+
+## final: on MustScanSubDirs, offer the folder's own entries (one level), at most 5000 paths a callback
+round 1: rm -rf took 3.21 s; tugd cputime 0:19.01 -> 0:20.86 (1.85 s); watcher: 1695 callbacks, 50189 events, 50192 paths, 103.6 ms CPU
+round 2: rm -rf took 3.46 s; tugd cputime 0:39.62 -> 0:41.46 (1.84 s); watcher: 1701 callbacks, 50361 events, 50367 paths, 100.3 ms CPU
+
+## earlier: on MustScanSubDirs, walk the whole folder with FileManager's enumerator, at most 20000 paths
+round 1: rm -rf took 3.36 s; tugd cputime 0:20.61 -> 0:23.34 (2.73 s); watcher: 2197 ms CPU
+## earlier: the same walk with fts and no stat
+round 1: rm -rf took 3.34 s; tugd cputime 0:18.72 -> 0:21.39 (2.67 s); watcher: 1767 ms CPU
+
+## npm ci inside the container on the same bind mount (bind_bench.sh, files 20 to 23)
+The watcher got 0 callbacks during the runs: libkrun runs inside tugd, so IgnoreSelf hides every change
+the guest makes. A separate FSEvents stream without IgnoreSelf on the same folder counted 393,296 events
+over the whole bind_bench run (4 npm ci, 3 find, 3 tar).
+
+## shipped: on MustScanSubDirs, walk the whole folder with fts, at most 20000 paths a callback
+## (no counter in this build; FSEvents sent no rescan during these two storms)
+round 1: rm -rf took 3.53 s; tugd cputime 0:38.77 -> 0:40.49 (1.72 s)
+round 2: rm -rf took 3.35 s; tugd cputime 0:59.19 -> 1:00.92 (1.73 s)

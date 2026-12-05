@@ -1,0 +1,55 @@
+Unable to find image 'postgres:16.4' locally
+16.4: Pulling from library/postgres
+bb3372b268d5: Pulling fs layer
+94bbc2804eb4: Pulling fs layer
+0c2ae87b8c79: Pulling fs layer
+d382eece6dd3: Pulling fs layer
+a25f1e19cf78: Pulling fs layer
+6d29a096dd42: Pulling fs layer
+dcb1676baca6: Pulling fs layer
+bab69d7a1305: Pulling fs layer
+a4716a73860d: Pulling fs layer
+620cd14150c2: Pulling fs layer
+0d730e148c10: Pulling fs layer
+1f3ab4cc12dd: Pulling fs layer
+b25e415bf74f: Pulling fs layer
+ffb78c41da0a: Pulling fs layer
+d382eece6dd3: Download complete
+6d29a096dd42: Download complete
+0c2ae87b8c79: Download complete
+bab69d7a1305: Download complete
+a25f1e19cf78: Download complete
+bb3372b268d5: Download complete
+dcb1676baca6: Download complete
+620cd14150c2: Download complete
+0d730e148c10: Download complete
+b25e415bf74f: Download complete
+1f3ab4cc12dd: Download complete
+ffb78c41da0a: Download complete
+a4716a73860d: Download complete
+933648d09442: Download complete
+6d29a096dd42: Pull complete
+bab69d7a1305: Pull complete
+620cd14150c2: Pull complete
+a4716a73860d: Pull complete
+0c2ae87b8c79: Pull complete
+0d730e148c10: Pull complete
+1f3ab4cc12dd: Pull complete
+ffb78c41da0a: Pull complete
+27d5ab52a659: Download complete
+94bbc2804eb4: Download complete
+d382eece6dd3: Pull complete
+a25f1e19cf78: Pull complete
+bb3372b268d5: Pull complete
+dcb1676baca6: Pull complete
+b25e415bf74f: Pull complete
+94bbc2804eb4: Pull complete
+Digest: sha256:e62fbf9d3e2b49816a32c400ed2dba83e3b361e6833e624024309c35d334b412
+Status: Downloaded newer image for postgres:16.4
+done in 0.37 s (drop tables 0.00 s, create tables 0.00 s, client-side generate 0.25 s, vacuum 0.03 s, primary keys 0.08 s).
+latency average = 0.469 ms tps = 17043.102391 (without initial connection time) 
+done in 0.45 s (drop tables 0.01 s, create tables 0.00 s, client-side generate 0.29 s, vacuum 0.03 s, primary keys 0.11 s).
+latency average = 0.452 ms tps = 17691.219758 (without initial connection time) 
+done in 1.42 s (drop tables 0.99 s, create tables 0.00 s, client-side generate 0.29 s, vacuum 0.04 s, primary keys 0.09 s).
+latency average = 0.462 ms tps = 17307.237068 (without initial connection time) 
+host pgbench not installed, skipped

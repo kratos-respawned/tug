@@ -1,0 +1,4 @@
+$ python3: bind 127.0.0.1:58081 on the Mac and listen
+$ DOCKER_CONTEXT=tug docker run -d --name tugbench-taken -p 58081:80 nginx:alpine
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint tugbench-taken (ea46120ecfb52364ab026aaf637905a95d3ccf727b6a94858e38eb28622fc6f2): failed to start userland proxy for port mapping 127.0.0.1:58081:172.17.0.2:80/tcp: error starting userland proxy: Bind for 127.0.0.1:58081 failed: port is already allocated
+tugd.log: refused tcp 127.0.0.1:58081: Bind for 127.0.0.1:58081 failed: port is already allocated

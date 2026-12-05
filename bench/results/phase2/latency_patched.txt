@@ -1,0 +1,34 @@
+run 0.2722 rc=0
+run 0.2746 rc=0
+run 0.2689 rc=0
+run 0.3050 rc=0
+run 0.3559 rc=0
+run 0.3199 rc=0
+run 0.3256 rc=0
+run 0.3270 rc=0
+run 0.3570 rc=0
+run 0.3931 rc=0
+run: n=10 median=0.3227 min=0.2689 max=0.3931
+version 0.0294 rc=0
+version 0.0212 rc=0
+version 0.0194 rc=0
+version 0.0192 rc=0
+version 0.0196 rc=0
+version 0.0190 rc=0
+version 0.0200 rc=0
+version 0.0200 rc=0
+version 0.0190 rc=0
+version 0.0196 rc=0
+version: n=10 median=0.0196 min=0.0190 max=0.0294
+ps 0.0166 rc=0
+ps 0.0172 rc=0
+ps 0.0171 rc=0
+ps 0.0165 rc=0
+ps 0.0172 rc=0
+ps 0.0165 rc=0
+ps 0.0160 rc=0
+ps 0.0162 rc=0
+ps 0.0168 rc=0
+ps 0.0172 rc=0
+ps: n=10 median=0.0167 min=0.0160 max=0.0172
+labelled alpine true: n=10 median=0.3318 min=0.2455 max=0.4137

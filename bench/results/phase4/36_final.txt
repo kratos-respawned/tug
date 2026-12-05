@@ -1,0 +1,12 @@
+final npm 7.58304 rc=0
+final npm 7.52576 rc=0
+final npm 7.40958 rc=0
+final find 0.740749 rc=0
+final tar 3.6191 rc=0
+final find 0.209234 rc=0
+final tar 1.8703 rc=0
+final find 0.210192 rc=0
+final tar 1.88549 rc=0
+final npm n=3 median=7.5258 min=7.4096 max=7.5830
+final find n=3 median=0.2102 min=0.2092 max=0.7407
+final tar n=3 median=1.8855 min=1.8703 max=3.6191

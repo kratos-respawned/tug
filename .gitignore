@@ -1,0 +1,14 @@
+build/
+.build/
+/tug
+/tugd
+/tugkrun
+*.dSYM/
+bench/tmp/
+.DS_Store
+*.img
+*.raw
+node_modules/
+.venv/
+venv/
+__pycache__/

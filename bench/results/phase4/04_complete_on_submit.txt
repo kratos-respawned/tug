@@ -1,0 +1,12 @@
+2-complete-on-submit npm 9.49097 rc=0
+2-complete-on-submit npm 9.23587 rc=0
+2-complete-on-submit npm 9.05244 rc=0
+2-complete-on-submit find 1.16991 rc=0
+2-complete-on-submit tar 4.59185 rc=0
+2-complete-on-submit find 1.07026 rc=0
+2-complete-on-submit tar 4.40785 rc=0
+2-complete-on-submit find 1.03839 rc=0
+2-complete-on-submit tar 4.40295 rc=0
+2-complete-on-submit npm n=3 median=9.2359 min=9.0524 max=9.4910
+2-complete-on-submit find n=3 median=1.0703 min=1.0384 max=1.1699
+2-complete-on-submit tar n=3 median=4.4078 min=4.4029 max=4.5918

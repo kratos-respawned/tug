@@ -1,0 +1,114 @@
+== Mac changes seen in the container (cat and ls are new processes; the poller is one process)
+PASS  create: ls  seen after 0.002 s, all checks done 0.070 s after the change
+PASS  create: cat  seen after 0.002 s, all checks done 0.070 s after the change
+PASS  create: stat poller  seen after 0.002 s, all checks done 0.070 s after the change
+PASS  create: reread poller  seen after 0.002 s, all checks done 0.070 s after the change
+PASS  edit: cat  seen after 0.002 s, all checks done 0.055 s after the change
+PASS  edit: stat poller  seen after 0.002 s, all checks done 0.055 s after the change
+PASS  edit: reread poller  seen after 0.002 s, all checks done 0.055 s after the change
+PASS  edit: held descriptor  seen after 0.002 s, all checks done 0.055 s after the change
+PASS  save: cat  seen after 0.001 s, all checks done 0.052 s after the change
+PASS  save: stat poller  seen after 0.001 s, all checks done 0.052 s after the change
+PASS  save: reread poller  seen after 0.001 s, all checks done 0.052 s after the change
+PASS  rename: ls  seen after 0.002 s, all checks done 0.049 s after the change
+PASS  rename: cat new name  seen after 0.002 s, all checks done 0.049 s after the change
+PASS  rename: old name gone  seen after 0.002 s, all checks done 0.049 s after the change
+PASS  rename: poller sees old name gone  seen after 0.002 s, all checks done 0.049 s after the change
+PASS  delete: ls  seen after 0.001 s, all checks done 0.051 s after the change
+PASS  delete: cat  seen after 0.001 s, all checks done 0.051 s after the change
+== container changes seen on the Mac
+PASS  create: ls  seen after 0.009 s, all checks done 0.133 s after the change
+PASS  create: cat  seen after 0.010 s, all checks done 0.133 s after the change
+PASS  create: stat poller  seen after 0.014 s, all checks done 0.133 s after the change
+PASS  create: reread poller  seen after 0.012 s, all checks done 0.133 s after the change
+PASS  edit: cat  seen after 0.007 s, all checks done 0.096 s after the change
+PASS  edit: stat poller  seen after 0.008 s, all checks done 0.096 s after the change
+PASS  edit: reread poller  seen after 0.009 s, all checks done 0.096 s after the change
+PASS  edit: held descriptor  seen after 0.010 s, all checks done 0.096 s after the change
+PASS  save: cat  seen after 0.008 s, all checks done 0.091 s after the change
+PASS  save: reread poller  seen after 0.008 s, all checks done 0.091 s after the change
+PASS  rename: ls  seen after 0.007 s, all checks done 0.085 s after the change
+PASS  rename: poller sees old name gone  seen after 0.008 s, all checks done 0.085 s after the change
+PASS  delete: ls  seen after 0.007 s, all checks done 0.082 s after the change
+== a name looked up and missing, then created on the Mac
+PASS  negative lookup then create: cat  seen after 0.002 s, all checks done 0.054 s after the change
+PASS  negative lookup then create: ls  seen after 0.002 s, all checks done 0.054 s after the change
+PASS  deleted dir made again on the Mac: cd  seen after 0.001 s, all checks done 0.048 s after the change
+== git status after Mac edits
+PASS  git status clean before the edit  ''
+PASS  git status shows a same-size Mac edit  seen after 0.003 s, all checks done 0.046 s after the change
+PASS  git status after checkout and a new file  seen after 0.003 s, all checks done 0.060 s after the change
+PASS  commit made in the container is clean on the Mac  log: 2 commits, Mac status before commit: ?? b.txt 
+PASS  git status shows a same-size Mac edit made in the same second as the commit  20 of 20 tries within 1 s
+== npm ci on the bind mount, then require('express')
+PASS  npm ci then require('express') in the container  ok
+PASS  the same node_modules used on the Mac  express 4.22.3
+PASS  file count Mac vs container  44439 files
+== links made in the container, seen on the Mac
+PASS  hard link: same inode on the Mac  inode 55082147, links 2
+PASS  hard link: link count 2 on the Mac  
+PASS  symlink: target on the Mac  soft -> f
+PASS  dangling symlink kept  -> missing
+PASS  symlink to a directory  
+PASS  Mac edit seen through the container's hard link  seen after 0.001 s, all checks done 0.046 s after the change
+PASS  hard link keeps the data after the container removes the other name  links 1
+== modes and owners: the same steps on the bind mount and on a named volume must give the same result
+PASS  modes and owners match a named volume, root and uid 1000  12 entries
+      . 1000:1000 755 directory
+      ./a 1000:1000 640 regular file 10
+      ./d 1000:50 2750 directory
+      ./d/x 0:50 644 regular empty file 0
+      ./link 1000:1000 777 symbolic link 1
+      ./n 1000:1000 644 regular file 4
+      ./nd 1000:1000 700 directory
+      ./nd/y 1000:1000 644 regular empty file 0
+      ./r 0:0 444 regular empty file 0
+      ./s 1000:1000 755 regular file 5
+      ./u 0:0 640 regular empty file 0
+      ./ud 0:0 750 directory
+      read-only file refused a write
+      on the Mac: a kratos:staff -rw-------;s kratos:staff -rw-------;d kratos:staff drwx------;nd kratos:staff drwx------;
+PASS  Mac chmod seen in the container (was 501:20 644)  seen after 0.001 s, all checks done 0.054 s after the change
+== locks between two containers
+PASS  flock: second container is refused while the first holds it  exit 1
+PASS  flock: second container gets it when the first lets go  waited 4.0 s
+PASS  fcntl lock: second container is refused while the first holds it  exit 1
+PASS  fcntl lock: free again after the first lets go  exit 0
+== file events
+      native: change from the other container gave 2 events, change from the Mac gave 2 events
+PASS  native sees a change made in another container  2 events
+PASS  native sees a Mac change  2 events
+      chokidar: change from the other container gave 1 events, change from the Mac gave 1 events
+PASS  chokidar sees a change made in another container  1 events
+PASS  chokidar sees a Mac change  1 events
+      polling: change from the other container gave 1 events, change from the Mac gave 1 events
+PASS  polling sees a change made in another container  1 events
+PASS  polling sees a Mac change  1 events
+      nodemon: change from the other container gave 1 events, change from the Mac gave 1 events
+PASS  nodemon sees a change made in another container  1 events
+PASS  nodemon sees a Mac change  1 events
+      nodemon-L: change from the other container gave 2 events, change from the Mac gave 2 events
+PASS  nodemon-L sees a change made in another container  2 events
+PASS  nodemon-L sees a Mac change  2 events
+== fsynced data after kill -9 of tugd
+PASS  bind mount: fsynced 32 MiB on the Mac after kill -9  sha256 matches, tugd 74551 killed
+PASS  bind mount: written but not fsynced data on the Mac too  
+PASS  named volume: fsynced 32 MiB back after kill -9 and restart  match
+== 0 failures
+node:fs:2414
+    return binding.writeFileUtf8(
+                   ^
+
+Error: ENOENT: no such file or directory, open '/Users/kratos/hehe/tug/bench/tmp/fresh/tools/state/stat.tmp'
+    at Object.writeFileSync (node:fs:2414:20)
+    at put (/Users/kratos/hehe/tug/bench/tmp/fresh/tools/watch.js:8:6)
+    at Timeout._onTimeout (/Users/kratos/hehe/tug/bench/tmp/fresh/tools/watch.js:20:3)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/kratos/hehe/tug/bench/tmp/fresh/tools/state/stat.tmp'
+}
+
+Node.js v24.15.0

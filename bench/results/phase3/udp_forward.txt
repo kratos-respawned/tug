@@ -1,0 +1,3 @@
+udp echo: b'ping-1'
+udp echo: b'ping-2'
+tugbench-udp 127.0.0.1:55353->5353/udp

@@ -1,0 +1,12 @@
+current-12cpu npm 8.09328 rc=0
+current-12cpu npm 8.06773 rc=0
+current-12cpu npm 8.05627 rc=0
+current-12cpu find 0.748441 rc=0
+current-12cpu tar 3.4982 rc=0
+current-12cpu find 0.21327 rc=0
+current-12cpu tar 1.09271 rc=0
+current-12cpu find 0.197238 rc=0
+current-12cpu tar 1.03295 rc=0
+current-12cpu npm n=3 median=8.0677 min=8.0563 max=8.0933
+current-12cpu find n=3 median=0.2133 min=0.1972 max=0.7484
+current-12cpu tar n=3 median=1.0927 min=1.0330 max=3.4982

@@ -1,0 +1,9 @@
+core_dev_setup-pgadmin-1	dpage/pgadmin4	Up 30 hours	443/tcp, 0.0.0.0:54321->80/tcp, [::]:54321->80/tcp
+core_dev_setup-rabbitmq-1	core_dev_setup-rabbitmq	Up 30 hours	4369/tcp, 5671/tcp, 0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 15671/tcp, 25672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+core_dev_setup-redis-1	redis	Up 30 hours	0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+core_dev_setup-redis-commander-1	rediscommander/redis-commander:latest	Up 30 hours (healthy)	0.0.0.0:63790->8081/tcp, [::]:63790->8081/tcp
+core_pg_db	postgres:16.4	Up 29 hours	0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+kafka	bitnamilegacy/kafka:latest	Up 30 hours	0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp, 0.0.0.0:9094->9094/tcp, [::]:9094->9094/tcp
+redpanda-console	redpandadata/console:v2.8.7	Exited (0) 3 months ago	
+sface-lambda	sface-telemetry-lens-check	Exited (137) 6 weeks ago	
+sface-lambda-local	sitespeedio/node:ubuntu-22.04-nodejs-16.15.0	Exited (1) 5 weeks ago	

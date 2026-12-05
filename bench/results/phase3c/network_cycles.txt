@@ -1,0 +1,63 @@
+interfaces before: bridge0 bridge100 bridge101 vmenet0 vmenet1 vmenet2 
+start/stop 1: Docker is ready (533 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 2: Docker is ready (490 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 3: Docker is ready (469 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 4: Docker is ready (449 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 5: Docker is ready (475 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 6: Docker is ready (488 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 7: Docker is ready (523 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 8: Docker is ready (479 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 9: Docker is ready (556 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 10: Docker is ready (506 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 11: Docker is ready (435 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 12: Docker is ready (519 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 13: Docker is ready (593 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 14: Docker is ready (553 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 15: Docker is ready (496 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 16: Docker is ready (457 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 17: Docker is ready (655 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 18: Docker is ready (456 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 19: Docker is ready (533 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 20: Docker is ready (507 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 21: Docker is ready (447 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 22: Docker is ready (508 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 23: Docker is ready (550 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 24: Docker is ready (565 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 25: Docker is ready (465 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 26: Docker is ready (437 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 27: Docker is ready (416 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 28: Docker is ready (441 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 29: Docker is ready (486 ms) | inet 172.17.0.2 outbound-ok 
+start/stop 30: Docker is ready (419 ms) | inet 172.17.0.2 outbound-ok 
+idle stop 1: run and idle exit in 4.2 s
+idle stop 2: run and idle exit in 4.2 s
+idle stop 3: run and idle exit in 3.9 s
+idle stop 4: run and idle exit in 4.2 s
+idle stop 5: run and idle exit in 4.1 s
+idle stop 6: run and idle exit in 4.1 s
+idle stop 7: run and idle exit in 4.2 s
+idle stop 8: run and idle exit in 4.2 s
+idle stop 9: run and idle exit in 4.0 s
+idle stop 10: run and idle exit in 4.1 s
+idle stop 11: run and idle exit in 4.2 s
+idle stop 12: run and idle exit in 4.0 s
+idle stop 13: run and idle exit in 4.0 s
+idle stop 14: run and idle exit in 4.1 s
+idle stop 15: run and idle exit in 4.1 s
+idle stop 16: run and idle exit in 4.1 s
+idle stop 17: run and idle exit in 4.1 s
+idle stop 18: run and idle exit in 4.1 s
+idle stop 19: run and idle exit in 4.1 s
+idle stop 20: run and idle exit in 4.2 s
+idle stop 21: run and idle exit in 4.1 s
+idle stop 22: run and idle exit in 4.2 s
+idle stop 23: run and idle exit in 4.2 s
+idle stop 24: run and idle exit in 4.1 s
+idle stop 25: run and idle exit in 4.2 s
+idle stop 26: run and idle exit in 4.2 s
+idle stop 27: run and idle exit in 4.1 s
+idle stop 28: run and idle exit in 3.9 s
+idle stop 29: run and idle exit in 4.0 s
+idle stop 30: run and idle exit in 4.2 s
+interfaces after: bridge0 bridge100 bridge101 vmenet0 vmenet1 vmenet2 
+cycles with leftover interfaces: 0

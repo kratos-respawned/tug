@@ -1,0 +1,6 @@
+interfaces before: bridge0 bridge100 vmenet0 vmenet2 
+kill 1: killed 12251, 1 s later interfaces: bridge0 bridge100 vmenet0 vmenet2 | next docker ps 0.52 s: tugbench-kill9 Created; | 09:49:03.666 VM ready at 192.168.205.2 in 0.25 s | interfaces now: bridge0 bridge100 bridge101 vmenet0 vmenet1 vmenet2 
+kill 2: killed 12268, 1 s later interfaces: bridge0 bridge100 vmenet0 vmenet2 | next docker ps 0.52 s: tugbench-kill9 Created; | 09:49:05.385 VM ready at 192.168.205.2 in 0.26 s | interfaces now: bridge0 bridge100 bridge101 vmenet0 vmenet1 vmenet2 
+kill 3: killed 12297, 1 s later interfaces: bridge0 bridge100 vmenet0 vmenet2 | next docker ps 0.56 s: tugbench-kill9 Created; | 09:49:07.078 VM ready at 192.168.205.2 in 0.24 s | interfaces now: bridge0 bridge100 bridge101 vmenet0 vmenet1 vmenet2 
+interfaces after stop: bridge0 bridge100 vmenet0 vmenet2 
+interfaces before: bridge0 bridge100 vmenet0 vmenet2 

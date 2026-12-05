@@ -1,0 +1,27 @@
+speechmaintenanc 93.8
+PerfPowerService 88.0
+ghostty          11.8
+runningboardd    10.2
+top              7.5 
+WindowServer     7.1 
+13:36  up 1 day, 19:41, 3 users, load averages: 4.27 4.47 4.09
+Docker is ready (479 ms)
+== containers: 0
+== run 1 08:08:39
+pid=93290 name="tugd" rss_kb=600912 footprint_tool="171 MB" vmmap_phys="579.0M peak 701.3M " top_mem=579M
+== run 2 08:08:45
+pid=93290 name="tugd" rss_kb=614096 footprint_tool="181 MB" vmmap_phys="591.9M peak 701.3M " top_mem=592M
+== run 3 08:08:51
+pid=93290 name="tugd" rss_kb=614448 footprint_tool="181 MB" vmmap_phys="592.2M peak 701.3M " top_mem=592M
+== run 1 08:08:57 60s
+pid=93290 samples=60 avg_cpu=0.60 idle_wakeups_per_s=0.0 avg_power=0.60
+== run 2 08:10:02 60s
+pid=93290 samples=60 avg_cpu=0.55 idle_wakeups_per_s=0.0 avg_power=0.55
+== run 3 08:11:06 60s
+pid=93290 samples=60 avg_cpu=0.52 idle_wakeups_per_s=0.0 avg_power=0.52
+== guest meminfo
+MemTotal:        8132620 kB
+MemFree:         7875080 kB
+Cached:           141500 kB
+Shmem:                24 kB
+Slab:              19512 kB

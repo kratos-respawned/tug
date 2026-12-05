@@ -1,0 +1,12 @@
+attr-timeout-100ms npm 7.6497 rc=0
+attr-timeout-100ms npm 7.39072 rc=0
+attr-timeout-100ms npm 7.33904 rc=0
+attr-timeout-100ms find 0.542159 rc=0
+attr-timeout-100ms tar 3.36015 rc=0
+attr-timeout-100ms find 0.206221 rc=0
+attr-timeout-100ms tar 1.93106 rc=0
+attr-timeout-100ms find 0.206264 rc=0
+attr-timeout-100ms tar 1.86117 rc=0
+attr-timeout-100ms npm n=3 median=7.3907 min=7.3390 max=7.6497
+attr-timeout-100ms find n=3 median=0.2063 min=0.2062 max=0.5422
+attr-timeout-100ms tar n=3 median=1.9311 min=1.8612 max=3.3601

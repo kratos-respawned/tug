@@ -1,0 +1,12 @@
+11-trust-dentry-excl npm 7.46052 rc=0
+11-trust-dentry-excl npm 7.36906 rc=0
+11-trust-dentry-excl npm 7.30003 rc=0
+11-trust-dentry-excl find 0.569935 rc=0
+11-trust-dentry-excl tar 3.29992 rc=0
+11-trust-dentry-excl find 0.20858 rc=0
+11-trust-dentry-excl tar 1.0597 rc=0
+11-trust-dentry-excl find 0.19178 rc=0
+11-trust-dentry-excl tar 1.04618 rc=0
+11-trust-dentry-excl npm n=3 median=7.3691 min=7.3000 max=7.4605
+11-trust-dentry-excl find n=3 median=0.2086 min=0.1918 max=0.5699
+11-trust-dentry-excl tar n=3 median=1.0597 min=1.0462 max=3.2999

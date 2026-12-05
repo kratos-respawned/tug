@@ -1,0 +1,7 @@
+$ docker run -d -i --name tugbench-attach alpine sh -c 'read line; echo got $line'; echo hello | docker attach tugbench-attach
+exit 0 (no "got hello" printed)
+$ docker run -d -i --name tugbench-attach2 alpine cat; (echo one; sleep 1; echo two) | docker attach tugbench-attach2
+one   (then waits; "two" is not printed)
+
+Same two commands on OrbStack (DOCKER_CONTEXT=orbstack, tugbench-* containers): identical output,
+exit 0 without "got hello", and "one" then waiting. So attach with piped stdin behaves as Docker does.

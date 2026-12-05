@@ -1,0 +1,66 @@
+virtio-fs: complete a waiting request right after the notification
+
+When the device serves the request queue in the vCPU thread that notified it
+(Tug's libkrun patch 0001), the answer is already in the used ring when the
+notification returns. The stock driver still waits for the interrupt, which
+goes to another vCPU, runs the completion from a workqueue there and then
+wakes the waiting task with a reschedule IPI: two cross-vCPU wakeups per
+request. Reap the used ring in the sending task instead, for requests that a
+task waits on. Background requests keep the interrupt path, since they may
+be sent with fc->bg_lock held.
+
+With a device that answers later this finds nothing and changes nothing.
+
+Measured: see bench/phase4.md, change 2.
+
+--- a/fs/fuse/virtio_fs.c
++++ b/fs/fuse/virtio_fs.c
+@@ -851,10 +851,8 @@
+ 	kfree(w);
+ }
+ 
+-static void virtio_fs_requests_done_work(struct work_struct *work)
++static void virtio_fs_complete_requests(struct virtio_fs_vq *fsvq)
+ {
+-	struct virtio_fs_vq *fsvq = container_of(work, struct virtio_fs_vq,
+-						 done_work);
+ 	struct fuse_pqueue *fpq = &fsvq->fud->pq;
+ 	struct virtqueue *vq = fsvq->vq;
+ 	struct fuse_req *req;
+@@ -902,6 +900,14 @@
+ 	if (!list_empty(&fsvq->queued_reqs))
+ 		schedule_work(&fsvq->dispatch_work);
+ 	spin_unlock(&fsvq->lock);
++}
++
++static void virtio_fs_requests_done_work(struct work_struct *work)
++{
++	struct virtio_fs_vq *fsvq = container_of(work, struct virtio_fs_vq,
++						 done_work);
++
++	virtio_fs_complete_requests(fsvq);
+ }
+ 
+ static void virtio_fs_map_queues(struct virtio_device *vdev, struct virtio_fs *fs)
+@@ -1524,6 +1530,7 @@
+ 
+ static void virtio_fs_send_req(struct fuse_iqueue *fiq, struct fuse_req *req)
+ {
++	bool waiting = !test_bit(FR_BACKGROUND, &req->flags);
+ 	unsigned int queue_id;
+ 	struct virtio_fs *fs;
+ 	struct virtio_fs_vq *fsvq;
+@@ -1566,6 +1573,13 @@
+ 		spin_unlock(&fsvq->lock);
+ 		return;
+ 	}
++
++	/*
++	 * A device that serves the queue in the notifying vCPU has already
++	 * answered, so complete here instead of waiting for the interrupt.
++	 */
++	if (waiting)
++		virtio_fs_complete_requests(fsvq);
+ }
+ 
+ static const struct fuse_iqueue_ops virtio_fs_fiq_ops = {

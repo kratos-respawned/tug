@@ -1,0 +1,12 @@
+5-negative-entries npm 8.49736 rc=0
+5-negative-entries npm 8.72355 rc=0
+5-negative-entries npm 8.31382 rc=0
+5-negative-entries find 1.25069 rc=0
+5-negative-entries tar 3.48053 rc=0
+5-negative-entries find 0.468674 rc=0
+5-negative-entries tar 3.42501 rc=0
+5-negative-entries find 0.741917 rc=0
+5-negative-entries tar 3.62158 rc=0
+5-negative-entries npm n=3 median=8.4974 min=8.3138 max=8.7235
+5-negative-entries find n=3 median=0.7419 min=0.4687 max=1.2507
+5-negative-entries tar n=3 median=3.4805 min=3.4250 max=3.6216

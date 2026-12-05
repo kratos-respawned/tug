@@ -1,0 +1,21 @@
+$ echo hi | docker run --rm -i alpine cat
+hi
+exit 0
+$ head -c 67108864 /dev/urandom > random; shasum -a 256 < random; docker run --rm -i alpine sha256sum < random
+99cf19b36859fdf7821edac3850486330c97e91faf03021cdf3f58e3f6b10943  -
+99cf19b36859fdf7821edac3850486330c97e91faf03021cdf3f58e3f6b10943  -
+exit 0
+$ printf "a\nb\nc\n" | docker exec -i tugbench-stdin wc -l
+3
+exit 0
+$ printf "FROM alpine\nRUN echo built > /f\nCMD cat /f\n" | docker build -q -t tugbench-stdin-build - && docker run --rm tugbench-stdin-build
+sha256:1fc131d02287658dc68ba5504703db3b534e78a83aa67fae8a2ac1a2ece5fcc5
+built
+exit 0
+$ echo "FROM alpine" > Dockerfile; tar c Dockerfile | docker build -q -t tugbench-stdin-tar -
+sha256:ecb9ca5202440d7f025165e4cfd5e3afd8cf73ef74674021621c8ec2c5fa1e3e
+exit 0
+$ (echo one; sleep 1; echo two) | docker attach tugbench-attach
+one
+timed out
+exit 143

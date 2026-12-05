@@ -1,0 +1,9 @@
+== go build -a ./vet with the Go 1.25 toolchain
+arm64: rc=0 3.18 s 
+fex: rc=0 26.44 s 
+qemu: rc=0 46.9 s 
+== node CPU benchmark under FEX with its x86 memory order off (FEX_TSOENABLED=0), an upper bound for hardware TSO
+fex tso off node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.108}
+fex tso on  node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.362}
+fex tso off node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.117}
+fex tso on  node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.358}

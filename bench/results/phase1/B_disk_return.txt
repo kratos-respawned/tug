@@ -1,0 +1,18 @@
+== run 1
+start: 7.81 GB
+after pull: 9.30 GB
+after rmi: 9.30 GB
+/data: 63733395456 bytes trimmed
+after fstrim: 3.89 GB
+== run 2
+start: 3.89 GB
+after pull: 6.13 GB
+after rmi: 6.13 GB
+/data: 3614810112 bytes trimmed
+after fstrim: 3.91 GB
+== run 3
+start: 3.91 GB
+after pull: 6.13 GB
+after rmi: 6.13 GB
+/data: 3789803520 bytes trimmed
+after fstrim: 3.92 GB

@@ -1,0 +1,32 @@
+
+up to date in 55s
+== npm ci
+bind 7.21197 rc=0
+volume 5.20375 rc=0
+native 4.6224 rc=0
+bind 6.1803 rc=0
+volume 5.07572 rc=0
+native 4.7683 rc=0
+bind 6.88601 rc=0
+volume 5.21366 rc=0
+native 4.4803 rc=0
+== file count in node_modules: 44439 files, 728M
+== recursive read (warm cache)
+find_bind 0.391159 rc=0
+tar_bind 6.92377 rc=0
+find_volume 0.0364971 rc=0
+tar_volume 0.316775 rc=0
+find_native 0.2982
+tar_native 15.9361
+find_bind 0.281014 rc=0
+tar_bind 1.57086 rc=0
+find_volume 0.0320947 rc=0
+tar_volume 0.307449 rc=0
+find_native 0.3039
+tar_native 15.9230
+find_bind 0.265749 rc=0
+tar_bind 1.67297 rc=0
+find_volume 0.0319414 rc=0
+tar_volume 0.313602 rc=0
+find_native 0.2990
+tar_native 14.7189

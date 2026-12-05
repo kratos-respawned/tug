@@ -1,0 +1,3 @@
+run 1 peak 5.9G back to 791.7M after 17.1 s
+run 2 peak 5.9G back to 807.0M after 19.9 s
+run 3 peak 6.0G back to 809.9M after 17.3 s

@@ -1,0 +1,56 @@
+13:58  up 1 day, 20:03, 3 users, load averages: 1.97 1.67 2.36
+runningboardd 9.1 ;ghostty 8.4 ;WindowServer 8.2 ;top 7.3 ;mediaanalysisd 6.7 ;OrbStack Helper 3.4 ;
+== run 1 08:28:29
+pid=723 name="OrbStack" rss_kb=93760 footprint_tool="104 MB" vmmap_phys="103.8M peak 223.0M " top_mem=104M
+pid=1111 name="OrbStack Helper" rss_kb=2351872 footprint_tool="193 MB" vmmap_phys="2.7G peak 8.6G " top_mem=2791M
+core_pg_db	150MiB / 11.73GiB	0.27%
+core_dev_setup-redis-1	8.719MiB / 11.73GiB	0.17%
+core_dev_setup-pgadmin-1	244.6MiB / 11.73GiB	0.01%
+core_dev_setup-rabbitmq-1	95.68MiB / 11.73GiB	0.22%
+kafka	1021MiB / 11.73GiB	0.69%
+core_dev_setup-redis-commander-1	37.41MiB / 11.73GiB	0.00%
+== run 2 08:28:40
+pid=723 name="OrbStack" rss_kb=93776 footprint_tool="104 MB" vmmap_phys="103.8M peak 223.0M " top_mem=104M
+pid=1111 name="OrbStack Helper" rss_kb=2434032 footprint_tool="143 MB" vmmap_phys="2.8G peak 8.6G " top_mem=2867M
+core_pg_db	150MiB / 11.73GiB	1.13%
+core_dev_setup-redis-1	8.719MiB / 11.73GiB	0.23%
+core_dev_setup-pgadmin-1	244.6MiB / 11.73GiB	0.05%
+core_dev_setup-rabbitmq-1	95.93MiB / 11.73GiB	0.74%
+kafka	1021MiB / 11.73GiB	1.13%
+core_dev_setup-redis-commander-1	46.03MiB / 11.73GiB	0.00%
+== run 3 08:28:50
+pid=723 name="OrbStack" rss_kb=93776 footprint_tool="104 MB" vmmap_phys="103.8M peak 223.0M " top_mem=104M
+pid=1111 name="OrbStack Helper" rss_kb=2444352 footprint_tool="147 MB" vmmap_phys="2.8G peak 8.6G " top_mem=2877M
+core_pg_db	149.9MiB / 11.73GiB	0.00%
+core_dev_setup-redis-1	8.438MiB / 11.73GiB	0.22%
+core_dev_setup-pgadmin-1	245.3MiB / 11.73GiB	0.06%
+core_dev_setup-rabbitmq-1	100MiB / 11.73GiB	0.38%
+kafka	1023MiB / 11.73GiB	1.12%
+core_dev_setup-redis-commander-1	45.38MiB / 11.73GiB	0.00%
+== run 1 08:29:01 60s
+pid=723 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.0 avg_power=0.00
+pid=1111 samples=60 avg_cpu=7.58 idle_wakeups_per_s=0.9 avg_power=7.62
+core_pg_db	0.00%
+core_dev_setup-redis-1	0.27%
+core_dev_setup-pgadmin-1	0.05%
+core_dev_setup-rabbitmq-1	0.78%
+kafka	1.45%
+core_dev_setup-redis-commander-1	0.00%
+== run 2 08:30:07 60s
+pid=723 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.0 avg_power=0.00
+pid=1111 samples=60 avg_cpu=7.98 idle_wakeups_per_s=1.6 avg_power=8.05
+core_pg_db	0.00%
+core_dev_setup-redis-1	0.27%
+core_dev_setup-pgadmin-1	0.05%
+core_dev_setup-rabbitmq-1	0.47%
+kafka	1.37%
+core_dev_setup-redis-commander-1	0.00%
+== run 3 08:31:13 60s
+pid=723 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.0 avg_power=0.00
+pid=1111 samples=60 avg_cpu=7.90 idle_wakeups_per_s=2.3 avg_power=8.01
+core_pg_db	0.00%
+core_dev_setup-redis-1	0.22%
+core_dev_setup-pgadmin-1	0.06%
+core_dev_setup-rabbitmq-1	0.26%
+kafka	1.23%
+core_dev_setup-redis-commander-1	0.00%

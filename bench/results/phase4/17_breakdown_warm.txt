@@ -1,0 +1,128 @@
+== after-change-8-warm npm ci (wall including container start 8.629 s)
+  LOOKUP        153341 requests  host  1.864 s   12.2 us each  errors 0  over 100us 80
+  FORGET         50568 requests  host  0.022 s    0.4 us each  errors 0  over 100us 0
+  GETATTR        16634 requests  host  0.341 s   20.5 us each  errors 0  over 100us 2
+  SETATTR           69 requests  host  0.035 s  503.8 us each  errors 0  over 100us 22
+  READLINK           5 requests  host  0.000 s   16.6 us each  errors 0  over 100us 0
+  SYMLINK           69 requests  host  0.008 s  110.3 us each  errors 0  over 100us 39
+  MKDIR           6060 requests  host  0.609 s  100.5 us each  errors 0  over 100us 2474
+  RENAME             2 requests  host  0.001 s  429.9 us each  errors 0  over 100us 2
+  LINK               2 requests  host  0.001 s  366.7 us each  errors 0  over 100us 2
+  OPEN             138 requests  host  0.004 s   31.4 us each  errors 0  over 100us 0
+  READ             225 requests  host  0.002 s    8.5 us each  errors 0  over 100us 0
+  WRITE         111359 requests  host  1.839 s   16.5 us each  errors 0  over 100us 339
+  RELEASE        44577 requests  host  0.759 s   17.0 us each  errors 0  over 100us 128
+  GETXATTR           8 requests  host  0.000 s   25.3 us each  errors 8  over 100us 0
+  OPENDIR          966 requests  host  0.021 s   21.2 us each  errors 0  over 100us 2
+  READDIR           57 requests  host  0.000 s    0.2 us each  errors 0  over 100us 0
+  RELEASEDIR       966 requests  host  0.001 s    0.9 us each  errors 0  over 100us 0
+  CREATE         44439 requests  host  4.741 s  106.7 us each  errors 0  over 100us 18579
+  READDIRPLUS      963 requests  host  0.008 s    8.8 us each  errors 0  over 100us 0
+  total 430448 requests, host busy 10.255 s of 8.629 s wall, 23.8 us per request on the host, worker wakeups 0
+== after-change-8-warm find (wall including container start 1.442 s)
+  LOOKUP           521 requests  host  0.004 s    7.5 us each  errors 0  over 100us 0
+  GETATTR           58 requests  host  0.000 s    3.8 us each  errors 0  over 100us 0
+  OPENDIR         6188 requests  host  0.086 s   13.8 us each  errors 0  over 100us 0
+  READDIR         6079 requests  host  0.001 s    0.2 us each  errors 0  over 100us 0
+  RELEASEDIR      6188 requests  host  0.005 s    0.8 us each  errors 0  over 100us 0
+  READDIRPLUS     6061 requests  host  0.981 s  161.8 us each  errors 0  over 100us 2450
+  total 25095 requests, host busy 1.077 s of 1.442 s wall, 42.9 us per request on the host, worker wakeups 0
+== after-change-8-warm tar (wall including container start 3.646 s)
+  LOOKUP          2488 requests  host  0.043 s   17.4 us each  errors 0  over 100us 1
+  GETATTR        50306 requests  host  0.185 s    3.7 us each  errors 0  over 100us 0
+  READLINK          69 requests  host  0.000 s    3.5 us each  errors 0  over 100us 0
+  OPEN           44340 requests  host  0.799 s   18.0 us each  errors 0  over 100us 3
+  READ           51371 requests  host  0.134 s    2.6 us each  errors 0  over 100us 0
+  RELEASE        44340 requests  host  0.039 s    0.9 us each  errors 0  over 100us 0
+  OPENDIR         6063 requests  host  0.103 s   17.0 us each  errors 0  over 100us 0
+  READDIR         6078 requests  host  0.001 s    0.2 us each  errors 0  over 100us 0
+  RELEASEDIR      6063 requests  host  0.005 s    0.8 us each  errors 0  over 100us 0
+  READDIRPLUS     6060 requests  host  0.246 s   40.6 us each  errors 0  over 100us 332
+  total 217178 requests, host busy 1.556 s of 3.646 s wall, 7.2 us per request on the host, worker wakeups 0
+== after-change-8-warm find again (wall including container start 0.605 s)
+  LOOKUP           521 requests  host  0.002 s    3.7 us each  errors 0  over 100us 0
+  GETATTR           56 requests  host  0.000 s    3.1 us each  errors 0  over 100us 0
+  OPENDIR         6188 requests  host  0.103 s   16.7 us each  errors 0  over 100us 1
+  READDIR         6079 requests  host  0.001 s    0.2 us each  errors 0  over 100us 0
+  RELEASEDIR      6188 requests  host  0.004 s    0.7 us each  errors 0  over 100us 0
+  READDIRPLUS     6061 requests  host  0.204 s   33.6 us each  errors 0  over 100us 262
+  total 25093 requests, host busy 0.314 s of 0.605 s wall, 12.5 us per request on the host, worker wakeups 0
+== after-change-8-warm tar again (wall including container start 2.017 s)
+  LOOKUP          2358 requests  host  0.010 s    4.2 us each  errors 0  over 100us 0
+  GETATTR         6063 requests  host  0.016 s    2.7 us each  errors 0  over 100us 0
+  READLINK          69 requests  host  0.000 s    2.7 us each  errors 0  over 100us 0
+  OPEN           44340 requests  host  0.761 s   17.2 us each  errors 0  over 100us 0
+  RELEASE        44340 requests  host  0.036 s    0.8 us each  errors 0  over 100us 0
+  OPENDIR         6063 requests  host  0.087 s   14.3 us each  errors 0  over 100us 0
+  READDIR         6078 requests  host  0.001 s    0.2 us each  errors 0  over 100us 0
+  RELEASEDIR      6063 requests  host  0.004 s    0.7 us each  errors 0  over 100us 0
+  READDIRPLUS     6060 requests  host  0.223 s   36.8 us each  errors 0  over 100us 303
+  total 121434 requests, host busy 1.138 s of 2.017 s wall, 9.4 us per request on the host, worker wakeups 0
+== after-change-8-warm stat of a missing name x20000 (wall including container start 0.214 s)
+  LOOKUP             8 requests  host  0.000 s   11.4 us each  errors 0  over 100us 0
+  GETATTR            1 requests  host  0.000 s   21.3 us each  errors 0  over 100us 0
+  OPENDIR            3 requests  host  0.000 s   54.5 us each  errors 0  over 100us 0
+  RELEASEDIR         3 requests  host  0.000 s    2.6 us each  errors 0  over 100us 0
+  total 15 requests, host busy 0.000 s of 0.214 s wall, 18.9 us per request on the host, worker wakeups 0
+== after-change-8-warm open+close of one file x20000 (wall including container start 0.492 s)
+  LOOKUP             8 requests  host  0.000 s   13.1 us each  errors 0  over 100us 0
+  GETATTR            1 requests  host  0.000 s   19.0 us each  errors 0  over 100us 0
+  OPEN           20000 requests  host  0.188 s    9.4 us each  errors 0  over 100us 0
+  RELEASE        20000 requests  host  0.010 s    0.5 us each  errors 0  over 100us 0
+  OPENDIR            3 requests  host  0.000 s   42.4 us each  errors 0  over 100us 0
+  RELEASEDIR         3 requests  host  0.000 s    2.6 us each  errors 0  over 100us 0
+  total 40015 requests, host busy 0.199 s of 0.492 s wall, 5.0 us per request on the host, worker wakeups 0
+== after-change-8-warm probe_missing: 2.4180229 us per call in the guest
+== after-change-8-warm probe_open: 19.54179375 us per call in the guest
+== after-change-8-warm strace -f -c -w of npm ci (guest wall time per syscall, strace slows the run)
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- -------------------
+ 72.31  146.603242         185    790158    104595 futex
+ 14.69   29.791865         114    261250         6 epoll_pwait
+  3.31    6.717821          27    241576           write
+  2.74    5.546690         112     49513      1665 openat
+  2.33    4.723999          45    103991     97929 mkdirat
+  1.96    3.967682          26    150796     49311 statx
+  1.07    2.164795          13    161203           read
+  1.03    2.091407          43     48001           close
+  0.22    0.453711       18148        25         6 wait4
+  0.06    0.117432          28      4080           mmap
+  0.05    0.098681          25      3914           brk
+  0.04    0.073822          35      2104           munmap
+  0.03    0.053946          30      1788           madvise
+  0.03    0.053796          26      1998           mprotect
+  0.02    0.049518         717        69           symlinkat
+  0.02    0.044968          44      1022           getdents64
+  0.01    0.026969          24      1113        39 newfstatat
+  0.01    0.017685         252        70           clone
+  0.01    0.016748          19       862           rt_sigaction
+  0.01    0.016016         232        69        52 execve
+  0.01    0.015252          61       248           getpid
+  0.01    0.013807          25       546           renameat
+  0.01    0.010919          20       544           pwritev
+  0.00    0.009004         130        69           fchmodat
+  0.00    0.008623          25       341           pread64
+  0.00    0.007981          20       396           rt_sigprocmask
+  0.00    0.006431         114        56           nanosleep
+  0.00    0.003901          20       192        84 fcntl
+== after-change-8-warm strace -c -w of tar
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 46.03   21.651630         129    166653           read
+ 38.37   18.050006     6016668         3         1 wait4
+  5.09    2.395548          15    157555         6 newfstatat
+  3.28    1.544740          30     50413           openat
+  2.53    1.189718          98     12138           getdents64
+  2.51    1.179427          18     63602           write
+  1.89    0.888474          17     50428         1 close
+  0.29    0.137178          11     12123           fcntl
+  0.00    0.001758          25        69           readlinkat
+  0.00    0.000767          18        41           brk
+  0.00    0.000617         205         3           execve
+  0.00    0.000365          11        31           mmap
+  0.00    0.000171           9        18           mprotect
+  0.00    0.000106           7        14           munmap
+  0.00    0.000088          22         4         4 faccessat
+  0.00    0.000077          38         2           clone
+  0.00    0.000063           7         8           rt_sigaction
+  0.00    0.000059          14         4         4 connect

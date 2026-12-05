@@ -1,0 +1,59 @@
+14:57  up 1 day, 21:02, 3 users, load averages: 7.65 5.89 3.85
+WindowServer 51.7;OrbStack Helper 23.1;ghostty 14.3;kernel_task 11.9;top 7.1 ;airportd 6.2 ;
+ Container tugbench-stack-database-1 Healthy 
+ Container tugbench-stack-redis-commander-1 Healthy 
+== containers running: 6
+== run 1 09:30:53
+pid=9425 name="tugd" rss_kb=2731280 footprint_tool="862 MB" vmmap_phys="2.6G peak 2.7G " top_mem=2670M
+tugbench-stack-database-1	34.88MiB / 7.756GiB	0.01%
+tugbench-stack-redis-1	9.387MiB / 7.756GiB	0.32%
+tugbench-stack-rabbitmq-1	93.76MiB / 7.756GiB	0.35%
+tugbench-stack-pgadmin-1	246.8MiB / 7.756GiB	0.06%
+tugbench-stack-kafka-1	389.7MiB / 7.756GiB	2.98%
+tugbench-stack-redis-commander-1	135.5MiB / 7.756GiB	75.19%
+== run 2 09:31:01
+pid=9425 name="tugd" rss_kb=2750672 footprint_tool="860 MB" vmmap_phys="2.6G peak 2.7G " top_mem=2680M
+tugbench-stack-database-1	34.88MiB / 7.756GiB	0.01%
+tugbench-stack-redis-1	9.383MiB / 7.756GiB	0.32%
+tugbench-stack-rabbitmq-1	93.91MiB / 7.756GiB	0.42%
+tugbench-stack-pgadmin-1	246.7MiB / 7.756GiB	0.07%
+tugbench-stack-kafka-1	389.7MiB / 7.756GiB	2.83%
+tugbench-stack-redis-commander-1	135.5MiB / 7.756GiB	0.00%
+== run 3 09:31:09
+pid=9425 name="tugd" rss_kb=2730592 footprint_tool="860 MB" vmmap_phys="2.6G peak 2.7G " top_mem=2660M
+tugbench-stack-database-1	34.88MiB / 7.756GiB	0.00%
+tugbench-stack-redis-1	9.367MiB / 7.756GiB	0.25%
+tugbench-stack-rabbitmq-1	93.84MiB / 7.756GiB	0.30%
+tugbench-stack-pgadmin-1	246.7MiB / 7.756GiB	0.04%
+tugbench-stack-kafka-1	389.9MiB / 7.756GiB	2.32%
+tugbench-stack-redis-commander-1	135.5MiB / 7.756GiB	0.00%
+== run 1 09:31:17 60s
+pid=9425 samples=60 avg_cpu=7.35 idle_wakeups_per_s=2.9 avg_power=7.49
+tugbench-stack-database-1	0.00%
+tugbench-stack-redis-1	0.38%
+tugbench-stack-rabbitmq-1	0.40%
+tugbench-stack-pgadmin-1	0.05%
+tugbench-stack-kafka-1	2.27%
+tugbench-stack-redis-commander-1	0.00%
+== run 2 09:32:24 60s
+pid=9425 samples=60 avg_cpu=7.40 idle_wakeups_per_s=2.6 avg_power=7.52
+tugbench-stack-database-1	0.02%
+tugbench-stack-redis-1	0.31%
+tugbench-stack-rabbitmq-1	0.37%
+tugbench-stack-pgadmin-1	0.05%
+tugbench-stack-kafka-1	1.75%
+tugbench-stack-redis-commander-1	0.00%
+== run 3 09:33:30 60s
+pid=9425 samples=60 avg_cpu=6.95 idle_wakeups_per_s=9.2 avg_power=7.37
+tugbench-stack-database-1	0.00%
+tugbench-stack-redis-1	0.29%
+tugbench-stack-rabbitmq-1	0.81%
+tugbench-stack-pgadmin-1	0.06%
+tugbench-stack-kafka-1	1.73%
+tugbench-stack-redis-commander-1	0.00%
+              total        used        free      shared  buff/cache   available
+Mem:           7942         997        6651          13         294        6780
+Swap:             0           0           0
+4
+ Network tugbench-stack_default Removed 
+STACK-DONE

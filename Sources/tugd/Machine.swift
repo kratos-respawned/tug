@@ -1,0 +1,62 @@
+import CKrun
+import Foundation
+import TugCore
+
+enum Machine {
+    static let agentPort: UInt32 = 1024
+
+    static func boot(settings: Settings, network: Network, guestFiles: URL) throws {
+        try prepareDisks(guestFiles: guestFiles)
+        // libkrun refuses to listen on a socket path left over from an earlier run.
+        unlink(Paths.agentSocket.path)
+
+        // rcu_expedited takes about 0.1 s off every container start, which waits on network namespace setup.
+        let commandLine = "console=hvc0 root=/dev/vda rw rootfstype=ext4 loglevel=4 rcupdate.rcu_expedited=1 "
+            + "tug.address=\(network.guestAddress)/\(network.prefixLength) tug.gateway=\(network.gateway)"
+        let flush = settings.diskFlush == .fsync ? KRUN_SYNC_RELAXED : KRUN_SYNC_NONE
+        var mac: [UInt8] = [0x5a, 0x94, 0xef, 0x75, 0x67, 0x01]
+        let networkFeatures = UInt32(NET_FEATURE_CSUM | NET_FEATURE_GUEST_CSUM | NET_FEATURE_GUEST_TSO4 | NET_FEATURE_HOST_TSO4)
+
+        let context = UInt32(bitPattern: krun_create_ctx())
+        try check(krun_set_vm_config(context, UInt8(settings.cpus), UInt32(settings.memoryMiB)), "vm config")
+        try check(krun_set_kernel(context, guestFiles.appending(path: "kernel").path, UInt32(KRUN_KERNEL_FORMAT_RAW), nil, commandLine), "kernel")
+        for (name, disk) in [("root", Paths.rootDisk), ("data", Paths.dataDisk)] {
+            try check(krun_add_disk3(context, name, disk.path, UInt32(KRUN_DISK_FORMAT_RAW), false, false, UInt32(flush)), "\(name) disk")
+        }
+        try check(krun_add_virtiofs(context, "users", "/Users"), "/Users share")
+        try check(krun_add_net_unixgram(context, nil, network.guestSocket, &mac, networkFeatures, 0), "network")
+        try check(krun_disable_implicit_vsock(context), "vsock")
+        try check(krun_add_vsock(context, 0), "vsock")
+        try check(krun_add_vsock_port2(context, agentPort, Paths.agentSocket.path, true), "agent socket")
+        try check(krun_set_balloon_free_page_reporting_mode(context, UInt32(KRUN_FREE_PAGE_REPORTING_MODE_REPLACE)), "free page reporting")
+        try check(krun_set_console_output(context, Paths.consoleLog.path), "console")
+
+        Thread.detachNewThread {
+            let result = krun_start_enter(context)
+            log("VM did not start: \(String(cString: strerror(-result)))")
+            exit(1)
+        }
+    }
+
+    // A fresh copy of the root disk each boot, so a crash never leaves it half written.
+    private static func prepareDisks(guestFiles: URL) throws {
+        unlink(Paths.rootDisk.path)
+        guard clonefile(guestFiles.appending(path: "rootfs.img").path, Paths.rootDisk.path, 0) == 0 else { throw POSIXError.current }
+        if !FileManager.default.fileExists(atPath: Paths.dataDisk.path) {
+            FileManager.default.createFile(atPath: Paths.dataDisk.path, contents: nil)
+            let file = try FileHandle(forWritingTo: Paths.dataDisk)
+            try file.truncate(atOffset: 64 << 30)
+            try file.close()
+        }
+    }
+
+    private static func check(_ result: Int32, _ step: String) throws {
+        guard result >= 0 else { throw MachineError(step: step, code: -result) }
+    }
+}
+
+struct MachineError: Error, CustomStringConvertible {
+    let step: String
+    let code: Int32
+    var description: String { "\(step): \(String(cString: strerror(code)))" }
+}

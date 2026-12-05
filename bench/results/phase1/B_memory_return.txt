@@ -1,0 +1,16 @@
+22:09:12 start                              vm=719.4M launcher=719.4M guest: used=129 free=7648 buff_cache=165
+4294967296 bytes (4.0GB) copied, 0.695492 seconds, 5.8GB/s
+22:09:15 after 4 GiB touched and freed      vm=4.7G launcher=4.7G guest: used=122 free=7653 buff_cache=166
+22:09:17 after 2 GiB page cache file        vm=5.5G launcher=5.5G guest: used=133 free=7643 buff_cache=166
+22:10:19 60 s later, no action              vm=745.9M launcher=745.9M guest: used=128 free=7647 buff_cache=167
+22:10:31 drop_caches + 10 s                 vm=756.4M launcher=756.4M guest: used=126 free=7697 buff_cache=119
+22:10:42 compact_memory + 10 s              vm=763.9M launcher=763.9M guest: used=128 free=7694 buff_cache=120
+22:11:34 1 min after the last step          vm=764.4M launcher=764.4M guest: used=130 free=7692 buff_cache=120
+22:13:36 3 min after the last step          vm=765.6M launcher=765.6M guest: used=132 free=7691 buff_cache=120
+22:15:37 5 min after the last step          vm=768.7M launcher=768.7M guest: used=124 free=7694 buff_cache=123
+== reuse: touch 4 GiB again
+4294967296 bytes (4.0GB) copied, 1.292318 seconds, 3.1GB/s
+22:15:40 after second 4 GiB fill            vm=4.7G launcher=4.7G guest: used=129 free=7689 buff_cache=124
+MemTotal:        8132620 kB
+MemFree:         7861800 kB
+peak: 5.5G

@@ -1,0 +1,5 @@
+cold docker ps 0.460 s
+cold docker ps 0.463 s
+cold docker ps 0.463 s
+cold docker ps 0.462 s
+cold docker ps 0.458 s

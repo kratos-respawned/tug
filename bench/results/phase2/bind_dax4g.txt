@@ -1,0 +1,6 @@
+bind 0.191156 rc=1
+bind 0.133054 rc=1
+find_bind 0.00179315 rc=0
+tar_bind 0.0015614 rc=0
+find_bind 0.0011425 rc=0
+tar_bind 0.000852108 rc=0

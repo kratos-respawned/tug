@@ -1,0 +1,109 @@
+diff --git a/src/devices/src/virtio/fs/mod.rs b/src/devices/src/virtio/fs/mod.rs
+index f8ef6329..8051bf47 100644
+--- a/src/devices/src/virtio/fs/mod.rs
++++ b/src/devices/src/virtio/fs/mod.rs
+@@ -9,6 +9,7 @@ mod multikey;
+ mod null_fs;
+ mod read_only;
+ mod server;
++mod stats;
+ pub mod virtual_entry;
+ mod worker;
+ 
+diff --git a/src/devices/src/virtio/fs/server.rs b/src/devices/src/virtio/fs/server.rs
+index 5b37c0bb..b1d1b9fb 100644
+--- a/src/devices/src/virtio/fs/server.rs
++++ b/src/devices/src/virtio/fs/server.rs
+@@ -98,7 +98,9 @@ impl<F: FileSystem + Sync> Server<F> {
+             );
+         }
+         debug!("opcode: {}", in_header.opcode);
+-        match in_header.opcode {
++        let started = std::time::Instant::now();
++        let opcode = in_header.opcode;
++        let result = match in_header.opcode {
+             x if x == Opcode::Lookup as u32 => self.lookup(in_header, r, w),
+             x if x == Opcode::Forget as u32 => self.forget(in_header, r), // No reply.
+             x if x == Opcode::Getattr as u32 => self.getattr(in_header, r, w),
+@@ -181,7 +183,9 @@ impl<F: FileSystem + Sync> Server<F> {
+                 in_header.unique,
+                 w,
+             ),
+-        }
++        };
++        super::stats::record(opcode, started.elapsed());
++        result
+     }
+ 
+     fn lookup(&self, in_header: InHeader, mut r: Reader, w: Writer) -> Result<usize> {
+@@ -1477,6 +1481,7 @@ fn reply_ok<T: ByteValued>(
+ }
+ 
+ fn reply_error(e: io::Error, unique: u64, mut w: Writer) -> Result<usize> {
++    super::stats::failed();
+     let header = OutHeader {
+         len: size_of::<OutHeader>() as u32,
+         error: -e.raw_os_error().unwrap_or(libc::EIO),
+diff --git a/src/devices/src/virtio/fs/stats.rs b/src/devices/src/virtio/fs/stats.rs
+new file mode 100644
+index 00000000..3fb3d662
+--- /dev/null
++++ b/src/devices/src/virtio/fs/stats.rs
+@@ -0,0 +1,57 @@
++use std::cell::Cell;
++use std::io::Write;
++use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
++use std::sync::Once;
++use std::time::Duration;
++
++const ZERO: AtomicU64 = AtomicU64::new(0);
++static COUNT: [AtomicU64; 64] = [ZERO; 64];
++static NANOS: [AtomicU64; 64] = [ZERO; 64];
++static ERRORS: [AtomicU64; 64] = [ZERO; 64];
++static SLOW: [AtomicU64; 64] = [ZERO; 64];
++static START: Once = Once::new();
++
++thread_local!(static FAILED: Cell<bool> = const { Cell::new(false) });
++
++pub fn failed() {
++    FAILED.with(|f| f.set(true));
++}
++
++pub fn record(opcode: u32, took: Duration) {
++    START.call_once(|| {
++        std::thread::spawn(dump);
++    });
++    let i = (opcode as usize).min(63);
++    COUNT[i].fetch_add(1, Relaxed);
++    NANOS[i].fetch_add(took.as_nanos() as u64, Relaxed);
++    if took > Duration::from_micros(100) {
++        SLOW[i].fetch_add(1, Relaxed);
++    }
++    if FAILED.with(|f| f.replace(false)) {
++        ERRORS[i].fetch_add(1, Relaxed);
++    }
++}
++
++fn dump() {
++    let path = format!("{}/.tug/fs-stats.txt", std::env::var("HOME").unwrap_or_default());
++    loop {
++        std::thread::sleep(Duration::from_secs(1));
++        let mut text = String::new();
++        for i in 0..64 {
++            let n = COUNT[i].load(Relaxed);
++            if n > 0 {
++                text += &format!(
++                    "op {} count {} ns {} errors {} over100us {}\n",
++                    i,
++                    n,
++                    NANOS[i].load(Relaxed),
++                    ERRORS[i].load(Relaxed),
++                    SLOW[i].load(Relaxed)
++                );
++            }
++        }
++        if let Ok(mut f) = std::fs::File::create(&path) {
++            let _ = f.write_all(text.as_bytes());
++        }
++    }
++}

@@ -1,0 +1,5 @@
+run 1 boot_to_docker_version 0.357 shutdown 2.489
+run 2 boot_to_docker_version 0.332 shutdown 2.497
+run 3 boot_to_docker_version 0.380 shutdown 2.519
+run 4 boot_to_docker_version 0.301 shutdown 2.588
+run 5 boot_to_docker_version 0.327 shutdown 2.518

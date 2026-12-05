@@ -1,0 +1,105 @@
+
+== 1. date and language runtimes: unlabelled, then tug.clock=-30d, then tug.clock=+365d, then 2026-01-01T09:00:00
+-- no label  (VM clock 2026-12-04T17:55:43Z)
+alpine date:   2026-12-04T17:55:43Z
+debian date:   2026-12-04T17:55:44Z
+static Go:     2026-12-04T17:55:44.38389659Z
+node:          2026-12-04T17:55:44.672Z
+python:        2026-12-04 17:55:44.975988+00:00
+java:          2026-12-04T17:55:45.538199715Z
+-- --label tug.clock=-30d  (VM clock 2026-12-04T17:55:45Z)
+alpine date:   2026-11-04T17:55:46Z
+debian date:   2026-11-04T17:55:46Z
+static Go:     2026-11-04T17:55:46.760699966Z
+node:          2026-11-04T17:55:47.051Z
+python:        2026-11-04 17:55:47.409890+00:00
+java:          2026-11-04T17:55:47.919351300Z
+-- --label tug.clock=+365d  (VM clock 2026-12-04T17:55:48Z)
+alpine date:   2027-12-04T17:55:48Z
+debian date:   2027-12-04T17:55:48Z
+static Go:     2027-12-04T17:55:49.066183675Z
+node:          2027-12-04T17:55:49.345Z
+python:        2027-12-04 17:55:49.746534+00:00
+java:          2027-12-04T17:55:50.322636884Z
+-- --label tug.clock=2026-01-01T09:00:00  (VM clock 2026-12-04T17:55:50Z)
+alpine date:   2026-01-01T09:00:00Z
+debian date:   2026-01-01T09:00:00Z
+static Go:     2026-01-01T09:00:00.89504701Z
+node:          2026-01-01T09:00:00.227Z
+python:        2026-01-01 09:00:00.533988+00:00
+java:          2026-01-01T09:00:01.069293844Z
+
+== 2. postgres:16.4 select now(), unlabelled and tug.clock=-30d
+no label: 2026-12-04 17:55:54.694647+00
+--label tug.clock=-30d: 2026-11-04 17:55:56.336951+00
+
+== 3. shifted clock runs at normal speed: realtime and monotonic, 5 s apart, tug.clock=-30d
+realtime 1793814956.576329 -> 1793814961.580444, difference 5.00412 s; uptime difference 5 s
+
+== 4. timers in a shifted container: sleep 2 and absolute realtime deadlines 1 s ahead
+-- tug.clock=+0s
+sleep 2                      2.01 s
+clock_nanosleep TIMER_ABSTIME 1.005 s
+timerfd TFD_TIMER_ABSTIME    1.001 s
+timer_settime TIMER_ABSTIME  1.002 s
+pthread_cond_timedwait       1.000 s
+sem_timedwait                1.002 s
+mq_timedreceive              1.003 s
+-- tug.clock=-30d
+sleep 2                      2 s
+clock_nanosleep TIMER_ABSTIME 1.000 s
+timerfd TFD_TIMER_ABSTIME    1.002 s
+timer_settime TIMER_ABSTIME  1.005 s
+pthread_cond_timedwait       1.000 s
+sem_timedwait                1.001 s
+mq_timedreceive              1.005 s
+-- tug.clock=+365d
+sleep 2                      2 s
+clock_nanosleep TIMER_ABSTIME 1.002 s
+timerfd TFD_TIMER_ABSTIME    1.001 s
+timer_settime TIMER_ABSTIME  1.001 s
+pthread_cond_timedwait       1.005 s
+sem_timedwait                1.005 s
+mq_timedreceive              1.004 s
+
+== 5. docker exec into a shifted container
+VM:   2026-12-04T17:56:26Z
+exec: 2026-11-04T17:56:26Z
+
+== 6. change the clock of a running container: a loop that prints date every second, moved from -30d to +365d
+2026-11-04T17:56:27Z
+2026-11-04T17:56:28Z
+2026-11-04T17:56:29Z
+2027-12-04T17:56:30Z
+2027-12-04T17:56:31Z
+2027-12-04T17:56:32Z
+new exec: 2027-12-04T17:56:32Z
+-- an exec session that is already running while tugbench-exec moves to 2026-01-01T09:00:00
+2026-11-04T17:56:32Z
+2026-11-04T17:56:33Z
+2026-11-04T17:56:34Z
+2026-01-01T09:00:01Z
+2026-01-01T09:00:02Z
+2026-01-01T09:00:03Z
+
+== 7. compose project: two services on tug.clock=-30d, agreement and a token check, then one step change
+issuer:   2026-11-04T17:56:38Z
+verifier: 2026-11-04T17:56:38Z
+A 1793814998.236186  B 1793814998.236190  A 1793814998.236193  B minus mean(A) 0.001 ms
+A 1793814998.442894  B 1793814998.442899  A 1793814998.442902  B minus mean(A) 0.001 ms
+A 1793814998.780973  B 1793814998.780977  A 1793814998.780979  B minus mean(A) 0.001 ms
+issued 1793814999.123, expires 1793815004.123, verifier now 1793814999.200: valid
+-- clock.sh --project tugbench-clock +365d
+A 1827942999.406050  B 1827942999.406054  A 1827942999.406056  B minus mean(A) 0.001 ms
+A 1827942999.734789  B 1827942999.734794  A 1827942999.734797  B minus mean(A) 0.001 ms
+A 1827943000.049950  B 1827943000.049955  A 1827943000.049957  B minus mean(A) 0.002 ms
+issued 1827943000.334, expires 1827943005.334, verifier now 1827943000.410: valid
+issuer:   2027-12-04T17:56:40Z
+
+== 8. clock_settime inside a shifted container, with CAP_SYS_TIME
+clock_settime: Operation not permitted
+
+== 9. what does not follow the shifted clock (tug.clock=-30d)
+date:          2026-11-04T17:56:41Z
+new file mtime: 2026-12-04T17:56:41Z
+btime in /proc/stat: 2026-12-04T17:54:02Z

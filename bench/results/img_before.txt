@@ -1,0 +1,11 @@
+bitnamilegacy/kafka:latest
+core_dev_setup-rabbitmq:latest
+docker:cli
+dpage/pgadmin4:latest
+grafana/mcp-grafana:latest
+postgres:16.4
+redis:latest
+rediscommander/redis-commander:latest
+redpandadata/console:v2.8.7
+sface-telemetry-lens-check:latest
+sitespeedio/node:ubuntu-22.04-nodejs-16.15.0

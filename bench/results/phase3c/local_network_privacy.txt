@@ -1,0 +1,7 @@
+VM address 192.168.205.2
+== from a shell
+connect 192.168.205.2:55555 -> ok
+== same binary as a launchd agent
+connect 192.168.205.2:55555 -> No route to host
+== same probe with an embedded Info.plist (CFBundleIdentifier, NSLocalNetworkUsageDescription), ad hoc signed, as a launchd agent
+connect 192.168.205.2:55555 -> No route to host

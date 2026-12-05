@@ -1,0 +1,12 @@
+keep-cache-if-unchanged npm 7.55709 rc=0
+keep-cache-if-unchanged npm 7.75982 rc=0
+keep-cache-if-unchanged npm 7.44243 rc=0
+keep-cache-if-unchanged find 0.761835 rc=0
+keep-cache-if-unchanged tar 3.56522 rc=0
+keep-cache-if-unchanged find 0.213657 rc=0
+keep-cache-if-unchanged tar 1.89332 rc=0
+keep-cache-if-unchanged find 0.247645 rc=0
+keep-cache-if-unchanged tar 1.90148 rc=0
+keep-cache-if-unchanged npm n=3 median=7.5571 min=7.4424 max=7.7598
+keep-cache-if-unchanged find n=3 median=0.2476 min=0.2137 max=0.7618
+keep-cache-if-unchanged tar n=3 median=1.9015 min=1.8933 max=3.5652

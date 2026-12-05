@@ -1,0 +1,46 @@
+#### HZ=100 kernel, no ProcessType (launchd default), the phase 3 setup
+WindowServer 43.5;ghostty 13.9;kernel_task 10.9;Burrow 9.3 ;top 7.2 ;
+13:32  up 1 day, 19:36, 3 users, load averages: 4.29 6.05 4.43
+Docker is ready (445 ms)
+== back to back 
+total: median 765 ms, range 376 to 823 ms, n=10
+create: median 69 ms, range 60 to 75 ms, n=10
+start: median 50 ms, range 46 to 54 ms, n=10
+run: median 628 ms, range 237 to 676 ms, n=10
+remove: median 12 ms, range 10 to 18 ms, n=10
+exit: median 6 ms, range 4 to 7 ms, n=10
+== 0.5 s apart 
+total: median 533 ms, range 401 to 643 ms, n=10
+create: median 71 ms, range 65 to 76 ms, n=10
+start: median 48 ms, range 46 to 55 ms, n=10
+run: median 397 ms, range 265 to 504 ms, n=10
+remove: median 13 ms, range 11 to 18 ms, n=10
+exit: median 6 ms, range 4 to 7 ms, n=10
+== back to back --runtime runc
+total: median 693 ms, range 547 to 816 ms, n=10
+create: median 67 ms, range 62 to 70 ms, n=10
+start: median 46 ms, range 36 to 50 ms, n=10
+run: median 560 ms, range 434 to 691 ms, n=10
+remove: median 13 ms, range 11 to 18 ms, n=10
+exit: median 6 ms, range 4 to 7 ms, n=10
+== 0.5 s apart --runtime runc
+total: median 507 ms, range 425 to 650 ms, n=10
+create: median 74 ms, range 68 to 77 ms, n=10
+start: median 48 ms, range 44 to 52 ms, n=10
+run: median 368 ms, range 277 to 502 ms, n=10
+remove: median 14 ms, range 12 to 17 ms, n=10
+exit: median 6 ms, range 4 to 7 ms, n=10
+== back to back --network none
+total: median 80 ms, range 76 to 135 ms, n=10
+create: median 37 ms, range 31 to 70 ms, n=10
+start: median 27 ms, range 26 to 43 ms, n=10
+run: median 11 ms, range 10 to 14 ms, n=10
+remove: median 4 ms, range 3 to 5 ms, n=10
+exit: median 2 ms, range 2 to 5 ms, n=10
+== 0.5 s apart --network none
+total: median 138 ms, range 133 to 145 ms, n=10
+create: median 74 ms, range 69 to 78 ms, n=10
+start: median 44 ms, range 42 to 48 ms, n=10
+run: median 13 ms, range 12 to 15 ms, n=10
+remove: median 4 ms, range 4 to 5 ms, n=10
+exit: median 4 ms, range 2 to 5 ms, n=10

@@ -1,0 +1,12 @@
+# Tug stopped. A tugbench-interfaces compose project with its own network (one alpine service), on
+# OrbStack: up, down, three times. "dead" lists vmenet interfaces that are not UP.
+before: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9  | dead vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9
+up 1: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9  | dead vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9
+down 1: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9 vmenet8  | dead vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9 vmenet8
+up 2: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9 vmenet8  | dead vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9 vmenet8
+down 2: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9 vmenet8 vmenet10  | dead vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9 vmenet8 vmenet10
+up 3: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9 vmenet8 vmenet10  | dead vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9 vmenet8 vmenet10
+down 3: vmenet0 bridge100 vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9 vmenet8 vmenet10 vmenet11  | dead vmenet2 vmenet1 vmenet3 vmenet4 vmenet5 vmenet6 vmenet7 vmenet9 vmenet8 vmenet10 vmenet11
+
+# Tug killed with kill -9 at 0.05 to 0.6 s into its boot, 8 times, with the Docker client still
+# connected so launchd starts it again, then tug stop: no new dead interface.

@@ -1,0 +1,16 @@
+18:24:59 start                              tugd=906.2M guest: used=158 free=7585 buff_cache=199
+4294967296 bytes (4.0GB) copied, 0.709651 seconds, 5.6GB/s
+18:25:01 after 4 GiB touched and freed      tugd=4.9G guest: used=165 free=7577 buff_cache=200
+18:25:03 after 2 GiB page cache file        tugd=5.8G guest: used=174 free=7568 buff_cache=200
+18:26:04 60 s later, no action              tugd=858.5M guest: used=152 free=7647 buff_cache=144
+18:26:15 drop_caches + 10 s                 tugd=861.1M guest: used=144 free=7691 buff_cache=107
+18:26:26 compact_memory + 10 s              tugd=859.6M guest: used=140 free=7694 buff_cache=108
+18:27:17 1 min after the last step          tugd=860.9M guest: used=145 free=7689 buff_cache=108
+18:29:17 3 min after the last step          tugd=861.1M guest: used=135 free=7697 buff_cache=109
+18:31:18 5 min after the last step          tugd=861.6M guest: used=136 free=7696 buff_cache=110
+== reuse: touch 4 GiB again
+4294967296 bytes (4.0GB) copied, 0.726666 seconds, 5.5GB/s
+18:31:20 after second 4 GiB fill            tugd=4.8G guest: used=140 free=7687 buff_cache=115
+MemTotal:        8132620 kB
+MemFree:         7867444 kB
+peak: 5.8G

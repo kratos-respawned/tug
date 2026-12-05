@@ -1,0 +1,39 @@
+== run 1 15:07:07 60s
+pid=723 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.0 avg_power=0.00
+pid=1111 samples=60 avg_cpu=8.29 idle_wakeups_per_s=19.1 avg_power=9.18
+modest_allen	0.00%
+blissful_payne	0.00%
+hungry_vaughan	0.00%
+tender_bell	0.00%
+core_pg_db	0.96%
+core_dev_setup-redis-1	0.30%
+core_dev_setup-pgadmin-1	0.06%
+core_dev_setup-rabbitmq-1	0.49%
+kafka	1.97%
+core_dev_setup-redis-commander-1	0.00%
+== run 2 15:08:13 60s
+pid=723 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.0 avg_power=0.00
+pid=1111 samples=60 avg_cpu=8.38 idle_wakeups_per_s=15.2 avg_power=9.09
+modest_allen	0.00%
+blissful_payne	0.00%
+hungry_vaughan	0.00%
+tender_bell	0.00%
+core_pg_db	0.75%
+core_dev_setup-redis-1	0.31%
+core_dev_setup-pgadmin-1	0.04%
+core_dev_setup-rabbitmq-1	0.33%
+kafka	1.41%
+core_dev_setup-redis-commander-1	0.00%
+== run 3 15:09:20 60s
+pid=723 samples=60 avg_cpu=0.00 idle_wakeups_per_s=0.1 avg_power=0.00
+pid=1111 samples=60 avg_cpu=8.00 idle_wakeups_per_s=26.5 avg_power=9.23
+modest_allen	0.00%
+blissful_payne	0.00%
+hungry_vaughan	0.00%
+tender_bell	0.00%
+core_pg_db	1.39%
+core_dev_setup-redis-1	0.43%
+core_dev_setup-pgadmin-1	0.05%
+core_dev_setup-rabbitmq-1	0.58%
+kafka	1.46%
+core_dev_setup-redis-commander-1	0.00%

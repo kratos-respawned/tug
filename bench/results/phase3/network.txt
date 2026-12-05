@@ -1,0 +1,24 @@
+== iperf3 container->container, 10s, 1 and 4 streams
+P=1 132 Gbits/sec
+P=4 370 Gbits/sec
+P=1 129 Gbits/sec
+P=4 352 Gbits/sec
+P=1 130 Gbits/sec
+P=4 319 Gbits/sec
+== mac->container via published port, 4 GiB through nc
+mac_to_container 3.99 s  8.03 Gbit/s
+mac_to_container 3.49 s  9.17 Gbit/s
+mac_to_container 3.49 s  9.17 Gbit/s
+== http latency to nginx on 127.0.0.1:58080
+curl_loop_1000 total=6.23s per_req_ms=6.234
+curl_loop_1000 total=6.54s per_req_ms=6.541
+curl_loop_1000 total=6.49s per_req_ms=6.491
+Requests per second: 2739.84 [#/sec] (mean) Time per request: 0.365 [ms] (mean)  (c=1)
+Requests per second: 10050.38 [#/sec] (mean)
+ (c=16)
+Requests per second: 3000.77 [#/sec] (mean) Time per request: 0.333 [ms] (mean)  (c=1)
+Requests per second: 10194.24 [#/sec] (mean)
+ (c=16)
+Requests per second: 3074.78 [#/sec] (mean) Time per request: 0.325 [ms] (mean)  (c=1)
+Requests per second: 10286.51 [#/sec] (mean)
+ (c=16)

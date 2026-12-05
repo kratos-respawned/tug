@@ -1,0 +1,26 @@
+$ psql: create table and insert a row
+CREATE TABLE
+INSERT 0 1
+written 19:18:44
+$ redis-cli set (redis has no volume; expect it gone)
+OK
+$ docker compose down
+ Network tugbench-stack_default Removed 
+local     tugbench-stack_kafka_data
+local     tugbench-stack_pgdata
+19:18:46 compose down done, waiting for idle stop
+19:19:51 tugd exited
+19:19:50.518 idle, stopping
+$ pgrep -fl /Users/kratos/hehe/tug  (Tug processes while idle)
+$ pgrep -fl "^/Users/kratos/hehe/tug/build"  (Tug programs while idle)
+none
+$ launchctl print gui/501/dev.tug.daemon | grep state
+	state = not running
+		state = active
+		state = active
+$ docker compose up -d  (VM starts on demand, new root disk with the cache change)
+ Container tugbench-stack-rabbitmq-1 Started 
+$ psql select
+written 19:18:44
+$ redis-cli get survive (no volume, so empty is expected)
+

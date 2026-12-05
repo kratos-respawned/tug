@@ -1,0 +1,49 @@
+Answer a missing name with a negative entry that lives 0.5 s
+
+LOOKUP of a name that does not exist was answered with ENOENT. The guest then
+keeps a negative dentry that is never valid, so the next use of the same
+name asks again. Programs that stat() a path and then create it (npm writes
+every package file this way) sent two LOOKUPs per file.
+
+Answer with nodeid 0 and an entry timeout instead, which the guest caches as
+a negative dentry. 0.5 s keeps a file created on the Mac visible in the
+guest within 1 s, as Tug promises.
+
+Measured: see bench/phase4.md, change 5.
+
+diff --git a/src/devices/src/virtio/fs/server.rs b/src/devices/src/virtio/fs/server.rs
+index 5b37c0bb..325c598c 100644
+--- a/src/devices/src/virtio/fs/server.rs
++++ b/src/devices/src/virtio/fs/server.rs
+@@ -14,6 +14,7 @@ use std::io::{self, Read, Write};
+ use std::mem::size_of;
+ use std::sync::atomic::{AtomicI32, AtomicU64, Ordering};
+ use std::sync::Arc;
++use std::time::Duration;
+ 
+ use vm_memory::ByteValued;
+ 
+@@ -29,6 +30,9 @@ use super::fuse::*;
+ use super::{FsError as Error, Result};
+ use crate::virtio::VirtioShmRegion;
+ 
++// A name the guest found missing stays missing for this long without asking
++// again, which saves the second LOOKUP of every stat() then create().
++const NEGATIVE_ENTRY_TIMEOUT: Duration = Duration::from_millis(500);
+ const MAX_BUFFER_SIZE: u32 = 1 << 20;
+ const BUFFER_HEADER_SIZE: u32 = 0x1000;
+ const DIRENT_PADDING: [u8; 8] = [0; 8];
+@@ -204,6 +208,13 @@ impl<F: FileSystem + Sync> Server<F> {
+ 
+                 reply_ok(Some(out), None, in_header.unique, w)
+             }
++            Err(e) if e.raw_os_error() == Some(libc::ENOENT) => {
++                let missing = Entry {
++                    entry_timeout: NEGATIVE_ENTRY_TIMEOUT,
++                    ..Entry::without_attributes()
++                };
++                reply_ok(Some(EntryOut::from(missing)), None, in_header.unique, w)
++            }
+             Err(e) => reply_error(e, in_header.unique, w),
+         }
+     }

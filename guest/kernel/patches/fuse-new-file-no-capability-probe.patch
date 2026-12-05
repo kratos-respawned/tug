@@ -1,0 +1,23 @@
+fuse: skip the security.capability probe on the first write to a new file
+
+The first write to a file without S_NOSEC asks the server for the
+security.capability xattr, to know whether the write must drop it. A file
+the guest has just created cannot have it, but fuse_iget() clears S_NOSEC,
+so npm ci sent one GETXATTR round trip, answered with ENODATA, for each of
+the 44,439 files it wrote. Mark the new inode with inode_has_no_xattr(),
+which sets S_NOSEC when the file has no setuid or setgid bit. The next
+attribute refresh clears it again, as before.
+
+Measured: see bench/phase4.md, change 8.
+
+--- a/fs/fuse/dir.c
++++ b/fs/fuse/dir.c
+@@ -712,6 +712,8 @@
+ 		goto out_err;
+ 	}
+ 	kfree(forget);
++	/* A file we just created has no security.capability to probe for. */
++	inode_has_no_xattr(inode);
+ 	d_instantiate(entry, inode);
+ 	entry->d_time = epoch;
+ 	fuse_change_entry_timeout(entry, &outentry);

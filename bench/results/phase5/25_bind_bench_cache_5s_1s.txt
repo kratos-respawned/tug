@@ -1,0 +1,24 @@
+cache-5s-1s-1 npm 9.13558 rc=0
+cache-5s-1s-1 npm 8.87785 rc=0
+cache-5s-1s-1 npm 8.89723 rc=0
+cache-5s-1s-1 find 0.782936 rc=0
+cache-5s-1s-1 tar 3.78677 rc=0
+cache-5s-1s-1 find 0.235982 rc=0
+cache-5s-1s-1 tar 2.32765 rc=0
+cache-5s-1s-1 find 0.249038 rc=0
+cache-5s-1s-1 tar 2.10327 rc=0
+cache-5s-1s-1 npm n=3 median=8.8972 min=8.8779 max=9.1356
+cache-5s-1s-1 find n=3 median=0.2490 min=0.2360 max=0.7829
+cache-5s-1s-1 tar n=3 median=2.3277 min=2.1033 max=3.7868
+cache-5s-1s-2 npm 8.77989 rc=0
+cache-5s-1s-2 npm 8.89903 rc=0
+cache-5s-1s-2 npm 8.85053 rc=0
+cache-5s-1s-2 find 0.61995 rc=0
+cache-5s-1s-2 tar 3.51864 rc=0
+cache-5s-1s-2 find 0.221163 rc=0
+cache-5s-1s-2 tar 2.12471 rc=0
+cache-5s-1s-2 find 0.217602 rc=0
+cache-5s-1s-2 tar 2.06559 rc=0
+cache-5s-1s-2 npm n=3 median=8.8505 min=8.7799 max=8.8990
+cache-5s-1s-2 find n=3 median=0.2212 min=0.2176 max=0.6200
+cache-5s-1s-2 tar n=3 median=2.1247 min=2.0656 max=3.5186

@@ -1,0 +1,43 @@
+Mac: 2026-12-04T19:05:20Z
+$ docker compose up -d
+ Container tugbench-clock-worker-1 Started 
+ Container tugbench-clock-api-1 Started 
+api: 2026-11-04T19:05:20Z
+worker: 2026-11-04T19:05:20Z
+$ tug status
+VM          running for 2m 27s, 4 CPUs
+Memory      1.23 GB on the Mac, 342.1 MB in use of 7.76 GB in the VM
+CPU         101.1% of one core
+Containers  2 running
+
+NAME                     CLOCK
+tugbench-clock-api-1     2026-11-04T19:05:21 UTC  (now -30d, label tug.clock=-30d)
+tugbench-clock-worker-1  2026-11-04T19:05:21 UTC  (now -30d, label tug.clock=-30d)
+$ tug clock --project tugbench-clock +365d
+tugbench-clock-api-1  2027-12-04T19:05:21 UTC  (+365d)
+tugbench-clock-worker-1  2027-12-04T19:05:21 UTC  (+365d)
+api: 2027-12-04T19:05:21Z
+worker: 2027-12-04T19:05:21Z
+$ tug status
+VM          running for 2m 29s, 4 CPUs
+Memory      1.23 GB on the Mac, 333.8 MB in use of 7.76 GB in the VM
+CPU         101.6% of one core
+Containers  2 running
+
+NAME                     CLOCK
+tugbench-clock-api-1     2027-12-04T19:05:23 UTC  (now +365d, label tug.clock=-30d)
+tugbench-clock-worker-1  2027-12-04T19:05:23 UTC  (now +365d, label tug.clock=-30d)
+$ tug clock --project tugbench-clock reset
+tugbench-clock-api-1  2026-11-04T19:05:23 UTC  (-30d)
+tugbench-clock-worker-1  2026-11-04T19:05:23 UTC  (-30d)
+api: 2026-11-04T19:05:23Z
+worker: 2026-11-04T19:05:23Z
+$ tug clock tugbench-clock-api-1 2026-01-01T09:00:00+05:30
+tugbench-clock-api-1  2026-01-01T03:30:00 UTC  (-29172923s)
+api: 2026-01-01T03:30:00Z
+$ tug clock tugbench-clock-api-1 tomorrow
+tug: "tomorrow" is not a time: use an offset like -30d, +2h, +90m, +45s or a time like 2026-01-01T09:00:00
+exit 1
+$ docker run -d --name tugbench-plain alpine sleep 60; tug clock tugbench-plain +1d
+tug: tugbench-plain was started without a tug.clock label, so its clock cannot change; recreate it with the label tug.clock=+0s
+exit 1

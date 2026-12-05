@@ -1,0 +1,44 @@
+Look for per-program settings without creating folders
+
+What: GetApplicationConfig returns the per-program settings path without
+creating ~/.config/fex-emu/AppConfig, and without falling back to a file in
+the working directory.
+
+Why: under Tug, FEX runs every x86 program in every amd64 container. It
+created ~/.config/fex-emu/AppConfig in the container's home folder, which
+may be a bind mount of a folder on the Mac, and where that folder was not
+writable it printed "Couldn't create config directory" on the program's
+standard error. A missing file already means no per-program settings.
+
+Effect: an amd64 container's files are the same with and without FEX, and
+redis-commander, which runs as a user without a writable home, starts with
+a clean log.
+
+--- a/FEXCore/Source/Interface/Config/Config.cpp
++++ b/FEXCore/Source/Interface/Config/Config.cpp
+@@ -110,23 +110,8 @@
+ }
+ 
+ fextl::string GetApplicationConfig(const std::string_view Program, bool Global) {
+-  fextl::string ConfigFile = GetConfigDirectory(Global);
+-
+-  if (!Global && !FHU::Filesystem::Exists(ConfigFile) && !FHU::Filesystem::CreateDirectories(ConfigFile)) {
+-    LogMan::Msg::DFmt("Couldn't create config directory: '{}'", ConfigFile);
+-    // Let's go local in this case
+-    return fextl::fmt::format("./{}.json", Program);
+-  }
+-
+-  ConfigFile += "AppConfig/";
+-
+-  // Attempt to create the local folder if it doesn't exist
+-  if (!Global && !FHU::Filesystem::Exists(ConfigFile) && !FHU::Filesystem::CreateDirectories(ConfigFile)) {
+-    // Let's go local in this case
+-    return fextl::fmt::format("./{}.json", Program);
+-  }
+-
+-  return fextl::fmt::format("{}{}.json", ConfigFile, Program);
++  // Only read: the folder belongs to the x86 program's user, and a missing file means no settings
++  return fextl::fmt::format("{}AppConfig/{}.json", GetConfigDirectory(Global), Program);
+ }
+ 
+ static fextl::map<FEXCore::Config::LayerType, fextl::unique_ptr<FEXCore::Config::Layer>> ConfigLayers;

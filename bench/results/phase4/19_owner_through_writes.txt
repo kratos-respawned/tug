@@ -1,0 +1,12 @@
+9-owner-through-writes npm 7.87158 rc=0
+9-owner-through-writes npm 7.97298 rc=0
+9-owner-through-writes npm 7.68008 rc=0
+9-owner-through-writes find 0.721524 rc=0
+9-owner-through-writes tar 3.90435 rc=0
+9-owner-through-writes find 0.214456 rc=0
+9-owner-through-writes tar 1.91594 rc=0
+9-owner-through-writes find 0.205283 rc=0
+9-owner-through-writes tar 1.90077 rc=0
+9-owner-through-writes npm n=3 median=7.8716 min=7.6801 max=7.9730
+9-owner-through-writes find n=3 median=0.2145 min=0.2053 max=0.7215
+9-owner-through-writes tar n=3 median=1.9159 min=1.9008 max=3.9043

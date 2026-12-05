@@ -1,0 +1,17 @@
+$ tug uninstall
+$ launchctl print gui/501/dev.tug.daemon
+Bad request.
+$ ls ~/Library/LaunchAgents | grep tug
+none
+$ pgrep -fl "^/Users/kratos/hehe/tug/build"
+none
+$ docker context ls
+default false
+orbstack true
+$ ls ~/.tug
+config.json
+console.log
+data.img
+rootfs.img
+run
+tugd.log

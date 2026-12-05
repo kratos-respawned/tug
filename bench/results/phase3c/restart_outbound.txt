@@ -1,0 +1,24 @@
+08:46:41 restart 1: guest ok ok | mac -n ok 
+-n ok | 192.168.205.2
+08:46:50 restart 2: guest FAIL ok | mac -n ok 
+-n ok | 192.168.205.2
+08:46:57 restart 3: guest ok ok | mac -n ok 
+-n ok | 192.168.205.2
+08:47:08 restart 4: guest FAIL ok | mac -n ok 
+-n ok | 192.168.205.2
+08:47:18 restart 5: guest FAIL ok | mac -n ok 
+-n ok | 192.168.205.2
+08:47:24 restart 6: guest ok ok | mac -n ok 
+-n ok | 192.168.205.2
+08:47:33 restart 7: guest ok ok | mac -n ok 
+-n ok | 192.168.205.2
+08:47:43 restart 8: guest ok ok | mac -n ok 
+-n ok | 192.168.205.2
+08:47:48 restart 9: guest ok ok | mac -n ok 
+-n ok | 192.168.205.2
+08:47:54 restart 10: guest ok ok | mac -n ok 
+-n ok | 192.168.205.2
+08:48:05 restart 11: guest FAIL ok | mac -n ok 
+-n FAIL | 192.168.205.2
+08:48:11 restart 12: guest ok ok | mac -n ok 
+-n ok | 192.168.205.2

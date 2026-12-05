@@ -1,0 +1,43 @@
+run 1 cold_docker_ps 0.560 stop 0.020
+run 2 cold_docker_ps 0.518 stop 0.021
+run 3 cold_docker_ps 0.474 stop 0.022
+$ echo hi | docker run --rm -i alpine cat
+hi
+timed out
+exit 143
+$ head -c 67108864 /dev/urandom > random; shasum -a 256 < random; docker run --rm -i alpine sha256sum < random
+3b6f79b7f838e5711df4e0eab58a245997c778a166aa00b578fb641027eaa8c0  -
+3b6f79b7f838e5711df4e0eab58a245997c778a166aa00b578fb641027eaa8c0  -
+exit 0
+$ printf "a\nb\nc\n" | docker exec -i tugbench-stdin wc -l
+3
+exit 0
+$ printf "FROM alpine\nRUN echo built > /f\nCMD cat /f\n" | docker build -q -t tugbench-stdin-build - && docker run --rm tugbench-stdin-build
+sha256:a5003ff25583cd540be201755c623dbc89bf15159c314f2a44b317e60947ba38
+built
+exit 0
+$ echo "FROM alpine" > Dockerfile; tar c Dockerfile | docker build -q -t tugbench-stdin-tar -
+sha256:e7c6d8f226dedc9eecf8247a063bdac143bdc83ccffcb04cebea2c2086195f98
+exit 0
+$ (echo one; sleep 1; echo two) | docker attach tugbench-attach
+one
+timed out
+exit 143
+15:52:14 start                              tugd=886.1M guest: used=163 free=7637 buff_cache=142
+4294967296 bytes (4.0GB) copied, 0.739391 seconds, 5.4GB/s
+15:52:16 after 4 GiB touched and freed      tugd=4.4G guest: used=172 free=7628 buff_cache=142
+15:52:18 after 2 GiB page cache file        tugd=5.1G guest: used=167 free=7632 buff_cache=143
+15:53:19 60 s later, no action              tugd=872.0M guest: used=158 free=7641 buff_cache=143
+15:53:30 drop_caches + 10 s                 tugd=880.7M guest: used=148 free=7696 buff_cache=98
+15:53:41 compact_memory + 10 s              tugd=872.2M guest: used=147 free=7697 buff_cache=98
+15:54:32 1 min after the last step          tugd=868.3M guest: used=149 free=7694 buff_cache=98
+15:56:33 3 min after the last step          tugd=870.5M guest: used=151 free=7686 buff_cache=106
+15:58:34 5 min after the last step          tugd=870.6M guest: used=145 free=7688 buff_cache=108
+== reuse: touch 4 GiB again
+4294967296 bytes (4.0GB) copied, 1.266410 seconds, 3.2GB/s
+15:58:36 after second 4 GiB fill            tugd=4.8G guest: used=147 free=7687 buff_cache=109
+MemTotal:        8132620 kB
+MemFree:         7879572 kB
+peak: 5.1G
+port 18080 http 200
+outbound ok
