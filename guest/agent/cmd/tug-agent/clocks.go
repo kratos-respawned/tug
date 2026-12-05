@@ -20,7 +20,7 @@ func changeClocks(when, kind, name string) (string, error) {
 	for i, target := range targets {
 		if own[i] = clock.Own(target.State.Pid); !own[i] {
 			if kind == "container" {
-				return "", fmt.Errorf("%s shares the VM's clock (label %s=%s, or the host's processes), so its clock cannot change", target.Name, clock.Label, clock.None)
+				return "", fmt.Errorf("%s shares the VM's clock (label %s=%s), so its clock cannot change", target.Name, clock.Label, clock.None)
 			}
 			fixed = append(fixed, target.Name+" shares the VM's clock, not changed")
 			continue
