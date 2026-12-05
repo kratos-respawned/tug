@@ -90,11 +90,11 @@ actor Daemon {
             exit(1)
         }
         do {
-            _ = try await agent.request("halt")
+            try await agent.halt { [network] in await network?.stop() }
         } catch {
             log("halt failed: \(error)")
+            await network?.stop()
         }
-        await network?.stop()
         exit(0)
     }
 

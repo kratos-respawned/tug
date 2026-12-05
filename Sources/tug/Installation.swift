@@ -3,7 +3,7 @@ import TugCore
 
 enum Installation {
     static func install() throws {
-        let daemon = URL(filePath: CommandLine.arguments[0]).resolvingSymlinksInPath().deletingLastPathComponent().appending(path: "tugd")
+        let daemon = Bundle.main.executableURL!.resolvingSymlinksInPath().deletingLastPathComponent().appending(path: "tugd")
         guard FileManager.default.isExecutableFile(atPath: daemon.path) else { throw Failure("no tugd next to tug at \(daemon.path)") }
         try FileManager.default.createDirectory(at: Paths.home, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: Paths.launchAgent.deletingLastPathComponent(), withIntermediateDirectories: true)

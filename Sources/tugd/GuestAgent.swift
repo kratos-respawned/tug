@@ -16,6 +16,18 @@ struct GuestAgent: Sendable {
         return reply.trimmingCharacters(in: .newlines)
     }
 
+    // The guest powers off when tugd hangs up, and libkrun then ends this process at once.
+    func halt(beforePowerOff: @Sendable () async -> Void) async throws {
+        let connection = try AgentConnections.open()
+        defer { close(connection) }
+        try send("halt", on: connection)
+        guard let reply = await SocketReader(connection).frame() else { throw AgentError.notReady }
+        if reply.hasPrefix("error: ") {
+            throw AgentError.refused(String(reply.dropFirst(7)).trimmingCharacters(in: .newlines))
+        }
+        await beforePowerOff()
+    }
+
     func relayToDocker(_ client: Int32) {
         relay(client, request: "docker")
     }
