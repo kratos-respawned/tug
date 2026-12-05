@@ -1,0 +1,41 @@
+Give guest memory back in 512 KiB blocks
+
+Free page reporting gives memory back only in whole reclaim blocks, and
+Linux reports free memory of at least that size. After real load (a
+database dump, a build, a message queue run) the guest's free memory sits
+in pieces between pages still in use: on Tug's dev stack 6.4 GiB was free
+in the guest, but only 0.7 GiB of it in free 2 MiB blocks, so the rest
+stayed charged to the VMM for good. Compaction moves the movable pages,
+but slab and page table pages pin many blocks.
+
+512 KiB blocks (16384 mappings for 8 GiB) let the guest report order 7
+(page_reporting.page_reporting_order=7) and catch most of that memory.
+
+Measured: see bench/fix-batch-a.md, task 1.
+
+diff --git a/src/devices/src/virtio/balloon/macos.rs b/src/devices/src/virtio/balloon/macos.rs
+index 262755c0..0b2ed760 100644
+--- a/src/devices/src/virtio/balloon/macos.rs
++++ b/src/devices/src/virtio/balloon/macos.rs
+@@ -167,7 +167,7 @@ fn reclaim(
+ 
+ /// Smaller or unaligned reports are only madvise()d, so that the guest can't make the VMM split
+ /// the stage-2 mapping of its RAM into small pieces, and because the VMM only replaces whole
+-/// blocks. Linux reports 2 MiB blocks by default.
++/// blocks. Linux reports 2 MiB blocks unless told a smaller order, such as 7 for these.
+ fn reclaimable(addr: GuestAddress, len: usize) -> bool {
+     let len = len as u64;
+     len != 0 && addr.0.is_multiple_of(RECLAIM_BLOCK_SIZE) && len.is_multiple_of(RECLAIM_BLOCK_SIZE)
+diff --git a/src/utils/src/worker_message.rs b/src/utils/src/worker_message.rs
+index 6cf574fc..250944aa 100644
+--- a/src/utils/src/worker_message.rs
++++ b/src/utils/src/worker_message.rs
+@@ -1,7 +1,7 @@
+ /// The granularity of [`WorkerMessage::ReclaimMemory`] in guest physical addresses: the VMM
+ /// replaces whole blocks only, and the balloon only asks for ranges of whole blocks.
+ #[cfg(target_os = "macos")]
+-pub const RECLAIM_BLOCK_SIZE: u64 = 2 << 20;
++pub const RECLAIM_BLOCK_SIZE: u64 = 512 << 10;
+ 
+ #[derive(Debug)]
+ pub struct MemoryProperties {

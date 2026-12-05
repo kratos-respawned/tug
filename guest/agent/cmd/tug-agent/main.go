@@ -21,7 +21,7 @@ func main() {
 	services := startServices()
 	published := newPorts()
 	go published.listenForProxies()
-	go returnColdCache()
+	go keepHandingBack()
 	listener, err := vsock.Listen(port)
 	if err != nil {
 		log.Fatal(err)
