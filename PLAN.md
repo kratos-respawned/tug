@@ -218,6 +218,44 @@ Evidence it works, checked on this Mac 2026-12-04: OrbStack 2.2.5 runs Rosetta w
 
 Licence note for the user to decide: Apple licenses Rosetta for Linux for use through its own framework. Using it on your own Mac is one thing, shipping Tug to others with it is another.
 
+## Daily-use trial result (2026-12-05)
+
+The user's real compose file (`~/Desktop/PB/backend-core/docker/dev-setup.docker-compose.yaml`) ran on Tug against a clone of their Postgres data in `trial/pgdata`. Their real data folder is a bind mount on the Mac and was never touched. Verdict: usable, with caveats. All 81 table counts across 10 databases matched OrbStack exactly, `pg_amcheck` was clean, and after `kill -9` of `tugd` mid-write the stack was back in about 8 s with data intact. Cold start of the stopped stack: Postgres accepting connections in 1.18 s.
+
+To fix, most severe first:
+1. **Memory not handed back, idle CPU high.** With the stack idle after real load, `tugd` held 4.3 to 4.5 GB for 10 minutes (guest used 1.07 GB) and 8 to 21% of a core. Benchmarks had shown 2.6 GB and 5 to 7%. Reproduce with `trial/dc.sh up -d`, then pg_dump, pgbench, Kafka load and a build, then idle.
+2. **`tug clock` needs a label on every container.** The user's compose file has none, so `tug clock --project core_dev_setup -30d` fails on day one. Fix: put every container in a time namespace by default (phase 2 measured no cost for that), keep a label only to opt out or to set a start offset.
+3. **`tug install` fails when `tug` is run by name from PATH.** It looks for `tugd` next to the current directory, not next to the binary.
+4. vmnet interfaces outlived `tugd` by about 3 s once (README says 1 s). Harmless.
+5. `docker buildx ls` under the `tug` context errors about `/var/run/docker.sock`, because the `default` context points at a socket that does not exist.
+
+Pointing Tug at the real pgdata would add the ownership xattr to all of its roughly 14,000 files. Not done. See `trial/HOW_TO_SWITCH.md`.
+
+## Stack test results (2026-12-06)
+
+Details and reproductions: `trial/stacks/data/findings.md` and `trial/stacks/lang/findings.md`.
+
+Passing: ten languages on arm64 (Java, Python, Go, Node, C, C++, Rust, PHP, Ruby, .NET) with CRUD and stress; Postgres, MySQL, MariaDB, MongoDB, Redis, Valkey, Kafka, RabbitMQ, Elasticsearch (single node), ClickHouse, Cassandra, NATS, etcd, MinIO, Memcached on volume and bind mount, with no acknowledged write lost in any kill test; resource limits, Docker-in-Docker, buildx multi-platform, compose features, Testcontainers from the Mac.
+
+Fix batch A (stability and defaults, branch `fix/trial-stability`): memory and idle CPU after real load, open file limit 1024, `vm.max_map_count`, IPv6 forwarding, disk image never trims, read-ahead, the `fuse_ilookup` kernel warning in our patch, ports bound to 127.0.0.1 inside the VM too, `host.docker.internal`, `tug clock` on unlabelled containers, `tug install` from PATH, whether fsync on a bind mount reaches the Mac disk.
+
+Fix batch B (after A):
+1. ScyllaDB segfaults when its commitlog is on a bind mount (works on a volume). Cause unknown.
+2. Non-root image users cannot write a normal Mac folder on a bind mount (Kafka, Elasticsearch, Cassandra, MinIO, RabbitMQ need `chmod 777`). OrbStack makes this transparent.
+3. x86 under FEX: Java 21 crashes intermittently, hangs after a crash and grows memory until OOM (stable with `-XX:TieredStopAtLevel=1`); .NET 8 is unusable; Python hung once. Node is fine. Needs QEMU measured on the same tests, a per-container way to choose the translator, and a decision on the default.
+4. Document: clock jumps expire Redis TTL keys and trigger Kafka retention, Postgres timed checkpoints stall after a reset from a forward jump, SQLite WAL shared between a Mac process and a container corrupts, MySQL on a bind mount does not see the Mac's case-insensitive filesystem.
+
+## Order of work from here (set by the user 2026-12-05)
+
+1. **Stable and usable first.** Fix what the daily-use trial finds (`trial/REPORT.md`). Nothing else starts until the user's real stack runs on Tug without workarounds.
+2. **Agent friendliness, before any GUI work.**
+   - `--json` on `tug status` and `tug clock`, and a way to read one container's clock.
+   - Non-zero exit codes on wrong usage and on errors (today `tug clock` with no arguments prints help and exits 0), with error messages that say what to run next.
+   - Help per command, and `tug logs` or `tug doctor` so nobody has to know about `~/.tug/tugd.log`.
+   - A short `AGENTS.md` or README section: commands, their JSON output, the `tug.clock` label, where logs are.
+   - An MCP server only if the user asks. Docker is the interface, and a CLI with JSON covers the rest.
+3. **Then the parked items below.**
+
 ## Parked for last
 
 Asked for by the user on 2026-12-04, not to be started until the Docker side is stable:
