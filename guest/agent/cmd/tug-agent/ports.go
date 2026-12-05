@@ -81,7 +81,11 @@ func (p *ports) serveProxy(proxy net.Conn) {
 	if err != nil {
 		return
 	}
-	id, answer := p.ask(strings.TrimSpace(request))
+	words := strings.Fields(request)
+	if len(words) == 3 {
+		words[1] = macAddress(words[0], words[1], words[2])
+	}
+	id, answer := p.ask(strings.Join(words, " "))
 	fmt.Fprintln(proxy, answer)
 	if answer != "ok" {
 		return

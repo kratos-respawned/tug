@@ -23,6 +23,9 @@ func main() {
 			os.Exit(1)
 		}
 	}
+	if container, ok := containerToStart(os.Args[1:]); ok {
+		addMacNames(container)
+	}
 	err := syscall.Exec(runc, append([]string{runc}, os.Args[1:]...), os.Environ())
 	fmt.Fprintln(os.Stderr, "tug-runc:", err)
 	os.Exit(1)
@@ -43,6 +46,15 @@ func bundleToCreate(args []string) (string, bool) {
 		}
 	}
 	return bundle, command != ""
+}
+
+func containerToStart(args []string) (string, bool) {
+	for i, arg := range args {
+		if arg == "start" && i+1 < len(args) {
+			return args[len(args)-1], true
+		}
+	}
+	return "", false
 }
 
 // With no container running nothing watches the Mac, so a folder replaced there in the last half second

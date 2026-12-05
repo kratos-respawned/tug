@@ -6,6 +6,7 @@ public struct Settings: Codable, Sendable {
     public var memoryMiB = 8192
     public var diskFlush = DiskFlush.fsync
     public var subnet: String?
+    public var portsOnAllAddresses = false
 
     public enum DiskFlush: String, Codable, Sendable {
         case fsync, none
@@ -21,6 +22,7 @@ public struct Settings: Codable, Sendable {
         memoryMiB = try values.decodeIfPresent(Int.self, forKey: .memoryMiB) ?? defaults.memoryMiB
         diskFlush = try values.decodeIfPresent(DiskFlush.self, forKey: .diskFlush) ?? defaults.diskFlush
         subnet = try values.decodeIfPresent(String.self, forKey: .subnet)
+        portsOnAllAddresses = try values.decodeIfPresent(Bool.self, forKey: .portsOnAllAddresses) ?? defaults.portsOnAllAddresses
     }
 
     public static func load() throws -> Settings {

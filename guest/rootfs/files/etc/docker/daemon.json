@@ -1,6 +1,5 @@
 {
   "runtimes": { "tug-runc": { "path": "/usr/bin/tug-runc" } },
   "default-runtime": "tug-runc",
-  "userland-proxy-path": "/usr/bin/tug-proxy",
-  "ip": "127.0.0.1"
+  "userland-proxy-path": "/usr/bin/tug-proxy"
 }
