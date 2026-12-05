@@ -33,7 +33,18 @@ ip link set eth0 up
 ip addr add "$address" dev eth0
 ip route add default via "$gateway"
 echo "nameserver $gateway" > /etc/resolv.conf
-sysctl -qw net.ipv4.ip_forward=1
+sysctl -qw net.ipv4.ip_forward=1 net.ipv6.conf.all.forwarding=1 net.ipv6.conf.default.forwarding=1
+# Docker Desktop and OrbStack ship 262144 maps; Fedora and Arch ship 1048576, which Cassandra asks for.
+sysctl -qw vm.max_map_count=1048576
+# What OrbStack ships: Redis asks for overcommit, and dev servers each take inotify instances.
+sysctl -qw vm.overcommit_memory=1 fs.inotify.max_user_instances=1048576 fs.inotify.max_user_watches=1048576
+for queue in /sys/block/vd*/queue; do
+  echo 0 > "$queue/rotational"
+  echo 128 > "$queue/read_ahead_kb"
+done
+
+mkdir -p /sys/fs/cgroup/tug
+echo "+cpu +io +memory +pids" > /sys/fs/cgroup/cgroup.subtree_control
 
 blkid /dev/vdb | grep -q ext4 || mkfs.ext4 -q -L tugdata -E nodiscard /dev/vdb
 mkdir -p /data
