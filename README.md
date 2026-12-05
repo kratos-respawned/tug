@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="128" alt="Tug icon"></p>
+
 # Tug
 
 Tug runs Docker on macOS in a small Linux VM. The `docker` command, compose and buildx work as they do with any Docker engine, because the engine inside the VM is stock dockerd. Tug starts the VM when a Docker command needs it and stops it when nothing has used it for a minute, so it costs nothing while you are not using Docker. It can also give a container, or every container of a compose project, its own clock.
