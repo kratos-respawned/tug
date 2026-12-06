@@ -278,7 +278,7 @@ Every timing is provisional: the Mac was busy (load 2 to 7) during the run. Memo
 
 ### Open issues
 
-- [ ] Memory hand-back starts about 4 minutes after the load instead of 2. The cache rule for busy bind mounts holds the cache until the first quiet minute.
+- [ ] Memory hand-back is late: the footprint is still 3.4 GB 2 minutes after the load and drops to 1.8 GB by minute 4. The cache rule for busy bind mounts holds the cache until the first quiet minute.
 - [ ] First read on bind mounts is 1.5 to 2 times slower than OrbStack, warm `tar` about 30% and `npm ci` about 10%. More vCPUs do not help `npm ci` (4 to 6% slower at 8 and 12).
 - [ ] Disk flush is a plain `fsync` (`KRUN_SYNC_RELAXED`). It is safe when the VM crashes and can lose the last commits on power loss. Plan: measure `F_BARRIERFSYNC` and make it the default if the cost is small, and add a `full` setting mapped to `KRUN_SYNC_FULL`.
 - [ ] A container that restarts in a loop blocks idle stop. `guest/agent/cmd/tug-agent/watch.go` should watch stop events as well as start and die.
