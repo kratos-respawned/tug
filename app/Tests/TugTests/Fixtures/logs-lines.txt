@@ -1,0 +1,40 @@
+out 2026-12-06T08:55:59.410388625Z 1:M 06 Dec 2026 08:55:59.410 * <timeseries> 	{ ts-duplicate-policy    :        block }
+out 2026-12-06T08:55:59.410389125Z 1:M 06 Dec 2026 08:55:59.410 * <timeseries> 	{ ts-chunk-size-bytes    :         4096 }
+out 2026-12-06T08:55:59.410389666Z 1:M 06 Dec 2026 08:55:59.410 * <timeseries> 	{ ts-encoding            :   compressed }
+out 2026-12-06T08:55:59.410390208Z 1:M 06 Dec 2026 08:55:59.410 * <timeseries> 	{ ts-ignore-max-time-diff:            0 }
+out 2026-12-06T08:55:59.410390708Z 1:M 06 Dec 2026 08:55:59.410 * <timeseries> 	{ ts-ignore-max-val-diff :     0.000000 }
+out 2026-12-06T08:55:59.410391250Z 1:M 06 Dec 2026 08:55:59.410 * <timeseries> 	{ ts-topology-events     :         true }
+out 2026-12-06T08:55:59.410391791Z 1:M 06 Dec 2026 08:55:59.410 * <timeseries> ]
+out 2026-12-06T08:55:59.410392333Z 1:M 06 Dec 2026 08:55:59.410 * <timeseries> Detected redis oss (cluster-enabled=no)
+out 2026-12-06T08:55:59.410392916Z 1:M 06 Dec 2026 08:55:59.410 * <timeseries> Subscribe to ASM events
+out 2026-12-06T08:55:59.410393458Z 1:M 06 Dec 2026 08:55:59.410 * <timeseries> Subscribe to topology changes events
+out 2026-12-06T08:55:59.410396208Z 1:M 06 Dec 2026 08:55:59.410 * <timeseries> Enabled diskless replication
+out 2026-12-06T08:55:59.410396875Z 1:M 06 Dec 2026 08:55:59.410 * Module 'timeseries' loaded from /usr/local/lib/redis/modules//redistimeseries.so
+out 2026-12-06T08:55:59.412128625Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Created new data type 'ReJSON-RL'
+out 2026-12-06T08:55:59.412374375Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> version: 81200 git sha: unknown branch: unknown
+out 2026-12-06T08:55:59.412377458Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Exported RedisJSON_V1 API
+out 2026-12-06T08:55:59.412379750Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Exported RedisJSON_V2 API
+out 2026-12-06T08:55:59.412380458Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Exported RedisJSON_V3 API
+out 2026-12-06T08:55:59.412382833Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Exported RedisJSON_V4 API
+out 2026-12-06T08:55:59.412389625Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Exported RedisJSON_V5 API
+out 2026-12-06T08:55:59.412390416Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Exported RedisJSON_V6 API
+out 2026-12-06T08:55:59.412398458Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Exported RedisJSON_V7 API
+out 2026-12-06T08:55:59.412400541Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Exported RedisJSON_V8 API
+out 2026-12-06T08:55:59.412402750Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Exported RedisJSON_V9 API
+out 2026-12-06T08:55:59.412409625Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Exported RedisJSON_V10 API
+out 2026-12-06T08:55:59.412411958Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Enabled diskless replication
+out 2026-12-06T08:55:59.412427875Z 1:M 06 Dec 2026 08:55:59.412 * <ReJSON> Initialized shared string cache, thread safe: true.
+out 2026-12-06T08:55:59.412456375Z 1:M 06 Dec 2026 08:55:59.412 * Module 'ReJSON' loaded from /usr/local/lib/redis/modules//rejson.so
+out 2026-12-06T08:55:59.412458625Z 1:M 06 Dec 2026 08:55:59.412 * <search> Acquired RedisJSON_V10 API
+out 2026-12-06T08:55:59.412551125Z 1:M 06 Dec 2026 08:55:59.412 * Server initialized
+out 2026-12-06T08:55:59.412634541Z 1:M 06 Dec 2026 08:55:59.412 * <search> LOAD start source=RDB_FILE sst=false disk=rebuild-from-keyspace
+out 2026-12-06T08:55:59.412677791Z 1:M 06 Dec 2026 08:55:59.412 * Loading RDB produced by version 8.12.0
+out 2026-12-06T08:55:59.412710333Z 1:M 06 Dec 2026 08:55:59.412 * RDB age 2 seconds
+out 2026-12-06T08:55:59.412711500Z 1:M 06 Dec 2026 08:55:59.412 * RDB memory usage when created 1.54 Mb
+out 2026-12-06T08:55:59.412712125Z 1:M 06 Dec 2026 08:55:59.412 * Done loading RDB, keys loaded: 0, keys expired: 0.
+out 2026-12-06T08:55:59.412720833Z 1:M 06 Dec 2026 08:55:59.412 * <search> Waiting for 0 queued jobs on 4 workers before resizing the workers threadpool
+out 2026-12-06T08:55:59.412733291Z 1:M 06 Dec 2026 08:55:59.412 * <search> LOAD end disk=rebuild-from-keyspace ok=true
+out 2026-12-06T08:55:59.412781791Z 1:M 06 Dec 2026 08:55:59.412 * DB loaded from disk: 0.000 seconds
+out 2026-12-06T08:55:59.412782875Z 1:M 06 Dec 2026 08:55:59.412 * Ready to accept connections tcp
+out 2026-12-06T08:55:59.412783500Z 1:M 06 Dec 2026 08:55:59.412 # WARNING: Redis does not require authentication and is not protected by network restrictions. Redis will accept connections from any IP address on any network interface.
+out 2026-12-06T10:53:59.184757251Z 1:M 06 Dec 2026 10:53:59.182 # Event loop cycle off-CPU (blocked): took 64620us, 63092us off-CPU, 0 commands, 0 involuntary / 6 voluntary context switches
