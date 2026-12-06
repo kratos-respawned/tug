@@ -13,24 +13,29 @@ struct ImagesPane: View {
                      emptyDetail: "Images you pull or build show here. Pull one to get started.") { images in
             Table(images, selection: $selection) {
                 TableColumn("Repository") { image in
-                    Text(image.repository).foregroundStyle(image.repository == "<none>" ? Theme.faint : Theme.text)
+                    Text(image.repository)
+                        .foregroundStyle(image.repository == "<none>" ? Tone.faint : Tone.text)
+                        .truncationMode(.middle)
+                        .help(image.repository)
                 }
-                .width(min: 160, ideal: 260)
-                TableColumn("Tag") { image in Text(image.tags.joined(separator: ", ")).foregroundStyle(Theme.muted) }
-                    .width(min: 60, ideal: 110)
-                TableColumn("ID") { image in Text(String(image.shortID.dropFirst(7))).foregroundStyle(Theme.faint) }
+                .width(min: 150, ideal: 210)
+                TableColumn("Tag") { image in
+                    Text(image.tags.joined(separator: ", ")).foregroundStyle(Tone.muted).truncationMode(.middle).help(image.tags.joined(separator: ", "))
+                }
+                    .width(min: 60, ideal: 100)
+                TableColumn("ID") { image in Text(image.shortID).foregroundStyle(Tone.faint) }
                     .width(min: 60, ideal: 90)
                 TableColumn("Arch") { image in
-                    if image.architecture == "arm64" { Text("arm64").foregroundStyle(Theme.muted) } else { Tag(text: "x86 · amd64") }
+                    if image.architecture == "arm64" { Text("arm64").foregroundStyle(Tone.muted) } else { Tag(text: "x86 · amd64") }
                 }
                 .width(min: 60, ideal: 90)
-                TableColumn("Size") { image in Text(Format.bytes(image.size)).foregroundStyle(Theme.muted).monospacedDigit() }
-                    .width(min: 60, ideal: 80)
+                TableColumn("Size") { image in Text(Format.bytes(image.size)).foregroundStyle(Tone.muted).monospacedDigit() }
+                    .width(min: 60, ideal: 70)
                     .alignment(.trailing)
-                TableColumn("Created") { image in Text(Format.age(image.created)).foregroundStyle(Theme.muted) }
-                    .width(min: 80, ideal: 110)
+                TableColumn("Created") { image in Text(Format.age(image.created)).foregroundStyle(Tone.muted) }
+                    .width(min: 80, ideal: 100)
                 TableColumn("Used By") { image in UsedBy(names: image.usedBy) }
-                    .width(min: 80, ideal: 200)
+                    .width(min: 80, ideal: 90)
             }
             .resourceTableStyle()
             .contextMenu(forSelectionType: ContainerImage.ID.self) { ids in
@@ -46,12 +51,18 @@ struct ImagesPane: View {
         .navigationTitle("Images")
         .navigationSubtitle(subtitle)
         .toolbar {
-            ToolbarItemGroup {
-                Button("Pull", systemImage: "arrow.down.circle") { isPulling = true }
-                    .help("Pull an image")
-                Button("Prune", systemImage: "scissors") { isPruning = true }
-                    .help("Remove images no container uses, \(Format.bytes(reclaimable)) in all")
-                    .disabled(reclaimable == 0)
+            if engine.state.isUp {
+                ToolbarItem {
+                    Button("Pull") { isPulling = true }
+                        .buttonStyle(FlatButtonStyle(kind: .primary))
+                        .help("Pull an image")
+                }
+                .sharedBackgroundVisibility(.hidden)
+                ToolbarItem {
+                    PruneButton(amount: Format.bytes(reclaimable)) { isPruning = true }
+                        .disabled(reclaimable == 0)
+                }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .sheet(isPresented: $isPulling) { PullSheet(engine: engine) }
@@ -78,7 +89,8 @@ struct ImagesPane: View {
 
     private var subtitle: String {
         guard let images = engine.images.value else { return "" }
-        return "\(Format.bytes(images.reduce(0) { $0 + $1.size })), \(Format.bytes(reclaimable)) unused"
+        let total = Format.bytes(images.reduce(0) { $0 + $1.size })
+        return reclaimable == 0 ? "\(total), all in use" : "\(total), \(Format.bytes(reclaimable)) unused"
     }
 
     private var removeTitle: String {

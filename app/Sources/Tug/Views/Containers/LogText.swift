@@ -38,6 +38,8 @@ final class LogRenderer: NSObject {
     private var lastID: Int?
     private var isScrollingByCode = false
 
+    private let colorCodes = /\u{1B}\[[0-9;]*m/
+
     private static let time: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMM dd HH:mm:ss"
@@ -89,7 +91,7 @@ final class LogRenderer: NSObject {
         let body = NSMutableAttributedString(string: Self.time.string(from: line.time) + "   ", attributes: [
             .font: font, .foregroundColor: NSColor(Theme.faint), .paragraphStyle: paragraph,
         ])
-        let message = NSMutableAttributedString(string: line.text + "\n", attributes: [
+        let message = NSMutableAttributedString(string: line.text.replacing(colorCodes, with: "") + "\n", attributes: [
             .font: font, .foregroundColor: NSColor(line.isError ? Theme.accent : Theme.text), .paragraphStyle: paragraph,
         ])
         if !query.isEmpty {

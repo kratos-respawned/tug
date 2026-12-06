@@ -21,7 +21,7 @@ struct SelectionDetail: View {
             } else {
                 Text("Select a container to see its logs, stats, files and clock.")
                     .font(Theme.mono(11))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Tone.muted)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -38,7 +38,7 @@ private struct ManySelected: View {
             Text("\(containers.count) containers selected").font(Theme.mono(13, .bold))
             Text(containers.prefix(6).map(\.name).joined(separator: "  /  ") + (containers.count > 6 ? "  /  …" : ""))
                 .font(Theme.mono(11))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Tone.muted)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 520)
             HStack(spacing: 8) {

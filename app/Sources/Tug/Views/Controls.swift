@@ -78,16 +78,20 @@ struct IconButton: View {
 struct Tag: View {
     let text: String
     var isAccent = false
+    @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
+        let onSelection = prominence == .increased
         Text(text)
             .font(Theme.mono(10, .bold))
             .kerning(0.4)
-            .foregroundStyle(isAccent ? Theme.accent : Theme.muted)
+            .foregroundStyle(isAccent ? Tone.accent : Tone.muted)
             .padding(.horizontal, 5)
             .padding(.vertical, 1)
-            .background(isAccent ? Theme.accentSoft : .clear, in: .rect(cornerRadius: 3))
-            .overlay { if !isAccent { RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.border) } }
+            .background(isAccent && !onSelection ? Theme.accentSoft : .clear, in: .rect(cornerRadius: 3))
+            .overlay {
+                if !isAccent || onSelection { RoundedRectangle(cornerRadius: 3).strokeBorder(onSelection ? Color.white : Theme.border) }
+            }
             .fixedSize()
     }
 }

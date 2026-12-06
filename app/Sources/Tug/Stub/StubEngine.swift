@@ -35,7 +35,7 @@ final class StubEngine: Engine {
         generation += 1
         usage = [:]
         switch scenario {
-        case .realStack, .crowd, .empty, .failing:
+        case .realStack, .crowd, .worstCase, .empty, .failing:
             state = .running
             setLists(.loading)
             later(0.7) { $0.fill(from: scenario) }
@@ -138,7 +138,8 @@ final class StubEngine: Engine {
             var random = SeededRandom(id)
             var nextID = 0
             guard let first = self?.container(id) else { return continuation.finish() }
-            let history = StubLogs.lines(for: first, count: 240, from: 0, ending: .now, spacing: 9, random: &random)
+            let pool = self?.scenario == .worstCase ? StubWorstCase.logLines : nil
+            let history = StubLogs.lines(for: first, count: 240, from: 0, ending: .now, spacing: 9, pool: pool, random: &random)
             continuation.yield(history)
             nextID = history.count
             while !Task.isCancelled {
@@ -146,7 +147,7 @@ final class StubEngine: Engine {
                 guard let container = self?.container(id) else { break }
                 guard container.state.isRunning || container.state == .restarting else { continue }
                 let count = Int.random(in: 1...3, using: &random)
-                let batch = StubLogs.lines(for: container, count: count, from: nextID, ending: .now, spacing: 0.05, random: &random)
+                let batch = StubLogs.lines(for: container, count: count, from: nextID, ending: .now, spacing: 0.05, pool: pool, random: &random)
                 nextID += count
                 continuation.yield(batch)
             }
@@ -221,6 +222,11 @@ final class StubEngine: Engine {
         switch scenario {
         case .failing:
             setLists(.failed("tugd did not answer on ~/.tug/docker.sock within 5 seconds."))
+        case .worstCase:
+            containers = .loaded(StubWorstCase.containers)
+            images = .loaded(StubWorstCase.images)
+            volumes = .loaded(StubWorstCase.volumes)
+            networks = .loaded(StubWorstCase.networks)
         case .empty:
             containers = .loaded([])
             images = .loaded([])
@@ -264,7 +270,7 @@ final class StubEngine: Engine {
         usage = next
         let total = next.values.reduce(0) { $0 + $1.cpu }
         machine.cpu = min(100, total / Double(machine.cpuCount) + 1.2)
-        machine.memory = next.values.reduce(Int64(380) << 20) { $0 + $1.memory }
+        machine.memory = min(machine.memoryLimit - (180 << 20), next.values.reduce(Int64(380) << 20) { $0 + $1.memory })
     }
 
     private func sample(_ container: Container, at second: Double) -> Usage {

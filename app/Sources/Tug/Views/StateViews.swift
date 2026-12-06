@@ -3,19 +3,19 @@ import SwiftUI
 struct StateMessage<Actions: View>: View {
     let title: String
     let detail: String
-    var markRises = false
+    var sky = TugMark.Sky.day
     @ViewBuilder var actions: Actions
 
     var body: some View {
         VStack(spacing: 14) {
-            TugMark(rising: markRises).frame(width: 112)
+            TugMark(sky: sky).frame(width: 150)
                 .padding(.bottom, 8)
             Text(title)
                 .font(Theme.mono(13, .bold))
-                .foregroundStyle(Theme.text)
+                .foregroundStyle(Tone.text)
             Text(detail)
                 .font(Theme.mono(11))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Tone.muted)
                 .multilineTextAlignment(.center)
                 .lineSpacing(3)
                 .frame(maxWidth: 380)
@@ -28,8 +28,8 @@ struct StateMessage<Actions: View>: View {
 }
 
 extension StateMessage where Actions == EmptyView {
-    init(title: String, detail: String, markRises: Bool = false) {
-        self.init(title: title, detail: detail, markRises: markRises) { EmptyView() }
+    init(title: String, detail: String, sky: TugMark.Sky = .day) {
+        self.init(title: title, detail: detail, sky: sky) { EmptyView() }
     }
 }
 
@@ -82,7 +82,7 @@ struct LoadableView<Value: Sendable, Content: View>: View {
         case .loading:
             LoadingList()
         case .failed(let message):
-            StateMessage(title: "Cannot reach the engine", detail: message) {
+            StateMessage(title: "Cannot reach the engine", detail: message, sky: .night) {
                 Button("Try Again", action: retry).buttonStyle(FlatButtonStyle(kind: .primary))
             }
         case .loaded(let value) where isEmpty(value):
@@ -100,15 +100,15 @@ struct EngineDown: View {
     var body: some View {
         switch state {
         case .starting:
-            StateMessage(title: "Starting the engine", detail: "Booting the VM and dockerd. This takes about two seconds.", markRises: true)
+            StateMessage(title: "Starting the engine", detail: "Booting the VM and dockerd. This takes about two seconds.", sky: .rising)
         case .stopping:
-            StateMessage(title: "Stopping the engine", detail: "Stopping containers, then the VM.")
+            StateMessage(title: "Stopping the engine", detail: "Stopping containers, then the VM.", sky: .night)
         case .idle:
-            StateMessage(title: "Idle", detail: "Nothing ran for a minute, so Tug stopped the VM. Any docker command starts it again.") {
+            StateMessage(title: "Idle", detail: "Nothing ran for a minute, so Tug stopped the VM. Any docker command starts it again.", sky: .night) {
                 Button("Start Now", action: start).buttonStyle(FlatButtonStyle(kind: .primary))
             }
         default:
-            StateMessage(title: "The engine is stopped", detail: "Your images, containers and volumes are kept. Start the engine to see them.") {
+            StateMessage(title: "The engine is stopped", detail: "Your images, containers and volumes are kept. Start the engine to see them.", sky: .night) {
                 Button("Start Engine", action: start).buttonStyle(FlatButtonStyle(kind: .primary))
             }
         }

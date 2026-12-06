@@ -35,20 +35,22 @@ nonisolated struct Sun: Shape {
 }
 
 struct TugMark: View {
-    var rising = false
+    enum Sky { case day, rising, night }
+
+    var sky = Sky.day
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sunOffset: CGFloat = 0
 
     var body: some View {
         ZStack {
-            Sun().fill(Theme.accent).offset(y: sunOffset)
+            if sky != .night { Sun().fill(Theme.accent).offset(y: sunOffset) }
             Boat().fill(Theme.text)
         }
         .clipped()
         .aspectRatio(Boat.frame.width / Boat.frame.height, contentMode: .fit)
         .accessibilityHidden(true)
-        .task(id: rising) {
-            guard rising, !reduceMotion else { sunOffset = 0; return }
+        .task(id: sky) {
+            guard sky == .rising, !reduceMotion else { sunOffset = 0; return }
             sunOffset = 18
             withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { sunOffset = -4 }
         }

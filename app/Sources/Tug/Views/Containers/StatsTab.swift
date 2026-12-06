@@ -73,7 +73,7 @@ private struct StatChart: View {
                         RoundedRectangle(cornerRadius: 1).fill(line.color).frame(width: 8, height: 2)
                         Text(series.count > 1 ? "\(line.name) \(line.format(latest[keyPath: line.value]))" : line.format(latest[keyPath: line.value]))
                             .font(Theme.mono(11))
-                            .foregroundStyle(Theme.text)
+                            .foregroundStyle(Tone.text)
                             .monospacedDigit()
                     }
                 }
@@ -97,7 +97,7 @@ private struct StatChart: View {
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 1)).foregroundStyle(Theme.border)
                     AxisValueLabel {
                         if let number = mark.as(Double.self) {
-                            Text(number == 0 ? "0" : series[0].format(number)).font(Theme.mono(9)).foregroundStyle(Theme.faint)
+                            Text(number == 0 ? "0" : series[0].format(number)).font(Theme.mono(9)).foregroundStyle(Tone.faint)
                         }
                     }
                 }

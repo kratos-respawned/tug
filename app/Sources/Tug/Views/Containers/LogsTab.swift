@@ -17,12 +17,12 @@ struct LogsTab: View {
                 if !query.isEmpty {
                     Text(matchCount == 1 ? "1 match" : "\(matchCount) matches")
                         .font(Theme.mono(11))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Tone.muted)
                 }
                 Spacer()
                 Text(Format.count(lines.count, "line"))
                     .font(Theme.mono(11))
-                    .foregroundStyle(Theme.faint)
+                    .foregroundStyle(Tone.faint)
                 Button { follows.toggle() } label: {
                     Label("Follow", systemImage: "arrow.down.to.line").labelStyle(.titleAndIcon)
                 }
@@ -60,14 +60,14 @@ struct SearchField: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Tone.muted)
             TextField(prompt, text: $text)
                 .textFieldStyle(.plain)
                 .font(Theme.mono(12))
                 .focused(isFocused)
                 .onKeyPress(.escape) { text = ""; return .handled }
             if !text.isEmpty {
-                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.faint) }
+                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Tone.faint) }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear search")
             }

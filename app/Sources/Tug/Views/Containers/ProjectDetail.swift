@@ -11,7 +11,7 @@ struct ProjectDetail: View {
                 Text(group.name).font(Theme.mono(14, .bold)).textSelection(.enabled)
                 Text("compose project, \(group.running) of \(group.containers.count) running")
                     .font(Theme.mono(11))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Tone.muted)
                 Spacer(minLength: 16)
                 Button("Start All") { commands.run(.start, group.containers) }
                     .buttonStyle(FlatButtonStyle())

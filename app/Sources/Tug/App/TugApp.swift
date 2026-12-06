@@ -21,5 +21,10 @@ struct TugApp: App {
             Image(nsImage: MenuBarGlyph.image)
         }
         .menuBarExtraStyle(.window)
+
+        Window("Menu Bar Panel", id: DemoMenu.panelWindow) {
+            MenuBarPanel(engine: engine, navigation: navigation)
+        }
+        .windowResizability(.contentSize)
     }
 }

@@ -15,16 +15,16 @@ struct FilesTab: View {
                             Text(node.name)
                         } icon: {
                             Image(systemName: node.children == nil ? "doc" : "folder")
-                                .foregroundStyle(node.children == nil ? Theme.muted : Theme.accent)
+                                .foregroundStyle(node.children == nil ? Tone.muted : Tone.accent)
                         }
                     }
                     .width(min: 200, ideal: 360)
                     TableColumn("Size") { node in
-                        Text(node.size.map(Format.bytes) ?? "").foregroundStyle(Theme.muted).monospacedDigit()
+                        Text(node.size.map(Format.bytes) ?? "").foregroundStyle(Tone.muted).monospacedDigit()
                     }
                     .width(min: 60, ideal: 90)
                     .alignment(.trailing)
-                    TableColumn("Mode") { node in Text(node.mode).foregroundStyle(Theme.muted) }
+                    TableColumn("Mode") { node in Text(node.mode).foregroundStyle(Tone.muted) }
                         .width(min: 90, ideal: 110)
                 }
                 .font(Theme.mono(12))

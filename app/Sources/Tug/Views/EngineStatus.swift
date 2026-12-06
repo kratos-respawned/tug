@@ -10,7 +10,7 @@ struct EngineStatus: View {
                 StateDot(engine: engine.state)
                 Text(engine.state.title)
                     .font(Theme.mono(12, .bold))
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(Tone.text)
                 Spacer()
                 PowerButton(state: engine.state, start: engine.start, stop: engine.stop)
             }
@@ -36,9 +36,9 @@ private struct Reading: View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
                 Caption(label).frame(width: 30, alignment: .leading)
-                Text(value).font(Theme.mono(11)).foregroundStyle(Theme.text).monospacedDigit()
+                Text(value).font(Theme.mono(11)).foregroundStyle(Tone.text).monospacedDigit()
                 Spacer()
-                Text(detail).font(Theme.mono(10)).foregroundStyle(Theme.faint)
+                Text(detail).font(Theme.mono(10)).foregroundStyle(Tone.faint)
             }
             Meter(fraction: fraction)
         }
@@ -87,10 +87,10 @@ struct StateDot: View {
     var body: some View {
         ZStack {
             switch look {
-            case .on: Circle().fill(Theme.text)
-            case .off: Circle().strokeBorder(Theme.faint, lineWidth: 1.5)
-            case .busy: Circle().fill(Theme.muted).opacity(dim ? 0.25 : 1)
-            case .alert: Circle().fill(Theme.accent).opacity(dim ? 0.35 : 1)
+            case .on: Circle().fill(Tone.text)
+            case .off: Circle().strokeBorder(Tone.faint, lineWidth: 1.5)
+            case .busy: Circle().fill(Tone.muted).opacity(dim ? 0.25 : 1)
+            case .alert: Circle().fill(Tone.accent).opacity(dim ? 0.35 : 1)
             }
         }
         .frame(width: 8, height: 8)

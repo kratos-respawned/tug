@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-enum Theme {
+nonisolated enum Theme {
     static let background = color(light: 0xFFFFFF, dark: 0x141211)
     static let sidebar = color(light: 0xFAFAF9, dark: 0x181615)
     static let surface = color(light: 0xF5F5F4, dark: 0x1C1A19)
@@ -26,13 +26,13 @@ enum Theme {
 }
 
 extension NSColor {
-    convenience init(hex: UInt32) {
+    nonisolated convenience init(hex: UInt32) {
         self.init(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: 1)
     }
 }
 
 extension Color {
-    init(hex: UInt32) { self.init(nsColor: NSColor(hex: hex)) }
+    nonisolated init(hex: UInt32) { self.init(nsColor: NSColor(hex: hex)) }
 }
 
 struct Caption: View {
@@ -52,5 +52,18 @@ struct Caption: View {
 struct Hairline: View {
     var body: some View {
         Theme.border.frame(height: 1)
+    }
+}
+
+nonisolated struct Tone: ShapeStyle {
+    static let text = Tone(color: Theme.text)
+    static let muted = Tone(color: Theme.muted)
+    static let faint = Tone(color: Theme.faint)
+    static let accent = Tone(color: Theme.accent)
+
+    let color: Color
+
+    func resolve(in environment: EnvironmentValues) -> Color {
+        environment.backgroundProminence == .increased ? .white : color
     }
 }

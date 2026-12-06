@@ -11,25 +11,25 @@ struct ContainerTable: View {
     var body: some View {
         Table(of: ContainerRow.self, selection: $selection) {
             TableColumn("Name") { row in NameCell(row: row) }
-                .width(min: 200, ideal: 300)
+                .width(min: 170, ideal: 240)
             TableColumn("Image") { row in
                 if case .container(let container) = row {
-                    Text(container.image).foregroundStyle(Theme.muted).help(container.image)
+                    Text(container.image).foregroundStyle(Tone.muted).help(container.image)
                 }
             }
-            .width(min: 120, ideal: 210)
+            .width(min: 90, ideal: 160)
             TableColumn("Ports") { row in
                 if case .container(let container) = row { PortsCell(container: container, commands: commands) }
             }
-            .width(min: 70, ideal: 120)
+            .width(min: 70, ideal: 100)
             TableColumn("CPU") { row in UsageCell(text: cpu(for: row)) }
-                .width(min: 52, ideal: 60, max: 80)
+                .width(min: 52, ideal: 56, max: 80)
                 .alignment(.trailing)
             TableColumn("Memory") { row in UsageCell(text: memory(for: row)) }
-                .width(min: 64, ideal: 76, max: 100)
+                .width(min: 64, ideal: 72, max: 100)
                 .alignment(.trailing)
             TableColumn("Clock") { row in ClockCell(row: row) }
-                .width(min: 64, ideal: 90, max: 140)
+                .width(min: 88, ideal: 90)
         } rows: {
             ForEach(rows) { row in
                 switch row {
@@ -86,9 +86,9 @@ private struct NameCell: View {
         switch row {
         case .project(let group):
             HStack(spacing: 8) {
-                Text(group.name).font(Theme.mono(12, .bold))
+                Text(group.name).font(Theme.mono(12, .bold)).truncationMode(.middle).help(group.name)
                 Text("\(group.running)/\(group.containers.count)")
-                    .foregroundStyle(Theme.faint)
+                    .foregroundStyle(Tone.faint)
                     .help("\(group.running) of \(group.containers.count) running")
             }
             .accessibilityElement(children: .combine)
@@ -96,16 +96,18 @@ private struct NameCell: View {
         case .container(let container):
             HStack(spacing: 8) {
                 StateDot(container: container.state)
-                Text(container.name)
-                    .foregroundStyle(container.state.canStart ? Theme.muted : Theme.text)
+                Text(container.shortName)
+                    .foregroundStyle(container.state.canStart ? Tone.muted : Tone.text)
                     .truncationMode(.middle)
+                    .help(container.name)
                 if container.state.isBusy {
-                    Text(container.state.title.lowercased()).foregroundStyle(Theme.faint)
+                    Text(container.state.title.lowercased()).foregroundStyle(Tone.faint)
                 } else if case .exited(let code) = container.state, code != 0 {
-                    Text("exited \(code)").foregroundStyle(Theme.faint)
+                    Text("exited \(code)").foregroundStyle(Tone.faint)
                 }
                 if case .x86(let running, _) = container.platform {
                     Tag(text: "x86 · \(running.title)")
+                        .layoutPriority(1)
                         .help("An amd64 image, translated by \(running.title)")
                 }
             }
@@ -120,9 +122,15 @@ private struct PortsCell: View {
     let commands: ContainerCommands
 
     var body: some View {
+        let shown = container.ports.count > 3 ? Array(container.ports.prefix(2)) : container.ports
         HStack(spacing: 6) {
-            ForEach(container.ports, id: \.self) { port in
-                PortLink(port: port) { commands.open(port, of: container) }
+            ForEach(shown, id: \.self) { port in
+                PortLink(port: port) { commands.open(port, of: container) }.fixedSize()
+            }
+            if shown.count < container.ports.count {
+                Tag(text: "+\(container.ports.count - shown.count)")
+                    .help(container.ports.map(\.mapping).joined(separator: "\n"))
+                    .accessibilityLabel("\(container.ports.count - shown.count) more ports")
             }
         }
     }
@@ -132,12 +140,13 @@ private struct PortLink: View {
     let port: PublishedPort
     let open: () -> Void
     @State private var isHovered = false
+    @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
         Button(action: open) {
             Text(port.title)
-                .underline(true, pattern: isHovered ? .solid : .dot, color: isHovered ? Theme.accent : Theme.faint)
-                .foregroundStyle(isHovered ? Theme.accent : Theme.text)
+                .underline(true, pattern: isHovered ? .solid : .dot, color: prominence == .increased ? .white : isHovered ? Theme.accent : Theme.faint)
+                .foregroundStyle(isHovered ? Tone.accent : Tone.text)
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
@@ -151,7 +160,7 @@ private struct UsageCell: View {
     let text: String
 
     var body: some View {
-        Text(text).monospacedDigit().foregroundStyle(Theme.muted)
+        Text(text).monospacedDigit().foregroundStyle(Tone.muted)
     }
 }
 
@@ -176,7 +185,7 @@ private struct ClockCell: View {
                 .help("Clock \(ClockWords.offset(offset).lowercased())")
                 .accessibilityLabel("Clock \(ClockWords.offset(offset))")
         case .cannotShift:
-            Text("fixed").foregroundStyle(Theme.faint).help("tug.clock=none: follows the Mac, cannot be shifted")
+            Text("fixed").foregroundStyle(Tone.faint).help("tug.clock=none: follows the Mac, cannot be shifted")
         case .followsMac:
             EmptyView()
         }

@@ -22,10 +22,11 @@ struct UsedBy: View {
 
     var body: some View {
         if names.isEmpty {
-            Text("unused").foregroundStyle(Theme.faint)
+            Text("unused").foregroundStyle(Tone.faint)
         } else {
             Text(names.count > 2 ? "\(names[0]) and \(names.count - 1) more" : names.joined(separator: ", "))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Tone.muted)
+                .truncationMode(.middle)
                 .help(names.joined(separator: "\n"))
         }
     }
@@ -37,5 +38,21 @@ extension View {
             .tableStyle(.inset(alternatesRowBackgrounds: false))
             .scrollContentBackground(.hidden)
             .background(Theme.background)
+    }
+}
+
+struct PruneButton: View {
+    let amount: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Text("Prune")
+                Text(amount).foregroundStyle(Tone.muted)
+            }
+        }
+        .buttonStyle(FlatButtonStyle())
+        .help("Remove what no container uses")
     }
 }

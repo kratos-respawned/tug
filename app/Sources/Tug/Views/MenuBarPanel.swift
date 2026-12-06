@@ -14,7 +14,7 @@ struct MenuBarPanel: View {
             } else {
                 Text(engine.state == .starting ? "Starting the engine…" : "Nothing runs while the engine is stopped.")
                     .font(Theme.mono(11))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Tone.muted)
                     .padding(14)
             }
             Hairline()
@@ -40,7 +40,7 @@ struct MenuBarPanel: View {
                 if engine.state.isUp {
                     Text("CPU \(Format.percent(engine.machine.cpu))  MEM \(Format.bytes(engine.machine.memory)) of \(Format.bytes(engine.machine.memoryLimit))")
                         .font(Theme.mono(10))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Tone.muted)
                         .monospacedDigit()
                 }
             }
@@ -84,7 +84,7 @@ private struct ProjectBlock: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
                 Caption(name.isEmpty ? "Other containers" : name)
-                Text("\(shown.count)/\(containers.count)").font(Theme.mono(10)).foregroundStyle(Theme.faint)
+                Text("\(shown.count)/\(containers.count)").font(Theme.mono(10)).foregroundStyle(Tone.faint)
                 Spacer()
                 if !name.isEmpty { ClockMenu(project: name, clock: ProjectGroup(name: name, containers: containers).sharedClock, engine: engine) }
                 if containers.contains(where: \.state.canStart) {
@@ -101,7 +101,7 @@ private struct ProjectBlock: View {
                     Text(container.name).lineLimit(1).truncationMode(.middle)
                     if container.clock.isShifted { Tag(text: ClockWords.short(container.clock.offset), isAccent: true) }
                     Spacer()
-                    Text(container.ports.first.map { "\($0.host)" } ?? "").font(Theme.mono(11)).foregroundStyle(Theme.faint)
+                    Text(verbatim: container.ports.first.map { String($0.host) } ?? "").font(Theme.mono(11)).foregroundStyle(Tone.faint)
                     SmallButton(title: "Stop \(container.name)", symbol: "stop.fill") { engine.perform(.stop, on: [container.id]) }
                         .disabled(container.state.isBusy)
                 }
@@ -127,9 +127,12 @@ private struct ClockMenu: View {
             Divider()
             Button("Follow the Mac") { engine.setClock(nil, for: .project(project)) }
         } label: {
-            Text(clock.map { $0.isShifted ? ClockWords.short($0.offset) : "clock" } ?? "mixed")
-                .font(Theme.mono(10, .bold))
-                .foregroundStyle(clock?.isShifted == false ? Theme.muted : Theme.accent)
+            HStack(spacing: 4) {
+                Image(systemName: "clock").font(.system(size: 10, weight: .semibold))
+                if let clock, clock.isShifted { Text(ClockWords.short(clock.offset)) } else if clock == nil { Text("mixed") }
+            }
+            .font(Theme.mono(10, .bold))
+            .foregroundStyle(clock?.isShifted == false ? Theme.muted : Theme.accent)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)

@@ -12,19 +12,19 @@ struct NetworksPane: View {
             Table(networks, selection: $selection) {
                 TableColumn("Name") { network in
                     HStack(spacing: 8) {
-                        Text(network.name)
+                        Text(network.name).truncationMode(.middle).help(network.name)
                         if network.isBuiltIn { Tag(text: "built in") }
                     }
                 }
-                .width(min: 160, ideal: 240)
-                TableColumn("Driver") { network in Text(network.driver).foregroundStyle(Theme.muted) }
+                .width(min: 160, ideal: 200)
+                TableColumn("Driver") { network in Text(network.driver).foregroundStyle(Tone.muted) }
                     .width(min: 50, ideal: 70)
-                TableColumn("Subnet") { network in Text(network.subnet ?? "").foregroundStyle(Theme.muted) }
-                    .width(min: 90, ideal: 130)
-                TableColumn("Gateway") { network in Text(network.gateway ?? "").foregroundStyle(Theme.muted) }
-                    .width(min: 80, ideal: 110)
+                TableColumn("Subnet") { network in Text(network.subnet ?? "").foregroundStyle(Tone.muted).help(network.subnet ?? "") }
+                    .width(min: 90, ideal: 180)
+                TableColumn("Gateway") { network in Text(network.gateway ?? "").foregroundStyle(Tone.muted).help(network.gateway ?? "") }
+                    .width(min: 80, ideal: 160)
                 TableColumn("Used By") { network in UsedBy(names: network.usedBy) }
-                    .width(min: 80, ideal: 220)
+                    .width(min: 80, ideal: 100)
             }
             .resourceTableStyle()
             .contextMenu(forSelectionType: Network.ID.self) { ids in
@@ -37,9 +37,13 @@ struct NetworksPane: View {
         .navigationTitle("Networks")
         .navigationSubtitle("VM subnet \(engine.settings.subnet)/24")
         .toolbar {
-            Button("Prune", systemImage: "scissors") { isPruning = true }
-                .help("Remove networks no container uses")
-                .disabled(unused.isEmpty)
+            if engine.state.isUp {
+                ToolbarItem {
+                    PruneButton(amount: Format.count(unused.count, "network")) { isPruning = true }
+                        .disabled(unused.isEmpty)
+                }
+                .sharedBackgroundVisibility(.hidden)
+            }
         }
         .confirmationDialog("Remove unused networks?", isPresented: $isPruning) {
             Button("Prune \(Format.count(unused.count, "Network"))", role: .destructive) { engine.pruneNetworks() }

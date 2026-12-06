@@ -26,7 +26,7 @@ struct PullSheet: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(progress.layers) { layer in
                         HStack(spacing: 10) {
-                            Text(layer.id).font(Theme.mono(11)).foregroundStyle(Theme.muted)
+                            Text(layer.id).font(Theme.mono(11)).foregroundStyle(Tone.muted)
                             Meter(fraction: Double(layer.done) / Double(layer.size))
                             Text(layer.done >= layer.size ? "done" : "\(Format.bytes(layer.done)) / \(Format.bytes(layer.size))")
                                 .font(Theme.mono(11))

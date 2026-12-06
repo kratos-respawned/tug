@@ -38,3 +38,10 @@ enum ContainerRow: Identifiable, Hashable {
         return projects.map(ContainerRow.project) + shown.filter { $0.project == nil }.map(ContainerRow.container)
     }
 }
+
+extension Container {
+    var shortName: String {
+        guard let project, name.hasPrefix(project + "-"), name.count > project.count + 1 else { return name }
+        return String(name.dropFirst(project.count + 1))
+    }
+}

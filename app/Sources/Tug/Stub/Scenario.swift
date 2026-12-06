@@ -1,5 +1,5 @@
 enum Scenario: String, CaseIterable, Identifiable {
-    case realStack, empty, idle, stopped, starting, crowd, failing
+    case realStack, empty, idle, stopped, starting, crowd, worstCase, failing
 
     var id: Self { self }
 
@@ -11,6 +11,7 @@ enum Scenario: String, CaseIterable, Identifiable {
         case .stopped: "Engine Stopped"
         case .starting: "Engine Starting"
         case .crowd: "Many Containers"
+        case .worstCase: "Worst Case Data"
         case .failing: "Engine Error"
         }
     }

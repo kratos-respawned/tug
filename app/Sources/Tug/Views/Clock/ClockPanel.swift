@@ -17,7 +17,7 @@ struct ClockPanel: View {
                     ClockControls(offset: clock.offset) { engine.setClock($0, for: target) }
                     Text(note)
                         .font(Theme.mono(11))
-                        .foregroundStyle(Theme.faint)
+                        .foregroundStyle(Tone.faint)
                 }
             }
             .padding(.horizontal, 24)
@@ -43,7 +43,7 @@ private struct ClockFaces: View {
                         .contentTransition(.numericText())
                     Image(systemName: offset < 0 ? "arrow.left" : offset > 0 ? "arrow.right" : "equal")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Theme.faint)
+                        .foregroundStyle(Tone.faint)
                 }
                 .padding(.top, 26)
                 .frame(minWidth: 200)
@@ -92,7 +92,7 @@ private struct FixedClock: View {
                 .font(Theme.mono(13, .bold))
             Text("This container has the label tug.clock=none, so it runs on the VM's own clock. To move its clock, recreate it without that label.")
                 .font(Theme.mono(11))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Tone.muted)
                 .lineSpacing(3)
                 .frame(maxWidth: 520, alignment: .leading)
         }

@@ -33,7 +33,10 @@ struct AppCommands: Commands {
 }
 
 struct DemoMenu: Commands {
+    static let panelWindow = "menu-bar-panel"
     let engine: StubEngine
+    @Environment(\.openWindow) private var openWindow
+    @AppStorage("demoAppearance") private var appearance = DemoAppearance.system
 
     var body: some Commands {
         CommandMenu("Demo") {
@@ -41,6 +44,25 @@ struct DemoMenu: Commands {
                 ForEach(Scenario.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.inline)
+            Divider()
+            Picker("Appearance", selection: $appearance) {
+                ForEach(DemoAppearance.allCases) { Text($0.rawValue.capitalized).tag($0) }
+            }
+            Button("Show Menu Bar Panel in a Window") { openWindow(id: Self.panelWindow) }
+        }
+    }
+}
+
+enum DemoAppearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+
+    var id: Self { self }
+
+    var look: NSAppearance? {
+        switch self {
+        case .system: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
         }
     }
 }

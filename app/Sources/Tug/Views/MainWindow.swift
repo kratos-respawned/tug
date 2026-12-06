@@ -3,17 +3,20 @@ import SwiftUI
 struct MainWindow: View {
     let engine: any Engine
     @Bindable var navigation: Navigation
+    @AppStorage("demoAppearance") private var appearance = DemoAppearance.system
 
     var body: some View {
         NavigationSplitView {
             Sidebar(engine: engine, pane: $navigation.pane)
         } detail: {
             detail
-                .frame(minWidth: 620, maxWidth: .infinity, maxHeight: .infinity)
+                .scrollEdgeEffectStyle(.hard, for: .all)
+                .frame(minWidth: 760, maxWidth: .infinity, maxHeight: .infinity)
                 .background(Theme.background)
         }
         .overlay(alignment: .bottom) { NoteBanner(note: navigation.note) }
-        .frame(minWidth: 860, minHeight: 520)
+        .frame(minWidth: 1000, minHeight: 560)
+        .onChange(of: appearance, initial: true) { NSApp.appearance = appearance.look }
     }
 
     @ViewBuilder

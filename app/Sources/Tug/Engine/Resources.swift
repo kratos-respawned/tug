@@ -9,7 +9,7 @@ struct ContainerImage: Identifiable, Hashable, Sendable {
     var architecture: String
     var usedBy: [String]
 
-    var shortID: String { String(id.prefix(12)) }
+    var shortID: String { String(id.trimmingPrefix("sha256:").prefix(12)) }
     var reference: String { tags.first.map { "\(repository):\($0)" } ?? repository }
 }
 

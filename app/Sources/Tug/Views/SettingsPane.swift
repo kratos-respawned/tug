@@ -84,7 +84,7 @@ struct SettingsPane: View {
             Hairline()
             rows()
             if let footnote {
-                Text(footnote).font(Theme.mono(11)).foregroundStyle(Theme.faint).padding(.top, 10)
+                Text(footnote).font(Theme.mono(11)).foregroundStyle(Tone.faint).padding(.top, 10)
             }
         }
     }
@@ -104,8 +104,8 @@ private struct SettingRow<Control: View>: View {
     var body: some View {
         HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(Theme.mono(12, .bold)).foregroundStyle(Theme.text)
-                Text(detail).font(Theme.mono(11)).foregroundStyle(Theme.muted)
+                Text(title).font(Theme.mono(12, .bold)).foregroundStyle(Tone.text)
+                Text(detail).font(Theme.mono(11)).foregroundStyle(Tone.muted)
             }
             Spacer(minLength: 20)
             control
@@ -127,10 +127,10 @@ private struct About: View {
                     Text("Tug").font(Theme.mono(15, .bold))
                     Text("Docker on macOS in a small Linux VM, with a clock for every container.")
                         .font(Theme.mono(11))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Tone.muted)
                     Text("Prototype 0.1  /  stub data, no engine attached")
                         .font(Theme.mono(11))
-                        .foregroundStyle(Theme.faint)
+                        .foregroundStyle(Tone.faint)
                 }
             }
             .padding(.top, 16)

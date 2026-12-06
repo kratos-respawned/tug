@@ -29,16 +29,14 @@ struct ContainersPane: View {
             LoadableView(loadable: engine.containers, isEmpty: \.isEmpty, emptyTitle: "No containers yet",
                          emptyDetail: "Containers you start with docker run or docker compose up show here, grouped by project.",
                          retry: engine.reload) { containers in
-                VSplitView {
+                SplitStack {
                     ContainerTable(rows: ContainerRow.rows(from: containers, matching: search), usage: engine.usage,
                                    selection: Binding(get: { navigation.containerSelection }, set: { navigation.containerSelection = $0 }),
                                    collapsed: $collapsed, commands: commands,
                                    containersFor: { ids in Self.containers(in: ids, of: containers) })
-                        .frame(minHeight: 140, idealHeight: 250)
+                } bottom: {
                     SelectionDetail(selection: navigation.containerSelection, containers: containers, engine: engine,
                                     navigation: navigation, commands: commands)
-                        .overlay(alignment: .top) { Hairline() }
-                        .frame(minHeight: 280, idealHeight: 520)
                 }
             }
         } else {

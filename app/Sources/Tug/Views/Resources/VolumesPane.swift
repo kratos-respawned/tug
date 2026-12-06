@@ -13,16 +13,16 @@ struct VolumesPane: View {
                 TableColumn("Name") { volume in
                     Text(volume.name).truncationMode(.middle).help(volume.name)
                 }
-                .width(min: 180, ideal: 320)
-                TableColumn("Driver") { volume in Text(volume.driver).foregroundStyle(Theme.muted) }
+                .width(min: 180, ideal: 300)
+                TableColumn("Driver") { volume in Text(volume.driver).foregroundStyle(Tone.muted) }
                     .width(min: 50, ideal: 70)
-                TableColumn("Size") { volume in Text(Format.bytes(volume.size)).foregroundStyle(Theme.muted).monospacedDigit() }
+                TableColumn("Size") { volume in Text(Format.bytes(volume.size)).foregroundStyle(Tone.muted).monospacedDigit() }
                     .width(min: 60, ideal: 80)
                     .alignment(.trailing)
-                TableColumn("Created") { volume in Text(Format.age(volume.created)).foregroundStyle(Theme.muted) }
+                TableColumn("Created") { volume in Text(Format.age(volume.created)).foregroundStyle(Tone.muted) }
                     .width(min: 80, ideal: 110)
                 TableColumn("Used By") { volume in UsedBy(names: volume.usedBy) }
-                    .width(min: 80, ideal: 220)
+                    .width(min: 80, ideal: 180)
             }
             .resourceTableStyle()
             .contextMenu(forSelectionType: Volume.ID.self) { ids in
@@ -35,9 +35,13 @@ struct VolumesPane: View {
         .navigationTitle("Volumes")
         .navigationSubtitle(engine.volumes.value.map { "\(Format.bytes($0.reduce(0) { $0 + $1.size })) on disk" } ?? "")
         .toolbar {
-            Button("Prune", systemImage: "scissors") { isPruning = true }
-                .help("Remove volumes no container uses")
-                .disabled(unused.isEmpty)
+            if engine.state.isUp {
+                ToolbarItem {
+                    PruneButton(amount: Format.bytes(unused.reduce(0) { $0 + $1.size })) { isPruning = true }
+                        .disabled(unused.isEmpty)
+                }
+                .sharedBackgroundVisibility(.hidden)
+            }
         }
         .confirmationDialog("Remove unused volumes?", isPresented: $isPruning) {
             Button("Prune \(Format.bytes(unused.reduce(0) { $0 + $1.size }))", role: .destructive) { engine.pruneVolumes() }
