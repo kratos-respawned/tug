@@ -45,6 +45,7 @@ final class LiveEngine: Engine {
     @ObservationIgnored private var home: HomeWatcher?
     @ObservationIgnored private var windows: WindowsOnScreen?
     @ObservationIgnored private var isOnScreen = false
+    @ObservationIgnored private var hasSaidTooOld = false
 
     init() {
         savedSettings = (try? Settings.load()) ?? Settings()
@@ -71,7 +72,6 @@ final class LiveEngine: Engine {
         close(probe)
         retry?.cancel()
         retry = nil
-        retryWait = .milliseconds(500)
         state = .running
         mirror.start()
         session = Task {
@@ -80,6 +80,9 @@ final class LiveEngine: Engine {
                 for try await event in ControlClient().events() {
                     if event == .clocksChanged { later.once("status", after: .milliseconds(200)) { await self.refreshStatus() } }
                 }
+            } catch ControlError.refused(let reason) where !hasSaidTooOld {
+                hasSaidTooOld = true
+                fail(TooOld(reason: reason))
             } catch {}
             await first
             session = nil
@@ -141,6 +144,7 @@ final class LiveEngine: Engine {
 
     private func refreshStatus() async {
         guard let status = try? await ControlClient().status(), session != nil else { return }
+        retryWait = .milliseconds(500)
         self.status = status
         mirror.facts = TugFacts(status)
         let limit = Int64(status.settings?.memoryMiB ?? 0) << 20
@@ -334,6 +338,12 @@ final class LiveEngine: Engine {
     private func fail(_ error: any Error) {
         failure = EngineFailure(text: "\(error)")
     }
+}
+
+private struct TooOld: Error, CustomStringConvertible {
+    let reason: String
+
+    var description: String { "This tugd is older than the app and does not answer it (\(reason)). Install Tug from the same checkout as the app." }
 }
 
 private extension EngineSettings {

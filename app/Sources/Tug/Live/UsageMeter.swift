@@ -60,18 +60,22 @@ final class UsageMeter {
         }
         for id in wanted where streams[id] == nil {
             streams[id] = Task { [weak self, docker] in
-                var reading = UsageReading()
-                do {
-                    for try await line in docker.lines(.get, "/containers/\(id)/stats?stream=1", route: .quiet) {
-                        guard let record = try? JSONDecoder().decode(DockerRecords.Stats.self, from: line),
-                              let sample = reading.next(record) else { continue }
-                        self?.deliver(sample, for: id)
-                    }
-                } catch {}
+                await Self.measure(id, docker: docker) { sample in self?.deliver(sample, for: id) }
             }
         }
         let kept = usage.filter { wanted.contains($0.key) }
         if kept.count != usage.count { usage = kept }
+    }
+
+    @concurrent private nonisolated static func measure(_ id: Container.ID, docker: Docker,
+                                                        deliver: @escaping @MainActor (Usage) -> Void) async {
+        var reading = UsageReading()
+        do {
+            for try await line in docker.lines(.get, "/containers/\(id)/stats?stream=1", route: .quiet) {
+                guard let record = try? JSONDecoder().decode(DockerRecords.Stats.self, from: line), let sample = reading.next(record) else { continue }
+                await deliver(sample)
+            }
+        } catch {}
     }
 
     private func deliver(_ sample: Usage, for id: Container.ID) {

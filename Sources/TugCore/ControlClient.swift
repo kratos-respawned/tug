@@ -36,12 +36,14 @@ public struct ControlClient: Sendable {
             Task {
                 let reader = SocketReader(connection)
                 while let line = await reader.line() {
+                    if line.hasPrefix("error: ") { continuation.finish(throwing: ControlError.refused(String(line.dropFirst(7)))) }
                     guard let reply = try? JSONDecoder().decode(ControlReply.self, from: Data(line.utf8)) else { continue }
                     if let error = reply.error { continuation.finish(throwing: ControlError.refused(error)) }
                     if let event = reply.event { continuation.yield(event) }
                 }
-                close(connection)
+                // Finished first, so the shutdown in onTermination still names this socket.
                 continuation.finish()
+                close(connection)
             }
         }
     }

@@ -7,7 +7,8 @@ nonisolated struct Docker: Sendable {
         var body: AsyncThrowingStream<[UInt8], any Error>
     }
 
-    func get<Value: Decodable>(_ type: Value.Type, _ path: String, route: DockerRoute = .quiet) async throws -> Value {
+    // Off the main actor: an engine with thousands of images sends megabytes of JSON.
+    @concurrent func get<Value: Decodable>(_ type: Value.Type, _ path: String, route: DockerRoute = .quiet) async throws -> Value {
         let data = try await data(.get, path, route: route)
         do {
             return try JSONDecoder().decode(Value.self, from: data)
@@ -21,7 +22,7 @@ nonisolated struct Docker: Sendable {
         _ = try await data(method, path, body: body, route: .active)
     }
 
-    func data(_ method: Method, _ path: String, body: Data? = nil, route: DockerRoute) async throws -> Data {
+    @concurrent func data(_ method: Method, _ path: String, body: Data? = nil, route: DockerRoute) async throws -> Data {
         let response = try await open(method, path, body: body, route: route)
         var data = Data()
         for try await piece in response.body { data.append(contentsOf: piece) }
@@ -68,16 +69,10 @@ nonisolated struct Docker: Sendable {
         AsyncThrowingStream { continuation in
             let reading = Task {
                 do {
-                    var pending = Data()
+                    var lines = JSONLines()
                     for try await piece in try await open(method, path, route: route).body {
-                        pending.append(contentsOf: piece)
-                        while let newline = pending.firstIndex(of: UInt8(ascii: "\n")) {
-                            let line = pending[pending.startIndex..<newline]
-                            if !line.isEmpty { continuation.yield(Data(line)) }
-                            pending = Data(pending[(newline + 1)...])
-                        }
+                        lines.feed(piece).forEach { continuation.yield($0) }
                     }
-                    if !pending.isEmpty { continuation.yield(pending) }
                     continuation.finish()
                 } catch {
                     continuation.finish(throwing: error)
