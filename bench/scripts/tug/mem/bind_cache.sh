@@ -17,5 +17,5 @@ tar_run() {
   echo "$(date +%T) $1 tar $(printf %.2f $took) s READ=$(( $(reads) - before )) $(cache)load $(sysctl -n vm.loadavg | cut -d' ' -f2)"
 }
 for i in $(seq $runs); do tar_run run$i; sleep $gap; done
-for minute in $(seq $quiet); do sleep 60; echo "$(date +%T) quiet minute $minute $(cache)"; done
+for (( minute = 1; minute <= quiet; minute++ )); do sleep 60; echo "$(date +%T) quiet minute $minute $(cache)"; done
 tar_run after-quiet
