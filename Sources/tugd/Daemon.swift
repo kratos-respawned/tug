@@ -3,6 +3,7 @@ import TugCore
 
 actor Daemon {
     let agent = GuestAgent()
+    let watchers = Watchers()
     private let settings: Settings
     private let startedAt = Date()
     private var dockerSocket: DockerSocket?
@@ -23,6 +24,7 @@ actor Daemon {
             exit(0)
         }
         self.dockerSocket = dockerSocket
+        unlink(Paths.idleStopMark.path)
         let network: Network
         do {
             try FileManager.default.createDirectory(at: Paths.agentSocket.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -52,17 +54,20 @@ actor Daemon {
         }
         let idleStop = IdleStop(timeout: .seconds(settings.idleStopSeconds)) { [weak self] in
             log("idle, stopping")
+            FileManager.default.createFile(atPath: Paths.idleStopMark.path, contents: nil)
             await self?.shutDown()
         }
         controlServer = try ControlServer(daemon: self)
         dockerSocket.startAccepting(agent: agent, idleStop: idleStop)
         let folderWatcher = MacFolderWatcher(agent: agent)
         self.folderWatcher = folderWatcher
-        Task { [agent] in
+        Task { [agent, watchers] in
             do {
                 for try await report in agent.containerReports() {
                     switch report {
-                    case .running(let count): idleStop.containersRunning(count)
+                    case .running(let count):
+                        idleStop.containersRunning(count)
+                        watchers.send(.running(count))
                     case .boundFolders(let folders): folderWatcher.watch(folders)
                     }
                 }
@@ -77,7 +82,8 @@ actor Daemon {
         let guest = try JSONDecoder().decode(GuestStatus.self, from: Data(try await agent.request("status").utf8))
         return Status(startedAt: startedAt, cpus: settings.cpus, hostMemoryBytes: Usage.memoryFootprint(), cpuPercent: try await cpuPercent,
                       guestMemoryTotal: guest.memoryTotal, guestMemoryAvailable: guest.memoryAvailable,
-                      translator: guest.translator, containers: guest.containers)
+                      translator: guest.translator, containers: guest.containers,
+                      subnet: network.map { $0.gateway.split(separator: ".").dropLast().joined(separator: ".") + ".0" }, settings: settings)
     }
 
     func shutDown() async {

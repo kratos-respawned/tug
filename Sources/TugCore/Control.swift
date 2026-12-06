@@ -1,0 +1,120 @@
+import Foundation
+
+// One JSON line each way on the control socket. A newer request version gets an error reply, never a guess.
+public enum Control {
+    public static let version = 1
+}
+
+public enum ControlRequest: Sendable, Equatable {
+    case status
+    case stop
+    case clock(String, of: ClockTarget)
+    // Replies with a line per change: the running container count, and that some clock moved.
+    case watch
+    // No reply line: the connection carries Docker API traffic from here on, without counting as a Docker client for idle stop.
+    case docker
+}
+
+public enum ClockTarget: Sendable, Equatable {
+    case container(String)
+    case project(String)
+}
+
+public struct ClockReading: Codable, Sendable, Equatable {
+    public var name: String
+    public var offsetSeconds: Int64
+
+    public init(name: String, offsetSeconds: Int64) {
+        self.name = name
+        self.offsetSeconds = offsetSeconds
+    }
+}
+
+public enum ControlEvent: Sendable, Equatable {
+    case running(Int)
+    case clocksChanged
+}
+
+public struct ControlReply: Codable, Sendable, Equatable {
+    public var version = Control.version
+    public var error: String?
+    public var status: Status?
+    public var clocks: [ClockReading]?
+    public var notes: [String]?
+    public var running: Int?
+    public var clocksChanged: Bool?
+
+    public init(error: String? = nil, status: Status? = nil, clocks: [ClockReading]? = nil, notes: [String]? = nil,
+                running: Int? = nil, clocksChanged: Bool? = nil) {
+        self.error = error
+        self.status = status
+        self.clocks = clocks
+        self.notes = notes
+        self.running = running
+        self.clocksChanged = clocksChanged
+    }
+
+    public init(event: ControlEvent) {
+        switch event {
+        case .running(let count): running = count
+        case .clocksChanged: clocksChanged = true
+        }
+    }
+
+    public var event: ControlEvent? {
+        if let running { return .running(running) }
+        return clocksChanged == true ? .clocksChanged : nil
+    }
+
+    public var line: Data { (try! JSONEncoder().encode(self)) + Data("\n".utf8) }
+}
+
+extension ControlRequest: Codable {
+    private enum Keys: String, CodingKey {
+        case version, request, time, container, project
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: Keys.self)
+        let version = try values.decode(Int.self, forKey: .version)
+        guard version <= Control.version else {
+            throw DecodingError.dataCorruptedError(forKey: .version, in: values,
+                                                   debugDescription: "this tugd speaks control version \(Control.version), not \(version)")
+        }
+        switch try values.decode(String.self, forKey: .request) {
+        case "status": self = .status
+        case "stop": self = .stop
+        case "watch": self = .watch
+        case "docker": self = .docker
+        case "clock":
+            let time = try values.decode(String.self, forKey: .time)
+            if let container = try values.decodeIfPresent(String.self, forKey: .container) {
+                self = .clock(time, of: .container(container))
+            } else {
+                self = .clock(time, of: .project(try values.decode(String.self, forKey: .project)))
+            }
+        case let other:
+            throw DecodingError.dataCorruptedError(forKey: .request, in: values, debugDescription: "unknown request \(other)")
+        }
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: Keys.self)
+        try values.encode(Control.version, forKey: .version)
+        switch self {
+        case .status: try values.encode("status", forKey: .request)
+        case .stop: try values.encode("stop", forKey: .request)
+        case .watch: try values.encode("watch", forKey: .request)
+        case .docker: try values.encode("docker", forKey: .request)
+        case .clock(let time, let target):
+            try values.encode("clock", forKey: .request)
+            try values.encode(time, forKey: .time)
+            switch target {
+            case .container(let name): try values.encode(name, forKey: .container)
+            case .project(let name): try values.encode(name, forKey: .project)
+            }
+        }
+    }
+
+    public var line: Data { (try! JSONEncoder().encode(self)) + Data("\n".utf8) }
+}

@@ -8,6 +8,8 @@ final class ControlServer: Sendable {
         let listener = try UnixSocket.listen(at: Paths.controlSocket.path)
         chmod(Paths.controlSocket.path, 0o600)
         incoming = makeAcceptSource(listener: listener) { connection in
+            var noSignal: Int32 = 1
+            setsockopt(connection, SOL_SOCKET, SO_NOSIGPIPE, &noSignal, socklen_t(MemoryLayout<Int32>.size))
             Task { await Self.serve(connection, daemon: daemon) }
         }
         incoming.setCancelHandler {
@@ -22,8 +24,37 @@ final class ControlServer: Sendable {
     }
 
     private static func serve(_ connection: Int32, daemon: Daemon) async {
-        defer { close(connection) }
-        guard let request = await SocketReader(connection).line() else { return }
+        guard let line = await SocketReader(connection).line() else {
+            close(connection)
+            return
+        }
+        guard line.hasPrefix("{") else { return await serveText(line, on: connection, daemon: daemon) }
+        let reply: ControlReply
+        do {
+            switch try JSONDecoder().decode(ControlRequest.self, from: Data(line.utf8)) {
+            case .status:
+                reply = ControlReply(status: try await daemon.status())
+            case .stop:
+                // The connection closes when the VM is off and this process ends.
+                await daemon.shutDown()
+                reply = ControlReply()
+            case .clock(let time, let target):
+                reply = try await changeClock(time, of: target, daemon: daemon)
+            case .watch:
+                return daemon.watchers.add(connection)
+            case .docker:
+                return Thread.detachNewThread { daemon.agent.relayToDocker(connection) }
+            }
+        } catch let error as DecodingError {
+            reply = ControlReply(error: Self.describe(error))
+        } catch {
+            reply = ControlReply(error: "\(error)")
+        }
+        answer(reply.line, on: connection)
+    }
+
+    // The text requests of tug versions before the JSON format.
+    private static func serveText(_ request: String, on connection: Int32, daemon: Daemon) async {
         let words = request.split(separator: " ").map(String.init)
         let reply: String
         do {
@@ -31,18 +62,51 @@ final class ControlServer: Sendable {
             case "status":
                 reply = String(decoding: try JSONEncoder().encode(await daemon.status()), as: UTF8.self)
             case "stop":
-                // The connection closes when the VM is off and this process ends.
                 await daemon.shutDown()
                 reply = "ok"
             case "clock" where words.count == 4:
                 reply = try await daemon.agent.request(words.joined(separator: " "))
+                daemon.watchers.send(.clocksChanged)
             default:
                 reply = "error: unknown request \(request)"
             }
         } catch {
             reply = "error: \(error)"
         }
-        let bytes = Array((reply + "\n").utf8)
-        _ = write(connection, bytes, bytes.count)
+        answer(Data((reply + "\n").utf8), on: connection)
+    }
+
+    private static func changeClock(_ time: String, of target: ClockTarget, daemon: Daemon) async throws -> ControlReply {
+        let (kind, name) = switch target {
+        case .container(let name): ("container", name)
+        case .project(let name): ("project", name)
+        }
+        let changes = try await daemon.agent.request("clock \(time) \(kind) \(name)")
+        daemon.watchers.send(.clocksChanged)
+        var clocks: [ClockReading] = []
+        var notes: [String] = []
+        for line in changes.split(separator: "\n") {
+            let words = line.split(separator: " ")
+            if words.count == 2, let offset = Int64(words[1]) {
+                clocks.append(ClockReading(name: String(words[0]), offsetSeconds: offset))
+            } else {
+                notes.append(String(line))
+            }
+        }
+        return ControlReply(clocks: clocks, notes: notes)
+    }
+
+    private static func answer(_ reply: Data, on connection: Int32) {
+        _ = reply.withUnsafeBytes { Relay.writeAll(connection, $0) }
+        close(connection)
+    }
+
+    private static func describe(_ error: DecodingError) -> String {
+        switch error {
+        case .dataCorrupted(let context), .keyNotFound(_, let context), .typeMismatch(_, let context), .valueNotFound(_, let context):
+            context.debugDescription
+        @unknown default:
+            "\(error)"
+        }
     }
 }

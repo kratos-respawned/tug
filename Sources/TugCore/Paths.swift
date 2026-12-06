@@ -13,6 +13,8 @@ public enum Paths {
     public static let consoleLog = home.appending(path: "console.log")
     public static let daemonLog = home.appending(path: "tugd.log")
     public static let daemonLock = home.appending(path: "tugd.pid")
+    // Present while tugd is down because nothing used it, absent after tug stop or a crash.
+    public static let idleStopMark = home.appending(path: "idle-stopped")
 
     public static let agentSocket = home.appending(path: "run/agent.sock")
 
