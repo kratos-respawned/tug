@@ -46,10 +46,11 @@ final class LiveEngine: Engine {
     @ObservationIgnored private var home: HomeWatcher?
     @ObservationIgnored private var windows: WindowsOnScreen?
     @ObservationIgnored private var isOnScreen = false
-    @ObservationIgnored private var hasSaidTooOld = false
+    @ObservationIgnored private var isTooOld = false
 
     init() {
         savedSettings = (try? Settings.load()) ?? Settings()
+        machine = Self.resting(savedSettings)
         mirror.containersChanged = { [weak self] in self?.meter.setRunning($0) }
         mirror.containerStarted = { [weak self] _ in
             self?.later.once("status", after: .seconds(1)) { await self?.refreshStatus() }
@@ -73,11 +74,8 @@ final class LiveEngine: Engine {
             defer { greeting = nil }
             do {
                 follow(try await ControlClient().status())
-            } catch ControlError.refused(let reason) {
-                if !hasSaidTooOld {
-                    hasSaidTooOld = true
-                    fail(TooOld(reason: reason))
-                }
+            } catch ControlError.refused {
+                isTooOld = true
                 giveUp()
             } catch {
                 giveUp()
@@ -94,6 +92,7 @@ final class LiveEngine: Engine {
         retry?.cancel()
         retry = nil
         retryWait = .milliseconds(500)
+        isTooOld = false
         state = .running
         mirror.start()
         session = Task {
@@ -101,9 +100,8 @@ final class LiveEngine: Engine {
                 for try await event in ControlClient().events() {
                     if event == .clocksChanged { later.once("status", after: .milliseconds(200)) { await self.refreshStatus() } }
                 }
-            } catch ControlError.refused(let reason) where !hasSaidTooOld {
-                hasSaidTooOld = true
-                fail(TooOld(reason: reason))
+            } catch ControlError.refused {
+                isTooOld = true
             } catch {}
             session = nil
             wentDown()
@@ -119,14 +117,15 @@ final class LiveEngine: Engine {
         mirror.stop()
         meter.stopAll()
         status = nil
-        machine = MachineUsage(cpu: 0, cpuCount: machine.cpuCount, memory: 0, memoryLimit: machine.memoryLimit)
+        machine = Self.resting(savedSettings)
         settle()
     }
 
     // Down: say why, and if a stale socket is left behind, try again a little later.
     private func settle() {
         if state != .starting {
-            state = if !Self.isInstalled { .notInstalled }
+            state = if isTooOld && Self.controlSocketExists { .tooOld }
+                else if !Self.isInstalled { .notInstalled }
                 else if FileManager.default.fileExists(atPath: Paths.idleStopMark.path) { .idle }
                 else { .stopped }
         }
@@ -176,6 +175,11 @@ final class LiveEngine: Engine {
                                memory: Int64(status.hostMemoryBytes), memoryLimit: limit > 0 ? limit : status.guestMemoryTotal)
     }
 
+    // What the VM will get when it starts, shown while it is down.
+    private static func resting(_ settings: Settings) -> MachineUsage {
+        MachineUsage(cpu: 0, cpuCount: settings.cpus, memory: 0, memoryLimit: Int64(settings.memoryMiB) << 20)
+    }
+
     private static var controlSocketExists: Bool { FileManager.default.fileExists(atPath: Paths.controlSocket.path) }
 
     private static var isInstalled: Bool {
@@ -185,7 +189,7 @@ final class LiveEngine: Engine {
     // MARK: Start and stop
 
     func start() {
-        guard state != .running, state != .starting, state != .stopping else { return }
+        guard state == .idle || state == .stopped else { return }
         guard Self.isInstalled else {
             state = .notInstalled
             return
@@ -363,12 +367,6 @@ final class LiveEngine: Engine {
     private func fail(_ error: any Error) {
         failure = EngineFailure(text: "\(error)")
     }
-}
-
-private struct TooOld: Error, CustomStringConvertible {
-    let reason: String
-
-    var description: String { "This tugd is older than the app and does not answer it (\(reason)). Install Tug from the same checkout as the app." }
 }
 
 private extension EngineSettings {

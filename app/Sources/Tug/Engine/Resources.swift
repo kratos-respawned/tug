@@ -55,7 +55,7 @@ nonisolated enum Loadable<Value: Sendable>: Sendable {
 }
 
 nonisolated enum EngineState: Hashable, Sendable {
-    case running, idle, starting, stopping, stopped, notInstalled
+    case running, idle, starting, stopping, stopped, notInstalled, tooOld
 
     var title: String {
         switch self {
@@ -65,10 +65,12 @@ nonisolated enum EngineState: Hashable, Sendable {
         case .stopping: "Stopping"
         case .stopped: "Stopped"
         case .notInstalled: "Not installed"
+        case .tooOld: "Too old"
         }
     }
 
     var isUp: Bool { self == .running }
+    var canPower: Bool { self == .running || self == .idle || self == .stopped }
 }
 
 nonisolated struct MachineUsage: Hashable, Sendable {

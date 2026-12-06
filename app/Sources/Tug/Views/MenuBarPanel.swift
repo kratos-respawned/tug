@@ -12,7 +12,7 @@ struct MenuBarPanel: View {
             if engine.state.isUp, let containers = engine.containers.value {
                 running(containers)
             } else {
-                Text(engine.state == .starting ? "Starting the engine…" : "Nothing runs while the engine is stopped.")
+                Text(engine.state == .starting ? "Starting the engine…" : engine.state == .tooOld ? "This engine is older than the app." : "Nothing runs while the engine is stopped.")
                     .font(Theme.mono(11))
                     .foregroundStyle(Tone.muted)
                     .padding(14)
@@ -47,7 +47,7 @@ struct MenuBarPanel: View {
             Spacer()
             Button(engine.state.isUp ? "Stop" : "Start") { engine.state.isUp ? engine.stop() : engine.start() }
                 .buttonStyle(FlatButtonStyle(kind: engine.state.isUp ? .plain : .primary))
-                .disabled(engine.state == .starting || engine.state == .stopping)
+                .disabled(!engine.state.canPower)
         }
         .padding(14)
     }
