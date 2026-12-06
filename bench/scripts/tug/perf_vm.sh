@@ -1,12 +1,15 @@
 #!/bin/zsh
 # Usage: ./perf_vm.sh start [libkrun.dylib] [syscount] | stop   A hand-started tugd from this checkout with
-# its state in ~/.tug-perf (TUG_HOME), next to an installed Tug. "syscount" inserts the host call counter.
+# its state in ~/.tug-perf (TUG_HOME), next to an installed Tug. A library given replaces build/tug/lib's.
+# "syscount" inserts the host call counter.
 root=${0:A:h:h:h:h}
 export TUG_HOME=$HOME/.tug-perf
 case $1 in
 start)
-  cp ${2:-$root/build/libkrun-out/lib/libkrun.dylib} $root/build/tug/lib/libkrun.dylib
-  codesign --force --sign - $root/build/tug/lib/libkrun.dylib 2>/dev/null
+  if [[ -n $2 ]]; then
+    cp $2 $root/build/tug/lib/libkrun.dylib
+    codesign --force --sign - $root/build/tug/lib/libkrun.dylib 2>/dev/null
+  fi
   if [[ $3 == syscount ]]; then
     cc -O2 -dynamiclib -o $root/bench/tmp/syscount.dylib ${0:A:h}/syscount/syscount.c
     export DYLD_INSERT_LIBRARIES=$root/bench/tmp/syscount.dylib SYSCOUNT_OUT=$TUG_HOME/syscalls.txt SYSCOUNT_EVERY=1

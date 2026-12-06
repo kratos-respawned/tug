@@ -1,0 +1,15 @@
+PASS  1000 creates a file, folder and script  1000:1000 644 1000:1000 755 1000:1000 755 
+PASS  12345 sees them as its own and edits  12345:0 a b ran removed 
+PASS  12345 creates, 1000 edits and deletes  c d gone 
+PASS  root sees root  0:0
+PASS  chown succeeds  ok
+PASS  chmod keeps the mode, also on the Mac  600 600
+PASS  set-group-ID folder passes the bit to new folders  2775 2755 
+PASS  Mac owner and modes of container files  kratos 0755 kratos 0755 kratos 2755 
+PASS  no override xattr written  0
+PASS  a file chmod 444 in a container is read only for a user  444 denied 
+PASS  root may still write it, as on Linux  wrote
+PASS  a read-only folder made by root stays usable by root  ok
+PASS  git as root on a Mac repo  
+PASS  git as 1000 on a Mac repo  0
+PASS  npm ci as uid 1000  ok

@@ -245,8 +245,9 @@ with open("/k/unsynced", "wb") as f:
     open("/k/ready", "w").close()
     time.sleep(1000)' >/dev/null
 until [[ -e $work/k/ready ]]; do sleep 0.1; done
-pid=$(pgrep -f $PROC_PATTERN); kill -9 $pid
+pid=$([[ -n $TUG_HOME ]] && cat $TUG_HOME/started.pid || pgrep -f $PROC_PATTERN); kill -9 $pid
 sleep 1
+[[ -n $TUG_HOME ]] && ${0:A:h}/perf_vm.sh start >/dev/null
 verdict "bind mount: fsynced 32 MiB on the Mac after kill -9" $([[ $(shasum -a 256 $work/k/data | cut -d' ' -f1) == $(cat $work/k/data.sha) ]] && echo 1 || echo 0) "sha256 matches, tugd $pid killed"
 verdict "bind mount: written but not fsynced data on the Mac too" $([[ $(cat $work/k/unsynced) == "written, never fsynced" ]] && echo 1 || echo 0) ""
 docker rm -f tugbench-k >/dev/null 2>&1

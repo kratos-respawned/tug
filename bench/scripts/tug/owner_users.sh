@@ -1,8 +1,9 @@
 #!/bin/bash
-# usage: owner_users.sh   Container users of different uids in one Mac folder (trial/own/users), and what the
+# usage: [TUG_HOME=~/.tug-perf OWNER_DIR=<folder>] owner_users.sh   Container users of different uids in one Mac folder (trial/own/users), and what the
 # Mac sees of their files.
-export DOCKER_CONTEXT=tug
-dir=/Users/kratos/hehe/tug/trial/own/users
+export DOCKER_CONTEXT=${TUG_HOME:+tug-perf}
+export DOCKER_CONTEXT=${DOCKER_CONTEXT:-tug}
+dir=${OWNER_DIR:-/Users/kratos/hehe/tug/trial/own/users}
 rm -rf $dir; mkdir -p $dir; chmod 755 $dir
 check() { if [ "$2" = "$3" ]; then echo "PASS  $1  $2"; else echo "FAIL  $1  got [$2] want [$3]"; fi; }
 as() { local user=$1; shift; docker run --rm --user $user -v $dir:/w -w /w alpine sh -c "$*" 2>&1; }
@@ -23,5 +24,5 @@ as 0 'chmod 644 a'
 mkdir -p $dir/repo && git -C $dir/repo init -q && git -C $dir/repo -c user.email=t@t -c user.name=t commit -q --allow-empty -m one
 check "git as root on a Mac repo" "$(docker run --rm -v $dir/repo:/r -w /r node:24 git status --short 2>&1 | head -2)" ""
 check "git as 1000 on a Mac repo" "$(docker run --rm --user 1000:1000 -e HOME=/tmp -v $dir/repo:/r -w /r node:24 git log --oneline 2>&1 | grep -c dubious)" "0"
-mkdir -p $dir/npm && cp /Users/kratos/hehe/tug/trial/nodeapp/package*.json $dir/npm/
+mkdir -p $dir/npm && cp ${NODEAPP:-/Users/kratos/hehe/tug/trial/nodeapp}/package*.json $dir/npm/
 check "npm ci as uid 1000" "$(docker run --rm --user 1000:1000 -e HOME=/tmp -e NPM_CONFIG_UPDATE_NOTIFIER=false -v $dir/npm:/app -w /app node:24 sh -c 'npm install --package-lock-only --no-audit --no-fund >/dev/null 2>&1 && npm ci --no-audit --no-fund >/dev/null 2>&1 && node -e "require(\"express\"); console.log(\"ok\")"' 2>&1)" "ok"

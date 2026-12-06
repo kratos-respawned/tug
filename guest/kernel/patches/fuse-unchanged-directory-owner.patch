@@ -11,8 +11,11 @@ Only the times, size and link count are marked stale now. stat() of the
 directory still asks the server, and the attribute timeout still expires
 the mode and owner as before.
 
-Measured with Tug (bench/perf-bind-net.md): npm ci of 44,439 files sent
-55,779 GETATTR requests before and 2,300 after.
+Measured with Tug (bench/perf-bind-net.md): in a loop of create, stat and
+unlink in one directory, stat() of a new name went from 34 to 13 us and
+stat() of the file just closed from 20.5 to 1.4 us. npm ci of 44,439 files
+sent 55,779 GETATTR requests before and 47,822 after: the rest are npm's
+own lstat() of each directory, which does need the new times.
 
 --- a/fs/fuse/dir.c
 +++ b/fs/fuse/dir.c
