@@ -1,11 +1,14 @@
 #!/bin/zsh
-# Usage: ./perf_vm.sh start [libkrun.dylib] [syscount] | stop   A hand-started tugd from this checkout with
-# its state in ~/.tug-perf (TUG_HOME), next to an installed Tug. A library given replaces build/tug/lib's.
+# Usage: [TUG_HOME=~/.tug-<name>] ./perf_vm.sh start [libkrun.dylib] [syscount] | stop   A hand-started tugd
+# from this checkout with its state in TUG_HOME (~/.tug-perf by default) and a docker context of the folder's
+# name without the dot, next to an installed Tug. A library given replaces build/tug/lib's.
 # "syscount" inserts the host call counter.
 root=${0:A:h:h:h:h}
-export TUG_HOME=$HOME/.tug-perf
+export TUG_HOME=${TUG_HOME:-$HOME/.tug-perf}
+context=${${TUG_HOME:t}#.}
 case $1 in
 start)
+  docker context inspect $context >/dev/null 2>&1 || docker context create $context --docker host=unix://$TUG_HOME/docker.sock >/dev/null
   if [[ -n $2 ]]; then
     cp $2 $root/build/tug/lib/libkrun.dylib
     codesign --force --sign - $root/build/tug/lib/libkrun.dylib 2>/dev/null
@@ -16,7 +19,7 @@ start)
   fi
   $root/build/tug/bin/tugd > $TUG_HOME/tugd.out 2>&1 &!
   echo $! > $TUG_HOME/started.pid
-  until docker --context tug-perf version >/dev/null 2>&1; do sleep 0.2; done
+  until docker --context $context version >/dev/null 2>&1; do sleep 0.2; done
   tail -1 $TUG_HOME/tugd.out ;;
 stop)
   pid=$(cat $TUG_HOME/started.pid)

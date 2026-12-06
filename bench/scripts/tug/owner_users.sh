@@ -1,8 +1,8 @@
 #!/bin/bash
 # usage: [TUG_HOME=~/.tug-perf OWNER_DIR=<folder>] owner_users.sh   Container users of different uids in one Mac folder (trial/own/users), and what the
 # Mac sees of their files.
-export DOCKER_CONTEXT=${TUG_HOME:+tug-perf}
-export DOCKER_CONTEXT=${DOCKER_CONTEXT:-tug}
+home_name=$(basename "${TUG_HOME:-.tug}")
+export DOCKER_CONTEXT=${home_name#.}
 dir=${OWNER_DIR:-/Users/kratos/hehe/tug/trial/own/users}
 rm -rf $dir; mkdir -p $dir; chmod 755 $dir
 check() { if [ "$2" = "$3" ]; then echo "PASS  $1  $2"; else echo "FAIL  $1  got [$2] want [$3]"; fi; }
