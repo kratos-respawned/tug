@@ -71,10 +71,10 @@ enum Workload {
             "[68] LOG:  checkpoint starting: time",
             "[68] LOG:  checkpoint complete: wrote {n} buffers (0.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=4.112 s, sync=0.003 s, total=4.131 s",
             "[{n}] LOG:  connection received: host=172.18.0.1 port={port}",
-            "[{n}] LOG:  connection authorized: user=core_dev database=core_dev application_name=node-postgres",
+            "[{n}] LOG:  connection authorized: user=shop_dev database=shop_dev application_name=node-postgres",
             "[{n}] LOG:  duration: {ms} ms  statement: SELECT id, status FROM invoices WHERE due_on < $1",
-            "[{n}] LOG:  disconnection: session time: 0:00:02.113 user=core_dev database=core_dev host=172.18.0.1 port={port}",
-            "[{n}] LOG:  automatic vacuum of table \"core_dev.public.events\": index scans: 1",
+            "[{n}] LOG:  disconnection: session time: 0:00:02.113 user=shop_dev database=shop_dev host=172.18.0.1 port={port}",
+            "[{n}] LOG:  automatic vacuum of table \"shop_dev.public.events\": index scans: 1",
             "[{n}] WARN:  there is no transaction in progress",
         ]
         case .redis: [
