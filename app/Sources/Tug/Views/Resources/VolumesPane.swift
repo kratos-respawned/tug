@@ -16,7 +16,7 @@ struct VolumesPane: View {
                 .width(min: 180, ideal: 300)
                 TableColumn("Driver") { volume in Text(volume.driver).foregroundStyle(Tone.muted) }
                     .width(min: 50, ideal: 70)
-                TableColumn("Size") { volume in Text(Format.bytes(volume.size)).foregroundStyle(Tone.muted).monospacedDigit() }
+                TableColumn("Size") { volume in Text(volume.size.map(Format.bytes) ?? "").foregroundStyle(Tone.muted).monospacedDigit() }
                     .width(min: 60, ideal: 80)
                     .alignment(.trailing)
                 TableColumn("Created") { volume in Text(Format.age(volume.created)).foregroundStyle(Tone.muted) }
@@ -33,18 +33,18 @@ struct VolumesPane: View {
             .onDeleteCommand { removing = volumes.filter { selection.contains($0.id) } }
         }
         .navigationTitle("Volumes")
-        .navigationSubtitle(engine.volumes.value.map { "\(Format.bytes($0.reduce(0) { $0 + $1.size })) on disk" } ?? "")
+        .navigationSubtitle(subtitle)
         .toolbar {
             if engine.state.isUp {
                 ToolbarItem {
-                    PruneButton(amount: Format.bytes(unused.reduce(0) { $0 + $1.size })) { isPruning = true }
+                    PruneButton(amount: unusedSize) { isPruning = true }
                         .disabled(unused.isEmpty)
                 }
                 .sharedBackgroundVisibility(.hidden)
             }
         }
         .confirmationDialog("Remove unused volumes?", isPresented: $isPruning) {
-            Button("Prune \(Format.bytes(unused.reduce(0) { $0 + $1.size }))", role: .destructive) { engine.pruneVolumes() }
+            Button("Prune \(unusedSize)", role: .destructive) { engine.pruneVolumes() }
         } message: {
             Text("The data in \(Format.count(unused.count, "volume")) is deleted and cannot be brought back.")
         }
@@ -63,4 +63,18 @@ struct VolumesPane: View {
     }
 
     private var unused: [Volume] { engine.volumes.value?.filter(\.usedBy.isEmpty) ?? [] }
+
+    // Docker measures volumes slowly, so sizes arrive after the list.
+    private var unusedSize: String {
+        unused.contains { $0.size == nil } ? Format.count(unused.count, "volume") : Format.bytes(Self.total(unused))
+    }
+
+    private var subtitle: String {
+        guard let volumes = engine.volumes.value else { return "" }
+        return volumes.contains { $0.size == nil } ? "Measuring…" : "\(Format.bytes(Self.total(volumes))) on disk"
+    }
+
+    private static func total(_ volumes: [Volume]) -> Int64 {
+        volumes.reduce(0) { $0 + ($1.size ?? 0) }
+    }
 }

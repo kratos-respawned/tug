@@ -57,7 +57,7 @@ private struct PowerButton: View {
         let isUp = state.isUp
         Button(isUp ? "Stop" : "Start", action: isUp ? stop : start)
             .buttonStyle(FlatButtonStyle(kind: .quiet))
-            .disabled(state == .starting || state == .stopping)
+            .disabled(state == .starting || state == .stopping || state == .notInstalled)
             .help(isUp ? "Stop the containers and the VM" : "Boot the VM now")
     }
 }
@@ -72,7 +72,7 @@ struct StateDot: View {
         look = switch state {
         case .running: .on
         case .starting, .stopping: .busy
-        case .idle, .stopped: .off
+        case .idle, .stopped, .notInstalled: .off
         }
     }
 
@@ -81,6 +81,7 @@ struct StateDot: View {
         case .running: .on
         case .starting, .stopping: .busy
         case .restarting: .alert
+        case .paused: .off
         case .exited(let code): code == 0 || code == 137 ? .off : .alert
         }
     }

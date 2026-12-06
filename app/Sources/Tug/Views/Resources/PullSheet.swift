@@ -36,13 +36,19 @@ struct PullSheet: View {
                         }
                     }
                 }
-                if progress.isDone {
+                if let failure = progress.failure {
+                    Text(failure)
+                        .font(Theme.mono(11))
+                        .foregroundStyle(Theme.accent)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if progress.isDone {
                     Text("Pulled \(progress.reference)").font(Theme.mono(12, .bold))
                 }
             }
             HStack {
                 Spacer()
-                Button(progress?.isDone == true ? "Done" : "Cancel") { dismiss() }
+                Button(progress?.finished == true ? "Done" : "Cancel") { dismiss() }
                     .buttonStyle(FlatButtonStyle())
                     .keyboardShortcut(.cancelAction)
                 if progress == nil {

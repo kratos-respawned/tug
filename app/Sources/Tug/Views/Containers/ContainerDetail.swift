@@ -49,7 +49,8 @@ struct ContainerDetail: View {
                 actions.fixedSize()
             }
             HStack(alignment: .bottom, spacing: 0) {
-                TabStrip(selection: $tab, clockBadge: container.clock.isShifted ? ClockWords.short(container.clock.offset) : nil)
+                TabStrip(selection: $tab, tabs: DetailTab.allCases.filter { $0 != .files || engine.canListFiles },
+                         clockBadge: container.clock.isShifted ? ClockWords.short(container.clock.offset) : nil)
                     .fixedSize()
                 Spacer(minLength: 16)
                 Text(container.image + "  /  " + container.shortID)

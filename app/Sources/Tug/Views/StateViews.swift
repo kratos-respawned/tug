@@ -107,6 +107,9 @@ struct EngineDown: View {
             StateMessage(title: "Idle", detail: "Nothing ran for a minute, so Tug stopped the VM. Any docker command starts it again.", sky: .night) {
                 Button("Start Now", action: start).buttonStyle(FlatButtonStyle(kind: .primary))
             }
+        case .notInstalled:
+            StateMessage(title: "Tug is not installed",
+                         detail: "Run tug install in a terminal. It sets up the engine that starts when Docker is used.", sky: .night)
         default:
             StateMessage(title: "The engine is stopped", detail: "Your images, containers and volumes are kept. Start the engine to see them.", sky: .night) {
                 Button("Start Engine", action: start).buttonStyle(FlatButtonStyle(kind: .primary))

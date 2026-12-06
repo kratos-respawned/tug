@@ -34,14 +34,15 @@ struct AppCommands: Commands {
 
 struct DemoMenu: Commands {
     static let panelWindow = "menu-bar-panel"
-    let engine: StubEngine
+    let choice: EngineChoice
     @Environment(\.openWindow) private var openWindow
     @AppStorage("demoAppearance") private var appearance = DemoAppearance.system
 
     var body: some Commands {
         CommandMenu("Demo") {
-            Picker("Scenario", selection: Binding(get: { engine.scenario }, set: { engine.show($0) })) {
-                ForEach(Scenario.allCases) { Text($0.title).tag($0) }
+            Picker("Engine", selection: Binding(get: { choice.scenario }, set: { choice.scenario = $0 })) {
+                Text("Real Engine").tag(Scenario?.none)
+                ForEach(Scenario.allCases) { Text($0.title).tag(Scenario?.some($0)) }
             }
             .pickerStyle(.inline)
             Divider()

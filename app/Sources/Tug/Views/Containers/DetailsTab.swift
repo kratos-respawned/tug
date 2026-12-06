@@ -39,7 +39,14 @@ struct DetailsTab: View {
 
     @ViewBuilder
     private var platform: some View {
-        if case .x86(let running, let next) = container.platform {
+        if case .x86(let running, _) = container.platform, !engine.canSwitchTranslator {
+            VStack(alignment: .leading, spacing: 5) {
+                Value("linux/amd64, translated by \(running.title)")
+                Text("Chosen when the container was created, by its tug.x86 label or the engine's default")
+                    .font(Theme.mono(11))
+                    .foregroundStyle(Theme.faint)
+            }
+        } else if case .x86(let running, let next) = container.platform {
             VStack(alignment: .leading, spacing: 8) {
                 Value("linux/amd64, translated by \(running.title)")
                 HStack(spacing: 10) {

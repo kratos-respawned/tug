@@ -16,7 +16,12 @@ struct MainWindow: View {
                 .frame(minWidth: 760, maxWidth: .infinity, maxHeight: .infinity)
                 .background(Theme.background)
         }
-        .overlay(alignment: .bottom) { NoteBanner(note: navigation.note) }
+        .overlay(alignment: .bottom) {
+            VStack(spacing: 8) {
+                FailureBanner(failure: engine.failure)
+                NoteBanner(note: navigation.note)
+            }
+        }
         .frame(minWidth: 1000, minHeight: 560)
         .onChange(of: appearance, initial: true) { NSApp.appearance = appearance.look }
     }

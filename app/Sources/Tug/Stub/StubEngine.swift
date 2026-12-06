@@ -3,6 +3,11 @@ import Observation
 
 @Observable
 final class StubEngine: Engine {
+    let isDemo = true
+    let canSwitchTranslator = true
+    let canListFiles = true
+    let settingsWaitForRestart = false
+    let failure: EngineFailure? = nil
     private(set) var scenario = Scenario.realStack
     private(set) var state = EngineState.running
     private(set) var machine = MachineUsage(cpu: 0, cpuCount: 4, memory: 0, memoryLimit: 8 << 30)
@@ -11,7 +16,7 @@ final class StubEngine: Engine {
     private(set) var images: Loadable<[ContainerImage]> = .loading
     private(set) var volumes: Loadable<[Volume]> = .loading
     private(set) var networks: Loadable<[Network]> = .loading
-    var settings = EngineSettings() {
+    var settings = EngineSettings(subnet: "192.168.205.0") {
         didSet { machine.cpuCount = settings.cpus; machine.memoryLimit = Int64(settings.memoryGiB) << 30 }
     }
 
@@ -132,6 +137,8 @@ final class StubEngine: Engine {
         }
     }
 
+    func showUsage(of containers: Set<Container.ID>) {}
+
     func logs(of id: Container.ID) -> AsyncStream<[LogLine]> {
         let (stream, continuation) = AsyncStream.makeStream(of: [LogLine].self)
         let task = Task { [weak self] in
@@ -187,7 +194,7 @@ final class StubEngine: Engine {
         }
         let task = Task { [weak self] in
             var progress = PullProgress(reference: reference, layers: layers)
-            while !progress.isDone, !Task.isCancelled {
+            while !progress.layers.allSatisfy({ $0.done >= $0.size }), !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(90))
                 for index in progress.layers.indices {
                     let step = Int64.random(in: 0...(3 << 20), using: &random)
@@ -195,6 +202,8 @@ final class StubEngine: Engine {
                 }
                 continuation.yield(progress)
             }
+            progress.finished = !Task.isCancelled
+            continuation.yield(progress)
             if progress.isDone { self?.addPulledImage(reference, size: layers.reduce(0) { $0 + $1.size }) }
             continuation.finish()
         }
