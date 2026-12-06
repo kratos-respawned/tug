@@ -1,0 +1,54 @@
+virtio-fs: count the requests sent to the device
+
+/sys/fs/virtiofs/<n>/requests is the number of requests sent on any of the
+device's queues since boot. The guest agent reads it once a minute to tell
+whether bind mounts were busy, the way it reads /sys/block/vdb/stat for the
+data disk. Nothing in the guest counted them before: the FUSE control files
+show only requests waiting now, and since virtio-fs-reap-without-interrupt a
+waiting request raises no interrupt, so /proc/interrupts misses most lookups,
+getattrs and opens.
+
+One increment under the queue lock the request already holds.
+
+--- a/fs/fuse/virtio_fs.c
++++ b/fs/fuse/virtio_fs.c
+@@ -55,6 +55,7 @@
+ 	struct fuse_dev *fud;
+ 	bool connected;
+ 	long in_flight;
++	u64 requests;
+ 	struct completion in_flight_zero; /* No inflight requests */
+ 	struct kobject *kobj;
+ 	char name[VQ_NAME_LEN];
+@@ -161,6 +162,7 @@
+ static inline void inc_in_flight_req(struct virtio_fs_vq *fsvq)
+ {
+ 	fsvq->in_flight++;
++	WRITE_ONCE(fsvq->requests, fsvq->requests + 1);
+ }
+ 
+ /* Should be called with fsvq->lock held. */
+@@ -182,8 +184,23 @@
+ 
+ static struct kobj_attribute virtio_fs_tag_attr = __ATTR_RO(tag);
+ 
++static ssize_t requests_show(struct kobject *kobj,
++		struct kobj_attribute *attr, char *buf)
++{
++	struct virtio_fs *fs = container_of(kobj, struct virtio_fs, kobj);
++	u64 requests = 0;
++	unsigned int i;
++
++	for (i = 0; i < fs->nvqs; i++)
++		requests += READ_ONCE(fs->vqs[i].requests);
++	return sysfs_emit(buf, "%llu\n", requests);
++}
++
++static struct kobj_attribute virtio_fs_requests_attr = __ATTR_RO(requests);
++
+ static struct attribute *virtio_fs_attrs[] = {
+ 	&virtio_fs_tag_attr.attr,
++	&virtio_fs_requests_attr.attr,
+ 	NULL
+ };
+ ATTRIBUTE_GROUPS(virtio_fs);

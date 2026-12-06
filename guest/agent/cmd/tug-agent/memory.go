@@ -20,15 +20,20 @@ var handBackOrder = func() int {
 }()
 
 // The page cache only shrinks under memory pressure, which a mostly empty guest never feels, and the
-// Mac caches the same files itself. During work only the cold part goes; once the disk is quiet, all of
-// it that no process maps. Freed memory lies in pieces between pages still in use, which compaction
-// moves together; it runs again only when compactionGrowth more has scattered than the last run in a
-// quiet minute left behind, because a run during work cannot move what the work holds.
-func returnFreeMemory(quiet bool, settled int64) int64 {
+// Mac caches the same files itself. During disk work only the cold part goes. During work on bind mounts
+// none goes: the kernel takes the cold part from what was read last, which is what the next run of a
+// tar or npm reads again. Once the disk and the bind mounts are quiet, all of it that no process maps
+// goes. Freed memory lies in pieces between pages still in use, which compaction moves together; it runs
+// again only when compactionGrowth more has scattered than the last run in a quiet minute left behind,
+// because a run during work cannot move what the work holds.
+func returnFreeMemory(diskQuiet, bindsQuiet bool, settled int64) int64 {
+	quiet := diskQuiet && bindsQuiet
 	memory := memoryInfo()
-	unused := memory["Inactive(file)"]
+	var unused int64
 	if quiet {
 		unused = memory["Active(file)"] + memory["Inactive(file)"] - mappedFiles(memory)
+	} else if bindsQuiet {
+		unused = memory["Inactive(file)"]
 	}
 	if unused > smallestReclaim {
 		os.WriteFile("/sys/fs/cgroup/memory.reclaim", []byte(strconv.FormatInt(unused, 10)), 0)
