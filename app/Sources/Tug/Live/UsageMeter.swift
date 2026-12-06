@@ -11,7 +11,7 @@ final class UsageMeter {
     @ObservationIgnored private var running: Set<Container.ID> = []
     @ObservationIgnored private var isVisible = false
     @ObservationIgnored private var watchers: [Container.ID: [UUID: AsyncStream<Usage>.Continuation]] = [:]
-    @ObservationIgnored private var streams: [Container.ID: Task<Void, Never>] = [:]
+    @ObservationIgnored private var streams: [Container.ID: (token: UUID, task: Task<Void, Never>)] = [:]
     @ObservationIgnored private var fresh: [Container.ID: Usage] = [:]
     @ObservationIgnored private let later = Later()
 
@@ -26,7 +26,7 @@ final class UsageMeter {
     }
 
     func setRunning(_ containers: [Container]) {
-        let ids = Set(containers.filter { !$0.state.canStart }.map(\.id))
+        let ids = Set(containers.filter { $0.state == .running }.map(\.id))
         guard ids != running else { return }
         running = ids
         reconcile()
@@ -55,13 +55,17 @@ final class UsageMeter {
     private func reconcile() {
         let wanted = isVisible ? onScreen.union(watchers.keys).intersection(running) : []
         for (id, stream) in streams where !wanted.contains(id) {
-            stream.cancel()
+            stream.task.cancel()
             streams[id] = nil
         }
         for id in wanted where streams[id] == nil {
-            streams[id] = Task { [weak self, docker] in
+            let token = UUID()
+            let task = Task { [weak self, docker] in
                 await Self.measure(id, docker: docker) { sample in self?.deliver(sample, for: id) }
+                // Docker ends the stream when the container stops; the next change of state starts a new one.
+                if self?.streams[id]?.token == token { self?.streams[id] = nil }
             }
+            streams[id] = (token, task)
         }
         let kept = usage.filter { wanted.contains($0.key) }
         if kept.count != usage.count { usage = kept }
