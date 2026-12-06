@@ -141,3 +141,40 @@ MinIO first failed with `Unable to write to the backend` and an `AccessDenied` o
 `zsh bench/scripts/tug/fresh.sh`: 68 of 68 pass. Changed expectation: the check "modes and owners match a named volume, root and uid 1000" now compares modes only, and a new check "bind mount owners are the viewer, root" expects every entry to show `0:0` to the root listing. That is the intended behaviour: on a volume the owners are those chowned, on a bind mount they are whoever looks.
 
 Known limits left: a setuid file on a bind mount runs as uid 4294967294; `chown` of a Mac file is not kept, so a tool that chowns a file to another user and then checks it as a third user sees the third user as owner.
+
+## 4. x86 images: FEX, QEMU and a per-container choice
+
+### The choice
+
+binfmt_misc has one handler per program type for the whole VM, so the choice has to happen after the kernel has picked the handler. The task suggested a small dispatcher that execs FEX or QEMU from an environment variable. I did it with FEX itself as the dispatcher and a mount instead of a variable:
+
+- `tug-runc` reads the container's labels from dockerd's `config.v2.json` (new package `guest/agent/labels`). `tug.x86=qemu`, or no label when the default is QEMU, makes it add a read-only bind of `/usr/bin/qemu-x86_64` at `/dev/tug-x86/qemu-x86_64` to the OCI config. `/dev` is the container's own tmpfs, so the image and its writable layer are not touched. A label other than `fex` or `qemu` refuses to create the container (dockerd shows only "tug-runc did not terminate successfully"; the reason is in tug-runc's stderr, as for a bad `tug.clock`).
+- `guest/fex/patches/0004-hand-over-to-qemu.patch`: first thing in `main`, FEX execs that QEMU with the same arguments when it exists and the program is 64-bit.
+- The default comes from `"x86": "fex" | "qemu"` in `~/.tug/config.json`, passed on the kernel command line as `tug.x86=`. `/etc/tug/boot` still registers FEX when its boot test passes; if it fails, QEMU is registered directly and every container uses it, labels included (`x86.For`).
+- `tug status` shows the default on the `x86 images` line and `x86 under QEMU` (or FEX) after any container that differs.
+
+Why a mount and not an environment variable: a variable is lost by `docker exec` (dockerd builds the exec process from its own record, not from the OCI config tug-runc edits) and by any program that clears its environment, and the dispatcher would have needed to reach QEMU's file from inside the container anyway. The mount is in the container's mount namespace, so every process in it, its children and every `docker exec` session take the same translator, with no extra exec in the FEX case.
+
+Checked with `bash bench/scripts/tug/x86_choice.sh` (`bench/tmp/fixb/x86-choice.txt`); QEMU hides itself from `/proc`, so the check uses speed, a 300k busybox loop:
+
+| Label | process | its child | `docker exec env -i` |
+|---|---|---|---|
+| none (default FEX) | 0.41 s | 0.41 s | 0.40 s |
+| `tug.x86=fex` | 0.41 s | 0.41 s | 0.41 s |
+| `tug.x86=qemu` | 2.68 s | 2.67 s | 2.66 s |
+
+Cost on process-heavy work, 1000 execs of `/bin/true` and a 1M busybox loop in amd64 alpine, 3 runs each, the user's stack running:
+
+| | 1000 execs | 1M loop |
+|---|---|---|
+| Before: FEX registered for the VM | 2.96, 2.96, 2.97 s | 1.28, 1.28, 1.28 s |
+| Before: QEMU registered for the VM (`x86/translator.sh qemu`) | 3.47, 3.49, 3.49 s | 8.73, 8.59, 8.86 s |
+| After: default (FEX) | 3.55, 3.36, 3.21 s | 1.33, 1.34, 1.35 s |
+| After: `tug.x86=qemu` (FEX hands over) | 4.08, 4.09, 3.86 s | 9.19, 8.98, 9.11 s |
+| arm64 | 0.09 to 0.11 s | |
+
+The hand-over to QEMU costs about 0.5 ms per exec (FEX starts, checks one path, execs QEMU), 15% on the exec loop. In the FEX case the check is one `access()` call per exec; the after runs are 0.2 to 0.6 s slower per 1000 execs than the before runs, but they ran while store tests were starting containers, so part of that is load, not the check.
+
+## 5. Documentation
+
+Added to the README's known limits, one or two sentences each: a forward clock jump expires Redis TTL keys and triggers Kafka time retention, and Postgres skips timed checkpoints after a reset from a forward jump until real time catches up (pause producers around a jump); SQLite in WAL mode must not be shared between a Mac program and a container; MySQL on a bind mount does not notice the case-insensitive file names (`lower_case_table_names=2` or a volume); `host.docker.internal` reaches Mac servers on 0.0.0.0, not 127.0.0.1 only; `--network=host` ports are on the VM's address; the default seccomp profile blocks `io_uring` as stock Docker does. IPv6 to the internet was already listed. New sections: "File owners in bind mounts" and the `tug.x86` label under "x86 images", with the Java and .NET limit.
