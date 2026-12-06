@@ -1,0 +1,24 @@
+# 07_net_bench_orbstack 01:01:06 start: quiet load=2.96 | top: COMMAND %CPU; mds_stores 17.4; runningboardd 9.5; ghostty 7.7; mds 7.6;  | loadavg { 2.96 3.90 4.02 } | memfree=83% swap_used=0.00M
+== orbstack, 4 GiB, load { 2.96 3.90 4.02 }
+into nc, Mac to container 1 stream: 1.14 s, 28.11 Gbit/s
+Mac to container 1 stream: 0.69 s, 46.46 Gbit/s
+container to Mac 1 stream: 0.68 s, 46.73 Gbit/s
+Mac to container 4 streams: 1.24 s, 25.77 Gbit/s
+container to Mac 4 streams: 1.07 s, 30.00 Gbit/s
+# 07_net_bench_orbstack end loadavg { 4.16 4.13 4.10 } | memfree=83% swap_used=0.00M
+# 07_net_bench_orbstack 01:02:46 start: NOT QUIET (waited 0.5 min) load=4.62 | top: COMMAND %CPU; WindowServer 53.6; mds_stores 44.3; ghostty 15.3; mds 14.3;  | loadavg { 4.62 4.29 4.16 } | memfree=81% swap_used=0.00M
+== orbstack, 4 GiB, load { 4.62 4.29 4.16 }
+into nc, Mac to container 1 stream: 0.81 s, 39.53 Gbit/s
+Mac to container 1 stream: 0.74 s, 43.33 Gbit/s
+container to Mac 1 stream: 0.70 s, 45.71 Gbit/s
+Mac to container 4 streams: 1.24 s, 25.85 Gbit/s
+container to Mac 4 streams: 1.07 s, 29.88 Gbit/s
+# 07_net_bench_orbstack end loadavg { 4.53 4.28 4.16 } | memfree=81% swap_used=0.00M
+# 07_net_bench_orbstack 01:04:25 start: NOT QUIET (waited 0.5 min) load=4.30 | top: COMMAND %CPU; WindowServer 50.4; mds_stores 30.7; ghostty 15.4; mds 15.0;  | loadavg { 4.30 4.35 4.20 } | memfree=81% swap_used=0.00M
+== orbstack, 4 GiB, load { 4.30 4.35 4.20 }
+into nc, Mac to container 1 stream: 1.18 s, 27.11 Gbit/s
+Mac to container 1 stream: 0.76 s, 42.16 Gbit/s
+container to Mac 1 stream: 0.69 s, 46.37 Gbit/s
+Mac to container 4 streams: 1.22 s, 26.30 Gbit/s
+container to Mac 4 streams: 1.10 s, 29.01 Gbit/s
+# 07_net_bench_orbstack end loadavg { 4.84 4.46 4.24 } | memfree=81% swap_used=0.00M

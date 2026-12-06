@@ -1,0 +1,6 @@
+# 09_idle_footprint_tug_12 00:22:25 start: quiet load=2.98 | top: COMMAND %CPU; mds_stores 25.7; mds 11.2; runningboardd 9.8; ghostty 8.5;  | loadavg { 2.98 2.20 2.84 } | memfree=84% swap_used=0.00M
+containers running: 0
+procmem (footprint MB, resident MB, cpu s): 581 738 3.93
+pid=78794 name="tugd" rss_kb=756032 footprint_tool="581 MB" vmmap_phys="581.1M peak 629.7M " top_mem=581M
+MemTotal: 12306480 kB;MemFree: 11988196 kB;MemAvailable: 11969864 kB;Cached: 137912 kB;Shmem: 36 kB;Slab: 28924 kB;
+# 09_idle_footprint_tug_12 end loadavg { 4.48 2.89 3.01 } | memfree=84% swap_used=0.00M

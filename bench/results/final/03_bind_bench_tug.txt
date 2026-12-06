@@ -1,0 +1,42 @@
+# 03_bind_bench_tug 20:02:36 start: quiet load=2.97 | loadavg { 2.97 3.34 3.80 } | memfree=88% swap_used=0.00M
+r1 npm 6.59007 rc=0
+r1 npm 6.73895 rc=0
+r1 npm 6.44017 rc=0
+r1 find 0.871546 rc=0
+r1 tar 4.0421 rc=0
+r1 find 0.257432 rc=0
+r1 tar 1.84577 rc=0
+r1 find 0.197454 rc=0
+r1 tar 1.80494 rc=0
+r1 npm n=3 median=6.5901 min=6.4402 max=6.7389
+r1 find n=3 median=0.2574 min=0.1975 max=0.8715
+r1 tar n=3 median=1.8458 min=1.8049 max=4.0421
+# 03_bind_bench_tug end loadavg { 6.32 4.28 4.13 } | memfree=88% swap_used=0.00M
+# 03_bind_bench_tug 20:37:51 start: quiet load=2.73 | loadavg { 2.73 4.63 5.88 } | memfree=87% swap_used=0.00M
+r2 npm 6.86982 rc=0
+r2 npm 6.53028 rc=0
+r2 npm 6.33677 rc=0
+r2 find 0.599838 rc=0
+r2 tar 2.92283 rc=0
+r2 find 0.195791 rc=0
+r2 tar 1.82027 rc=0
+r2 find 0.190436 rc=0
+r2 tar 1.77432 rc=0
+r2 npm n=3 median=6.5303 min=6.3368 max=6.8698
+r2 find n=3 median=0.1958 min=0.1904 max=0.5998
+r2 tar n=3 median=1.8203 min=1.7743 max=2.9228
+# 03_bind_bench_tug end loadavg { 5.38 5.09 5.98 } | memfree=86% swap_used=0.00M
+# 03_bind_bench_tug 20:46:19 start: NOT QUIET after 2 min load=6.10 top: 79.9 mds_stores; 55.5 swift-frontend; 22.7 WindowServer;  | loadavg { 6.10 5.74 5.86 } | memfree=86% swap_used=0.00M
+r3 npm 7.02329 rc=0
+r3 npm 6.85672 rc=0
+r3 npm 6.83667 rc=0
+r3 find 0.996457 rc=0
+r3 tar 3.64567 rc=0
+r3 find 0.197469 rc=0
+r3 tar 1.74758 rc=0
+r3 find 0.190681 rc=0
+r3 tar 1.73722 rc=0
+r3 npm n=3 median=6.8567 min=6.8367 max=7.0233
+r3 find n=3 median=0.1975 min=0.1907 max=0.9965
+r3 tar n=3 median=1.7476 min=1.7372 max=3.6457
+# 03_bind_bench_tug end loadavg { 8.71 6.54 6.15 } | memfree=86% swap_used=0.00M

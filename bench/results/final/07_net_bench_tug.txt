@@ -1,0 +1,30 @@
+# 07_net_bench_tug 01:00:15 start: NOT QUIET (waited 0.5 min) load=3.62 | top: COMMAND %CPU; mds_stores 25.9; runningboardd 9.4; mds 8.5; ghostty 8.3;  | loadavg { 3.62 4.11 4.10 } | memfree=84% swap_used=0.00M
+== tug, 4 GiB, load { 3.97 4.18 4.12 }
+into nc, Mac to container 1 stream: 0.95 s, 33.56 Gbit/s
+Mac to container 1 stream: 0.85 s, 37.47 Gbit/s
+container to Mac 1 stream: 0.99 s, 32.18 Gbit/s
+Mac to container 4 streams: 1.11 s, 28.88 Gbit/s
+container to Mac 4 streams: 1.50 s, 21.29 Gbit/s
+to the VM address 192.168.205.2, Mac to container 1 stream: 0.67 s, 47.53 Gbit/s
+from the VM address, container to Mac 1 stream: 0.75 s, 42.77 Gbit/s
+# 07_net_bench_tug end loadavg { 4.29 4.24 4.14 } | memfree=83% swap_used=0.00M
+# 07_net_bench_tug 01:01:54 start: NOT QUIET (waited 0.5 min) load=4.46 | top: COMMAND %CPU; WindowServer 51.4; mds_stores 33.2; mds 17.0; ghostty 15.3;  | loadavg { 4.46 4.21 4.13 } | memfree=81% swap_used=0.00M
+== tug, 4 GiB, load { 4.46 4.21 4.13 }
+into nc, Mac to container 1 stream: 1.42 s, 22.50 Gbit/s
+Mac to container 1 stream: 1.09 s, 29.36 Gbit/s
+container to Mac 1 stream: 0.99 s, 32.31 Gbit/s
+Mac to container 4 streams: 1.15 s, 27.77 Gbit/s
+container to Mac 4 streams: 1.65 s, 19.45 Gbit/s
+to the VM address 192.168.205.2, Mac to container 1 stream: 0.79 s, 40.39 Gbit/s
+from the VM address, container to Mac 1 stream: 0.74 s, 43.12 Gbit/s
+# 07_net_bench_tug end loadavg { 4.70 4.27 4.15 } | memfree=81% swap_used=0.00M
+# 07_net_bench_tug 01:03:34 start: NOT QUIET (waited 0.5 min) load=4.70 | top: COMMAND %CPU; WindowServer 50.1; mds_stores 28.4; ghostty 13.9; mds 13.5;  | loadavg { 4.70 4.37 4.20 } | memfree=81% swap_used=0.00M
+== tug, 4 GiB, load { 4.70 4.37 4.20 }
+into nc, Mac to container 1 stream: 1.35 s, 23.78 Gbit/s
+Mac to container 1 stream: 1.03 s, 31.00 Gbit/s
+container to Mac 1 stream: 0.99 s, 32.28 Gbit/s
+Mac to container 4 streams: 1.17 s, 27.47 Gbit/s
+container to Mac 4 streams: 1.56 s, 20.46 Gbit/s
+to the VM address 192.168.205.2, Mac to container 1 stream: 0.77 s, 41.41 Gbit/s
+from the VM address, container to Mac 1 stream: 0.72 s, 44.28 Gbit/s
+# 07_net_bench_tug end loadavg { 4.88 4.42 4.22 } | memfree=81% swap_used=0.00M

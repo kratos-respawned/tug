@@ -1,0 +1,39 @@
+# 04_npm_threads_tug_default 20:54:45 start: NOT QUIET after 2 min load=7.61 top: 66.7 mds_stores; 47.7 WindowServer; 21.8 ghostty;  | loadavg { 7.61 6.29 6.06 } | memfree=86% swap_used=0.00M
+bind npm ci 6.66261 s
+  SignalInspector  cpu   0.00 s  waiting for a cpu   0.00 s  slices 2
+  npm              cpu   3.81 s  waiting for a cpu   0.74 s  slices 124273
+  all threads      cpu   3.81 s  waiting for a cpu   0.74 s
+  load { 8.45 6.51 6.14 }
+# 04_npm_threads_tug_default end loadavg { 8.45 6.51 6.14 } | memfree=86% swap_used=0.00M
+# 04_npm_threads_tug_default 20:59:27 start: NOT QUIET after 2 min load=5.12 top: 47.3 WindowServer; 18.8 ghostty; 14.2 mds_stores;  | loadavg { 5.12 5.65 5.82 } | memfree=86% swap_used=0.00M
+bind npm ci 6.55837 s
+  DelayedTaskSche  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  V8Worker         cpu   0.27 s  waiting for a cpu   0.10 s  slices 931
+  V8Worker         cpu   0.26 s  waiting for a cpu   0.11 s  slices 971
+  V8Worker         cpu   0.24 s  waiting for a cpu   0.10 s  slices 782
+  V8Worker         cpu   0.26 s  waiting for a cpu   0.10 s  slices 1112
+  SignalInspector  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  libuv-worker     cpu   2.29 s  waiting for a cpu   0.67 s  slices 65849
+  libuv-worker     cpu   2.31 s  waiting for a cpu   0.67 s  slices 67083
+  libuv-worker     cpu   2.24 s  waiting for a cpu   0.72 s  slices 65634
+  libuv-worker     cpu   2.24 s  waiting for a cpu   0.73 s  slices 65868
+  npm              cpu   3.77 s  waiting for a cpu   0.72 s  slices 123118
+  all threads      cpu  13.88 s  waiting for a cpu   3.92 s
+  load { 6.05 5.83 5.88 }
+# 04_npm_threads_tug_default end loadavg { 6.05 5.83 5.88 } | memfree=86% swap_used=0.00M
+# 04_npm_threads_tug_default 21:03:59 start: NOT QUIET after 2 min load=4.13 top: 78.5 mds_stores; 15.3 WindowServer; 14.9 mdworker_shared;  | loadavg { 4.13 4.68 5.34 } | memfree=86% swap_used=0.00M
+bind npm ci 6.8268 s
+  DelayedTaskSche  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  V8Worker         cpu   0.28 s  waiting for a cpu   0.10 s  slices 1336
+  V8Worker         cpu   0.28 s  waiting for a cpu   0.09 s  slices 1169
+  V8Worker         cpu   0.26 s  waiting for a cpu   0.12 s  slices 1042
+  V8Worker         cpu   0.25 s  waiting for a cpu   0.10 s  slices 877
+  SignalInspector  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  libuv-worker     cpu   2.38 s  waiting for a cpu   0.69 s  slices 65553
+  libuv-worker     cpu   2.33 s  waiting for a cpu   0.73 s  slices 65454
+  libuv-worker     cpu   2.37 s  waiting for a cpu   0.68 s  slices 65808
+  libuv-worker     cpu   2.40 s  waiting for a cpu   0.66 s  slices 65326
+  npm              cpu   3.76 s  waiting for a cpu   0.82 s  slices 123876
+  all threads      cpu  14.30 s  waiting for a cpu   3.99 s
+  load { 4.66 4.77 5.37 }
+# 04_npm_threads_tug_default end loadavg { 4.66 4.77 5.37 } | memfree=86% swap_used=0.00M

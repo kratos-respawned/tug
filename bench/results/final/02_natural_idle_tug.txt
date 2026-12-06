@@ -1,0 +1,6 @@
+after 75 s idle: VM          stopped | load { 2.41 2.96 3.92 }
+first docker ps after idle: 1.130988 s
+after 75 s idle: VM          stopped | load { 2.49 2.87 3.80 }
+first docker ps after idle: 1.034957 s
+after 75 s idle: VM          stopped | load { 2.23 2.72 3.66 }
+first docker ps after idle: .979832 s

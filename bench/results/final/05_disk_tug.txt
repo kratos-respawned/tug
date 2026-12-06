@@ -1,0 +1,30 @@
+# 05_disk_tug 00:42:00 start: NOT QUIET (waited 0.5 min) load=4.79 | top: COMMAND %CPU; mds_stores 20.3; mds 12.1; top 6.6; com.apple.WebKit 6.5;  | loadavg { 4.79 4.21 3.86 } | memfree=83% swap_used=0.00M
+== dd (debian coreutils dd, 1 GiB, bs=1M)
+write_fsync 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.647592 s, 1.7 GB/s
+write_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.535947 s, 2.0 GB/s
+read_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.0984703 s, 10.9 GB/s
+read_cold 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.0952372 s, 11.3 GB/s
+== fio 4k random, 30s each, 512 MiB file, iodepth 32, direct
+randread iops=542722 bw_kib=2170890
+randwrite iops=229757 bw_kib=919028
+# 05_disk_tug end loadavg { 5.02 4.45 3.98 } | memfree=83% swap_used=0.00M
+# 05_disk_tug 00:45:31 start: NOT QUIET (waited 0.5 min) load=3.71 | top: COMMAND %CPU; mds_stores 29.2; com.apple.WebKit 16.5; runningboardd 9.8; mds 8.5;  | loadavg { 3.71 4.12 3.92 } | memfree=83% swap_used=0.00M
+== dd (debian coreutils dd, 1 GiB, bs=1M)
+write_fsync 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.419615 s, 2.6 GB/s
+write_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.388869 s, 2.8 GB/s
+read_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.111813 s, 9.6 GB/s
+read_cold 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.115202 s, 9.3 GB/s
+== fio 4k random, 30s each, 512 MiB file, iodepth 32, direct
+randread iops=618031 bw_kib=2472125
+randwrite iops=263456 bw_kib=1053827
+# 05_disk_tug end loadavg { 4.62 4.24 3.97 } | memfree=83% swap_used=0.00M
+# 05_disk_tug 00:49:05 start: NOT QUIET (waited 0.5 min) load=4.74 | top: COMMAND %CPU; mds_stores 32.8; ghostty 12.5; mds 10.1; runningboardd 8.5;  | loadavg { 4.74 4.35 4.05 } | memfree=83% swap_used=0.00M
+== dd (debian coreutils dd, 1 GiB, bs=1M)
+write_fsync 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.433205 s, 2.5 GB/s
+write_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.127179 s, 8.4 GB/s
+read_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.100148 s, 10.7 GB/s
+read_cold 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.104875 s, 10.2 GB/s
+== fio 4k random, 30s each, 512 MiB file, iodepth 32, direct
+randread iops=606930 bw_kib=2427723
+randwrite iops=236798 bw_kib=947194
+# 05_disk_tug end loadavg { 5.03 4.54 4.15 } | memfree=83% swap_used=0.00M

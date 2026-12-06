@@ -1,0 +1,47 @@
+# 03_bind_bench_orbstack 20:13:40 start: quiet load=2.96 | loadavg { 2.96 8.58 7.85 } | memfree=89% swap_used=0.00M
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+r1 npm 6.3738 rc=0
+r1 npm 6.46609 rc=0
+r1 npm 5.87846 rc=0
+r1 find 0.276707 rc=0
+r1 tar 1.7896 rc=0
+r1 find 0.268656 rc=0
+r1 tar 1.41146 rc=0
+r1 find 0.252164 rc=0
+r1 tar 1.35266 rc=0
+r1 npm n=3 median=6.3738 min=5.8785 max=6.4661
+r1 find n=3 median=0.2687 min=0.2522 max=0.2767
+r1 tar n=3 median=1.4115 min=1.3527 max=1.7896
+# 03_bind_bench_orbstack end loadavg { 4.97 8.08 7.71 } | memfree=79% swap_used=0.00M
+# 03_bind_bench_orbstack 20:40:51 start: NOT QUIET after 2 min load=4.33 top: 44.1 mds_stores; 23.6 WindowServer; 18.7 mds;  | loadavg { 4.33 4.72 5.70 } | memfree=87% swap_used=0.00M
+r2 npm 5.96522 rc=0
+r2 npm 5.93043 rc=0
+r2 npm 5.72529 rc=0
+r2 find 0.272001 rc=0
+r2 tar 1.75911 rc=0
+r2 find 0.247688 rc=0
+r2 tar 1.33404 rc=0
+r2 find 0.245138 rc=0
+r2 tar 1.33818 rc=0
+r2 npm n=3 median=5.9304 min=5.7253 max=5.9652
+r2 find n=3 median=0.2477 min=0.2451 max=0.2720
+r2 tar n=3 median=1.3382 min=1.3340 max=1.7591
+# 03_bind_bench_orbstack end loadavg { 5.79 5.06 5.77 } | memfree=86% swap_used=0.00M
+# 03_bind_bench_orbstack 20:49:24 start: NOT QUIET after 2 min load=5.73 top: 26.8 mds_stores; 11.2 mdworker_shared; 9.1 mds;  | loadavg { 5.73 5.96 5.95 } | memfree=88% swap_used=0.00M
+r3 npm 6.24458 rc=0
+r3 npm 6.18983 rc=0
+r3 npm 6.12933 rc=0
+r3 find 0.345607 rc=0
+r3 tar 2.06223 rc=0
+r3 find 0.255386 rc=0
+r3 tar 1.40212 rc=0
+r3 find 0.251601 rc=0
+r3 tar 1.37134 rc=0
+r3 npm n=3 median=6.1898 min=6.1293 max=6.2446
+r3 find n=3 median=0.2554 min=0.2516 max=0.3456
+r3 tar n=3 median=1.4021 min=1.3713 max=2.0622
+# 03_bind_bench_orbstack end loadavg { 8.02 6.60 6.19 } | memfree=88% swap_used=0.00M

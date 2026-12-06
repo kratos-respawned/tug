@@ -1,0 +1,38 @@
+# 05_disk_orbstack 00:43:37 start: NOT QUIET (waited 0.5 min) load=4.30 | top: COMMAND %CPU; com.apple.WebKit 38.2; mds_stores 17.9; mds 9.3; runningboardd 8.7;  | loadavg { 4.12 4.29 3.94 } | memfree=83% swap_used=0.00M
+== dd (debian coreutils dd, 1 GiB, bs=1M)
+Unable to find image 'debian:stable-slim' locally
+stable-slim: Pulling from library/debian
+dfb4b45136cc: Pulling fs layer
+86615647a455: Download complete
+dfb4b45136cc: Download complete
+dfb4b45136cc: Pull complete
+Digest: sha256:a64d9dbf633e2a2503afac76be521dc25d9b5765150b30d31a3914d4ae969cab
+Status: Downloaded newer image for debian:stable-slim
+write_fsync 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.475339 s, 2.3 GB/s
+write_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.146649 s, 7.3 GB/s
+read_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.074292 s, 14.5 GB/s
+read_cold 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.154599 s, 6.9 GB/s
+== fio 4k random, 30s each, 512 MiB file, iodepth 32, direct
+randread iops=500171 bw_kib=2000685
+randwrite iops=87051 bw_kib=348206
+# 05_disk_orbstack end loadavg { 3.69 4.19 3.93 } | memfree=83% swap_used=0.00M
+# 05_disk_orbstack 00:47:17 start: NOT QUIET (waited 0.5 min) load=3.83 | top: COMMAND %CPU; mds_stores 43.3; mds 11.7; ghostty 9.0; runningboardd 8.7;  | loadavg { 4.72 4.28 4.00 } | memfree=83% swap_used=0.00M
+== dd (debian coreutils dd, 1 GiB, bs=1M)
+write_fsync 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.358284 s, 3.0 GB/s
+write_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.110841 s, 9.7 GB/s
+read_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.0730894 s, 14.7 GB/s
+read_cold 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.0610029 s, 17.6 GB/s
+== fio 4k random, 30s each, 512 MiB file, iodepth 32, direct
+randread iops=497148 bw_kib=1988595
+randwrite iops=91025 bw_kib=364102
+# 05_disk_orbstack end loadavg { 3.78 4.13 3.96 } | memfree=83% swap_used=0.00M
+# 05_disk_orbstack 00:50:51 start: NOT QUIET (waited 0.5 min) load=4.44 | top: COMMAND %CPU; mds_stores 25.9; mds 11.9; runningboardd 9.4; ghostty 8.4;  | loadavg { 4.44 4.48 4.14 } | memfree=83% swap_used=0.00M
+== dd (debian coreutils dd, 1 GiB, bs=1M)
+write_fsync 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.34395 s, 3.1 GB/s
+write_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.107837 s, 10.0 GB/s
+read_direct 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.074632 s, 14.4 GB/s
+read_cold 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.0615608 s, 17.4 GB/s
+== fio 4k random, 30s each, 512 MiB file, iodepth 32, direct
+randread iops=509752 bw_kib=2039011
+randwrite iops=90286 bw_kib=361146
+# 05_disk_orbstack end loadavg { 3.69 4.22 4.07 } | memfree=83% swap_used=0.00M

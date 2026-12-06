@@ -1,0 +1,46 @@
+# 12_clock_tug 00:38:34 start: NOT QUIET (waited 0.5 min) load=3.23 | top: COMMAND %CPU; runningboardd 8.4; mds 7.6; ghostty 7.3; mds_stores 6.8;  | loadavg { 3.23 3.86 3.70 } | memfree=83% swap_used=0.00M
+== verify.sh before: checked 81 table counts plus table counts of 10 dbs; fail=0
+== before
+mac            2026-12-06T19:09:01
+postgres now() 2026-12-06 19:09:01.426857
+redis date     2026-12-06T19:09:01
+rabbitmq date  2026-12-06T19:09:01
+outside date   2026-12-06T19:09:01
+== tug clock --project core_dev_setup -30d
+redpanda-console  2026-11-06T19:09:01 UTC  (-30d)
+core_pg_db  2026-11-06T19:09:01 UTC  (-30d)
+core_dev_setup-pgadmin-1  2026-11-06T19:09:01 UTC  (-30d)
+core_dev_setup-rabbitmq-1  2026-11-06T19:09:01 UTC  (-30d)
+core_dev_setup-redis-1  2026-11-06T19:09:01 UTC  (-30d)
+kafka  2026-11-06T19:09:01 UTC  (-30d)
+core_dev_setup-redis-commander-1  2026-11-06T19:09:01 UTC  (-30d)
+mac            2026-12-06T19:09:03
+postgres now() 2026-11-06 19:09:03.634728
+redis date     2026-11-06T19:09:03
+rabbitmq date  2026-11-06T19:09:03
+outside date   2026-12-06T19:09:03
+NAME                              CLOCK
+core_dev_setup-pgadmin-1          2026-11-06T19:09:04 UTC  (now -30d)
+core_dev_setup-rabbitmq-1         2026-11-06T19:09:04 UTC  (now -30d)
+core_dev_setup-redis-1            2026-11-06T19:09:04 UTC  (now -30d)
+core_dev_setup-redis-commander-1  2026-11-06T19:09:04 UTC  (now -30d)
+core_pg_db                        2026-11-06T19:09:04 UTC  (now -30d)
+kafka                             2026-11-06T19:09:04 UTC  (now -30d)
+redpanda-console                  2026-11-06T19:09:04 UTC  (now -30d)
+tugbench-outside                  follows the Mac
+== postgres still works: 1947
+== reset
+redpanda-console  2026-12-06T19:09:04 UTC  (+0s)
+core_pg_db  2026-12-06T19:09:04 UTC  (+0s)
+core_dev_setup-pgadmin-1  2026-12-06T19:09:04 UTC  (+0s)
+core_dev_setup-rabbitmq-1  2026-12-06T19:09:04 UTC  (+0s)
+core_dev_setup-redis-1  2026-12-06T19:09:04 UTC  (+0s)
+kafka  2026-12-06T19:09:04 UTC  (+0s)
+core_dev_setup-redis-commander-1  2026-12-06T19:09:04 UTC  (+0s)
+mac            2026-12-06T19:09:06
+postgres now() 2026-12-06 19:09:07.025366
+redis date     2026-12-06T19:09:07
+rabbitmq date  2026-12-06T19:09:07
+outside date   2026-12-06T19:09:07
+== verify.sh after: checked 81 table counts plus table counts of 10 dbs; fail=0
+# 12_clock_tug end loadavg { 2.72 3.67 3.64 } | memfree=83% swap_used=0.00M

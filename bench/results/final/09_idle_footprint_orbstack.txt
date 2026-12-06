@@ -1,0 +1,21 @@
+# 09_idle_footprint_orbstack 21:28:19 start: NOT QUIET (waited 2 min) load=4.59 | top: COMMAND %CPU; WindowServer 41.0; mds_stores 36.5; mds 14.0; ghostty 12.7;  | loadavg { 4.59 5.68 6.00 } | memfree=86% swap_used=0.00M
+containers running: 0
+procmem (footprint MB, resident MB, cpu s): 1157 1937 431.69
+pid=1939 name="OrbStack Helper" rss_kb=1983392 footprint_tool="249 MB" vmmap_phys="1.1G peak 10.2G " top_mem=1157M
+pid=1926 name="OrbStack" rss_kb=156448 footprint_tool="86 MB" vmmap_phys="85.8M peak 202.2M " top_mem=86M
+MemTotal: 12303924 kB;MemFree: 11577052 kB;MemAvailable: 11716568 kB;Cached: 200856 kB;Shmem: 22296 kB;Slab: 266944 kB;
+# 09_idle_footprint_orbstack end loadavg { 4.86 5.68 5.99 } | memfree=84% swap_used=0.00M
+# 09_idle_footprint_orbstack 21:32:46 start: quiet load=2.43 | top: COMMAND %CPU; WindowServer 54.1; kernel_task 9.7; ghostty 9.1; top 6.3;  | loadavg { 2.43 4.53 5.45 } | memfree=86% swap_used=0.00M
+containers running: 0
+procmem (footprint MB, resident MB, cpu s): 1164 1943 436.11
+pid=1939 name="OrbStack Helper" rss_kb=1989984 footprint_tool="245 MB" vmmap_phys="1.1G peak 10.2G " top_mem=1164M
+pid=1926 name="OrbStack" rss_kb=156576 footprint_tool="86 MB" vmmap_phys="86.0M peak 202.2M " top_mem=86M
+MemTotal: 12303924 kB;MemFree: 11577364 kB;MemAvailable: 11714508 kB;Cached: 198328 kB;Shmem: 22300 kB;Slab: 266784 kB;
+# 09_idle_footprint_orbstack end loadavg { 2.82 4.50 5.42 } | memfree=86% swap_used=0.00M
+# 09_idle_footprint_orbstack 21:35:13 start: quiet load=2.01 | top: COMMAND %CPU; mediaanalysisd 41.6; WindowServer 37.8; 2.1.337 9.5; kernel_task 8.8;  | loadavg { 2.01 3.72 4.98 } | memfree=86% swap_used=0.00M
+containers running: 0
+procmem (footprint MB, resident MB, cpu s): 1128 1908 438.76
+pid=1939 name="OrbStack Helper" rss_kb=1953408 footprint_tool="226 MB" vmmap_phys="1.1G peak 10.2G " top_mem=1128M
+pid=1926 name="OrbStack" rss_kb=156640 footprint_tool="86 MB" vmmap_phys="86.2M peak 202.2M " top_mem=86M
+MemTotal: 12303924 kB;MemFree: 11574564 kB;MemAvailable: 11712952 kB;Cached: 199132 kB;Shmem: 22300 kB;Slab: 266592 kB;
+# 09_idle_footprint_orbstack end loadavg { 2.01 3.63 4.93 } | memfree=86% swap_used=0.00M
