@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>dev.tug.app</string>
+    <key>CFBundleName</key><string>Tug</string>
+    <key>CFBundleDisplayName</key><string>Tug</string>
+    <key>CFBundleExecutable</key><string>Tug</string>
+    <key>CFBundleIconFile</key><string>Tug</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
+    <key>NSAccentColorName</key><string>AccentColor</string>
+    <key>ATSApplicationFontsPath</key><string>Fonts</string>
+    <key>NSHumanReadableCopyright</key><string>Prototype on stub data</string>
+</dict>
+</plist>
