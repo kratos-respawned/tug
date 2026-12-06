@@ -135,7 +135,7 @@ With `--network=host` a container shares the VM's network, so its ports are on t
 - `docker restart` puts a container back on its label clock, or on the Mac's clock if it has none.
 - `docker network create --ipv6` works and containers on such a network reach each other over IPv6, but nothing reaches the internet over IPv6: the VM's network on the Mac carries IPv4 out only.
 - Published ports on a specific address other than 127.0.0.1, ::1, 0.0.0.0 or :: do not work.
-- Ports are reached through the VM's internal channel, not its network address. Throughput from the Mac to a container is 7 to 9 Gbit/s, because macOS local network privacy keeps a launchd agent off the VM subnet.
+- Ports are reached through the VM's internal channel, not its network address, because macOS local network privacy keeps a launchd agent off the VM subnet. A connection that has moved 1 MiB moves on to a TCP connection the VM opens to tugd; one stream carried 21 to 36 Gbit/s between the Mac and a container, against 43 for OrbStack (`bench/perf-bind-net.md`).
 - Moving a clock forward expires Redis keys with a TTL and lets Kafka delete time-retained data at once, as if that time had passed. After `tug clock reset` from a forward move, Postgres takes no timed checkpoints until real time reaches the moved time. Pause producers around a jump.
 - A SQLite database in WAL mode must not be open from a Mac program and a container at the same time: they do not share its memory map, and the file gets corrupted. Containers sharing one database among themselves are fine.
 - A bind mount has the Mac's case-insensitive file names, and MySQL does not notice: `Foo` and `foo` are the same table file. Set `lower_case_table_names=2` or keep MySQL's data in a volume.
