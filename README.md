@@ -55,7 +55,7 @@ tug clock --project <compose project> <time|reset>
 `memoryMiB` is the most the VM may take, not what it holds. `tugd`'s memory on the Mac follows what the containers use and falls again after work:
 
 - Memory a container frees goes back to the Mac in blocks of 128 KiB, within seconds for most of it. macOS gets the pages at once, they are not held until it runs short.
-- Once a minute the VM gives back file cache that nothing has used lately, and after a minute with little disk activity all file cache that no process maps. The Mac caches the disk image and bind mounted files itself, so the next read is served from there.
+- Once a minute the VM gives back file cache that nothing has used lately, and after a minute with little activity on the disk and on bind mounts all file cache that no process maps. While bind mounts are busy, such as a tar or an npm run repeated within a minute, their cache stays. The Mac caches the disk image and bind mounted files itself, so the next read is served from there.
 - When free memory has scattered into pieces smaller than a block, the VM moves used memory together so the pieces can go back.
 
 `tug status` shows the memory `tugd` holds on the Mac, the same number as Activity Monitor's Memory column, and each guest page is in it once. It is the containers' memory, the guest's file cache still in use, about 190 MB the Linux kernel sets aside at boot for an 8 GiB VM, and 45 MB for `tugd` itself.
