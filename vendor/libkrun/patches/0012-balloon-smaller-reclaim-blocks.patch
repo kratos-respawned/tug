@@ -1,4 +1,4 @@
-Give guest memory back in 512 KiB blocks
+Give guest memory back in 128 KiB blocks
 
 Free page reporting gives memory back only in whole reclaim blocks, and
 Linux reports free memory of at least that size. After real load (a
@@ -8,13 +8,21 @@ in the guest, but only 0.7 GiB of it in free 2 MiB blocks, so the rest
 stayed charged to the VMM for good. Compaction moves the movable pages,
 but slab and page table pages pin many blocks.
 
-512 KiB blocks (16384 mappings for 8 GiB) let the guest report order 7
-(page_reporting.page_reporting_order=7) and catch most of that memory.
+With 128 KiB blocks the guest reports order 5
+(page_reporting.page_reporting_order=5). On the same stack, idle after
+load and after one compaction, 73 MiB of free memory was in pieces too
+small to give back, against 170 MiB with 512 KiB blocks and 1.7 GiB with
+2 MiB blocks. A block costs XNU about 300 bytes (a map entry and a VM
+object), so 8 GiB of guest RAM in 65536 blocks costs 19 MiB of kernel
+memory and 0.04 s to set up; 16 KiB blocks would cost 150 MiB, more than
+they recover.
 
-Measured: see bench/fix-batch-a.md, task 1.
+The tests that named 2 MiB now use the block size.
+
+Measured: see bench/fix-batch-a.md, task 1, and bench/memory-return.md.
 
 diff --git a/src/devices/src/virtio/balloon/macos.rs b/src/devices/src/virtio/balloon/macos.rs
-index 262755c0..0b2ed760 100644
+index 262755c0..30ded6f8 100644
 --- a/src/devices/src/virtio/balloon/macos.rs
 +++ b/src/devices/src/virtio/balloon/macos.rs
 @@ -167,7 +167,7 @@ fn reclaim(
@@ -22,12 +30,40 @@ index 262755c0..0b2ed760 100644
  /// Smaller or unaligned reports are only madvise()d, so that the guest can't make the VMM split
  /// the stage-2 mapping of its RAM into small pieces, and because the VMM only replaces whole
 -/// blocks. Linux reports 2 MiB blocks by default.
-+/// blocks. Linux reports 2 MiB blocks unless told a smaller order, such as 7 for these.
++/// blocks. Linux reports 2 MiB blocks unless told a smaller order, such as 5 for these.
  fn reclaimable(addr: GuestAddress, len: usize) -> bool {
      let len = len as u64;
      len != 0 && addr.0.is_multiple_of(RECLAIM_BLOCK_SIZE) && len.is_multiple_of(RECLAIM_BLOCK_SIZE)
+@@ -296,12 +296,13 @@ mod tests {
+ 
+     #[test]
+     fn test_reclaimable() {
+-        assert!(reclaimable(GuestAddress(0x8000_0000), 2 << 20));
+-        assert!(reclaimable(GuestAddress(0x8020_0000), 4 << 20));
++        const BLOCK: usize = RECLAIM_BLOCK_SIZE as usize;
++        assert!(reclaimable(GuestAddress(0x8000_0000), BLOCK));
++        assert!(reclaimable(GuestAddress(0x8000_0000 + RECLAIM_BLOCK_SIZE), 2 * BLOCK));
+         assert!(!reclaimable(GuestAddress(0x8000_0000), 0));
+-        assert!(!reclaimable(GuestAddress(0x8000_0000), 1 << 20));
+-        assert!(!reclaimable(GuestAddress(0x8000_0000), 3 << 20));
+-        assert!(!reclaimable(GuestAddress(0x8010_0000), 2 << 20));
++        assert!(!reclaimable(GuestAddress(0x8000_0000), BLOCK / 2));
++        assert!(!reclaimable(GuestAddress(0x8000_0000), BLOCK + BLOCK / 2));
++        assert!(!reclaimable(GuestAddress(0x8000_0000 + RECLAIM_BLOCK_SIZE / 2), BLOCK));
+     }
+ 
+     #[test]
+@@ -419,7 +420,7 @@ mod tests {
+     fn test_small_reports_released_right_away() {
+         let mem = guest_memory();
+         let mut dev = TestDevice::new(&mem, Some(FreePageReportingMode::Replace));
+-        dev.report(&[(0x40_0000, 1 << 20), (0x80_1000, 2 << 20)]);
++        dev.report(&[(0x40_0000, RECLAIM_BLOCK_SIZE as u32 / 2), (0x80_1000, 2 << 20)]);
+         assert!(dev.balloon.process_frq());
+         assert_eq!(dev.used(), 1);
+         assert!(dev.worker.try_recv().is_err());
 diff --git a/src/utils/src/worker_message.rs b/src/utils/src/worker_message.rs
-index 6cf574fc..250944aa 100644
+index 6cf574fc..5ad8addd 100644
 --- a/src/utils/src/worker_message.rs
 +++ b/src/utils/src/worker_message.rs
 @@ -1,7 +1,7 @@
@@ -35,7 +71,83 @@ index 6cf574fc..250944aa 100644
  /// replaces whole blocks only, and the balloon only asks for ranges of whole blocks.
  #[cfg(target_os = "macos")]
 -pub const RECLAIM_BLOCK_SIZE: u64 = 2 << 20;
-+pub const RECLAIM_BLOCK_SIZE: u64 = 512 << 10;
++pub const RECLAIM_BLOCK_SIZE: u64 = 128 << 10;
  
  #[derive(Debug)]
  pub struct MemoryProperties {
+diff --git a/src/vmm/src/builder.rs b/src/vmm/src/builder.rs
+index 0281dd04..832d71bf 100644
+--- a/src/vmm/src/builder.rs
++++ b/src/vmm/src/builder.rs
+@@ -1478,16 +1478,16 @@ fn map_ram_in_blocks(
+     match map(guest_mem, ram.clone()) {
+         Ok(()) => {
+             info!(
+-                "guest RAM: mapped in {} blocks of {} MiB",
++                "guest RAM: mapped in {} blocks of {} KiB",
+                 (ram.end - ram.start).div_ceil(RECLAIM_BLOCK_SIZE),
+-                RECLAIM_BLOCK_SIZE >> 20
++                RECLAIM_BLOCK_SIZE >> 10
+             );
+             true
+         }
+         Err(e) => {
+             warn!(
+-                "guest RAM: couldn't map it in blocks of {} MiB: {e}",
+-                RECLAIM_BLOCK_SIZE >> 20
++                "guest RAM: couldn't map it in blocks of {} KiB: {e}",
++                RECLAIM_BLOCK_SIZE >> 10
+             );
+             false
+         }
+diff --git a/src/vmm/src/macos/vstate.rs b/src/vmm/src/macos/vstate.rs
+index f32080b1..b9039bd5 100644
+--- a/src/vmm/src/macos/vstate.rs
++++ b/src/vmm/src/macos/vstate.rs
+@@ -936,12 +936,14 @@ mod tests {
+     #[test]
+     fn test_map_fresh_blocks_follows_guest_physical_blocks() {
+         // RAM that starts and ends in the middle of a block has a shorter first and last block.
+-        let start = DRAM_MEM_START_EFI + MIB;
+-        let (gm, ram) = ram_memory(start, 6 * MIB);
++        const BLOCK: u64 = RECLAIM_BLOCK_SIZE;
++        let start = DRAM_MEM_START_EFI + BLOCK / 2;
++        let (gm, ram) = ram_memory(start, 3 * BLOCK);
+         map_guest_ram_in_blocks(&gm, ram.clone()).unwrap();
+         touch(&gm, ram, 1);
+ 
+-        let entries: Vec<_> = [start, start + MIB, start + 3 * MIB, start + 5 * MIB]
++        let blocks = [start, start + BLOCK / 2, start + 3 * BLOCK / 2, start + 5 * BLOCK / 2];
++        let entries: Vec<_> = blocks
+             .into_iter()
+             .map(|addr| {
+                 let entry = vm_map::entry(host_addr(&gm, addr));
+@@ -951,10 +953,10 @@ mod tests {
+         assert_eq!(
+             entries,
+             [
+-                (host_addr(&gm, start), MIB),
+-                (host_addr(&gm, start + MIB), 2 * MIB),
+-                (host_addr(&gm, start + 3 * MIB), 2 * MIB),
+-                (host_addr(&gm, start + 5 * MIB), MIB),
++                (host_addr(&gm, blocks[0]), BLOCK / 2),
++                (host_addr(&gm, blocks[1]), BLOCK),
++                (host_addr(&gm, blocks[2]), BLOCK),
++                (host_addr(&gm, blocks[3]), BLOCK / 2),
+             ]
+         );
+     }
+@@ -1033,10 +1035,10 @@ mod tests {
+         // one, and a run that ends in the middle of one.
+         for (addr, len) in [
+             (ram.start + 2 * MIB, 0),
+-            (ram.start + 2 * MIB, MIB),
++            (ram.start + 2 * MIB, RECLAIM_BLOCK_SIZE / 2),
+             (ram.start + 2 * MIB, RECLAIM_BLOCK_SIZE - page_size()),
+-            (ram.start + 3 * MIB, RECLAIM_BLOCK_SIZE),
+-            (ram.start + 2 * MIB, 3 * MIB),
++            (ram.start + 2 * MIB + RECLAIM_BLOCK_SIZE / 2, RECLAIM_BLOCK_SIZE),
++            (ram.start + 2 * MIB, RECLAIM_BLOCK_SIZE + RECLAIM_BLOCK_SIZE / 2),
+             (ram.start + 2 * MIB, 6 * MIB + page_size()),
+         ] {
+             assert!(

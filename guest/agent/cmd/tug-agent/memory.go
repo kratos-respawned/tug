@@ -7,22 +7,28 @@ import (
 	"strings"
 )
 
-// The Mac gets guest memory back only in free 512 KiB blocks (order 7 at 4 KiB pages).
 const (
-	handBackOrder    = 7
-	compactionGrowth = 256 << 20
+	compactionGrowth = 64 << 20
 	smallestReclaim  = 64 << 20
 )
+
+// The Mac gets guest memory back only in free blocks of the order tugd sets on the kernel command line.
+var handBackOrder = func() int {
+	text, _ := os.ReadFile("/sys/module/page_reporting/parameters/page_reporting_order")
+	order, _ := strconv.Atoi(strings.TrimSpace(string(text)))
+	return order
+}()
 
 // The page cache only shrinks under memory pressure, which a mostly empty guest never feels, and the
 // Mac caches the same files itself. During work only the cold part goes; once the disk is quiet, all of
 // it that no process maps. Freed memory lies in pieces between pages still in use, which compaction
-// moves together; it runs again only when more than compactionGrowth has scattered since the last time.
+// moves together; it runs again only when compactionGrowth more has scattered than the last run left
+// behind.
 func returnFreeMemory(quiet bool, settled int64) int64 {
 	memory := memoryInfo()
 	unused := memory["Inactive(file)"]
 	if quiet {
-		unused = memory["Active(file)"] + memory["Inactive(file)"] - memory["Mapped"] - memory["Shmem"]
+		unused = memory["Active(file)"] + memory["Inactive(file)"] - mappedFiles(memory)
 	}
 	if unused > smallestReclaim {
 		os.WriteFile("/sys/fs/cgroup/memory.reclaim", []byte(strconv.FormatInt(unused, 10)), 0)
@@ -33,6 +39,11 @@ func returnFreeMemory(quiet bool, settled int64) int64 {
 		return scatteredFreeBytes()
 	}
 	return min(settled, scattered)
+}
+
+// Mapped counts shared memory too, which is not page cache.
+func mappedFiles(memory map[string]int64) int64 {
+	return max(memory["Mapped"]-memory["Shmem"], 0)
 }
 
 // /proc/meminfo, in bytes; the root cgroup's memory.stat counts only what is charged to the root itself.
