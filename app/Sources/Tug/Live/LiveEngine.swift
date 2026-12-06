@@ -51,6 +51,8 @@ final class LiveEngine: Engine {
     init() {
         savedSettings = (try? Settings.load()) ?? Settings()
         machine = Self.resting(savedSettings)
+        // Until tugd's first answer, which takes a second, rather than a stopped engine that is not stopped.
+        if Self.controlSocketExists { state = .connecting }
         mirror.containersChanged = { [weak self] in self?.meter.setRunning($0) }
         mirror.containerStarted = { [weak self] _ in
             self?.later.once("status", after: .seconds(1)) { await self?.refreshStatus() }
@@ -84,7 +86,7 @@ final class LiveEngine: Engine {
     }
 
     private func giveUp() {
-        if state == .starting { state = .stopped }
+        if state == .starting || state == .connecting { state = .stopped }
         settle()
     }
 
@@ -204,7 +206,7 @@ final class LiveEngine: Engine {
                 if greeting == nil && session == nil { giveUp() }
             } catch {
                 state = .stopped
-                fail(error)
+                failure = EngineFailure(text: "The engine did not start. Nothing answers on \(Paths.dockerSocket.path); `tug install` sets that up.")
                 settle()
             }
         }
@@ -258,7 +260,8 @@ final class LiveEngine: Engine {
         let seconds = Int64((offset ?? 0).rounded())
         let time = seconds < 0 ? "\(seconds)s" : "+\(seconds)s"
         let destination: TugCore.ClockTarget = switch target {
-        case .container(let id): .container(id)
+        // tugd reports by name, and so the engine's messages name the container as the user knows it.
+        case .container(let id): .container(mirror.containers.value?.first { $0.id == id }?.name ?? id)
         case .project(let name): .project(name)
         }
         Task {

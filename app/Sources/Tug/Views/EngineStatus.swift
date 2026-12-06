@@ -70,7 +70,7 @@ struct StateDot: View {
     init(engine state: EngineState) {
         look = switch state {
         case .running: .on
-        case .starting, .stopping: .busy
+        case .starting, .stopping, .connecting: .busy
         case .idle, .stopped, .notInstalled, .tooOld: .off
         }
     }

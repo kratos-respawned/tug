@@ -43,6 +43,9 @@ nonisolated struct PullProgress: Sendable {
         let id: String
         var size: Int64
         var done: Int64
+
+        var isFinished: Bool { size > 0 && done >= size }
+        var fraction: Double { size > 0 ? Double(done) / Double(size) : 0 }
     }
 }
 
@@ -55,7 +58,7 @@ nonisolated enum Loadable<Value: Sendable>: Sendable {
 }
 
 nonisolated enum EngineState: Hashable, Sendable {
-    case running, idle, starting, stopping, stopped, notInstalled, tooOld
+    case running, idle, starting, stopping, stopped, notInstalled, tooOld, connecting
 
     var title: String {
         switch self {
@@ -66,6 +69,7 @@ nonisolated enum EngineState: Hashable, Sendable {
         case .stopped: "Stopped"
         case .notInstalled: "Not installed"
         case .tooOld: "Too old"
+        case .connecting: "Connecting"
         }
     }
 

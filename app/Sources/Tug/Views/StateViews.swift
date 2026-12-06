@@ -105,9 +105,11 @@ struct EngineDown: View {
         case .stopping:
             StateMessage(title: "Stopping the engine", detail: "Stopping containers, then the VM.", sky: .night)
         case .idle:
-            StateMessage(title: "Idle", detail: "Nothing ran for a minute, so Tug stopped the VM. Any docker command starts it again.", sky: .night) {
+            StateMessage(title: "Idle", detail: "Nothing was running, so Tug stopped the VM. Any docker command starts it again.", sky: .night) {
                 Button("Start Now", action: start).buttonStyle(FlatButtonStyle(kind: .primary))
             }
+        case .connecting:
+            LoadingList()
         case .tooOld:
             StateMessage(title: "This engine is older than the app",
                          detail: "The tugd running now does not understand the app. Install Tug from the same checkout as the app; your images, containers and volumes stay.",
