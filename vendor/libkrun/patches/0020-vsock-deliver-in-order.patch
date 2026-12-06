@@ -1,0 +1,163 @@
+[upstream bug] vsock: packets for the guest overtake the ones that wait for a buffer
+
+What is wrong. When the guest has no free receive buffer, push_packet() puts
+the packet on the muxer's waiting list. Three things then go wrong:
+
+- the next push_packet() that finds a buffer delivers its packet at once,
+  ahead of the ones on the list;
+- drain_rxq() pops the oldest waiting packet and, if there is still no
+  buffer, pushes it back at the end of the list, behind newer ones;
+- push_packet() drops the virtqueue lock before it takes the list lock, so a
+  receive queue event handled in between finds the list empty and the packet
+  waits for the next unrelated event.
+
+A credit update carries the absolute count of bytes the host has taken
+(fwd_cnt), and Linux stores whatever the last packet said. An older update
+that arrives after a newer one therefore moves the guest's view backwards.
+Since "vsock/virtio: cap TX credit to local buffer size" a Linux guest may
+send only its own buffer size (256 KiB) ahead of that count, and libkrun
+sends an update every half of that, so one update applied out of order is
+enough: the guest runs out of credit just before the host would send the
+next update, and the connection stops for good with both ends waiting.
+
+Smallest reproduction (bench/scripts/tug/port_abort.sh in the Tug tree): a
+host process connects to a guest listener through a Unix socket mapped with
+krun_add_vsock_port2(); 50 such connections in a row each send 1 MiB to an
+echo server in the guest and stop reading. Expected: every guest write completes.
+Actual: on Linux 6.18.66 a few connections per run stop in the middle of a
+write. The guest's sender waits for credit, the host reader waits for data,
+and the proxy's counters show the guest 111 to 128 KiB past the last update
+the host sent.
+
+Seen on libkrun c4d283c233bc0ae1993c289ec2a1b4da2242f1f8.
+
+The fix. Every packet for the guest goes on the waiting list and the list is
+emptied in order, as far as there are buffers, with both locks held.
+drain_rxq() uses the same routine and no longer reorders.
+
+Measured with the reproduction, three rounds of 50, several runs: 17 to 31
+connections stuck before, 5 to 8 after. The rest have another cause that is not found
+yet; bench/perf-bind-net.md has the evidence.
+
+diff --git a/src/devices/src/virtio/vsock/muxer.rs b/src/devices/src/virtio/vsock/muxer.rs
+index 81f24679..712e1b18 100644
+--- a/src/devices/src/virtio/vsock/muxer.rs
++++ b/src/devices/src/virtio/vsock/muxer.rs
+@@ -81,19 +81,42 @@ pub fn push_packet(
+     queue_mutex: &Arc<Mutex<VirtQueue>>,
+     mem: &GuestMemoryMmap,
+ ) {
++    // Packets reach the guest in the order they were made. One that waits for a buffer must not be
++    // overtaken, and must leave as soon as a buffer is there: its credit count would otherwise replace
++    // a newer one, or arrive only with the next unrelated queue event, and the guest stops sending.
+     let mut queue = queue_mutex.lock().unwrap();
+-    if let Some(head) = queue.pop(mem) {
+-        if let Ok(mut pkt) = VsockPacket::from_rx_virtq_head(&head) {
+-            rx_to_pkt(cid, rx, &mut pkt);
+-            if let Err(e) = queue.add_used(mem, head.index, pkt.hdr().len() as u32 + pkt.len()) {
+-                error!("failed to add used elements to the queue: {e:?}");
++    let mut rxq = rxq_mutex.lock().unwrap();
++    if !rxq.push(rx) {
++        error!("couldn't queue pkt for the guest, rxq is full");
++    }
++    deliver_waiting(cid, &mut rxq, &mut queue, mem);
++}
++
++pub fn deliver_waiting(
++    cid: u64,
++    rxq: &mut MuxerRxQ,
++    queue: &mut VirtQueue,
++    mem: &GuestMemoryMmap,
++) -> bool {
++    let mut delivered = false;
++    while !rxq.is_empty() {
++        let Some(head) = queue.pop(mem) else { break };
++        let used_len = match VsockPacket::from_rx_virtq_head(&head) {
++            Ok(mut pkt) => {
++                rx_to_pkt(cid, rxq.pop().unwrap(), &mut pkt);
++                delivered = true;
++                pkt.hdr().len() as u32 + pkt.len()
++            }
++            Err(e) => {
++                warn!("RX queue error: {e:?}");
++                0
+             }
++        };
++        if let Err(e) = queue.add_used(mem, head.index, used_len) {
++            error!("failed to add used elements to the queue: {e:?}");
+         }
+-    } else {
+-        error!("couldn't push pkt to queue, adding it to rxq");
+-        drop(queue);
+-        rxq_mutex.lock().unwrap().push(rx);
+     }
++    delivered
+ }
+ 
+ pub struct VsockMuxer {
+@@ -202,20 +225,7 @@ impl VsockMuxer {
+             }
+         };
+ 
+-        let mut queue = queue_mutex.lock().unwrap();
+-        if let Some(head) = queue.pop(mem) {
+-            if let Ok(mut pkt) = VsockPacket::from_rx_virtq_head(&head) {
+-                rx_to_pkt(self.cid, rx, &mut pkt);
+-                if let Err(e) = queue.add_used(mem, head.index, pkt.hdr().len() as u32 + pkt.len())
+-                {
+-                    error!("failed to add used elements to the queue: {e:?}");
+-                }
+-            }
+-        } else {
+-            error!("couldn't push pkt to queue, adding it to rxq");
+-            drop(queue);
+-            self.rxq.lock().unwrap().push(rx);
+-        }
++        push_packet(self.cid, rx, &self.rxq, queue_mutex, mem);
+     }
+ 
+     pub fn update_polling(&self, id: u64, fd: RawFd, evset: EventSet) {
+diff --git a/src/devices/src/virtio/vsock/muxer_thread.rs b/src/devices/src/virtio/vsock/muxer_thread.rs
+index f8ea8ec6..4e454e38 100644
+--- a/src/devices/src/virtio/vsock/muxer_thread.rs
++++ b/src/devices/src/virtio/vsock/muxer_thread.rs
+@@ -5,9 +5,8 @@ use std::sync::{Arc, Mutex};
+ use std::thread;
+ 
+ use super::super::Queue as VirtQueue;
+-use super::muxer::{push_packet, MuxerRx, ProxyMap};
+-use super::muxer_rxq::{rx_to_pkt, MuxerRxQ};
+-use super::packet::VsockPacket;
++use super::muxer::{deliver_waiting, push_packet, MuxerRx, ProxyMap};
++use super::muxer_rxq::MuxerRxQ;
+ use super::proxy::{NewProxyType, Proxy, ProxyRemoval, ProxyUpdate};
+ use super::tsi_stream::TsiStreamProxy;
+ 
+@@ -67,26 +66,7 @@ impl MuxerThread {
+     fn drain_rxq(&self) -> bool {
+         let mut queue = self.queue.lock().unwrap();
+         let mut rxq = self.rxq.lock().unwrap();
+-        let mut drained = false;
+-
+-        while let Some(rx) = rxq.pop() {
+-            if let Some(head) = queue.pop(&self.mem) {
+-                if let Ok(mut pkt) = VsockPacket::from_rx_virtq_head(&head) {
+-                    rx_to_pkt(self.cid, rx, &mut pkt);
+-                    if let Err(e) =
+-                        queue.add_used(&self.mem, head.index, pkt.hdr().len() as u32 + pkt.len())
+-                    {
+-                        error!("failed to add used elements to the queue: {e:?}");
+-                    }
+-                    drained = true;
+-                }
+-            } else {
+-                rxq.push(rx);
+-                break;
+-            }
+-        }
+-
+-        drained
++        deliver_waiting(self.cid, &mut rxq, &mut queue, &self.mem)
+     }
+ 
+     fn send_credit_request(&self, credit_rx: MuxerRx) {
