@@ -265,6 +265,17 @@ Asked for by the user on 2026-12-04, not to be started until the Docker side is 
 
 Nothing in earlier phases should block these. libkrun already has a virtio-gpu device, which is the likely base for both display items.
 
+### Plan for Linux machines, desktop VMs and app windows (2026-12-06)
+
+Full plan: `research/linux-gui-plan.md`. Facts and sources: `research/linux-gui.md`. Not started. It runs after the GUI app.
+
+- Desktop VMs (`tug vm`): Apple's Virtualization.framework, one helper app per VM, software rendering. Closing the window suspends the VM to disk.
+- Machines (`tug machine`): system containers with systemd inside the shared VM, headless.
+- App windows (`tug app run`, label `tug.gui`): a headless Wayland compositor in the guest, a Swift window host on the Mac, own protocol over vsock.
+- A shifted clock for VMs is optional and left out of the first version. A VM must not break when the Mac's clock changes.
+- Phases: 0 spikes (8 agent-hours), 1 desktop VMs (20), 2 machines (30), 3 app windows (85), 4 launchers, sound, clipboard, input (40), 5 shared-memory pixels (24), 6 GPU spike then build (12, then 40 to 80), 7 Machines section in the app (12).
+- Open with the user: the two names, software rendering first, the order, Cmd as Ctrl, Rosetta in VMs, a temporary Cocoa-Way install for the reference session.
+
 ## Sources
 
 - https://docs.orbstack.dev/architecture
