@@ -31,7 +31,7 @@ to finish and then invalidates the block.
 
 Effect: smc.c patch passes with 0 stale and 0 torn results in 300000
 writes. With the three patches after this one the Java 21 test server ran
-a 10 minute soak (115 cycles) with 0 crashes, from 4 crashes in 20 starts.
+a 10 minute soak (114 cycles) with 0 crashes, from 4 crashes in 20 starts.
 Details: bench/x86-jit.md.
 
 --- a/FEXCore/Source/Interface/Core/Frontend.cpp

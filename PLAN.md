@@ -115,7 +115,7 @@ Full numbers are in `bench/phase5.md`.
 
 Open:
 1. Hardware TSO for FEX (ACTLR_EL1 through `hv_vcpu_set_sys_reg`, plus a guest `PR_SET_MEM_MODEL` patch).
-2. Go programs under FEX need asynchronous preemption off; the FEX bug behind it is not found.
+2. Done on `fix/x86-jit`: Go programs under FEX needed asynchronous preemption off. The cause was FEX delivering signals in the middle of an instruction; fixed in `guest/fex/patches`, see `bench/x86-jit.md`.
 3. Items 2 and 4 of phase 4 are unchanged.
 
 ## Where the overhead comes from, and what Tug does about each
@@ -242,7 +242,7 @@ Fix batch A (stability and defaults, branch `fix/trial-stability`): memory and i
 Fix batch B (after A):
 1. ScyllaDB segfaults when its commitlog is on a bind mount (works on a volume). Cause unknown.
 2. Non-root image users cannot write a normal Mac folder on a bind mount (Kafka, Elasticsearch, Cassandra, MinIO, RabbitMQ need `chmod 777`). OrbStack makes this transparent.
-3. x86 under FEX: Java 21 crashes intermittently, hangs after a crash and grows memory until OOM (stable with `-XX:TieredStopAtLevel=1`); .NET 8 is unusable; Python hung once. Node is fine. Needs QEMU measured on the same tests, a per-container way to choose the translator, and a decision on the default.
+3. x86 under FEX: Java 21 crashes intermittently, hangs after a crash and grows memory until OOM (stable with `-XX:TieredStopAtLevel=1`); .NET 8 is unusable; Python hung once. Node is fine. Needs QEMU measured on the same tests, a per-container way to choose the translator, and a decision on the default. Root causes found and fixed on `fix/x86-jit` (`bench/x86-jit.md`): FEX missed writes to code it had translated and delivered signals mid-instruction. Java and .NET pass their 10 minute soaks without a crash. Open: FEX's own memory for a JVM still rises slowly.
 4. Document: clock jumps expire Redis TTL keys and trigger Kafka retention, Postgres timed checkpoints stall after a reset from a forward jump, SQLite WAL shared between a Mac process and a container corrupts, MySQL on a bind mount does not see the Mac's case-insensitive filesystem.
 
 ## Order of work from here (set by the user 2026-12-05)

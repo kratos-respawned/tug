@@ -30,7 +30,7 @@ fault handler drops the code translated from every mapping of that page.
 
 Effect: smc.c remap passes. With this and the patch before it the .NET 8
 test server survived 2 of 3 quick runs, from 0 of 4; with the signal patch
-after it, a 10 minute soak (136 cycles) with 0 crashes, from 59 restarts.
+after it, a 10 minute soak (137 cycles) with 0 crashes, from 59 restarts.
 Details: bench/x86-jit.md.
 
 --- a/Source/Tools/LinuxEmulation/LinuxSyscalls/Syscalls.h
