@@ -1,0 +1,334 @@
+import Foundation
+import Observation
+
+@Observable
+final class StubEngine: Engine {
+    private(set) var scenario = Scenario.realStack
+    private(set) var state = EngineState.running
+    private(set) var machine = MachineUsage(cpu: 0, cpuCount: 4, memory: 0, memoryLimit: 8 << 30)
+    private(set) var containers: Loadable<[Container]> = .loading
+    private(set) var usage: [Container.ID: Usage] = [:]
+    private(set) var images: Loadable<[ContainerImage]> = .loading
+    private(set) var volumes: Loadable<[Volume]> = .loading
+    private(set) var networks: Loadable<[Network]> = .loading
+    var settings = EngineSettings() {
+        didSet { machine.cpuCount = settings.cpus; machine.memoryLimit = Int64(settings.memoryGiB) << 30 }
+    }
+
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var second = 0.0
+    @ObservationIgnored private var parked: [Container] = []
+    @ObservationIgnored private var ticker: Task<Void, Never>?
+
+    init() {
+        show(.realStack)
+        ticker = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                self?.tick()
+            }
+        }
+    }
+
+    func show(_ scenario: Scenario) {
+        self.scenario = scenario
+        generation += 1
+        usage = [:]
+        switch scenario {
+        case .realStack, .crowd, .empty, .failing:
+            state = .running
+            setLists(.loading)
+            later(0.7) { $0.fill(from: scenario) }
+        case .idle, .stopped:
+            state = scenario == .idle ? .idle : .stopped
+            setLists(.loading)
+            parked = StubStack.containers
+        case .starting:
+            state = .starting
+            setLists(.loading)
+            later(4) { $0.state = .running }
+            later(4.8) { $0.fill(from: .realStack) }
+        }
+    }
+
+    func start() {
+        guard state == .stopped || state == .idle else { return }
+        state = .starting
+        later(2.6) { $0.state = .running }
+        later(3.2) { engine in
+            engine.fill(from: .realStack)
+            if !engine.parked.isEmpty { engine.containers = .loaded(engine.parked) }
+        }
+    }
+
+    func stop() {
+        guard state == .running, var list = containers.value else { return }
+        state = .stopping
+        for index in list.indices where list[index].state.isRunning || list[index].state.isBusy {
+            list[index].state = .stopping
+        }
+        containers = .loaded(list)
+        later(1.8) { engine in
+            engine.parked = (engine.containers.value ?? []).map { container in
+                var resting = container
+                if resting.state == .stopping { resting.state = .running }
+                return resting
+            }
+            engine.state = .stopped
+            engine.usage = [:]
+            engine.setLists(.loading)
+        }
+    }
+
+    func reload() {
+        setLists(.loading)
+        later(1) { $0.fill(from: .realStack) }
+    }
+
+    func perform(_ action: ContainerAction, on ids: [Container.ID]) {
+        for id in ids {
+            switch action {
+            case .start:
+                update(id) { container in
+                    guard container.state.canStart else { return }
+                    container.state = .starting
+                    container.platform = container.platform.started
+                }
+                later(1.1 + jitter(id)) { $0.update(id) { if $0.state == .starting { $0.state = .running } } }
+            case .stop:
+                update(id) { if $0.state.isRunning || $0.state == .restarting { $0.state = .stopping } }
+                later(1.4 + jitter(id)) { $0.update(id) { if $0.state == .stopping { $0.state = .exited(code: 0) } } }
+            case .restart:
+                update(id) { container in
+                    container.state = .restarting
+                    container.clock = container.labelClock
+                    container.platform = container.platform.started
+                }
+                later(2 + jitter(id)) { $0.update(id) { if $0.state == .restarting { $0.state = .running } } }
+            case .remove:
+                update(id) { if !$0.state.canStart { $0.state = .stopping } }
+                later(0.6) { $0.forget(id) }
+            }
+        }
+    }
+
+    func setClock(_ offset: TimeInterval?, for target: ClockTarget) {
+        let clock: ContainerClock = offset.map { $0 == 0 ? .followsMac : .shifted(by: $0) } ?? .followsMac
+        guard var list = containers.value else { return }
+        for index in list.indices where list[index].clock != .cannotShift {
+            switch target {
+            case .container(let id) where list[index].id == id: list[index].clock = clock
+            case .project(let name) where list[index].project == name: list[index].clock = clock
+            default: break
+            }
+        }
+        containers = .loaded(list)
+    }
+
+    func setTranslator(_ translator: Translator, for id: Container.ID) {
+        update(id) { container in
+            guard case .x86(let running, _) = container.platform else { return }
+            container.platform = .x86(running: running, nextStart: translator)
+        }
+    }
+
+    func logs(of id: Container.ID) -> AsyncStream<[LogLine]> {
+        let (stream, continuation) = AsyncStream.makeStream(of: [LogLine].self)
+        let task = Task { [weak self] in
+            var random = SeededRandom(id)
+            var nextID = 0
+            guard let first = self?.container(id) else { return continuation.finish() }
+            let history = StubLogs.lines(for: first, count: 240, from: 0, ending: .now, spacing: 9, random: &random)
+            continuation.yield(history)
+            nextID = history.count
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(Int.random(in: 250...1_800, using: &random)))
+                guard let container = self?.container(id) else { break }
+                guard container.state.isRunning || container.state == .restarting else { continue }
+                let count = Int.random(in: 1...3, using: &random)
+                let batch = StubLogs.lines(for: container, count: count, from: nextID, ending: .now, spacing: 0.05, random: &random)
+                nextID += count
+                continuation.yield(batch)
+            }
+            continuation.finish()
+        }
+        continuation.onTermination = { _ in task.cancel() }
+        return stream
+    }
+
+    func stats(of id: Container.ID) -> AsyncStream<Usage> {
+        let (stream, continuation) = AsyncStream.makeStream(of: Usage.self)
+        let task = Task { [weak self] in
+            guard let self, let container = container(id) else { return continuation.finish() }
+            if container.state.isRunning {
+                for back in stride(from: 90.0, to: 0, by: -1) { continuation.yield(sample(container, at: second - back)) }
+            }
+            while !Task.isCancelled {
+                continuation.yield(usage[id] ?? Usage(cpu: 0, memory: 0))
+                try? await Task.sleep(for: .seconds(1))
+            }
+            continuation.finish()
+        }
+        continuation.onTermination = { _ in task.cancel() }
+        return stream
+    }
+
+    func files(of id: Container.ID) async -> [FileNode] {
+        try? await Task.sleep(for: .milliseconds(350))
+        return container(id).map(StubFiles.tree) ?? []
+    }
+
+    func pull(_ reference: String) -> AsyncStream<PullProgress> {
+        let (stream, continuation) = AsyncStream.makeStream(of: PullProgress.self)
+        var random = SeededRandom(reference)
+        let layers = (0..<Int.random(in: 3...6, using: &random)).map { index in
+            PullProgress.Layer(id: String(Noise.hex(reference + "\(index)").prefix(12)), size: Int64.random(in: 2...90, using: &random) << 20, done: 0)
+        }
+        let task = Task { [weak self] in
+            var progress = PullProgress(reference: reference, layers: layers)
+            while !progress.isDone, !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(90))
+                for index in progress.layers.indices {
+                    let step = Int64.random(in: 0...(3 << 20), using: &random)
+                    progress.layers[index].done = min(progress.layers[index].size, progress.layers[index].done + step)
+                }
+                continuation.yield(progress)
+            }
+            if progress.isDone { self?.addPulledImage(reference, size: layers.reduce(0) { $0 + $1.size }) }
+            continuation.finish()
+        }
+        continuation.onTermination = { _ in task.cancel() }
+        return stream
+    }
+
+    func removeImages(_ ids: [ContainerImage.ID]) {
+        later(0.4) { engine in engine.images = engine.images.value.map { .loaded($0.filter { !ids.contains($0.id) }) } ?? engine.images }
+    }
+
+    func removeVolumes(_ names: [Volume.ID]) {
+        later(0.4) { engine in engine.volumes = engine.volumes.value.map { .loaded($0.filter { !names.contains($0.id) }) } ?? engine.volumes }
+    }
+
+    func removeNetworks(_ names: [Network.ID]) {
+        later(0.3) { engine in engine.networks = engine.networks.value.map { .loaded($0.filter { !names.contains($0.id) }) } ?? engine.networks }
+    }
+
+    func pruneImages() { removeImages(images.value?.filter(\.usedBy.isEmpty).map(\.id) ?? []) }
+    func pruneVolumes() { removeVolumes(volumes.value?.filter(\.usedBy.isEmpty).map(\.id) ?? []) }
+    func pruneNetworks() { removeNetworks(networks.value?.filter { $0.usedBy.isEmpty && !$0.isBuiltIn }.map(\.id) ?? []) }
+
+    private func fill(from scenario: Scenario) {
+        switch scenario {
+        case .failing:
+            setLists(.failed("tugd did not answer on ~/.tug/docker.sock within 5 seconds."))
+        case .empty:
+            containers = .loaded([])
+            images = .loaded([])
+            volumes = .loaded([])
+            networks = .loaded(StubStack.networks.filter(\.isBuiltIn).map { var network = $0; network.usedBy = []; return network })
+        default:
+            containers = .loaded(scenario == .crowd ? StubCrowd.containers : StubStack.containers)
+            images = .loaded(StubStack.images)
+            volumes = .loaded(StubStack.volumes)
+            networks = .loaded(StubStack.networks)
+        }
+        tick()
+    }
+
+    private func setLists(_ value: Loadable<Never>) {
+        func cast<T>() -> Loadable<T> {
+            switch value {
+            case .loading: .loading
+            case .failed(let message): .failed(message)
+            }
+        }
+        containers = cast()
+        images = cast()
+        volumes = cast()
+        networks = cast()
+    }
+
+    private func tick() {
+        second += 1
+        guard state == .running || state == .stopping, let list = containers.value else {
+            machine.cpu = 0
+            machine.memory = 0
+            return
+        }
+        var next: [Container.ID: Usage] = [:]
+        for container in list where !container.state.canStart {
+            var sample = sample(container, at: second)
+            if container.state.isBusy { sample.cpu = min(100, sample.cpu * 4 + 20) }
+            next[container.id] = sample
+        }
+        usage = next
+        let total = next.values.reduce(0) { $0 + $1.cpu }
+        machine.cpu = min(100, total / Double(machine.cpuCount) + 1.2)
+        machine.memory = next.values.reduce(Int64(380) << 20) { $0 + $1.memory }
+    }
+
+    private func sample(_ container: Container, at second: Double) -> Usage {
+        let workload = Workload(image: container.image)
+        let seed = Noise.hash(container.id)
+        let time = second / 5
+        let cpu = workload.cpu.lowerBound + (workload.cpu.upperBound - workload.cpu.lowerBound) * pow(Noise.smooth(seed, at: time), 2)
+        let memoryMiB = workload.memoryMiB.lowerBound + (workload.memoryMiB.upperBound - workload.memoryMiB.lowerBound) * Noise.smooth(seed &+ 1, at: time / 4)
+        return Usage(cpu: cpu, memory: Int64(memoryMiB * 1_048_576),
+                     networkIn: 40 * pow(Noise.smooth(seed &+ 2, at: time), 3), networkOut: 25 * pow(Noise.smooth(seed &+ 3, at: time), 3),
+                     diskRead: 6 * pow(Noise.smooth(seed &+ 4, at: time), 4), diskWrite: 12 * pow(Noise.smooth(seed &+ 5, at: time), 4),
+                     time: Date(timeIntervalSinceNow: second - self.second))
+    }
+
+    private func container(_ id: Container.ID) -> Container? {
+        containers.value?.first { $0.id == id }
+    }
+
+    private func update(_ id: Container.ID, _ change: (inout Container) -> Void) {
+        guard var list = containers.value, let index = list.firstIndex(where: { $0.id == id }) else { return }
+        change(&list[index])
+        containers = .loaded(list)
+    }
+
+    private func forget(_ id: Container.ID) {
+        guard let removed = container(id) else { return }
+        containers = containers.value.map { .loaded($0.filter { $0.id != id }) } ?? containers
+        images = images.value.map { .loaded($0.map { var image = $0; image.usedBy.removeAll { $0 == removed.name }; return image }) } ?? images
+        volumes = volumes.value.map { .loaded($0.map { var volume = $0; volume.usedBy.removeAll { $0 == removed.name }; return volume }) } ?? volumes
+        networks = networks.value.map { .loaded($0.map { var network = $0; network.usedBy.removeAll { $0 == removed.name }; return network }) } ?? networks
+    }
+
+    private func addPulledImage(_ reference: String, size: Int64) {
+        guard var list = images.value else { return }
+        let parts = reference.split(separator: ":", maxSplits: 1).map(String.init)
+        let repository = parts[0]
+        let tag = parts.count > 1 ? parts[1] : "latest"
+        list.removeAll { $0.repository == repository && $0.tags == [tag] }
+        list.insert(ContainerImage(id: "sha256:" + Noise.hex(reference), repository: repository, tags: [tag], size: size,
+                                   created: .now.addingTimeInterval(-86_400 * 3), architecture: "arm64", usedBy: []), at: 0)
+        images = .loaded(list)
+    }
+
+    private func jitter(_ id: Container.ID) -> Double {
+        Double(Noise.hash(id) % 600) / 1_000
+    }
+
+    private func later(_ seconds: Double, _ change: @escaping (StubEngine) -> Void) {
+        let started = generation
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard let self, generation == started else { return }
+            change(self)
+        }
+    }
+}
+
+private extension Container {
+    var labelClock: ContainerClock { labels["tug.clock"] == "none" ? .cannotShift : .followsMac }
+}
+
+private extension Platform {
+    var started: Platform {
+        if case .x86(_, let next) = self { return .x86(running: next, nextStart: next) }
+        return self
+    }
+}
