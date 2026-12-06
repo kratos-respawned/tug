@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Settings: Codable, Sendable {
+public struct Settings: Codable, Sendable, Equatable {
     public var idleStopSeconds = 60
     public var cpus = 4
     public var memoryMiB = 8192
@@ -9,11 +9,11 @@ public struct Settings: Codable, Sendable {
     public var portsOnAllAddresses = false
     public var x86 = Translator.fex
 
-    public enum DiskFlush: String, Codable, Sendable {
+    public enum DiskFlush: String, Codable, Sendable, CaseIterable {
         case fsync, none
     }
 
-    public enum Translator: String, Codable, Sendable {
+    public enum Translator: String, Codable, Sendable, CaseIterable {
         case fex, qemu
     }
 
@@ -34,5 +34,12 @@ public struct Settings: Codable, Sendable {
     public static func load() throws -> Settings {
         guard let data = try? Data(contentsOf: Paths.settings) else { return Settings() }
         return try JSONDecoder().decode(Settings.self, from: data)
+    }
+
+    public func save() throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try FileManager.default.createDirectory(at: Paths.home, withIntermediateDirectories: true)
+        try encoder.encode(self).write(to: Paths.settings, options: .atomic)
     }
 }

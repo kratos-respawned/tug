@@ -19,7 +19,7 @@ struct SelectionDetail: View {
             } else if selection.count > 1 {
                 ManySelected(containers: ContainersPane.containers(in: selection, of: containers), commands: commands)
             } else {
-                Text("Select a container to see its logs, stats, files and clock.")
+                Text(engine.canListFiles ? "Select a container to see its logs, stats, files and clock." : "Select a container to see its logs, stats and clock.")
                     .font(Theme.mono(11))
                     .foregroundStyle(Tone.muted)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

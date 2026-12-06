@@ -29,7 +29,7 @@ struct ImagesPane: View {
                     if image.architecture == "arm64" { Text("arm64").foregroundStyle(Tone.muted) } else { Tag(text: "x86 · amd64") }
                 }
                 .width(min: 60, ideal: 90)
-                TableColumn("Size") { image in Text(Format.bytes(image.size)).foregroundStyle(Tone.muted).monospacedDigit() }
+                TableColumn("Size") { image in Text(Format.diskSize(image.size)).foregroundStyle(Tone.muted).monospacedDigit() }
                     .width(min: 60, ideal: 70)
                     .alignment(.trailing)
                 TableColumn("Created") { image in Text(Format.age(image.created)).foregroundStyle(Tone.muted) }
@@ -59,7 +59,7 @@ struct ImagesPane: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem {
-                    PruneButton(amount: Format.bytes(reclaimable)) { isPruning = true }
+                    PruneButton(amount: Format.diskSize(reclaimable)) { isPruning = true }
                         .disabled(reclaimable == 0)
                 }
                 .sharedBackgroundVisibility(.hidden)
@@ -67,7 +67,7 @@ struct ImagesPane: View {
         }
         .sheet(isPresented: $isPulling) { PullSheet(engine: engine) }
         .confirmationDialog("Remove unused images?", isPresented: $isPruning) {
-            Button("Prune \(Format.bytes(reclaimable))", role: .destructive) { engine.pruneImages() }
+            Button("Prune \(Format.diskSize(reclaimable))", role: .destructive) { engine.pruneImages() }
         } message: {
             Text("\(Format.count(unused.count, "image")) that no container uses will be removed.")
         }
@@ -79,7 +79,7 @@ struct ImagesPane: View {
             }
         } message: {
             let inUse = removing.filter { !$0.usedBy.isEmpty }
-            Text(inUse.isEmpty ? "This frees \(Format.bytes(removing.reduce(0) { $0 + $1.size }))."
+            Text(inUse.isEmpty ? "This frees \(Format.diskSize(removing.reduce(0) { $0 + $1.size }))."
                  : "\(inUse.map(\.reference).joined(separator: ", ")) is used by a container and stays.")
         }
     }
@@ -89,8 +89,8 @@ struct ImagesPane: View {
 
     private var subtitle: String {
         guard let images = engine.images.value else { return "" }
-        let total = Format.bytes(images.reduce(0) { $0 + $1.size })
-        return reclaimable == 0 ? "\(total), all in use" : "\(total), \(Format.bytes(reclaimable)) unused"
+        let total = Format.diskSize(images.reduce(0) { $0 + $1.size })
+        return reclaimable == 0 ? "\(total), all in use" : "\(total), \(Format.diskSize(reclaimable)) unused"
     }
 
     private var removeTitle: String {

@@ -3,11 +3,13 @@ import TugCore
 
 enum StatusReport {
     static func show() async throws {
-        guard let reply = try await Daemon.ask("status") else {
+        let status: Status
+        do {
+            status = try await ControlClient().status()
+        } catch ControlError.notRunning {
             print("VM          stopped")
             return
         }
-        let status = try JSONDecoder().decode(Status.self, from: Data(reply.utf8))
         let now = Date()
         let uptime = Duration.seconds(now.timeIntervalSince(status.startedAt)).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow))
         let guestUsed = status.guestMemoryTotal - status.guestMemoryAvailable

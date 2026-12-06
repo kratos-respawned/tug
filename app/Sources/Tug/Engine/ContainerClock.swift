@@ -1,6 +1,6 @@
 import Foundation
 
-enum ContainerClock: Hashable, Sendable {
+nonisolated enum ContainerClock: Hashable, Sendable {
     case followsMac
     case shifted(by: TimeInterval)
     case cannotShift
@@ -9,7 +9,7 @@ enum ContainerClock: Hashable, Sendable {
     var isShifted: Bool { offset != 0 }
 }
 
-enum ClockTarget: Hashable, Sendable {
+nonisolated enum ClockTarget: Hashable, Sendable {
     case container(Container.ID)
     case project(String)
 }

@@ -35,7 +35,7 @@ struct NetworksPane: View {
             .onDeleteCommand { removing = networks.filter { selection.contains($0.id) && !$0.isBuiltIn } }
         }
         .navigationTitle("Networks")
-        .navigationSubtitle("VM subnet \(engine.settings.subnet)/24")
+        .navigationSubtitle(engine.settings.subnet.isEmpty ? "VM subnet chosen when the engine starts" : "VM subnet \(engine.settings.subnet)/24")
         .toolbar {
             if engine.state.isUp {
                 ToolbarItem {

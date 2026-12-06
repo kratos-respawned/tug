@@ -12,7 +12,7 @@ struct MenuBarPanel: View {
             if engine.state.isUp, let containers = engine.containers.value {
                 running(containers)
             } else {
-                Text(engine.state == .starting ? "Starting the engine…" : "Nothing runs while the engine is stopped.")
+                Text(downNote)
                     .font(Theme.mono(11))
                     .foregroundStyle(Tone.muted)
                     .padding(14)
@@ -32,6 +32,16 @@ struct MenuBarPanel: View {
         .font(Theme.mono(12))
     }
 
+    private var downNote: String {
+        switch engine.state {
+        case .starting: "Starting the engine…"
+        case .connecting: "Connecting to the engine…"
+        case .tooOld: "This engine is older than the app."
+        case .notInstalled: "Tug is not installed."
+        default: "Nothing runs while the engine is stopped."
+        }
+    }
+
     private var header: some View {
         HStack(spacing: 10) {
             StateDot(engine: engine.state)
@@ -47,7 +57,7 @@ struct MenuBarPanel: View {
             Spacer()
             Button(engine.state.isUp ? "Stop" : "Start") { engine.state.isUp ? engine.stop() : engine.start() }
                 .buttonStyle(FlatButtonStyle(kind: engine.state.isUp ? .plain : .primary))
-                .disabled(engine.state == .starting || engine.state == .stopping)
+                .disabled(!engine.state.canPower)
         }
         .padding(14)
     }

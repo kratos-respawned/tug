@@ -10,14 +10,17 @@ struct MainWindow: View {
             Sidebar(engine: engine, pane: $navigation.pane)
         } detail: {
             detail
-                .scrollEdgeEffectStyle(.hard, for: .all)
-                .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
-                .toolbarBackground(Theme.background, for: .windowToolbar)
+                .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
                 .frame(minWidth: 760, maxWidth: .infinity, maxHeight: .infinity)
                 .background(Theme.background)
         }
-        .overlay(alignment: .bottom) { NoteBanner(note: navigation.note) }
-        .frame(minWidth: 1000, minHeight: 560)
+        .overlay(alignment: .bottom) {
+            VStack(spacing: 8) {
+                FailureBanner(failure: engine.failure)
+                NoteBanner(note: navigation.note)
+            }
+        }
+        .frame(minHeight: 560)
         .onChange(of: appearance, initial: true) { NSApp.appearance = appearance.look }
     }
 

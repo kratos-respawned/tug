@@ -20,7 +20,7 @@ struct FilesTab: View {
                     }
                     .width(min: 200, ideal: 360)
                     TableColumn("Size") { node in
-                        Text(node.size.map(Format.bytes) ?? "").foregroundStyle(Tone.muted).monospacedDigit()
+                        Text(node.size.map(Format.diskSize) ?? "").foregroundStyle(Tone.muted).monospacedDigit()
                     }
                     .width(min: 60, ideal: 90)
                     .alignment(.trailing)

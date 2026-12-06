@@ -1,4 +1,5 @@
 import SwiftUI
+import TugCore
 
 struct SettingsPane: View {
     let engine: any Engine
@@ -6,7 +7,7 @@ struct SettingsPane: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 34) {
-                group("Resources", footnote: "Changes apply the next time the engine starts.") {
+                group("Resources", footnote: nil) {
                     SettingRow("CPUs", detail: "Cores the VM may use") {
                         Stepper(value: binding(\.cpus), in: 1...12) {
                             Text("\(engine.settings.cpus)").font(Theme.mono(12)).monospacedDigit().frame(width: 24, alignment: .trailing)
@@ -23,10 +24,7 @@ struct SettingsPane: View {
                     }
                     SettingRow("Idle stop", detail: "Stop the VM after this long with nothing running") {
                         Picker("Idle stop", selection: binding(\.idleStopSeconds)) {
-                            Text("30 seconds").tag(30)
-                            Text("1 minute").tag(60)
-                            Text("5 minutes").tag(300)
-                            Text("Never").tag(0)
+                            ForEach(idleStopChoices, id: \.self) { Text(Self.duration($0)).tag($0) }
                         }
                         .labelsHidden()
                         .fixedSize()
@@ -47,7 +45,7 @@ struct SettingsPane: View {
                         Toggle("Ports on all addresses", isOn: binding(\.portsOnAllAddresses)).labelsHidden().toggleStyle(.switch)
                     }
                     SettingRow("Subnet", detail: "The /24 the VM network uses on the Mac") {
-                        TextField("Subnet", text: binding(\.subnet))
+                        TextField("automatic", text: binding(\.subnet))
                             .textFieldStyle(.plain)
                             .font(Theme.mono(12))
                             .padding(.horizontal, 8)
@@ -56,12 +54,8 @@ struct SettingsPane: View {
                             .labelsHidden()
                     }
                 }
-                group("General", footnote: nil) {
-                    SettingRow("Start at login", detail: "Keep Tug in the menu bar after you log in") {
-                        Toggle("Start at login", isOn: binding(\.startAtLogin)).labelsHidden().toggleStyle(.switch)
-                    }
-                }
-                About()
+                RestartNote(isWaiting: engine.settingsWaitForRestart)
+                About(isDemo: engine.isDemo)
             }
             .padding(.horizontal, 32)
             .padding(.vertical, 28)
@@ -71,7 +65,15 @@ struct SettingsPane: View {
         .background(Theme.background)
         .tint(Theme.accent)
         .navigationTitle("Settings")
-        .navigationSubtitle("~/.tug/config.json")
+        .navigationSubtitle((Paths.settings.path as NSString).abbreviatingWithTildeInPath)
+    }
+
+    private var idleStopChoices: [Int] {
+        Set([30, 60, 300, 900, engine.settings.idleStopSeconds]).sorted()
+    }
+
+    private static func duration(_ seconds: Int) -> String {
+        seconds < 60 ? Format.count(seconds, "second") : seconds % 60 == 0 ? Format.count(seconds / 60, "minute") : "\(seconds) seconds"
     }
 
     private func binding<Value>(_ key: WritableKeyPath<EngineSettings, Value>) -> Binding<Value> {
@@ -116,7 +118,20 @@ private struct SettingRow<Control: View>: View {
     }
 }
 
+private struct RestartNote: View {
+    let isWaiting: Bool
+
+    var body: some View {
+        Text(isWaiting ? "Saved. The engine uses these after it stops and starts again." : "Changes apply the next time the engine starts.")
+            .font(Theme.mono(11))
+            .foregroundStyle(isWaiting ? Theme.accent : Theme.faint)
+            .padding(.top, -20)
+    }
+}
+
 private struct About: View {
+    let isDemo: Bool
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Caption("About").padding(.bottom, 8)
@@ -128,7 +143,7 @@ private struct About: View {
                     Text("Docker on macOS in a small Linux VM, with a clock for every container.")
                         .font(Theme.mono(11))
                         .foregroundStyle(Tone.muted)
-                    Text("Prototype 0.1  /  stub data, no engine attached")
+                    Text(isDemo ? "Prototype 0.1  /  demo data, no engine attached" : "0.1  /  engine at \((Paths.home.path as NSString).abbreviatingWithTildeInPath)")
                         .font(Theme.mono(11))
                         .foregroundStyle(Tone.faint)
                 }

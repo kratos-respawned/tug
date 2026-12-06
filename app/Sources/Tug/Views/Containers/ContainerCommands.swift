@@ -11,12 +11,18 @@ struct ContainerCommands {
     }
 
     func openTerminal(_ container: Container) {
-        navigation.show("Prototype: a shell in \(container.name) opens in Terminal here")
+        guard !engine.isDemo else { return navigation.show("Demo: a shell in \(container.name) opens in Terminal here") }
+        do {
+            try Terminal.openShell(in: container)
+        } catch {
+            navigation.show("Could not open a terminal: \(error.localizedDescription)")
+        }
     }
 
     func open(_ port: PublishedPort, of container: Container) {
         if port.isWeb {
-            navigation.show("Prototype: \(port.link.absoluteString) opens in your browser here")
+            guard !engine.isDemo else { return navigation.show("Demo: \(port.link.absoluteString) opens in your browser here") }
+            NSWorkspace.shared.open(port.link)
         } else {
             navigation.copy("localhost:\(port.host)", saying: "Copied localhost:\(port.host)")
         }
@@ -47,7 +53,7 @@ struct ContainerMenu: View {
                 Button("Open localhost:\(port.host) in Browser") { commands.open(port, of: container) }
             }
             Button("Copy ID") { commands.copyID(container) }
-            if case .x86(_, let next) = container.platform {
+            if commands.engine.canSwitchTranslator, case .x86(_, let next) = container.platform {
                 Divider()
                 Picker("Translator on Next Start", selection: Binding(
                     get: { next }, set: { commands.engine.setTranslator($0, for: container.id) })) {

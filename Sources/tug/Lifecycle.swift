@@ -23,10 +23,11 @@ enum Lifecycle {
     }
 
     static func stop() async throws {
-        guard try await Daemon.ask("stop") != nil else {
+        do {
+            try await ControlClient().stop()
+            print("stopped")
+        } catch ControlError.notRunning {
             print("Tug is not running")
-            return
         }
-        print("stopped")
     }
 }

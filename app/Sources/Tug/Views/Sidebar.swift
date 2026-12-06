@@ -1,36 +1,24 @@
 import SwiftUI
 
+// Plain rows rather than a List: a focused List paints its selection in the accent color, and the sidebar should stay quiet like Finder's.
 struct Sidebar: View {
     let engine: any Engine
     @Binding var pane: Pane?
 
     var body: some View {
-        List(selection: $pane) {
-            ForEach(Pane.lists) { pane in
-                Label {
-                    HStack {
-                        Text(pane.title)
-                        Spacer()
-                        if let count = count(for: pane) {
-                            Text(String(count)).font(Theme.mono(11)).foregroundStyle(.secondary)
-                        }
-                    }
-                } icon: {
-                    Image(systemName: pane.symbol)
+        VStack(spacing: 0) {
+            VStack(spacing: 4) {
+                ForEach(Pane.lists) { item in
+                    SidebarRow(pane: item, count: count(for: item), isSelected: pane == item) { pane = item }
                 }
-                .tag(pane)
             }
+            .padding(10)
+            Spacer(minLength: 0)
+            EngineStatus(engine: engine)
+            Hairline()
+            SidebarRow(pane: .settings, count: nil, isSelected: pane == .settings) { pane = .settings }
+                .padding(10)
         }
-        .font(Theme.mono(12))
-        .scrollContentBackground(.hidden)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 0) {
-                EngineStatus(engine: engine)
-                Hairline()
-                SettingsRow(isSelected: pane == .settings) { pane = .settings }
-            }
-        }
-        .background(Theme.sidebar)
         .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 300)
     }
 
@@ -45,25 +33,33 @@ struct Sidebar: View {
     }
 }
 
-private struct SettingsRow: View {
+private struct SidebarRow: View {
+    let pane: Pane
+    let count: Int?
     let isSelected: Bool
     let select: () -> Void
     @State private var isHovered = false
 
     var body: some View {
         Button(action: select) {
-            Label("Settings", systemImage: Pane.settings.symbol)
-                .font(Theme.mono(12))
-                .foregroundStyle(isSelected ? Theme.onAccent : Theme.text)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 8)
-                .frame(height: 28)
-                .background(isSelected ? Theme.accent : isHovered ? Theme.hover : .clear, in: .rect(cornerRadius: 6))
-                .contentShape(.rect)
+            HStack(spacing: 8) {
+                Image(systemName: pane.symbol)
+                    .foregroundStyle(isSelected ? Theme.accent : Theme.text)
+                    .frame(width: 20)
+                Text(pane.title)
+                    .foregroundStyle(Theme.text)
+                Spacer()
+                if let count {
+                    Text(String(count)).font(Theme.mono(11)).foregroundStyle(.secondary)
+                }
+            }
+            .padding(.horizontal, 8)
+            .frame(height: 28)
+            .background(Color.primary.opacity(isSelected ? 0.1 : isHovered ? 0.05 : 0), in: .rect(cornerRadius: 8))
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
-        .padding(10)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

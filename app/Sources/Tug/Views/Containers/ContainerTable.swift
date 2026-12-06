@@ -7,10 +7,15 @@ struct ContainerTable: View {
     @Binding var collapsed: Set<String>
     let commands: ContainerCommands
     let containersFor: (Set<String>) -> [Container]
+    let rowShown: (String, Bool) -> Void
 
     var body: some View {
         Table(of: ContainerRow.self, selection: $selection) {
-            TableColumn("Name") { row in NameCell(row: row) }
+            TableColumn("Name") { row in
+                NameCell(row: row)
+                    .onAppear { rowShown(row.id, true) }
+                    .onDisappear { rowShown(row.id, false) }
+            }
                 .width(min: 170, ideal: 240)
             TableColumn("Image") { row in
                 if case .container(let container) = row {

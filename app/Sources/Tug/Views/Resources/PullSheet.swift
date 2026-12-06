@@ -27,22 +27,28 @@ struct PullSheet: View {
                     ForEach(progress.layers) { layer in
                         HStack(spacing: 10) {
                             Text(layer.id).font(Theme.mono(11)).foregroundStyle(Tone.muted)
-                            Meter(fraction: Double(layer.done) / Double(layer.size), fill: Theme.accent)
-                            Text(layer.done >= layer.size ? "done" : "\(Format.bytes(layer.done)) / \(Format.bytes(layer.size))")
+                            Meter(fraction: layer.fraction, fill: Theme.accent)
+                            Text(layer.isFinished ? "done" : layer.size == 0 ? "waiting" : "\(Format.diskSize(layer.done)) / \(Format.diskSize(layer.size))")
                                 .font(Theme.mono(11))
-                                .foregroundStyle(layer.done >= layer.size ? Theme.text : Theme.faint)
+                                .foregroundStyle(layer.isFinished ? Theme.text : Theme.faint)
                                 .monospacedDigit()
                                 .frame(width: 150, alignment: .trailing)
                         }
                     }
                 }
-                if progress.isDone {
+                if let failure = progress.failure {
+                    Text(failure)
+                        .font(Theme.mono(11))
+                        .foregroundStyle(Theme.accent)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if progress.isDone {
                     Text("Pulled \(progress.reference)").font(Theme.mono(12, .bold))
                 }
             }
             HStack {
                 Spacer()
-                Button(progress?.isDone == true ? "Done" : "Cancel") { dismiss() }
+                Button(progress?.finished == true ? "Done" : "Cancel") { dismiss() }
                     .buttonStyle(FlatButtonStyle())
                     .keyboardShortcut(.cancelAction)
                 if progress == nil {

@@ -35,9 +35,18 @@ extension StateMessage where Actions == EmptyView {
 
 struct LoadingList: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var lit = false
 
     var body: some View {
+        Group {
+            if reduceMotion { bars.opacity(0.7) } else { Pulse(lowest: 0.45) { bars } }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.background)
+        .accessibilityElement()
+        .accessibilityLabel("Loading")
+    }
+
+    private var bars: some View {
         VStack(spacing: 0) {
             ForEach(0..<9, id: \.self) { row in
                 HStack(spacing: 24) {
@@ -53,15 +62,7 @@ struct LoadingList: View {
             Spacer()
         }
         .padding(.top, 34)
-        .opacity(lit ? 1 : 0.45)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background)
-        .accessibilityElement()
-        .accessibilityLabel("Loading")
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { lit = true }
-        }
     }
 
     private func bar(width: CGFloat) -> some View {
@@ -104,9 +105,18 @@ struct EngineDown: View {
         case .stopping:
             StateMessage(title: "Stopping the engine", detail: "Stopping containers, then the VM.", sky: .night)
         case .idle:
-            StateMessage(title: "Idle", detail: "Nothing ran for a minute, so Tug stopped the VM. Any docker command starts it again.", sky: .night) {
+            StateMessage(title: "Idle", detail: "Nothing was running, so Tug stopped the VM. Any docker command starts it again.", sky: .night) {
                 Button("Start Now", action: start).buttonStyle(FlatButtonStyle(kind: .primary))
             }
+        case .connecting:
+            LoadingList()
+        case .tooOld:
+            StateMessage(title: "This engine is older than the app",
+                         detail: "The tugd running now does not understand the app. Install Tug from the same checkout as the app; your images, containers and volumes stay.",
+                         sky: .night)
+        case .notInstalled:
+            StateMessage(title: "Tug is not installed",
+                         detail: "Run tug install in a terminal. It sets up the engine that starts when Docker is used.", sky: .night)
         default:
             StateMessage(title: "The engine is stopped", detail: "Your images, containers and volumes are kept. Start the engine to see them.", sky: .night) {
                 Button("Start Engine", action: start).buttonStyle(FlatButtonStyle(kind: .primary))

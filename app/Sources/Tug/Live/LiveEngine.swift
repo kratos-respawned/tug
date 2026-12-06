@@ -1,0 +1,392 @@
+import Foundation
+import Observation
+import TugCore
+
+// The real engine: tugd's control socket for Tug's own state, the Docker Engine API for everything Docker knows.
+// While the VM is down the app holds no connection and polls nothing; it waits for tugd's sockets to appear.
+@Observable
+final class LiveEngine: Engine {
+    let isDemo = false
+    let canSwitchTranslator = false
+    let canListFiles = false
+
+    private(set) var state = EngineState.stopped
+    private(set) var machine = MachineUsage(cpu: 0, cpuCount: 0, memory: 0, memoryLimit: 0)
+    private(set) var failure: EngineFailure?
+    private var status: Status?
+    private var savedSettings: Settings
+
+    var containers: Loadable<[Container]> { mirror.containers }
+    var images: Loadable<[ContainerImage]> { mirror.images }
+    var volumes: Loadable<[Volume]> { mirror.volumes }
+    var networks: Loadable<[Network]> { mirror.networks }
+    var usage: [Container.ID: Usage] { meter.usage }
+
+    var settings: EngineSettings {
+        get { EngineSettings(savedSettings) }
+        set {
+            savedSettings = newValue.applied(to: savedSettings)
+            later.once("save settings", after: .milliseconds(400)) { [weak self] in self?.saveSettings() }
+        }
+    }
+
+    var settingsWaitForRestart: Bool {
+        guard let running = status?.settings else { return false }
+        return running != savedSettings
+    }
+
+    @ObservationIgnored private let mirror = DockerMirror()
+    @ObservationIgnored private let meter = UsageMeter()
+    @ObservationIgnored private let later = Later()
+    @ObservationIgnored private var greeting: Task<Void, Never>?
+    @ObservationIgnored private var session: Task<Void, Never>?
+    @ObservationIgnored private var machineWatch: Task<Void, Never>?
+    @ObservationIgnored private var retry: Task<Void, Never>?
+    @ObservationIgnored private var retryWait = Duration.milliseconds(500)
+    @ObservationIgnored private var home: HomeWatcher?
+    @ObservationIgnored private var windows: WindowsOnScreen?
+    @ObservationIgnored private var isOnScreen = false
+    @ObservationIgnored private var isTooOld = false
+
+    init() {
+        savedSettings = (try? Settings.load()) ?? Settings()
+        machine = Self.resting(savedSettings)
+        // Until tugd's first answer, which takes a second, rather than a stopped engine that is not stopped.
+        if Self.controlSocketExists { state = .connecting }
+        mirror.containersChanged = { [weak self] in self?.meter.setRunning($0) }
+        mirror.containerStarted = { [weak self] _ in
+            self?.later.once("status", after: .seconds(1)) { await self?.refreshStatus() }
+        }
+        home = HomeWatcher { [weak self] in self?.connect() }
+        windows = WindowsOnScreen { [weak self] visible in self?.windowsChanged(visible) }
+        connect()
+    }
+
+    // MARK: Engine state
+
+    private func connect() {
+        guard session == nil else {
+            if !Self.controlSocketExists && state == .running { state = .stopping }
+            return
+        }
+        guard greeting == nil else { return }
+        guard Self.controlSocketExists else { return settle() }
+        // Running is shown only once tugd has answered, so a tugd that refuses the app never flashes the lists.
+        greeting = Task {
+            defer { greeting = nil }
+            do {
+                follow(try await ControlClient().status())
+            } catch ControlError.refused {
+                isTooOld = true
+                giveUp()
+            } catch {
+                giveUp()
+            }
+        }
+    }
+
+    private func giveUp() {
+        if state == .starting || state == .connecting { state = .stopped }
+        settle()
+    }
+
+    private func follow(_ first: Status) {
+        retry?.cancel()
+        retry = nil
+        retryWait = .milliseconds(500)
+        isTooOld = false
+        state = .running
+        mirror.start()
+        session = Task {
+            do {
+                for try await event in ControlClient().events() {
+                    if event == .clocksChanged { later.once("status", after: .milliseconds(200)) { await self.refreshStatus() } }
+                }
+            } catch ControlError.refused {
+                isTooOld = true
+            } catch {}
+            session = nil
+            wentDown()
+        }
+        show(first)
+        watchMachine()
+    }
+
+    private func wentDown() {
+        machineWatch?.cancel()
+        machineWatch = nil
+        later.cancelAll()
+        mirror.stop()
+        meter.stopAll()
+        status = nil
+        machine = Self.resting(savedSettings)
+        settle()
+    }
+
+    // Down: say why, and if a stale socket is left behind, try again a little later.
+    private func settle() {
+        if state != .starting {
+            state = if isTooOld && Self.controlSocketExists { .tooOld }
+                else if !Self.isInstalled { .notInstalled }
+                else if FileManager.default.fileExists(atPath: Paths.idleStopMark.path) { .idle }
+                else { .stopped }
+        }
+        guard Self.controlSocketExists, retry == nil else { return }
+        let wait = retryWait
+        retryWait = min(retryWait * 2, .seconds(30))
+        retry = Task {
+            try? await Task.sleep(for: wait)
+            guard !Task.isCancelled else { return }
+            retry = nil
+            connect()
+        }
+    }
+
+    private func windowsChanged(_ visible: Bool) {
+        isOnScreen = visible
+        meter.setVisible(visible)
+        watchMachine()
+    }
+
+    // tugd measures its CPU over a second per status, so this runs only while a window shows it.
+    private func watchMachine() {
+        guard isOnScreen, session != nil else {
+            machineWatch?.cancel()
+            machineWatch = nil
+            return
+        }
+        guard machineWatch == nil else { return }
+        machineWatch = Task {
+            while !Task.isCancelled {
+                await refreshStatus()
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+    }
+
+    private func refreshStatus() async {
+        guard let status = try? await ControlClient().status(), session != nil else { return }
+        show(status)
+    }
+
+    private func show(_ status: Status) {
+        self.status = status
+        mirror.facts = TugFacts(status)
+        let limit = Int64(status.settings?.memoryMiB ?? 0) << 20
+        machine = MachineUsage(cpu: status.cpuPercent / Double(max(status.cpus, 1)), cpuCount: status.cpus,
+                               memory: Int64(status.hostMemoryBytes), memoryLimit: limit > 0 ? limit : status.guestMemoryTotal)
+    }
+
+    // What the VM will get when it starts, shown while it is down.
+    private static func resting(_ settings: Settings) -> MachineUsage {
+        MachineUsage(cpu: 0, cpuCount: settings.cpus, memory: 0, memoryLimit: Int64(settings.memoryMiB) << 20)
+    }
+
+    private static var controlSocketExists: Bool { FileManager.default.fileExists(atPath: Paths.controlSocket.path) }
+
+    private static var isInstalled: Bool {
+        FileManager.default.fileExists(atPath: Paths.isInstalledHome ? Paths.launchAgent.path : Paths.dockerSocket.path)
+    }
+
+    // MARK: Start and stop
+
+    func start() {
+        guard state == .idle || state == .stopped else { return }
+        guard Self.isInstalled else {
+            state = .notInstalled
+            return
+        }
+        state = .starting
+        Task {
+            do {
+                // launchd starts tugd for the first client on Docker's socket, as for any docker command.
+                _ = try await mirror.docker.data(.get, "/_ping", route: .active)
+                connect()
+                // Docker answered but tugd's control socket is not there: nothing will move us on from starting.
+                if greeting == nil && session == nil { giveUp() }
+            } catch {
+                state = .stopped
+                failure = EngineFailure(text: "The engine did not start. Nothing answers on \((Paths.dockerSocket.path as NSString).abbreviatingWithTildeInPath); `tug install` sets that up.")
+                settle()
+            }
+        }
+    }
+
+    func stop() {
+        guard state == .running else { return }
+        state = .stopping
+        Task {
+            do {
+                try await ControlClient().stop()
+            } catch {
+                fail(error)
+                state = session == nil ? .stopped : .running
+            }
+        }
+    }
+
+    func reload() {
+        mirror.reload()
+    }
+
+    // MARK: Containers
+
+    func perform(_ action: ContainerAction, on ids: [Container.ID]) {
+        let expected: ContainerState = switch action {
+        case .start: .starting
+        case .stop, .remove: .stopping
+        case .restart: .restarting
+        }
+        mirror.expect(expected, for: ids)
+        let (method, path): (Docker.Method, (Container.ID) -> String) = switch action {
+        case .start: (.post, { "/containers/\($0)/start" })
+        case .stop: (.post, { "/containers/\($0)/stop" })
+        case .restart: (.post, { "/containers/\($0)/restart" })
+        case .remove: (.delete, { "/containers/\($0)?force=1" })
+        }
+        for id in ids {
+            Task {
+                do {
+                    try await mirror.docker.send(method, path(id))
+                } catch {
+                    fail(error)
+                }
+                mirror.refresh([id])
+            }
+        }
+    }
+
+    func setClock(_ offset: TimeInterval?, for target: ClockTarget) {
+        let seconds = Int64((offset ?? 0).rounded())
+        let time = seconds < 0 ? "\(seconds)s" : "+\(seconds)s"
+        let destination: TugCore.ClockTarget = switch target {
+        // tugd reports by name, and so the engine's messages name the container as the user knows it.
+        case .container(let id): .container(mirror.containers.value?.first { $0.id == id }?.name ?? id)
+        case .project(let name): .project(name)
+        }
+        Task {
+            do {
+                let changes = try await ControlClient().setClock(time, of: destination)
+                var facts = mirror.facts
+                for clock in changes.clocks { facts.clocks[clock.name] = clock.offsetSeconds }
+                mirror.facts = facts
+            } catch {
+                fail(error)
+            }
+        }
+    }
+
+    // Docker sets a translator when it creates a container, so changing one means recreating it; the app does not.
+    func setTranslator(_ translator: Translator, for container: Container.ID) {}
+
+    func showUsage(of containers: Set<Container.ID>) {
+        meter.show(containers)
+    }
+
+    func logs(of container: Container.ID) -> AsyncStream<[LogLine]> {
+        let (stream, continuation) = AsyncStream.makeStream(of: [LogLine].self, bufferingPolicy: .bufferingNewest(64))
+        let following = Task { await ContainerLogs(docker: mirror.docker, starts: mirror.starts, container: container).follow(into: continuation) }
+        continuation.onTermination = { _ in following.cancel() }
+        return stream
+    }
+
+    func stats(of container: Container.ID) -> AsyncStream<Usage> {
+        meter.watch(container)
+    }
+
+    func files(of container: Container.ID) async -> [FileNode] { [] }
+
+    // MARK: Images, volumes, networks
+
+    func pull(_ reference: String) -> AsyncStream<PullProgress> {
+        let (stream, continuation) = AsyncStream.makeStream(of: PullProgress.self, bufferingPolicy: .bufferingNewest(4))
+        let pulling = Task { [docker = mirror.docker] in
+            var progress = PullProgress(reference: reference, layers: [])
+            do {
+                for try await line in docker.lines(.post, "/images/create?\(ImagePull.query(for: reference))", route: .active) {
+                    guard let message = try? JSONDecoder().decode(DockerRecords.PullMessage.self, from: line) else { continue }
+                    ImagePull.apply(message, to: &progress)
+                    continuation.yield(progress)
+                    if progress.failure != nil { break }
+                }
+            } catch {
+                progress.failure = "\(error)"
+            }
+            progress.finished = true
+            continuation.yield(progress)
+            continuation.finish()
+        }
+        continuation.onTermination = { _ in pulling.cancel() }
+        return stream
+    }
+
+    func removeImages(_ ids: [ContainerImage.ID]) {
+        run(ids.map { "/images/\($0)" }, .delete)
+    }
+
+    func removeVolumes(_ names: [Volume.ID]) {
+        run(names.map { "/volumes/\($0.urlQueryValue)" }, .delete)
+    }
+
+    func removeNetworks(_ names: [Network.ID]) {
+        run(names.map { "/networks/\($0.urlQueryValue)" }, .delete)
+    }
+
+    // The app's prune removes what no container uses, as its confirmation says: tagged images and named volumes too.
+    func pruneImages() {
+        run(["/images/prune?filters=" + #"{"dangling":["false"]}"#.urlQueryValue], .post)
+    }
+
+    func pruneVolumes() {
+        run(["/volumes/prune?filters=" + #"{"all":["true"]}"#.urlQueryValue], .post)
+    }
+
+    func pruneNetworks() {
+        run(["/networks/prune"], .post)
+    }
+
+    private func run(_ paths: [String], _ method: Docker.Method) {
+        for path in paths {
+            Task {
+                do {
+                    try await mirror.docker.send(method, path)
+                } catch {
+                    fail(error)
+                }
+            }
+        }
+    }
+
+    // MARK: Settings and failures
+
+    private func saveSettings() {
+        do {
+            try savedSettings.save()
+        } catch {
+            fail(error)
+        }
+    }
+
+    private func fail(_ error: any Error) {
+        failure = EngineFailure(text: "\(error)")
+    }
+}
+
+private extension EngineSettings {
+    init(_ settings: Settings) {
+        self.init(cpus: settings.cpus, memoryGiB: max(1, settings.memoryMiB / 1_024), translator: settings.x86 == .qemu ? .qemu : .fex,
+                  portsOnAllAddresses: settings.portsOnAllAddresses, subnet: settings.subnet ?? "", idleStopSeconds: settings.idleStopSeconds)
+    }
+
+    func applied(to settings: Settings) -> Settings {
+        var changed = settings
+        changed.cpus = cpus
+        if memoryGiB != max(1, settings.memoryMiB / 1_024) { changed.memoryMiB = memoryGiB * 1_024 }
+        changed.x86 = translator == .qemu ? .qemu : .fex
+        changed.portsOnAllAddresses = portsOnAllAddresses
+        let subnet = subnet.trimmingCharacters(in: .whitespaces)
+        changed.subnet = subnet.isEmpty ? nil : subnet
+        changed.idleStopSeconds = idleStopSeconds
+        return changed
+    }
+}
