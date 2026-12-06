@@ -106,7 +106,7 @@ In a container, the Mac user's files in a bind mount belong to whoever looks at 
 
 Rosetta is Apple's, and Apple lets it run only under its own Virtualization framework, which checks that before it starts. Tug runs on Hypervisor.framework through libkrun, so it does not use Rosetta.
 
-FEX is built from source by `guest/fex/build.sh` with the patches in `guest/fex/patches`. If FEX cannot run on the Mac, the VM uses QEMU instead when it boots. `tug status` shows which one is the default, and names any running container that uses the other.
+FEX is built from source by `guest/fex/build.sh` with the patches in `guest/fex/patches`. Four of them fix FEX itself, so that runtimes which compile and patch their own code and steer their threads with signals (Java, .NET, Go) run correctly; `bench/x86-jit.md` has the causes and `bench/scripts/tug/x86/regress.sh` the tests. If FEX cannot run on the Mac, the VM uses QEMU instead when it boots. `tug status` shows which one is the default, and names any running container that uses the other.
 
 A container can choose its translator with a label, and `"x86": "qemu"` in `~/.tug/config.json` changes the default for all containers:
 
@@ -129,8 +129,8 @@ With `--network=host` a container shares the VM's network, so its ports are on t
 ## Known limits
 
 - Bind mounts cache what the Mac's files look like for a short time: names for 0.5 s and sizes, times and modes for 0.1 s. A file the Mac creates, changes, renames or deletes shows in a container within that time; `bench/scripts/tug/fresh.sh` checks it.
-- Java 21 and .NET 8 x86 images are not reliable under FEX: the JVM crashes now and then in its compiled code and grows until it is out of memory, and .NET dies with an `AccessViolationException` under load. Run them under QEMU with the label `tug.x86=qemu`, or use their arm64 images. Node and Python x86 images run under FEX.
-- Go programs in x86 images run without Go's asynchronous preemption (`GODEBUG=asyncpreemptoff=1`), because with it they crash under FEX. A goroutine in a long loop without function calls can then hold up the others.
+- An x86 JVM under FEX uses about 1 GiB more memory than the same JVM on arm64, and under steady load the amount still rises slowly. Give such a container a memory limit of 2 GiB or more, use the arm64 image, or run it under QEMU with the label `tug.x86=qemu`, where memory stays flat and compiled Java code runs about 3 times slower than under FEX.
+- .NET x86 images under QEMU need `DOTNET_EnableWriteXorExecute=0`: QEMU does not see code that .NET writes through a second mapping. Under FEX they need nothing.
 - A shifted clock does not change file times, process start times or kernel log times, and services outside the VM see the real time, so certificates can look expired or not yet valid.
 - `docker restart` puts a container back on its label clock, or on the Mac's clock if it has none.
 - `docker network create --ipv6` works and containers on such a network reach each other over IPv6, but nothing reaches the internet over IPv6: the VM's network on the Mac carries IPv4 out only.

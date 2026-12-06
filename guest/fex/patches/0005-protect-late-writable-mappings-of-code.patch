@@ -1,0 +1,91 @@
+[upstream bug] Write-protect a writable mapping made of memory that is also mapped executable
+
+Bug: with SMCChecks=mtrack, FEX write-protects the writable mappings of a
+shared code page that exist when it first translates from the page. A
+mapping of the same memory that mmap or mprotect makes writable later stays
+writable on the host, so writes through it are never seen and the old
+translation keeps running.
+
+Seen as: .NET's W^X (on by default since .NET 7) maps its code heaps from a
+memfd and makes a temporary writable view for every change. Under FEX any
+method compiled or patched after its page first ran could keep its old
+translation: .NET 8 under load ends in AccessViolationException in
+ThreadPoolWorkQueue.Dispatch, after bogus ArgumentOutOfRange and
+NullReference exceptions, within seconds.
+
+Reproduction: bench/scripts/tug/x86/smc.c, mode remap. A memfd is mapped
+once readable and executable; each round maps it again writable, writes
+"mov $value,%eax; ret", unmaps and calls. Expected (x86 semantics): the new
+value every round. FEX: the first value written to each slot, so every
+later round is wrong. Mode mirror, where the writable mapping exists from
+the start, passes.
+
+Seen on FEX-2612 (76adaa0f69d5534cd4d6978983d3a165ae39242c), arm64 Linux
+6.18.66 with 4K pages. It does not depend on the kernel or the CPU. No upstream issue matches it.
+
+Fix: when mmap or mprotect leaves a shared mapping writable while an
+overlapping mapping of the same memory is executable, the mapping starts
+read-only on the host. The first write to a page faults, and the existing
+fault handler drops the code translated from every mapping of that page.
+
+Effect: smc.c remap passes. With this and the patch before it the .NET 8
+test server survived 2 of 3 quick runs, from 0 of 4; with the signal patch
+after it, a 10 minute soak (137 cycles) with 0 crashes, from 59 restarts.
+Details: bench/x86-jit.md.
+
+--- a/Source/Tools/LinuxEmulation/LinuxSyscalls/Syscalls.h
++++ b/Source/Tools/LinuxEmulation/LinuxSyscalls/Syscalls.h
+@@ -288,6 +288,7 @@ public:
+   ///// VMA (Virtual Memory Area) tracking /////
+   static bool HandleSegfault(FEXCore::Core::InternalThreadState* Thread, int Signal, void* info, void* ucontext);
+   void MarkGuestExecutableRange(FEXCore::Core::InternalThreadState* Thread, uint64_t Start, uint64_t Length) override;
++  void ProtectWritableMirrors(uint64_t Start, uint64_t Length);
+   void InvalidateGuestCodeRange(FEXCore::Core::InternalThreadState* Thread, uint64_t Start, uint64_t Length) override;
+   std::optional<FEXCore::ExecutableFileSectionInfo>
+   LookupExecutableFileSection(FEXCore::Core::InternalThreadState* Thread, uint64_t GuestAddr) final override;
+--- a/Source/Tools/LinuxEmulation/LinuxSyscalls/SyscallsSMCTracking.cpp
++++ b/Source/Tools/LinuxEmulation/LinuxSyscalls/SyscallsSMCTracking.cpp
+@@ -196,6 +196,27 @@ void SyscallHandler::MarkGuestExecutableRange(FEXCore::Core::InternalThreadState
+   }
+ }
+ 
++void SyscallHandler::ProtectWritableMirrors(uint64_t Start, uint64_t Length) {
++  if (SMCChecks != FEXCore::Config::CONFIG_SMC_MTRACK) {
++    return;
++  }
++
++  for (auto Mapping = VMATracking.VMAs.lower_bound(Start); Mapping != VMATracking.VMAs.end() && Mapping->first < Start + Length; ++Mapping) {
++    const auto& Entry = Mapping->second;
++    if (!Entry.Flags.Shared || !Entry.Prot.Writable || !Entry.Resource) {
++      continue;
++    }
++
++    for (auto Mirror = Entry.Resource->FirstVMA; Mirror; Mirror = Mirror->ResourceNextVMA) {
++      if (Mirror->Prot.Executable && Mirror->Offset < Entry.Offset + Entry.Length && Entry.Offset < Mirror->Offset + Mirror->Length) {
++        // The first write faults, and the fault handler drops the code translated from the executable mapping
++        mprotect(reinterpret_cast<void*>(Entry.Base), Entry.Length, PROT_READ);
++        break;
++      }
++    }
++  }
++}
++
+ void SyscallHandler::InvalidateGuestCodeRange(FEXCore::Core::InternalThreadState* Thread, uint64_t Start, uint64_t Length) {
+   InvalidateCodeRangeIfNecessary(Thread, Start, Length, false);
+ }
+@@ -334,6 +355,7 @@ void* SyscallHandler::GuestMmap(bool Is64Bit, FEXCore::Core::InternalThreadState
+     }
+ 
+     LateMetadata = TrackMmap(Thread, Result, length, prot, flags, fd, offset, CachedSection);
++    ProtectWritableMirrors(Result, Size);
+     PendingResourceDeletion = VMATracking.HasPendingResourceDeletions();
+   }
+ 
+@@ -479,6 +501,7 @@ uint64_t SyscallHandler::GuestMprotect(FEXCore::Core::InternalThreadState* Threa
+     }
+ 
+     TrackMprotect(Thread, addr, len, prot);
++    ProtectWritableMirrors(reinterpret_cast<uint64_t>(addr), len);
+   }
+ 
+   InvalidateCodeRangeIfNecessary(Thread, reinterpret_cast<uint64_t>(addr), len, false);
