@@ -66,7 +66,6 @@ struct StateDot: View {
     enum Look { case on, off, busy, alert }
     let look: Look
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var dim = false
 
     init(engine state: EngineState) {
         look = switch state {
@@ -87,20 +86,20 @@ struct StateDot: View {
     }
 
     var body: some View {
-        ZStack {
+        Group {
             switch look {
             case .on: Circle().fill(Tone.text)
             case .off: Circle().strokeBorder(Tone.faint, lineWidth: 1.5)
-            case .busy: Circle().fill(Tone.muted).opacity(dim ? 0.25 : 1)
-            case .alert: Circle().fill(Tone.accent).opacity(dim ? 0.35 : 1)
+            case .busy: pulsing(Circle().fill(Tone.muted), lowest: 0.25)
+            case .alert: pulsing(Circle().fill(Tone.accent), lowest: 0.35)
             }
         }
         .frame(width: 8, height: 8)
         .accessibilityHidden(true)
-        .task(id: look) {
-            dim = false
-            guard look == .busy || look == .alert, !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { dim = true }
-        }
+    }
+
+    @ViewBuilder
+    private func pulsing(_ dot: some View, lowest: Float) -> some View {
+        if reduceMotion { dot } else { Pulse(lowest: lowest) { dot } }
     }
 }

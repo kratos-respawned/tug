@@ -35,9 +35,18 @@ extension StateMessage where Actions == EmptyView {
 
 struct LoadingList: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var lit = false
 
     var body: some View {
+        Group {
+            if reduceMotion { bars.opacity(0.7) } else { Pulse(lowest: 0.45) { bars } }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.background)
+        .accessibilityElement()
+        .accessibilityLabel("Loading")
+    }
+
+    private var bars: some View {
         VStack(spacing: 0) {
             ForEach(0..<9, id: \.self) { row in
                 HStack(spacing: 24) {
@@ -53,15 +62,7 @@ struct LoadingList: View {
             Spacer()
         }
         .padding(.top, 34)
-        .opacity(lit ? 1 : 0.45)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background)
-        .accessibilityElement()
-        .accessibilityLabel("Loading")
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { lit = true }
-        }
     }
 
     private func bar(width: CGFloat) -> some View {
