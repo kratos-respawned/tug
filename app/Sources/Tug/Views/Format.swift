@@ -5,6 +5,11 @@ enum Format {
         count.formatted(.byteCount(style: .memory, spellsOutZero: false))
     }
 
+    // Decimal, as Docker and Finder count disk space.
+    static func diskSize(_ count: Int64) -> String {
+        count.formatted(.byteCount(style: .file, spellsOutZero: false))
+    }
+
     static func percent(_ value: Double) -> String {
         value < 10 ? String(format: "%.1f%%", value) : String(format: "%.0f%%", value)
     }

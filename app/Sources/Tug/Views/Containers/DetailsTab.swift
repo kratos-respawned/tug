@@ -42,7 +42,7 @@ struct DetailsTab: View {
         if case .x86(let running, _) = container.platform, !engine.canSwitchTranslator {
             VStack(alignment: .leading, spacing: 5) {
                 Value("linux/amd64, translated by \(running.title)")
-                Text("Chosen when the container was created, by its tug.x86 label or the engine's default")
+                Text("Set by its tug.x86 label, or by the engine default when it started")
                     .font(Theme.mono(11))
                     .foregroundStyle(Theme.faint)
             }

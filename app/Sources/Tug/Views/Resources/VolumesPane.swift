@@ -16,7 +16,7 @@ struct VolumesPane: View {
                 .width(min: 180, ideal: 300)
                 TableColumn("Driver") { volume in Text(volume.driver).foregroundStyle(Tone.muted) }
                     .width(min: 50, ideal: 70)
-                TableColumn("Size") { volume in Text(volume.size.map(Format.bytes) ?? "").foregroundStyle(Tone.muted).monospacedDigit() }
+                TableColumn("Size") { volume in Text(volume.size.map(Format.diskSize) ?? "").foregroundStyle(Tone.muted).monospacedDigit() }
                     .width(min: 60, ideal: 80)
                     .alignment(.trailing)
                 TableColumn("Created") { volume in Text(Format.age(volume.created)).foregroundStyle(Tone.muted) }
@@ -66,12 +66,12 @@ struct VolumesPane: View {
 
     // Docker measures volumes slowly, so sizes arrive after the list.
     private var unusedSize: String {
-        unused.contains { $0.size == nil } ? Format.count(unused.count, "volume") : Format.bytes(Self.total(unused))
+        unused.contains { $0.size == nil } ? Format.count(unused.count, "volume") : Format.diskSize(Self.total(unused))
     }
 
     private var subtitle: String {
         guard let volumes = engine.volumes.value else { return "" }
-        return volumes.contains { $0.size == nil } ? "Measuring…" : "\(Format.bytes(Self.total(volumes))) on disk"
+        return volumes.contains { $0.size == nil } ? "Measuring…" : "\(Format.diskSize(Self.total(volumes))) on disk"
     }
 
     private static func total(_ volumes: [Volume]) -> Int64 {
