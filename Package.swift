@@ -15,6 +15,10 @@ let package = Package(
             linkerSettings: [.unsafeFlags(["-L\(libkrun)", "-Xlinker", "-rpath", "-Xlinker", "@executable_path/../lib"])]
         ),
         .executableTarget(name: "tug", dependencies: ["TugCore"]),
-        .testTarget(name: "tugdTests", dependencies: ["tugd"]),
+        .testTarget(
+            name: "tugdTests",
+            dependencies: ["tugd"],
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", libkrun])]
+        ),
     ]
 )
