@@ -5,6 +5,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
+	"golang.org/x/sys/unix"
 )
 
 const (
@@ -36,17 +38,28 @@ func returnFreeMemory(diskQuiet, bindsQuiet bool, settled int64) int64 {
 		unused = memory["Inactive(file)"]
 	}
 	if unused > smallestReclaim {
-		os.WriteFile("/sys/fs/cgroup/memory.reclaim", []byte(strconv.FormatInt(unused, 10)), 0)
+		writeControl("/sys/fs/cgroup/memory.reclaim", strconv.FormatInt(unused, 10))
 	}
 	scattered := scatteredFreeBytes()
 	if scattered > settled+compactionGrowth {
-		os.WriteFile("/proc/sys/vm/compact_memory", []byte("1"), 0)
+		writeControl("/proc/sys/vm/compact_memory", "1")
 		if quiet {
 			return scatteredFreeBytes()
 		}
 		return settled
 	}
 	return min(settled, scattered)
+}
+
+// memory.reclaim answers EAGAIN when it freed less than asked. os.WriteFile then waits for the file
+// to become writable, which never happens, and the minute loop stops for good.
+func writeControl(path, value string) {
+	file, err := unix.Open(path, unix.O_WRONLY|unix.O_CLOEXEC, 0)
+	if err != nil {
+		return
+	}
+	unix.Write(file, []byte(value))
+	unix.Close(file)
 }
 
 // Mapped counts shared memory too, which is not page cache.
