@@ -1,0 +1,12 @@
+# 07_net_latency_orbstack 01:05:59 start: NOT QUIET (waited 0.5 min) load=5.26 | top: COMMAND %CPU; mds_stores 72.2; WindowServer 52.4; mds 17.0; ghostty 12.6;  | loadavg { 5.26 4.68 4.35 } | memfree=81% swap_used=0.00M
+== orbstack, load { 5.26 4.68 4.35 }
+c=1 0.269 ms   failed 0c=16 14182.84 req/s 
+# 07_net_latency_orbstack end loadavg { 5.26 4.68 4.35 } | memfree=81% swap_used=0.00M
+# 07_net_latency_orbstack 01:07:28 start: NOT QUIET (waited 0.5 min) load=4.81 | top: COMMAND %CPU; WindowServer 49.0; mds_stores 46.5; mds 17.5; ghostty 13.3;  | loadavg { 4.58 4.64 4.36 } | memfree=81% swap_used=0.00M
+== orbstack, load { 4.58 4.64 4.36 }
+c=1 0.257 ms   failed 0c=16 9628.32 req/s 
+# 07_net_latency_orbstack end loadavg { 4.58 4.64 4.36 } | memfree=81% swap_used=0.00M
+# 07_net_latency_orbstack 01:08:58 start: NOT QUIET (waited 0.5 min) load=4.29 | top: COMMAND %CPU; WindowServer 51.0; mds_stores 47.4; mds 18.1; ghostty 14.0;  | loadavg { 4.11 4.57 4.37 } | memfree=81% swap_used=0.00M
+== orbstack, load { 4.11 4.57 4.37 }
+c=1 0.249 ms   failed 0c=16 16750.07 req/s 
+# 07_net_latency_orbstack end loadavg { 4.11 4.57 4.37 } | memfree=81% swap_used=0.00M

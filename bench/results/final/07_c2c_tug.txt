@@ -1,0 +1,12 @@
+# 07_c2c_tug 01:09:41 start: NOT QUIET (waited 0.5 min) load=5.34 | top: COMMAND %CPU; WindowServer 46.7; mds_stores 19.5; mds 15.3; ghostty 13.5;  | loadavg { 5.34 4.85 4.48 } | memfree=81% swap_used=0.00M
+P=1 137 Gbits/sec load { 5.37 4.87 4.49 }
+P=4 376 Gbits/sec load { 4.93 4.80 4.47 }
+# 07_c2c_tug end loadavg { 7.04 5.28 4.65 } | memfree=81% swap_used=0.00M
+# 07_c2c_tug 01:12:06 start: NOT QUIET (waited 0.5 min) load=5.24 | top: COMMAND %CPU; WindowServer 28.3; mds_stores 25.9; mds 15.5; ghostty 10.2;  | loadavg { 5.24 5.30 4.74 } | memfree=81% swap_used=0.00M
+P=1 135 Gbits/sec load { 4.81 5.21 4.71 }
+P=4 376 Gbits/sec load { 4.53 5.13 4.69 }
+# 07_c2c_tug end loadavg { 4.75 5.16 4.71 } | memfree=81% swap_used=0.00M
+# 07_c2c_tug 01:14:32 start: NOT QUIET (waited 0.5 min) load=3.93 | top: COMMAND %CPU; WindowServer 45.5; launchd 23.2; ghostty 11.7; kernel_task 9.1;  | loadavg { 3.93 4.92 4.68 } | memfree=81% swap_used=0.00M
+P=1 137 Gbits/sec load { 4.43 4.99 4.70 }
+P=4 385 Gbits/sec load { 4.12 4.89 4.67 }
+# 07_c2c_tug end loadavg { 4.64 4.98 4.70 } | memfree=81% swap_used=0.00M

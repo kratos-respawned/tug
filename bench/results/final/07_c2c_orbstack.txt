@@ -1,0 +1,12 @@
+# 07_c2c_orbstack 01:10:54 start: NOT QUIET (waited 0.5 min) load=6.63 | top: COMMAND %CPU; WindowServer 50.9; mds_stores 46.6; OrbStack 18.4; mds 17.9;  | loadavg { 6.63 5.38 4.71 } | memfree=81% swap_used=0.00M
+P=1 109 Gbits/sec load { 6.42 5.36 4.71 }
+P=4 366 Gbits/sec load { 5.86 5.29 4.70 }
+# 07_c2c_orbstack end loadavg { 6.34 5.41 4.75 } | memfree=81% swap_used=0.00M
+# 07_c2c_orbstack 01:13:19 start: NOT QUIET (waited 0.5 min) load=5.04 | top: COMMAND %CPU; WindowServer 24.7; mds 13.7; mds_stores 11.1; ghostty 9.8;  | loadavg { 5.04 5.20 4.74 } | memfree=81% swap_used=0.00M
+P=1 110 Gbits/sec load { 5.11 5.21 4.75 }
+P=4 366 Gbits/sec load { 4.65 5.10 4.72 }
+# 07_c2c_orbstack end loadavg { 5.42 5.25 4.77 } | memfree=81% swap_used=0.00M
+# 07_c2c_orbstack 01:15:46 start: NOT QUIET (waited 0.5 min) load=3.20 | top: COMMAND %CPU; WindowServer 43.3; ghostty 10.4; kernel_task 7.6; top 6.6;  | loadavg { 3.20 4.57 4.57 } | memfree=81% swap_used=0.00M
+P=1 108 Gbits/sec load { 3.53 4.60 4.58 }
+P=4 366 Gbits/sec load { 3.36 4.53 4.55 }
+# 07_c2c_orbstack end loadavg { 3.61 4.54 4.56 } | memfree=81% swap_used=0.00M

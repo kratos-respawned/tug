@@ -1,0 +1,12 @@
+# 07_net_latency_tug 01:05:13 start: NOT QUIET (waited 0.5 min) load=4.46 | top: COMMAND %CPU; WindowServer 51.8; mds_stores 29.0; ghostty 17.6; mds 15.2;  | loadavg { 4.58 4.48 4.26 } | memfree=81% swap_used=0.00M
+== tug, load { 4.58 4.48 4.26 }
+c=1 0.371 ms   failed 0c=16 9647.82 req/s 
+# 07_net_latency_tug end loadavg { 5.10 4.58 4.30 } | memfree=81% swap_used=0.00M
+# 07_net_latency_tug 01:06:43 start: NOT QUIET (waited 0.5 min) load=5.35 | top: COMMAND %CPU; mds_stores 67.8; WindowServer 50.3; mds 17.1; ghostty 13.3;  | loadavg { 5.56 4.79 4.40 } | memfree=81% swap_used=0.00M
+== tug, load { 5.56 4.79 4.40 }
+c=1 0.379 ms   failed 0c=16 9730.17 req/s 
+# 07_net_latency_tug end loadavg { 5.56 4.79 4.40 } | memfree=81% swap_used=0.00M
+# 07_net_latency_tug 01:08:12 start: NOT QUIET (waited 0.5 min) load=4.99 | top: COMMAND %CPU; WindowServer 47.5; mds_stores 36.9; kernel_task 21.2; mds 19.3;  | loadavg { 5.23 4.80 4.43 } | memfree=81% swap_used=0.00M
+== tug, load { 5.23 4.80 4.43 }
+c=1 0.344 ms   failed 0c=16 9604.20 req/s 
+# 07_net_latency_tug end loadavg { 5.23 4.80 4.43 } | memfree=80% swap_used=0.00M

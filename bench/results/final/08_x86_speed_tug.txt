@@ -1,0 +1,30 @@
+# 08_x86_speed_tug 01:16:48 start: quiet load=2.85 | top: COMMAND %CPU; WindowServer 45.4; ghostty 11.4; kernel_task 7.9; top 6.2;  | loadavg { 2.78 4.23 4.44 } | memfree=81% swap_used=0.00M
+tug linux/amd64 sha256_300MB 1.41 load { 2.78 4.23 4.44 }
+tug linux/amd64 shloop_1M 1.37
+tug linux/amd64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.432}
+# 08_x86_speed_tug end loadavg { 2.96 4.24 4.44 } | memfree=81% swap_used=0.00M
+# 08_x86_speed_tug 01:16:57 start: quiet load=2.96 | top: COMMAND %CPU; WindowServer 44.2; ghostty 10.2; kernel_task 8.7; top 6.4;  | loadavg { 2.96 4.24 4.44 } | memfree=81% swap_used=0.00M
+tug linux/arm64 sha256_300MB 0.85 load { 2.80 4.19 4.42 }
+tug linux/arm64 shloop_1M 0.9
+tug linux/arm64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":1.199}
+# 08_x86_speed_tug end loadavg { 2.80 4.19 4.42 } | memfree=81% swap_used=0.00M
+# 08_x86_speed_tug 01:17:42 start: quiet load=2.96 | top: COMMAND %CPU; WindowServer 40.8; ghostty 10.2; kernel_task 8.4; top 6.6;  | loadavg { 2.96 4.04 4.36 } | memfree=81% swap_used=0.00M
+tug linux/amd64 sha256_300MB 1.39 load { 2.81 3.99 4.34 }
+tug linux/amd64 shloop_1M 1.37
+tug linux/amd64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.416}
+# 08_x86_speed_tug end loadavg { 2.81 3.99 4.34 } | memfree=81% swap_used=0.00M
+# 08_x86_speed_tug 01:17:49 start: quiet load=2.81 | top: COMMAND %CPU; WindowServer 41.1; ghostty 10.5; kernel_task 7.6; top 6.4;  | loadavg { 2.90 3.99 4.33 } | memfree=81% swap_used=0.00M
+tug linux/arm64 sha256_300MB 0.86 load { 2.90 3.99 4.33 }
+tug linux/arm64 shloop_1M 0.9
+tug linux/arm64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":1.199}
+# 08_x86_speed_tug end loadavg { 2.90 3.99 4.33 } | memfree=81% swap_used=0.00M
+# 08_x86_speed_tug 01:18:06 start: quiet load=2.63 | top: COMMAND %CPU; WindowServer 41.9; ghostty 10.9; kernel_task 8.6; top 6.5;  | loadavg { 2.63 3.87 4.29 } | memfree=81% swap_used=0.00M
+tug linux/amd64 sha256_300MB 1.39 load { 2.63 3.87 4.29 }
+tug linux/amd64 shloop_1M 1.37
+tug linux/amd64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.414}
+# 08_x86_speed_tug end loadavg { 2.74 3.88 4.28 } | memfree=81% swap_used=0.00M
+# 08_x86_speed_tug 01:18:13 start: quiet load=2.74 | top: COMMAND %CPU; WindowServer 40.8; ghostty 11.1; OrbStack 7.5; kernel_task 7.2;  | loadavg { 2.76 3.86 4.28 } | memfree=81% swap_used=0.00M
+tug linux/arm64 sha256_300MB 0.84 load { 2.76 3.86 4.28 }
+tug linux/arm64 shloop_1M 0.9
+tug linux/arm64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":1.189}
+# 08_x86_speed_tug end loadavg { 2.76 3.86 4.28 } | memfree=81% swap_used=0.00M

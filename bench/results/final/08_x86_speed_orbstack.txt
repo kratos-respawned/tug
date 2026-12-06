@@ -1,0 +1,69 @@
+# 08_x86_speed_orbstack 01:17:02 start: quiet load=2.80 | top: COMMAND %CPU; WindowServer 44.4; ghostty 9.8; kernel_task 8.4; launchd 7.4;  | loadavg { 2.80 4.19 4.42 } | memfree=81% swap_used=0.00M
+Unable to find image 'alpine:latest' locally
+latest: Pulling from library/alpine
+916b0eb93fde: Pulling fs layer
+916b0eb93fde: Download complete
+916b0eb93fde: Pull complete
+468952b8c753: Download complete
+06dcde07a92d: Download complete
+Digest: sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+Status: Image is up to date for alpine:latest
+orbstack linux/amd64 sha256_300MB 1.21 load { 2.74 4.15 4.41 }
+orbstack linux/amd64 shloop_1M 1.23
+Unable to find image 'node:24' locally
+24: Pulling from library/node
+61803e51d379: Pulling fs layer
+bdae095a5e19: Pulling fs layer
+db1d5603818e: Pulling fs layer
+1e6e7ca511b9: Pulling fs layer
+90be85e10fbd: Pulling fs layer
+c0374c7fe05f: Pulling fs layer
+94abec82d2d4: Pulling fs layer
+8face44fa3e7: Pulling fs layer
+8face44fa3e7: Download complete
+bdae095a5e19: Download complete
+1e6e7ca511b9: Download complete
+90be85e10fbd: Download complete
+c0374c7fe05f: Download complete
+94abec82d2d4: Download complete
+1e6e7ca511b9: Pull complete
+bdae095a5e19: Pull complete
+68b92bef9a3f: Download complete
+df738d770ae3: Download complete
+db1d5603818e: Download complete
+db1d5603818e: Pull complete
+61803e51d379: Download complete
+94abec82d2d4: Pull complete
+61803e51d379: Pull complete
+8face44fa3e7: Pull complete
+90be85e10fbd: Pull complete
+c0374c7fe05f: Pull complete
+Digest: sha256:9a870218441ce75f25e49dff2ab2a8eefd47004b77da810b4b51986adf4cffcc
+Status: Image is up to date for node:24
+orbstack linux/amd64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.243}
+# 08_x86_speed_orbstack end loadavg { 2.79 4.02 4.35 } | memfree=81% swap_used=0.00M
+# 08_x86_speed_orbstack 01:17:37 start: quiet load=2.79 | top: COMMAND %CPU; WindowServer 42.8; ghostty 10.6; kernel_task 8.4; top 6.2;  | loadavg { 2.79 4.02 4.35 } | memfree=81% swap_used=0.00M
+orbstack linux/arm64 sha256_300MB 0.85 load { 2.79 4.02 4.35 }
+orbstack linux/arm64 shloop_1M 0.89
+orbstack linux/arm64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":1.204}
+# 08_x86_speed_orbstack end loadavg { 2.96 4.04 4.36 } | memfree=81% swap_used=0.00M
+# 08_x86_speed_orbstack 01:17:54 start: quiet load=2.90 | top: COMMAND %CPU; WindowServer 41.0; OrbStack 17.1; ghostty 10.4; kernel_task 7.4;  | loadavg { 2.75 3.94 4.31 } | memfree=81% swap_used=0.00M
+orbstack linux/amd64 sha256_300MB 1.21 load { 2.75 3.94 4.31 }
+orbstack linux/amd64 shloop_1M 1.28
+orbstack linux/amd64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.263}
+# 08_x86_speed_orbstack end loadavg { 2.77 3.92 4.31 } | memfree=81% swap_used=0.00M
+# 08_x86_speed_orbstack 01:18:01 start: quiet load=2.77 | top: COMMAND %CPU; WindowServer 41.3; ghostty 10.5; kernel_task 8.3; top 6.5;  | loadavg { 2.77 3.92 4.31 } | memfree=81% swap_used=0.00M
+orbstack linux/arm64 sha256_300MB 0.85 load { 2.77 3.92 4.31 }
+orbstack linux/arm64 shloop_1M 0.89
+orbstack linux/arm64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":1.185}
+# 08_x86_speed_orbstack end loadavg { 2.63 3.87 4.29 } | memfree=81% swap_used=0.00M
+# 08_x86_speed_orbstack 01:18:18 start: quiet load=2.76 | top: COMMAND %CPU; WindowServer 41.6; ghostty 10.2; kernel_task 7.9; top 6.2;  | loadavg { 2.76 3.86 4.28 } | memfree=81% swap_used=0.00M
+orbstack linux/amd64 sha256_300MB 1.21 load { 3.02 3.90 4.29 }
+orbstack linux/amd64 shloop_1M 1.28
+orbstack linux/amd64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":2.259}
+# 08_x86_speed_orbstack end loadavg { 3.02 3.88 4.28 } | memfree=81% swap_used=0.00M
+# 08_x86_speed_orbstack 01:18:35 start: quiet load=2.71 | top: COMMAND %CPU; WindowServer 41.8; OrbStack 18.0; ghostty 10.0; kernel_task 7.8;  | loadavg { 2.71 3.79 4.24 } | memfree=81% swap_used=0.00M
+orbstack linux/arm64 sha256_300MB 0.93 load { 2.71 3.79 4.24 }
+orbstack linux/arm64 shloop_1M 0.91
+orbstack linux/arm64 node_cpu {"primes":148933,"x":-938,"emails":20000,"groups":7,"seconds":1.195}
+# 08_x86_speed_orbstack end loadavg { 2.65 3.76 4.23 } | memfree=81% swap_used=0.00M
