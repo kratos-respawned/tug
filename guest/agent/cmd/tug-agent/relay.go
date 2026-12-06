@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"encoding/binary"
+	"errors"
 	"io"
 	"log"
 	"net"
@@ -29,7 +30,7 @@ func dialDockerSession() (halfCloser, error) {
 
 // Docker binds a published port on 127.0.0.1 or on every address, so loopback always reaches it.
 func dialPortSession(address, port string) (halfCloser, error) {
-	conn, err := net.Dial("tcp", net.JoinHostPort(loopbackFor(address), port))
+	conn, err := outgoing.Dial("tcp", net.JoinHostPort(loopbackFor(address), port))
 	if err != nil {
 		return nil, err
 	}
@@ -43,30 +44,37 @@ func loopbackFor(address string) string {
 	return "127.0.0.1"
 }
 
-func session(fromHost *bufio.Reader, host vsock.Conn, target halfCloser, dialErr error) bool {
+func session(fromHost *bufio.Reader, host vsock.Conn, target halfCloser, dialErr error, id string) bool {
 	if dialErr != nil {
 		log.Print(dialErr)
 		if writeFrame(host, nil) != nil {
 			return false
 		}
-		return copyFrames(io.Discard, fromHost) == nil
+		return copyFrames(io.Discard, fromHost, &link{}) == nil
 	}
+	link := &link{id: id}
+	defer link.close()
 	toHost := make(chan bool)
 	go func() {
-		toHost <- copyToFrames(host, target)
+		toHost <- copyToFrames(host, target, link)
 	}()
-	fromHostEnded := copyFrames(target, fromHost) == nil
-	if fromHostEnded {
+	err := copyFrames(target, fromHost, link)
+	if err == nil {
 		target.CloseWrite()
 	} else {
 		target.Close()
 	}
 	toHostEnded := <-toHost
 	target.Close()
-	return fromHostEnded && toHostEnded
+	return (err == nil || err == errLinkBroke) && toHostEnded
 }
 
-func copyFrames(to io.Writer, from io.Reader) error {
+// In place of a frame length: the rest of this direction travels on the link.
+const onLink = 0xffffffff
+
+var errLinkBroke = errors.New("the link to the Mac broke")
+
+func copyFrames(to io.Writer, from io.Reader, link *link) error {
 	var header [4]byte
 	var data []byte
 	for {
@@ -77,23 +85,50 @@ func copyFrames(to io.Writer, from io.Reader) error {
 		if length == 0 {
 			return nil
 		}
+		if length == onLink {
+			conn := link.ready()
+			if conn == nil {
+				return errLinkBroke
+			}
+			if _, err := io.Copy(to, conn); err != nil {
+				return errLinkBroke
+			}
+			return nil
+		}
 		if cap(data) < length {
 			data = make([]byte, length)
 		}
 		if _, err := io.ReadFull(from, data[:length]); err != nil {
 			return err
 		}
+		link.count(length)
 		if _, err := to.Write(data[:length]); err != nil {
 			to = io.Discard
 		}
 	}
 }
 
-func copyToFrames(host io.Writer, from io.Reader) bool {
+func copyToFrames(host io.Writer, from io.Reader, link *link) bool {
 	buffer := make([]byte, 4+256<<10)
 	for {
 		n, err := from.Read(buffer[4:])
 		if n > 0 {
+			link.count(n)
+			if conn := link.ready(); conn != nil {
+				binary.BigEndian.PutUint32(buffer, onLink)
+				if _, err := host.Write(buffer[:4]); err != nil {
+					return false
+				}
+				if _, err := conn.Write(buffer[4 : 4+n]); err == nil {
+					_, err = io.Copy(conn, from)
+					if err == nil {
+						conn.CloseWrite()
+						return true
+					}
+				}
+				conn.Close()
+				return true
+			}
 			binary.BigEndian.PutUint32(buffer, uint32(n))
 			if _, err := host.Write(buffer[:4+n]); err != nil {
 				return false

@@ -4,6 +4,7 @@ import TugCore
 // tugd hangs up first on one-shot requests, because libkrun spins a core for 5 s on a connection the guest closed first.
 struct GuestAgent: Sendable {
     private let connections = AgentConnections()
+    private let links = GuestLinks()
 
     func request(_ line: String) async throws -> String {
         let connection = try AgentConnections.open()
@@ -34,6 +35,15 @@ struct GuestAgent: Sendable {
 
     func relay(_ client: Int32, to port: PublishedPort) {
         relay(client, request: "connect tcp \(port.address) \(port.port)")
+    }
+
+    // Everything works without links, only slower, so a Mac that refuses them is not an error.
+    func openLinks(on gateway: String) async {
+        do {
+            _ = try await request("links \(try links.listen(on: gateway))")
+        } catch {
+            log("large transfers stay on vsock: \(error)")
+        }
     }
 
     func datagrams(to port: PublishedPort) throws -> Int32 {
@@ -111,7 +121,11 @@ struct GuestAgent: Sendable {
             close(client)
             return
         }
-        guard (try? send(request, on: guest)) != nil, Relay.guestStaysUsable(afterRelaying: client, through: guest) else {
+        let expected = links.expect()
+        defer { links.forget(expected.name) }
+        guard (try? send("\(request) \(expected.name)", on: guest)) != nil,
+              Relay.guestStaysUsable(afterRelaying: client, through: guest, link: expected.link)
+        else {
             close(guest)
             return
         }

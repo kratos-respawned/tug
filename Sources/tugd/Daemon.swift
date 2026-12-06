@@ -30,6 +30,7 @@ actor Daemon {
             self.network = network
             try Machine.boot(settings: settings, network: network, guestFiles: Self.guestFiles)
             try await agent.waitUntilReady(timeout: .seconds(30))
+            await agent.openLinks(on: network.gateway)
             try PortRequests.serve(agent: agent, forwards: PortForwards(agent: agent))
         } catch {
             await self.network?.stop()
