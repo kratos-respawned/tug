@@ -237,3 +237,13 @@ Not tested: the application firewall switched on (needs an administrator), and `
 2. npm ci at 8 and 12 vCPUs with `npm_threads.sh`, to explain the scaling.
 3. `net_bench.sh 3 4 direct` and `net_latency.sh 5` against both, for final tables.
 4. The c=16 difference in B4.
+
+## Where the patches are kept
+
+- Tug: branch `perf/bind-and-net`.
+- libkrun fork, new branch `perf/bind-and-net`: the pinned commit c4d283c plus patches 0001 to 0020, one commit each, head 5a16c003. Its tree equals the tree `vendor/libkrun/build.sh` produces (e14275bc).
+- Linux fork, new branch `perf/bind-and-net`: tag v6.18.66 plus the eight kernel patches in build order, one commit each, head f18d274d. The 19 files it changes have the same content as the tree the kernel build patched.
+
+## State left for the quiet run
+
+The VM is stopped. `~/.tug-perf`, the docker context `tug-perf`, `bench/tmp/` (project tree, npm cache copy, probes) and the build outputs under `build/` are kept so the final tables can be taken without rebuilding. `build/guest/rootfs.img` holds the new agent, put there with `debugfs`; `guest/rootfs/build.sh` builds the same from scratch. The kernel source tree `linux-6.18.66-perf` in the shared `tugbuild-cache` volume is this branch's own.
