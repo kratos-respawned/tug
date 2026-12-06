@@ -15,12 +15,14 @@ public struct Status: Codable, Sendable {
         public var image: String
         public var label: String?
         public var offsetSeconds: Int64
+        public var translator: String?
 
-        public init(name: String, image: String, label: String?, offsetSeconds: Int64) {
+        public init(name: String, image: String, label: String?, offsetSeconds: Int64, translator: String?) {
             self.name = name
             self.image = image
             self.label = label
             self.offsetSeconds = offsetSeconds
+            self.translator = translator
         }
     }
 

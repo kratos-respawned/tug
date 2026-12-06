@@ -1,0 +1,46 @@
+Hand a program over to QEMU in a container set to use it
+
+What: when a container has QEMU at /dev/tug-x86/qemu-x86_64, FEX execs it
+for a 64-bit program it was started for by binfmt_misc, with the same
+arguments, before doing anything else.
+
+Why: binfmt_misc has one handler per program type for the whole VM, but
+Java and .NET programs are not reliable under FEX 2612 and a user must be
+able to pick QEMU per container (label tug.x86=qemu) or for every container
+(x86 in ~/.tug/config.json). tug-runc mounts QEMU into the /dev of such a
+container only, so its children and docker exec sessions use QEMU too, and
+the image's files are not touched. 32-bit programs stay on FEX, which is
+the only translator for them.
+
+Effect: see bench/fix-batch-b.md, task 4, for the cost on process-heavy
+work and the soaks under each translator.
+
+--- a/Source/Tools/FEXInterpreter/FEXInterpreter.cpp
++++ b/Source/Tools/FEXInterpreter/FEXInterpreter.cpp
+@@ -389,7 +389,26 @@
+   return FEXFD;
+ }
+ 
++// Tug registers FEX for every x86 program in the VM, and tug-runc mounts QEMU here in a container set to
++// run them under QEMU instead. binfmt_misc with the P flag passes the program's path, then its own argv;
++// QEMU, built for binfmt_misc with P, takes its arguments in that same order.
++static void HandOverToQEMU(char** argv, char** const envp) {
++  constexpr const char* QEMU = "/dev/tug-x86/qemu-x86_64";
++  const int ProgramFD = getauxval(AT_EXECFD);
++  if (ProgramFD == 0 || argv[1] == nullptr || access(QEMU, X_OK) != 0) {
++    return;
++  }
++  unsigned char Class = 0;
++  if (pread(ProgramFD, &Class, 1, EI_CLASS) != 1 || Class != ELFCLASS64) {
++    return;
++  }
++  close(ProgramFD);
++  argv[0] = const_cast<char*>(QEMU);
++  execve(QEMU, argv, envp);
++}
++
+ int main(int argc, char** argv, char** const envp) {
++  HandOverToQEMU(argv, envp);
+   auto SBRKPointer = FEX::SBRKAllocations::DisableSBRKAllocations();
+   FEXCore::Allocator::GLIBCScopedFault GLIBFaultScope;
+ 

@@ -25,7 +25,8 @@ enum StatusReport {
             let clock = container.offsetSeconds == 0 && container.label == nil
                 ? "follows the Mac"
                 : "\(ClockText.time(now, offset: container.offsetSeconds))  (now \(ClockText.offset(container.offsetSeconds))\(label))"
-            print(container.name.padding(toLength: width, withPad: " ", startingAt: 0) + clock)
+            let x86 = container.translator.map { "  x86 under \($0 == "qemu" ? "QEMU" : "FEX")" } ?? ""
+            print(container.name.padding(toLength: width, withPad: " ", startingAt: 0) + clock + x86)
         }
     }
 

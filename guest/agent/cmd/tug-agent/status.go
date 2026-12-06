@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"tug/clock"
+	"tug/x86"
 )
 
 type containerStatus struct {
@@ -15,6 +16,7 @@ type containerStatus struct {
 	Image         string `json:"image"`
 	Label         string `json:"label,omitempty"`
 	OffsetSeconds int64  `json:"offsetSeconds"`
+	Translator    string `json:"translator,omitempty"`
 }
 
 func status() (string, error) {
@@ -34,6 +36,9 @@ func status() (string, error) {
 	for _, found := range containers {
 		entry := containerStatus{Name: found.Name, Image: found.Config.Image, Label: found.Config.Labels[clock.Label]}
 		entry.OffsetSeconds, _ = clock.Current(found.State.Pid)
+		if translator, _ := x86.For(found.Config.Labels); translator != x86.Default() {
+			entry.Translator = translator
+		}
 		report.Containers = append(report.Containers, entry)
 	}
 	data, err := json.Marshal(report)

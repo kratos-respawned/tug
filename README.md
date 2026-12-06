@@ -39,12 +39,14 @@ tug clock --project <compose project> <time|reset>
 `~/.tug/config.json`, every key optional:
 
 ```
-{ "idleStopSeconds": 60, "cpus": 4, "memoryMiB": 8192, "diskFlush": "fsync", "subnet": "192.168.205.0", "portsOnAllAddresses": false }
+{ "idleStopSeconds": 60, "cpus": 4, "memoryMiB": 8192, "diskFlush": "fsync", "subnet": "192.168.205.0", "portsOnAllAddresses": false, "x86": "fex" }
 ```
 
 `idleStopSeconds` is how long the VM waits with no running container and no connected Docker client before it stops. `diskFlush` is `fsync` by default: when a program in a container calls fsync, the data reaches the disk image file with an `fsync` on the Mac before the call returns. `none` skips that and is faster, and a crash or power loss of the Mac can then lose recent writes. An fsync on a bind mounted file is always an `fsync` of that file on the Mac before the call returns.
 
 `portsOnAllAddresses` opens published ports that name no address on every address of the Mac, as stock Docker does, instead of on localhost only.
+
+`x86` is the translator x86 programs run under, `fex` or `qemu`; see x86 images.
 
 `subnet` is the /24 the VM network uses on the Mac. Without it Tug takes the first of 192.168.205.0, 192.168.215.0 and 192.168.225.0 that no interface on the Mac uses, such as your LAN or another VM tool. If none is free, Docker commands fail with a message that names what uses each one.
 
@@ -89,13 +91,30 @@ A change made on the Mac to a folder that a running container bind mounts reache
 - macOS merges changes to one file within about 30 ms, so a file written twice in quick succession gives one event.
 - When macOS drops events in a storm of changes, such as a large `git checkout`, Tug offers every path in the watched folder to the guest, up to 20,000 at a time. Watchers then get an event for every file in it, changed or not.
 
+## File owners in bind mounts
+
+In a container, the Mac user's files in a bind mount belong to whoever looks at them: a process running as uid 1000 sees them as owned by uid 1000, and root sees root. Any container user can read and write what the Mac user can, so images that run as a user of their own (Kafka, Elasticsearch, Cassandra, MinIO, RabbitMQ, ScyllaDB) work on a normal Mac folder, and `git` finds no dubious ownership.
+
+- Files and folders a container creates belong to the Mac user on the Mac, with the mode the container gave them (644 and 755 with the usual umask). Tug writes no extended attribute for them.
+- `chmod` changes the mode on the Mac, so the executable bit and set-group-ID folders keep working. `chown` succeeds and changes nothing, since the owner is always whoever looks.
+- Files that an earlier Tug gave an owner of their own (the extended attribute `user.containers.override_stat`) keep that owner and mode.
+- A file the Mac user cannot write, such as one owned by another Mac user, stays read only in the container.
+
 ## x86 images
 
 `--platform linux/amd64` images run under FEX, which translates x86-64 code to arm64. Long running work takes 1.5 to 2 times as long as on arm64; QEMU took 3.6 to 17 times as long. Work made of many short processes, such as a Go build, pays FEX's translation again in each process and took 8 times as long (QEMU 15).
 
 Rosetta is Apple's, and Apple lets it run only under its own Virtualization framework, which checks that before it starts. Tug runs on Hypervisor.framework through libkrun, so it does not use Rosetta.
 
-FEX is built from source by `guest/fex/build.sh` with the patches in `guest/fex/patches`. If FEX cannot run on the Mac, the VM uses QEMU instead when it boots. `tug status` shows which one is active.
+FEX is built from source by `guest/fex/build.sh` with the patches in `guest/fex/patches`. If FEX cannot run on the Mac, the VM uses QEMU instead when it boots. `tug status` shows which one is the default, and names any running container that uses the other.
+
+A container can choose its translator with a label, and `"x86": "qemu"` in `~/.tug/config.json` changes the default for all containers:
+
+```
+docker run --platform linux/amd64 --label tug.x86=qemu eclipse-temurin:21-jre java -version
+```
+
+In compose, put `labels: { tug.x86: qemu }` on the service. Every program in the container, its children and `docker exec` sessions use the same translator. 32-bit x86 programs always run under FEX. Containers that Docker-in-Docker starts inside a container use FEX.
 
 ## Ports
 
@@ -110,12 +129,18 @@ With `--network=host` a container shares the VM's network, so its ports are on t
 ## Known limits
 
 - Bind mounts cache what the Mac's files look like for a short time: names for 0.5 s and sizes, times and modes for 0.1 s. A file the Mac creates, changes, renames or deletes shows in a container within that time; `bench/scripts/tug/fresh.sh` checks it.
-- Files in a bind mount keep the Mac's owner. A container user other than root cannot write to a Mac folder unless the folder lets others write.
+- Java 21 and .NET 8 x86 images are not reliable under FEX: the JVM crashes now and then in its compiled code and grows until it is out of memory, and .NET dies with an `AccessViolationException` under load. Run them under QEMU with the label `tug.x86=qemu`, or use their arm64 images. Node and Python x86 images run under FEX.
 - Go programs in x86 images run without Go's asynchronous preemption (`GODEBUG=asyncpreemptoff=1`), because with it they crash under FEX. A goroutine in a long loop without function calls can then hold up the others.
 - A shifted clock does not change file times, process start times or kernel log times, and services outside the VM see the real time, so certificates can look expired or not yet valid.
 - `docker restart` puts a container back on its label clock, or on the Mac's clock if it has none.
 - `docker network create --ipv6` works and containers on such a network reach each other over IPv6, but nothing reaches the internet over IPv6: the VM's network on the Mac carries IPv4 out only.
 - Published ports on a specific address other than 127.0.0.1, ::1, 0.0.0.0 or :: do not work.
 - Ports are reached through the VM's internal channel, not its network address. Throughput from the Mac to a container is 7 to 9 Gbit/s, because macOS local network privacy keeps a launchd agent off the VM subnet.
+- Moving a clock forward expires Redis keys with a TTL and lets Kafka delete time-retained data at once, as if that time had passed. After `tug clock reset` from a forward move, Postgres takes no timed checkpoints until real time reaches the moved time. Pause producers around a jump.
+- A SQLite database in WAL mode must not be open from a Mac program and a container at the same time: they do not share its memory map, and the file gets corrupted. Containers sharing one database among themselves are fine.
+- A bind mount has the Mac's case-insensitive file names, and MySQL does not notice: `Foo` and `foo` are the same table file. Set `lower_case_table_names=2` or keep MySQL's data in a volume.
+- `host.docker.internal` reaches Mac servers that listen on every address (0.0.0.0), not ones that listen only on 127.0.0.1.
+- With `--network=host` a container's ports are on the VM's address, not on the Mac's localhost.
+- The default seccomp profile blocks `io_uring`, as in stock Docker; MariaDB and ScyllaDB fall back to Linux AIO. `--security-opt seccomp=unconfined` allows it.
 - Killing `tugd` stops the VM at once, as a power cut would. Data a container had not flushed is lost; the next Docker command starts the VM again.
 - Only one `tugd` runs at a time. While the launchd agent is installed, run Tug through `tug start` and `docker`, not by starting `tugd` yourself.

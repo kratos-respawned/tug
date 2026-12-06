@@ -7,9 +7,14 @@ public struct Settings: Codable, Sendable {
     public var diskFlush = DiskFlush.fsync
     public var subnet: String?
     public var portsOnAllAddresses = false
+    public var x86 = Translator.fex
 
     public enum DiskFlush: String, Codable, Sendable {
         case fsync, none
+    }
+
+    public enum Translator: String, Codable, Sendable {
+        case fex, qemu
     }
 
     public init() {}
@@ -23,6 +28,7 @@ public struct Settings: Codable, Sendable {
         diskFlush = try values.decodeIfPresent(DiskFlush.self, forKey: .diskFlush) ?? defaults.diskFlush
         subnet = try values.decodeIfPresent(String.self, forKey: .subnet)
         portsOnAllAddresses = try values.decodeIfPresent(Bool.self, forKey: .portsOnAllAddresses) ?? defaults.portsOnAllAddresses
+        x86 = try values.decodeIfPresent(Translator.self, forKey: .x86) ?? defaults.x86
     }
 
     public static func load() throws -> Settings {

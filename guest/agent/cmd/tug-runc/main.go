@@ -12,6 +12,8 @@ import (
 
 	"tug/clock"
 	"tug/hostchange"
+	"tug/labels"
+	"tug/x86"
 )
 
 const runc = "/usr/bin/runc"
@@ -19,7 +21,7 @@ const runc = "/usr/bin/runc"
 func main() {
 	if bundle, ok := bundleToCreate(os.Args[1:]); ok {
 		refreshBoundFolders(bundle)
-		if err := addClock(bundle); err != nil {
+		if err := prepare(bundle); err != nil {
 			fmt.Fprintln(os.Stderr, "tug-runc:", err)
 			os.Exit(1)
 		}
@@ -81,23 +83,16 @@ func refreshBoundFolders(bundle string) {
 	}
 }
 
-// dockerd gives every container a time namespace with no offset, so its clock can be moved while it runs.
-// One that joins another container's processes joins its clock too, and tug.clock=none keeps the VM's.
-func addClock(bundle string) error {
-	value, err := clock.ContainerLabel(filepath.Base(bundle))
+func prepare(bundle string) error {
+	found, err := labels.Of(filepath.Base(bundle))
 	if err != nil {
 		return err
 	}
-	var offset int64
-	if value != "" && value != clock.None {
-		if offset, err = clock.Offset(value, time.Now()); err != nil {
-			return fmt.Errorf("label %s: %w", clock.Label, err)
-		}
+	translator, err := x86.For(found)
+	if err != nil {
+		return err
 	}
-	return setTimeNamespace(filepath.Join(bundle, "config.json"), offset, value)
-}
-
-func setTimeNamespace(path string, seconds int64, label string) error {
+	path := filepath.Join(bundle, "config.json")
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return err
@@ -111,6 +106,29 @@ func setTimeNamespace(path string, seconds int64, label string) error {
 	linux, _ := config["linux"].(map[string]any)
 	if linux == nil {
 		return fmt.Errorf("%s has no linux section", path)
+	}
+	if err := addClock(linux, found[clock.Label]); err != nil {
+		return err
+	}
+	if translator == x86.QEMU && x86.FEXWorks() {
+		addQEMU(config)
+	}
+	data, err = json.Marshal(config)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, data, 0o600)
+}
+
+// dockerd gives every container a time namespace with no offset, so its clock can be moved while it runs.
+// One that joins another container's processes joins its clock too, and tug.clock=none keeps the VM's.
+func addClock(linux map[string]any, label string) error {
+	var seconds int64
+	if label != "" && label != clock.None {
+		var err error
+		if seconds, err = clock.Offset(label, time.Now()); err != nil {
+			return fmt.Errorf("label %s: %w", clock.Label, err)
+		}
 	}
 	namespaces, _ := linux["namespaces"].([]any)
 	timeNamespace := map[string]any{"type": "time"}
@@ -127,11 +145,19 @@ func setTimeNamespace(path string, seconds int64, label string) error {
 		kept = append(kept, timeNamespace)
 	}
 	linux["namespaces"] = kept
-	data, err = json.Marshal(config)
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(path, data, 0o600)
+	return nil
+}
+
+// binfmt_misc is one for the whole VM and runs FEX, which hands a program over to the QEMU it finds here.
+// The container's /dev is its own, so the image is left as it was.
+func addQEMU(config map[string]any) {
+	mounts, _ := config["mounts"].([]any)
+	config["mounts"] = append(mounts, map[string]any{
+		"destination": x86.QEMUInContainer,
+		"type":        "bind",
+		"source":      x86.QEMUInVM,
+		"options":     []any{"bind", "ro", "nosuid"},
+	})
 }
 
 // The path of another container's namespace of this type that the container joins, if any.

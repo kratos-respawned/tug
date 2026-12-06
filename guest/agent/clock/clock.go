@@ -2,8 +2,6 @@ package clock
 
 import (
 	"bufio"
-	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -52,23 +50,6 @@ func relative(value string) (int64, error) {
 }
 
 // From dockerd's own file, because dockerd does not pass labels to the OCI runtime.
-func ContainerLabel(id string) (string, error) {
-	data, err := os.ReadFile("/var/lib/docker/containers/" + id + "/config.v2.json")
-	if errors.Is(err, os.ErrNotExist) {
-		return "", nil
-	}
-	if err != nil {
-		return "", err
-	}
-	var container struct {
-		Config struct{ Labels map[string]string }
-	}
-	if err := json.Unmarshal(data, &container); err != nil {
-		return "", err
-	}
-	return container.Config.Labels[Label], nil
-}
-
 func Set(pid int, seconds int64) error {
 	line := fmt.Sprintf("realtime %d 0\n", seconds)
 	return os.WriteFile(fmt.Sprintf("/proc/%d/timens_offsets", pid), []byte(line), 0)

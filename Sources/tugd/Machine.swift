@@ -16,6 +16,7 @@ enum Machine {
             + "page_reporting.page_reporting_order=7 "
             + "tug.address=\(network.guestAddress)/\(network.prefixLength) tug.gateway=\(network.gateway)"
             + (settings.portsOnAllAddresses ? " tug.ports=all" : "")
+            + " tug.x86=\(settings.x86.rawValue)"
         let flush = settings.diskFlush == .fsync ? KRUN_SYNC_RELAXED : KRUN_SYNC_NONE
         var mac: [UInt8] = [0x5a, 0x94, 0xef, 0x75, 0x67, 0x01]
         let networkFeatures = UInt32(NET_FEATURE_CSUM | NET_FEATURE_GUEST_CSUM | NET_FEATURE_GUEST_TSO4 | NET_FEATURE_HOST_TSO4)
