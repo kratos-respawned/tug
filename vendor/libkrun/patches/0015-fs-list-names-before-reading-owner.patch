@@ -1,0 +1,63 @@
+List the xattr names before reading the owner override
+
+The owner override is read with getxattr() whenever a file's ctime has moved
+since it was last read (patch 0003). Almost no file has the attribute, and on
+APFS reading an attribute that is not there costs several times what listing
+the names does: 14.9 us against 5.5 us per call during npm ci on this Mac,
+8 us against 1.5 us when nothing else runs.
+
+listxattr() now goes first, and getxattr() only runs when the list holds the
+attribute or does not fit in 512 bytes. libkrun main does the same since its
+pull request 982.
+
+Measured: bench/perf-bind-net.md.
+
+diff --git a/src/devices/src/virtio/fs/macos/passthrough.rs b/src/devices/src/virtio/fs/macos/passthrough.rs
+index 04619f4f..d629a37d 100644
+--- a/src/devices/src/virtio/fs/macos/passthrough.rs
++++ b/src/devices/src/virtio/fs/macos/passthrough.rs
+@@ -274,6 +274,12 @@ fn get_xattr_common(buf: &[u8]) -> io::Result<(Option<u32>, Option<u32>, Option<
+     Ok((uid, gid, mode))
+ }
+ 
++// Reading an xattr that is not there costs APFS several times what listing the names does.
++fn may_hold_override(listed: isize, names: &[u8]) -> bool {
++    let key = &XATTR_KEY[..XATTR_KEY.len() - 1];
++    listed < 0 || names[..listed as usize].split(|c| *c == 0).any(|name| name == key)
++}
++
+ fn get_xattr_fstat(
+     fd: RawFd,
+     st: bindings::stat64,
+@@ -284,6 +290,12 @@ fn get_xattr_fstat(
+     } else {
+         0
+     };
++    let mut names = [0u8; 512];
++    let listed =
++        unsafe { libc::flistxattr(fd, names.as_mut_ptr() as *mut i8, names.len(), options) };
++    if !may_hold_override(listed, &names) {
++        return Ok((None, None, None));
++    }
+     let res = unsafe {
+         libc::fgetxattr(
+             fd,
+@@ -314,6 +326,18 @@ fn get_xattr_lstat(
+     } else {
+         0
+     };
++    let mut names = [0u8; 512];
++    let listed = unsafe {
++        libc::listxattr(
++            path.as_ptr(),
++            names.as_mut_ptr() as *mut i8,
++            names.len(),
++            options,
++        )
++    };
++    if !may_hold_override(listed, &names) {
++        return Ok((None, None, None));
++    }
+     let res = unsafe {
+         libc::getxattr(
+             path.as_ptr(),

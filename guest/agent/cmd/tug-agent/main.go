@@ -46,14 +46,14 @@ func serve(conn vsock.Conn, services *services, published *ports) {
 			return
 		}
 		switch {
-		case words[0] == "docker":
+		case words[0] == "docker" && len(words) == 2:
 			target, err := dialDockerSession()
-			if !session(input, conn, target, err) {
+			if !session(input, conn, target, err, words[1]) {
 				return
 			}
-		case words[0] == "connect" && len(words) == 4 && words[1] == "tcp":
+		case words[0] == "connect" && len(words) == 5 && words[1] == "tcp":
 			target, err := dialPortSession(words[2], words[3])
-			if !session(input, conn, target, err) {
+			if !session(input, conn, target, err, words[4]) {
 				return
 			}
 		case words[0] == "connect" && len(words) == 4 && words[1] == "udp":
@@ -87,6 +87,9 @@ func answer(conn vsock.Conn, words []string, services *services) {
 	case words[0] == "status":
 		report, err := status()
 		replyWith(conn, report, err)
+	case words[0] == "links" && len(words) == 3:
+		linksTo(words[1], words[2])
+		reply(conn, nil)
 	case words[0] == "watch":
 		watchRunning(conn)
 	case words[0] == "halt":

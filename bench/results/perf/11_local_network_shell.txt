@@ -1,0 +1,14 @@
+== pid 4588, parent 4577
+connect out, plain: ok
+connect out, scoped to the bridge (IP_BOUND_IF): ok
+connect out, bound to the gateway address: ok
+connect out, to the Mac's own gateway address: Connection refused
+listening, on every address, port 57401
+connection in, on every address: ok, 2147483648 bytes in 0.39 s, 43.93 Gbit/s
+send back over the same connection, on every address: 2 GiB in 0.37 s, 45.84 Gbit/s
+listening, on the gateway address, port 57402
+connection in, on the gateway address: ok, 2147483648 bytes in 0.38 s, 45.52 Gbit/s
+send back over the same connection, on the gateway address: 2 GiB in 0.37 s, 45.93 Gbit/s
+== done
+the VM failed sending to port 57401 [Errno 32] Broken pipe
+the VM failed sending to port 57402 [Errno 32] Broken pipe

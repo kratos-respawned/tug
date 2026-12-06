@@ -1,0 +1,3 @@
+round 1: tugd still holds 2 client sockets
+round 2: tugd still holds 3 client sockets
+round 3: tugd still holds 8 client sockets

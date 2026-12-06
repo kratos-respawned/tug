@@ -4,36 +4,75 @@ import Foundation
 enum Relay {
     static let bufferSize = 256 << 10
 
-    static func guestStaysUsable(afterRelaying client: Int32, through guest: Int32) -> Bool {
+    // In place of a frame length: the rest of this direction travels on the link, where a half close passes as it is.
+    private static let onLink = UInt32.max
+
+    static func guestStaysUsable(afterRelaying client: Int32, through guest: Int32, link: ExpectedLink) -> Bool {
         let fromGuest = Result()
         Thread.detachNewThread {
-            fromGuest.set(copyFromFrames(guest, to: client))
+            fromGuest.set(copyFromFrames(guest, to: client, link: link))
         }
-        let toGuest = copyToFrames(from: client, to: guest)
+        let toGuest = copyToFrames(from: client, to: guest, link: link)
         let fromGuestEnded = fromGuest.wait()
         close(client)
         return toGuest && fromGuestEnded
     }
 
-    private static func copyToFrames(from client: Int32, to guest: Int32) -> Bool {
+    private static func copy(from source: Int32, to destination: Int32) {
+        let data = UnsafeMutableRawBufferPointer.allocate(byteCount: bufferSize, alignment: 16)
+        defer { data.deallocate() }
+        while true {
+            let count = read(source, data.baseAddress!, bufferSize)
+            if count < 0 && errno == EINTR { continue }
+            guard count > 0, writeAll(destination, UnsafeRawBufferPointer(rebasing: data[..<count])) else {
+                if count == 0 {
+                    shutdown(destination, SHUT_WR)
+                } else {
+                    shutdown(source, SHUT_RDWR)
+                    shutdown(destination, SHUT_RDWR)
+                }
+                return
+            }
+        }
+    }
+
+    private static func copyToFrames(from client: Int32, to guest: Int32, link: ExpectedLink) -> Bool {
         let frame = UnsafeMutableRawBufferPointer.allocate(byteCount: 4 + bufferSize, alignment: 16)
         defer { frame.deallocate() }
         while true {
             var count = read(client, frame.baseAddress! + 4, bufferSize)
             if count < 0 && errno == EINTR { continue }
             count = max(count, 0)
+            if count > 0, let link = link.ifArrived {
+                frame.storeBytes(of: onLink.bigEndian, as: UInt32.self)
+                guard writeAll(guest, UnsafeRawBufferPointer(rebasing: frame[..<4])) else { return false }
+                if writeAll(link, UnsafeRawBufferPointer(rebasing: frame[4..<(4 + count)])) {
+                    copy(from: client, to: link)
+                } else {
+                    shutdown(client, SHUT_RDWR)
+                }
+                return true
+            }
             frame.storeBytes(of: UInt32(count).bigEndian, as: UInt32.self)
             guard writeAll(guest, UnsafeRawBufferPointer(rebasing: frame[..<(4 + count)])) else { return false }
             if count == 0 { return true }
         }
     }
 
-    private static func copyFromFrames(_ guest: Int32, to client: Int32) -> Bool {
+    private static func copyFromFrames(_ guest: Int32, to client: Int32, link: ExpectedLink) -> Bool {
         let data = UnsafeMutableRawBufferPointer.allocate(byteCount: bufferSize, alignment: 16)
         defer { data.deallocate() }
         var clientTakesData = true
         var header: UInt32 = 0
         while readAll(guest, &header, 4) {
+            if UInt32(bigEndian: header) == onLink {
+                if let link = link.awaited() {
+                    copy(from: link, to: client)
+                } else {
+                    shutdown(client, SHUT_RDWR)
+                }
+                return true
+            }
             let length = Int(UInt32(bigEndian: header))
             guard length > 0 else {
                 shutdown(client, SHUT_WR)

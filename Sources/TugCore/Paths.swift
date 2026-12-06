@@ -1,7 +1,10 @@
 import Foundation
 
 public enum Paths {
-    public static let home = URL.homeDirectory.appending(path: ".tug")
+    private static let installedHome = URL.homeDirectory.appending(path: ".tug")
+    // TUG_HOME runs a second, hand-started tugd for development next to the installed one.
+    public static let home = ProcessInfo.processInfo.environment["TUG_HOME"].map { URL(filePath: $0) } ?? installedHome
+    public static let isInstalledHome = home == installedHome
     public static let dockerSocket = home.appending(path: "docker.sock")
     public static let controlSocket = home.appending(path: "control.sock")
     public static let settings = home.appending(path: "config.json")

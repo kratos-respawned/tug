@@ -6,18 +6,20 @@ version=${KERNEL_VERSION:-6.18.66}
 context=${BUILD_CONTEXT:-orbstack}
 variant=${1:-}
 suffix=${variant:+-$variant}
+tree=${KERNEL_TREE:-linux-$version}
 mkdir -p "$root/build/guest"
 
-docker --context "$context" run --rm --name tugbuild-kernel \
+docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-kernel}" \
   -v tugbuild-cache:/cache \
   -v "$here":/in:ro \
   -v "$root/build/guest":/out \
-  -e VERSION="$version" -e VARIANT="$variant" -e SUFFIX="$suffix" \
+  -e VERSION="$version" -e VARIANT="$variant" -e SUFFIX="$suffix" -e TREE="$tree" \
   alpine:latest sh -euc '
     apk add -q build-base bc bison flex perl openssl-dev elfutils-dev linux-headers xz diffutils findutils ncurses-dev curl patch
-    src=/cache/linux-$VERSION
+    src=/cache/$TREE
     if [ ! -d "$src" ]; then
-      curl -fsSL https://cdn.kernel.org/pub/linux/kernel/v${VERSION%%.*}.x/linux-$VERSION.tar.xz | tar -xJ -C /cache
+      mkdir "$src"
+      curl -fsSL https://cdn.kernel.org/pub/linux/kernel/v${VERSION%%.*}.x/linux-$VERSION.tar.xz | tar -xJ --strip-components 1 -C "$src"
     fi
     cd "$src"
     if ! diff -rq /in/patches .tug-patches >/dev/null 2>&1; then

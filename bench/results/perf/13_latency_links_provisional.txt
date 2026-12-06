@@ -1,0 +1,4 @@
+== tug-perf, load { 8.61 14.26 12.06 }
+c=1 0.305 ms   failed 0c=16 9880.50 req/s 
+c=1 0.258 ms   failed 0c=16 9968.33 req/s 
+c=1 0.263 ms   failed 0c=16 9837.96 req/s 
