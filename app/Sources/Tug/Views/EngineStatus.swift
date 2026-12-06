@@ -1,0 +1,104 @@
+import SwiftUI
+
+struct EngineStatus: View {
+    let engine: any Engine
+
+    var body: some View {
+        let machine = engine.machine
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                StateDot(engine: engine.state)
+                Text(engine.state.title)
+                    .font(Theme.mono(12, .bold))
+                    .foregroundStyle(Theme.text)
+                Spacer()
+                PowerButton(state: engine.state, start: engine.start, stop: engine.stop)
+            }
+            .accessibilityElement(children: .combine)
+            Reading(label: "CPU", value: engine.state.isUp ? Format.percent(machine.cpu) : "–",
+                    detail: "\(machine.cpuCount) cores", fraction: machine.cpu / 100)
+            Reading(label: "MEM", value: engine.state.isUp ? Format.bytes(machine.memory) : "–",
+                    detail: "of \(Format.bytes(machine.memoryLimit))",
+                    fraction: Double(machine.memory) / Double(max(machine.memoryLimit, 1)))
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+    }
+}
+
+private struct Reading: View {
+    let label: String
+    let value: String
+    let detail: String
+    let fraction: Double
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Caption(label).frame(width: 30, alignment: .leading)
+                Text(value).font(Theme.mono(11)).foregroundStyle(Theme.text).monospacedDigit()
+                Spacer()
+                Text(detail).font(Theme.mono(10)).foregroundStyle(Theme.faint)
+            }
+            Meter(fraction: fraction)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label == "MEM" ? "Memory" : label) \(value) \(detail)")
+    }
+}
+
+private struct PowerButton: View {
+    let state: EngineState
+    let start: () -> Void
+    let stop: () -> Void
+
+    var body: some View {
+        let isUp = state.isUp
+        Button(isUp ? "Stop" : "Start", action: isUp ? stop : start)
+            .buttonStyle(FlatButtonStyle(kind: .quiet))
+            .disabled(state == .starting || state == .stopping)
+            .help(isUp ? "Stop the containers and the VM" : "Boot the VM now")
+    }
+}
+
+struct StateDot: View {
+    enum Look { case on, off, busy, alert }
+    let look: Look
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var dim = false
+
+    init(engine state: EngineState) {
+        look = switch state {
+        case .running: .on
+        case .starting, .stopping: .busy
+        case .idle, .stopped: .off
+        }
+    }
+
+    init(container state: ContainerState) {
+        look = switch state {
+        case .running: .on
+        case .starting, .stopping: .busy
+        case .restarting: .alert
+        case .exited(let code): code == 0 || code == 137 ? .off : .alert
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            switch look {
+            case .on: Circle().fill(Theme.text)
+            case .off: Circle().strokeBorder(Theme.faint, lineWidth: 1.5)
+            case .busy: Circle().fill(Theme.muted).opacity(dim ? 0.25 : 1)
+            case .alert: Circle().fill(Theme.accent).opacity(dim ? 0.35 : 1)
+            }
+        }
+        .frame(width: 8, height: 8)
+        .accessibilityHidden(true)
+        .task(id: look) {
+            dim = false
+            guard look == .busy || look == .alert, !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { dim = true }
+        }
+    }
+}
