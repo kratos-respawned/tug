@@ -206,7 +206,7 @@ final class LiveEngine: Engine {
                 if greeting == nil && session == nil { giveUp() }
             } catch {
                 state = .stopped
-                failure = EngineFailure(text: "The engine did not start. Nothing answers on \(Paths.dockerSocket.path); `tug install` sets that up.")
+                failure = EngineFailure(text: "The engine did not start. Nothing answers on \((Paths.dockerSocket.path as NSString).abbreviatingWithTildeInPath); `tug install` sets that up.")
                 settle()
             }
         }

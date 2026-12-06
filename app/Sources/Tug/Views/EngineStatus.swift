@@ -15,7 +15,7 @@ struct EngineStatus: View {
                 Spacer()
                 PowerButton(state: engine.state, start: engine.start, stop: engine.stop)
             }
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .contain)
             Reading(label: "CPU", value: isMeasured ? Format.percent(machine.cpu) : "–",
                     detail: "\(machine.cpuCount) cores", fraction: machine.cpu / 100)
             Reading(label: "MEM", value: isMeasured ? Format.bytes(machine.memory) : "–",
