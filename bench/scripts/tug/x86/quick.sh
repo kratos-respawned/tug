@@ -2,7 +2,7 @@
 # usage: quick.sh IMAGE PORT [docker run args...] [-- command...]   Starts a lang trial server (trial/stacks/lang),
 # runs crud.py three times and /stress once, and says whether it survived. The .NET crash under FEX shows this way
 # in seconds. A command after -- replaces the image's, to run the server under a FEX binary from a bind mount.
-export DOCKER_CONTEXT=tug
+export DOCKER_CONTEXT=${DOCKER_CONTEXT:-tug}
 lang=/Users/kratos/hehe/tug/trial/stacks/lang
 image=$1 port=$2; shift 2
 args=(); while [ $# -gt 0 ] && [ "$1" != -- ]; do args+=("$1"); shift; done; shift
