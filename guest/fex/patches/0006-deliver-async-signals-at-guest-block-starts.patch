@@ -1,33 +1,53 @@
-Deliver asynchronous guest signals where the guest state is complete
+[upstream bug] Deliver asynchronous guest signals where the guest state is complete
 
-What: an asynchronous signal that arrives outside a system call is queued,
-as FEX already does inside its own critical sections, and handed to the
-guest at the next interrupt check. Translated code now has such a check at
-the start of every guest block (so every loop passes one), and the
-dispatcher has one before it calls a system call handler. A signal delivered
-at a check returns through the dispatcher from the signal frame, so what the
-handler wrote to any register is taken back. Returning through the
-dispatcher resets the host stack pointer, sigreturn puts the "in a system
-call" marker back for every return, and the block linker stores the guest
-RIP it links to.
+Bug: FEX hands an asynchronous signal to the guest at whatever host
+instruction it interrupted. The x86 context in the signal frame is then a
+state part of the way through an instruction. On sigreturn, registers the
+handler changed are dropped unless it also changed RIP, and a changed RIP
+restarts the interrupted instruction with part of its effect already
+applied. After a sigreturn that did not change RIP the "in a system call"
+marker of the sigreturn call stays set, so the next signal frame is built
+from a stale stack pointer on top of live stack data. A sigreturn through
+the dispatcher keeps the interrupted block's spill slots on the host stack.
 
-Why: FEX delivered the signal at whatever host instruction it hit. The x86
-context was then a state part of the way through an instruction, register
-changes made by the handler were dropped unless it also changed RIP, and a
-changed RIP restarted the interrupted instruction with part of its effect
-already applied. Go's preemption (SIGURG, injects a call), .NET's thread
-suspension for garbage collection (a real-time signal, the collector moves
-objects and rewrites the registers that point to them) and any debugger
-depend on exactly this. After a normal sigreturn the marker of the
-sigreturn system call stayed set, so the next signal frame was built from a
-stale stack pointer on top of live stack data. These are FEX issues #5810,
-#5901 and #6161, open upstream; the approach is the one discussed in #5810.
+Seen as: Go's asynchronous preemption (SIGURG, injects a call) crashes any
+busy multithreaded Go program within seconds. .NET suspends threads for
+garbage collection with a real-time signal and rewrites the registers that
+point to objects it moved. Debuggers depend on the same.
 
-Effect: bench/scripts/tug/x86/sigctx.c redirect, inject, edit and frame all
-failed (wrong sums, SIGSEGV, edits lost, "stack smashing detected") and
-pass. Go programs run with asynchronous preemption on, so the patch that
-turned it off is gone. The .NET 8 test server survived 6 of 6 quick runs.
-Cost: one store per guest block. Soaks and speed: bench/x86-jit.md.
+Reproduction: bench/scripts/tug/x86/sigctx.c. A thread runs a checksum loop
+while another sends it SIGURG every 20 microseconds. Mode redirect: the
+handler points RIP at a stub that jumps back. Mode inject: it pushes RIP
+and runs a stub that saves and restores every register. Mode edit: it
+increments a register and leaves RIP alone. Mode frame: it returns, and
+deep stack frames must keep their contents. Expected (QEMU user mode, and
+x86 semantics): all four pass. FEX: wrong sums in 4333 of 4380 rounds,
+SIGSEGV, every edit lost, "stack smashing detected".
+
+Seen on FEX-2612 (76adaa0f69d5534cd4d6978983d3a165ae39242c), arm64 Linux
+6.18.66 with 4K pages. It does not depend on the kernel or the CPU. Upstream issues, all open:
+https://github.com/FEX-Emu/FEX/issues/5810 (imprecise context when RIP is
+rewritten), https://github.com/FEX-Emu/FEX/issues/5901 (stale
+InSyscallInfo), https://github.com/FEX-Emu/FEX/issues/6161 (register edits
+dropped, stale RIP in the block linker, leaked spill slots). The approach
+is the one discussed in #5810.
+
+Fix: an asynchronous signal that arrives outside a system call is queued,
+as FEX already does inside its own critical sections, and delivered at the
+next interrupt check. Translated code has a check at each of its entry
+points and at the guest block that starts each loop, so no code runs for
+long without passing one, and the dispatcher has one before it calls a
+system call handler, so a queued signal is not held across a call that
+blocks (sigctx.c, mode prompt). A signal delivered at a check returns
+through the dispatcher from the signal frame, which takes back every
+register. Returning through the dispatcher resets the host stack pointer,
+every sigreturn restores the system call marker, and the block linker
+stores the guest RIP it links to.
+
+Effect: the four modes pass. Go programs run with asynchronous preemption
+on, so the patch that turned it off is gone. The .NET 8 test server ran a
+10 minute soak with 0 crashes. Cost: a node CPU benchmark takes 2.47 s
+instead of 2.39 s, a shell loop 1.41 s instead of 1.35 s.
 
 --- a/FEXCore/Source/Interface/Core/Core.cpp
 +++ b/FEXCore/Source/Interface/Core/Core.cpp
@@ -132,7 +152,41 @@ Cost: one store per guest block. Soaks and speed: bench/x86-jit.md.
  }
  
  
-@@ -952,9 +951,6 @@ CPUBackend::CompiledCode Arm64JITCore::EmitJITCode(uint64_t Entry, uint64_t Size
+@@ -939,6 +938,33 @@ CPUBackend::CompiledCode Arm64JITCore::EmitJITCode(uint64_t Entry, uint64_t Size
+   PendingTargetLabel = nullptr;
+   PendingCallReturnTargetLabel = nullptr;
+ 
++  // Every loop passes through a block that it enters from itself or from a block emitted after it
++  LoopHeads.assign(IR->GetHeader()->BlockCount, false);
++  {
++    fextl::vector<bool> Emitted(LoopHeads.size());
++    const auto MarkIfEmitted = [&](IR::OrderedNodeWrapper Block) {
++      const auto ID = IR->GetOp<IR::IROp_CodeBlock>(Block)->ID;
++      if (Emitted[ID]) {
++        LoopHeads[ID] = true;
++      }
++    };
++    for (auto [BlockNode, BlockHeader] : IR->GetBlocks()) {
++      auto BlockIROp = BlockHeader->C<FEXCore::IR::IROp_CodeBlock>();
++      Emitted[BlockIROp->ID] = true;
++
++      auto Exit = IR->at(BlockIROp->Last);
++      --Exit;
++      auto [ExitNode, ExitOp] = Exit();
++      if (ExitOp->Op == IR::OP_CONDJUMP) {
++        auto Op = ExitOp->C<IR::IROp_CondJump>();
++        MarkIfEmitted(Op->TrueBlock);
++        MarkIfEmitted(Op->FalseBlock);
++      } else if (ExitOp->Op == IR::OP_JUMP) {
++        MarkIfEmitted(ExitOp->C<IR::IROp_Jump>()->TargetBlock);
++      }
++    }
++  }
++
+   for (auto [BlockNode, BlockHeader] : IR->GetBlocks()) {
+     auto BlockIROp = BlockHeader->CW<FEXCore::IR::IROp_CodeBlock>();
+ #if defined(ASSERTIONS_ENABLED) && ASSERTIONS_ENABLED
+@@ -952,9 +978,6 @@ CPUBackend::CompiledCode Arm64JITCore::EmitJITCode(uint64_t Entry, uint64_t Size
  
        // if there's a pending branch, and it is not fall-through
        if (PendingTargetLabel && PendingTargetLabel != Target) {
@@ -142,14 +196,14 @@ Cost: one store per guest block. Soaks and speed: bench/x86-jit.md.
          b_OrRestart(PendingTargetLabel);
          PendingTargetLabel = nullptr;
        }
-@@ -987,6 +983,15 @@ CPUBackend::CompiledCode Arm64JITCore::EmitJITCode(uint64_t Entry, uint64_t Size
+@@ -987,6 +1010,15 @@ CPUBackend::CompiledCode Arm64JITCore::EmitJITCode(uint64_t Entry, uint64_t Size
        PendingTargetLabel = nullptr;
  
        BindOrRestart(Target);
 +
-+      // The guest state is complete where a guest block starts, and every loop passes through one
-+      const bool StartsGuestBlock = BlockIROp->EntryPoint || BlockIROp->GuestEntryOffset != 0;
-+      if (StartsGuestBlock) {
++      // The guest state is complete where a guest block starts
++      const bool StartsGuestLoop = BlockIROp->GuestEntryOffset != 0 && LoopHeads[BlockIROp->ID];
++      if (BlockIROp->EntryPoint || StartsGuestLoop) {
 +        if (!BlockIROp->EntryPoint) {
 +          DebugData->GuestOpcodes.push_back({BlockIROp->GuestEntryOffset, GetCursorAddress<uint8_t*>() - CodeData.BlockBegin});
 +        }
@@ -158,7 +212,7 @@ Cost: one store per guest block. Soaks and speed: bench/x86-jit.md.
      }
  
      for (auto [CodeNode, IROp] : IR->GetCode(BlockNode)) {
-@@ -1008,9 +1013,6 @@ CPUBackend::CompiledCode Arm64JITCore::EmitJITCode(uint64_t Entry, uint64_t Size
+@@ -1008,9 +1040,6 @@ CPUBackend::CompiledCode Arm64JITCore::EmitJITCode(uint64_t Entry, uint64_t Size
  
    // Make sure last branch is generated. It certainly can't be eliminated here.
    if (PendingTargetLabel) {
@@ -168,6 +222,16 @@ Cost: one store per guest block. Soaks and speed: bench/x86-jit.md.
      b_OrRestart(PendingTargetLabel);
    }
    PendingTargetLabel = nullptr;
+--- a/FEXCore/Source/Interface/Core/JIT/JITClass.h
++++ b/FEXCore/Source/Interface/Core/JIT/JITClass.h
+@@ -97,6 +97,7 @@ private:
+   CPUBackend::CompiledCode CodeData {};
+ 
+   fextl::vector<ARMEmitter::BiDirectionalLabel> JumpTargets;
++  fextl::vector<bool> LoopHeads;
+ 
+   ARMEmitter::BiDirectionalLabel* JumpTarget(IR::OrderedNodeWrapper Node) {
+     auto Block = IR->GetOp<IR::IROp_CodeBlock>(Node);
 --- a/Source/Tools/LinuxEmulation/ArchHelpers/MContext.h
 +++ b/Source/Tools/LinuxEmulation/ArchHelpers/MContext.h
 @@ -20,6 +20,8 @@ namespace FEX::ArchHelpers::Context {

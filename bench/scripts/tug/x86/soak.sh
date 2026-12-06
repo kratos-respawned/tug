@@ -22,7 +22,7 @@ cd $lang
   end=$(( $(date +%s) + minutes * 60 )); cycle=0; failures=0; crashes=0
   while [ $(date +%s) -lt $end ]; do
     cycle=$((cycle + 1))
-    python3 crud.py http://127.0.0.1:$port > /tmp/x86fix-crud-$name.txt 2>&1 || { failures=$((failures + 1)); echo "cycle $cycle CRUD FAIL"; }
+    python3 crud.py http://127.0.0.1:$port > /tmp/x86fix-crud-$name.txt 2>&1 || { failures=$((failures + 1)); echo "cycle $cycle CRUD FAIL: $(tail -1 /tmp/x86fix-crud-$name.txt)"; }
     ab -l -q -n 1500 -c 8 -s 60 -p ab-body.txt -T text/plain http://127.0.0.1:$port/items 2>&1 | grep -E 'Requests per second|Failed requests' | tr '\n' ' '; echo
     r=$(curl -s -m 600 -w '\nHTTP=%{http_code} TIME=%{time_total}' http://127.0.0.1:$port/stress)
     echo "$r" | tail -1 | sed "s/^/cycle $cycle stress: /"

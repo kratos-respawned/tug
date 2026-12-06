@@ -1,21 +1,37 @@
-Write-protect a writable mapping made of memory that is also mapped executable
+[upstream bug] Write-protect a writable mapping made of memory that is also mapped executable
 
-What: when mmap or mprotect makes a shared mapping writable and another
-mapping of the same memory is executable, the new mapping starts read-only
-on the host, so the first write to each page faults and drops the code
-translated from that page.
+Bug: with SMCChecks=mtrack, FEX write-protects the writable mappings of a
+shared code page that exist when it first translates from the page. A
+mapping of the same memory that mmap or mprotect makes writable later stays
+writable on the host, so writes through it are never seen and the old
+translation keeps running.
 
-Why: FEX write-protects the writable mappings of a code page that exist when
-it translates from the page. One made later was left writable, and writes
-through it were never seen. .NET's W^X writes all its code that way: it maps
-the code heap a second time, writable, for each change and unmaps it again.
-Every method .NET compiled or patched after its first run could keep running
-its old translation, which is the AccessViolationException under load.
+Seen as: .NET's W^X (on by default since .NET 7) maps its code heaps from a
+memfd and makes a temporary writable view for every change. Under FEX any
+method compiled or patched after its page first ran could keep its old
+translation: .NET 8 under load ends in AccessViolationException in
+ThreadPoolWorkQueue.Dispatch, after bogus ArgumentOutOfRange and
+NullReference exceptions, within seconds.
 
-Effect: bench/scripts/tug/x86/smc.c remap (write through a fresh writable
-mapping, then call) was wrong in every round and now passes. With this and
-the patch before it the .NET 8 test server survived 2 of 3 quick runs, from
-0 of 4. Soaks: bench/x86-jit.md.
+Reproduction: bench/scripts/tug/x86/smc.c, mode remap. A memfd is mapped
+once readable and executable; each round maps it again writable, writes
+"mov $value,%eax; ret", unmaps and calls. Expected (x86 semantics): the new
+value every round. FEX: the first value written to each slot, so every
+later round is wrong. Mode mirror, where the writable mapping exists from
+the start, passes.
+
+Seen on FEX-2612 (76adaa0f69d5534cd4d6978983d3a165ae39242c), arm64 Linux
+6.18.66 with 4K pages. It does not depend on the kernel or the CPU. No upstream issue matches it.
+
+Fix: when mmap or mprotect leaves a shared mapping writable while an
+overlapping mapping of the same memory is executable, the mapping starts
+read-only on the host. The first write to a page faults, and the existing
+fault handler drops the code translated from every mapping of that page.
+
+Effect: smc.c remap passes. With this and the patch before it the .NET 8
+test server survived 2 of 3 quick runs, from 0 of 4; with the signal patch
+after it, a 10 minute soak (136 cycles) with 0 crashes, from 59 restarts.
+Details: bench/x86-jit.md.
 
 --- a/Source/Tools/LinuxEmulation/LinuxSyscalls/Syscalls.h
 +++ b/Source/Tools/LinuxEmulation/LinuxSyscalls/Syscalls.h

@@ -1,20 +1,32 @@
-Let a thread give up a replaced code buffer when it returns from a system call
+[upstream bug] Let a thread give up a replaced code buffer when it returns from a system call
 
-What: after a system call a thread moves to the newest shared code buffer,
-as it already does before it compiles a block.
+Bug: when the shared buffer of translated code is full, FEX starts a new
+one (up to 128 MiB) and frees the old one once no thread uses it. A thread
+moves to the new buffer only when it next compiles a block. A thread that
+keeps running code it has already translated holds its old buffer for
+good, so the buffers pile up.
 
-Why: when the shared buffer of translated code is full, FEX starts a new one
-(up to 128 MiB) and frees the old one once no thread uses it. A thread only
-moved on when it next compiled a block, so a thread that kept running code it
-had already translated, or woke up now and then, held its old buffer for
-good. A JVM retranslates a lot, because HotSpot keeps writing to pages that
-hold running code: under load it filled a 128 MiB buffer about every 40 s,
-and five of them were alive after three minutes. Returning from a system
-call goes through the dispatcher, where no translated code is in use.
+Seen as: a JVM retranslates a lot, because HotSpot keeps writing to pages
+that hold running code. The Java 21 test server filled a 128 MiB buffer
+about every 40 s under load; after three minutes /proc/1/maps showed
+buffers of 16, 64 and five times 127 MiB, and memory grew 30 to 55 MiB per
+load cycle until the container's limit killed it.
 
-Effect: the Java 21 test server's memory under load went from a steady climb
-(1.0 GiB to 1.7 GiB in 21 cycles, then killed at the 1.75 GiB limit) to
-moving between 1.0 and 1.5 GiB over 25 cycles. Soaks: bench/x86-jit.md.
+Reproduction: trial/stacks/lang/java under bench/scripts/tug/x86/soak.sh
+with a 1792 MiB limit. Expected: the memory for translated code levels
+off. FEX: killed for memory after 32 cycles (3 minutes) in one run and
+twice in a 10 minute run.
+
+Seen on FEX-2612 (76adaa0f69d5534cd4d6978983d3a165ae39242c), arm64 Linux
+6.18.66 with 4K pages. It does not depend on the kernel or the CPU. No upstream issue matches it.
+
+Fix: after a system call a thread moves to the newest buffer. It returns
+through the dispatcher, where no translated code is in use, and signal
+frames that point into an old buffer already keep it alive.
+
+Effect: 3 to 5 buffers stay alive instead of a growing number, and the
+10 minute soak ended without a kill. Memory still rises slowly from other
+parts of FEX; the curve is in bench/x86-jit.md.
 
 --- a/FEXCore/Source/Interface/Context/Context.h
 +++ b/FEXCore/Source/Interface/Context/Context.h
