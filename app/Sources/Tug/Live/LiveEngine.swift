@@ -38,6 +38,7 @@ final class LiveEngine: Engine {
     @ObservationIgnored private let mirror = DockerMirror()
     @ObservationIgnored private let meter = UsageMeter()
     @ObservationIgnored private let later = Later()
+    @ObservationIgnored private var greeting: Task<Void, Never>?
     @ObservationIgnored private var session: Task<Void, Never>?
     @ObservationIgnored private var machineWatch: Task<Void, Never>?
     @ObservationIgnored private var retry: Task<Void, Never>?
@@ -65,17 +66,37 @@ final class LiveEngine: Engine {
             if !Self.controlSocketExists && state == .running { state = .stopping }
             return
         }
-        guard Self.controlSocketExists, let probe = try? UnixSocket.connect(to: Paths.controlSocket.path) else {
-            settle()
-            return
+        guard greeting == nil else { return }
+        guard Self.controlSocketExists else { return settle() }
+        // Running is shown only once tugd has answered, so a tugd that refuses the app never flashes the lists.
+        greeting = Task {
+            defer { greeting = nil }
+            do {
+                follow(try await ControlClient().status())
+            } catch ControlError.refused(let reason) {
+                if !hasSaidTooOld {
+                    hasSaidTooOld = true
+                    fail(TooOld(reason: reason))
+                }
+                giveUp()
+            } catch {
+                giveUp()
+            }
         }
-        close(probe)
+    }
+
+    private func giveUp() {
+        if state == .starting { state = .stopped }
+        settle()
+    }
+
+    private func follow(_ first: Status) {
         retry?.cancel()
         retry = nil
+        retryWait = .milliseconds(500)
         state = .running
         mirror.start()
         session = Task {
-            async let first: Void = refreshStatus()
             do {
                 for try await event in ControlClient().events() {
                     if event == .clocksChanged { later.once("status", after: .milliseconds(200)) { await self.refreshStatus() } }
@@ -84,10 +105,10 @@ final class LiveEngine: Engine {
                 hasSaidTooOld = true
                 fail(TooOld(reason: reason))
             } catch {}
-            await first
             session = nil
             wentDown()
         }
+        show(first)
         watchMachine()
     }
 
@@ -144,7 +165,10 @@ final class LiveEngine: Engine {
 
     private func refreshStatus() async {
         guard let status = try? await ControlClient().status(), session != nil else { return }
-        retryWait = .milliseconds(500)
+        show(status)
+    }
+
+    private func show(_ status: Status) {
         self.status = status
         mirror.facts = TugFacts(status)
         let limit = Int64(status.settings?.memoryMiB ?? 0) << 20
@@ -171,8 +195,9 @@ final class LiveEngine: Engine {
             do {
                 // launchd starts tugd for the first client on Docker's socket, as for any docker command.
                 _ = try await mirror.docker.data(.get, "/_ping", route: .active)
-                state = .stopped
                 connect()
+                // Docker answered but tugd's control socket is not there: nothing will move us on from starting.
+                if greeting == nil && session == nil { giveUp() }
             } catch {
                 state = .stopped
                 fail(error)
