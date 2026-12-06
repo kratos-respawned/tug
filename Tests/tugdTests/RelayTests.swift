@@ -41,11 +41,31 @@ struct RelayTests {
         close(client)
         #expect(!reusable.wait())
     }
+
+    @Test func `once the link has arrived both directions move to it, and a half close passes through it`() throws {
+        let (client, clientEnd) = try socketPair()
+        let (guest, guestEnd) = try socketPair()
+        let (link, linkEnd) = try socketPair()
+        let expected = ExpectedLink()
+        expected.arrived(linkEnd)
+        let reusable = startRelay(client: clientEnd, guest: guestEnd, link: expected)
+
+        try send("up", on: client)
+        shutdown(client, SHUT_WR)
+        #expect(try readExactly(4, from: guest) == Data([0xff, 0xff, 0xff, 0xff]))
+        #expect(try readAll(link) == "up")
+
+        try send(frame("down ") + [0xff, 0xff, 0xff, 0xff], on: guest)
+        try send("on the link", on: link)
+        shutdown(link, SHUT_WR)
+        #expect(try readAll(client) == "down on the link")
+        #expect(reusable.wait())
+    }
 }
 
-private func startRelay(client: Int32, guest: Int32) -> Outcome {
+private func startRelay(client: Int32, guest: Int32, link: ExpectedLink = ExpectedLink()) -> Outcome {
     let outcome = Outcome()
-    Thread.detachNewThread { outcome.finish(Relay.guestStaysUsable(afterRelaying: client, through: guest)) }
+    Thread.detachNewThread { outcome.finish(Relay.guestStaysUsable(afterRelaying: client, through: guest, link: link)) }
     return outcome
 }
 
