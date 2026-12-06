@@ -8,7 +8,12 @@ nonisolated struct ContainerBook {
     private var destroyed: Set<Container.ID> = []
 
     var containers: [Container] {
-        byID.values.sorted { ($0.name, $0.id) < ($1.name, $1.id) }
+        byID.values.sorted { first, second in
+            switch first.name.localizedStandardCompare(second.name) {
+            case .orderedSame: first.id < second.id
+            case let order: order == .orderedAscending
+            }
+        }
     }
 
     mutating func replace(with list: [Container]) {
