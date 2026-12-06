@@ -2,6 +2,7 @@
 
 - Started 2026-12-06. Same Mac: M4 Pro, 8 performance and 4 efficiency cores, 24 GB, macOS 27.0.1, mains power.
 - Branch `perf/bind-and-net`, worktree `/Users/kratos/hehe/tug-perf`. A third VM runs by hand from this worktree with `TUG_HOME=~/.tug-perf` on 192.168.233.0/24, 4 CPUs, 8 GiB (`bench/scripts/tug/perf_vm.sh`).
+- On `integration/stable` this branch's libkrun patches are 0016 to 0021, because the guest memory count patch from `fix/memory-return` took 0015. The numbers below are the new ones, except where they name a build or fork branch of `perf/bind-and-net` itself.
 - Two other agents were using the Mac during every measurement below (an x86 emulation VM and a memory sampling VM, plus their OrbStack containers). The load average is given with each number. **Every timing in this file is provisional until it is rerun on a quiet machine.** Counts (requests, calls per file) do not depend on load.
 - Workload: `bench/tmp/proj-large`, 44,445 files in 6,061 directories, 612 MB, median file 950 bytes. `npm ci --prefer-offline`, npm cache in the `tugbench-npmcache` volume.
 
@@ -109,11 +110,11 @@ All of it removes work per request. Nothing is deferred, so what a Mac process s
 |---|---|---|
 | Reap the answer without an interrupt | kernel, `virtio-fs-reap-without-interrupt.patch` | 97,224 interrupts per 100,000 requests became 25 per 200,000. Round trip 4.3 us to 3.5 us. |
 | Keep the directory's owner and mode when an entry changes | kernel, `fuse-unchanged-directory-owner.patch` | GETATTR 55,779 to 47,822 in one npm ci. `stat` of a missing name 34 to 13 us, `stat` after close 20.5 to 1.4 us. |
-| List xattr names before reading the owner | libkrun 0015 | the 9.5 us `getxattr` on files that have no owner record |
-| No `fstat` around writes | libkrun 0016 | two `fstat` per WRITE |
-| Create with two Mac calls | libkrun 0017 | `lstat` of the parent, `fchmod`, one `fstat` per CREATE; MKDIR is `mkdir` + `lstat` |
-| GETATTR through the open file | libkrun 0018 | `lstat` on a `/.vol` path when the guest sent a handle |
-| Close off the vCPU | libkrun 0019 | 17 us of `close()` per file on the vCPU thread |
+| List xattr names before reading the owner | libkrun 0016 | the 9.5 us `getxattr` on files that have no owner record |
+| No `fstat` around writes | libkrun 0017 | two `fstat` per WRITE |
+| Create with two Mac calls | libkrun 0018 | `lstat` of the parent, `fchmod`, one `fstat` per CREATE; MKDIR is `mkdir` + `lstat` |
+| GETATTR through the open file | libkrun 0019 | `lstat` on a `/.vol` path when the guest sent a handle |
+| Close off the vCPU | libkrun 0020 | 17 us of `close()` per file on the vCPU thread |
 
 Mac calls in one npm ci: 813,252 before (18.3 per file), 395,579 after (8.9 per file). Native npm makes 9.6 per file.
 
@@ -124,7 +125,7 @@ npm ci, alternating old and new builds on the same VM, 4 vCPUs, load average 13 
 | Build | Runs (s) |
 |---|---|
 | before (patches to 0014, original kernel) | 7.77, 7.81, 7.87 |
-| after (0015 to 0019, both kernel patches) | 6.72, 7.55, 6.65 |
+| after (0016 to 0020, both kernel patches) | 6.72, 7.55, 6.65 |
 
 OrbStack and native were not run again next to these, because the other agents' containers were running on OrbStack and the machine was loaded. The numbers in the task (native 4.30, OrbStack 6.15 to 6.9) are the comparison until the quiet run.
 
@@ -192,7 +193,7 @@ Why short connections stay on vsock: a request over a link takes 0.64 ms against
 
 **Outgoing guest sockets share their port.** dockerd could not publish a port while an outgoing connection of the VM held the same number or had held it in the last minute ("address already in use"). The agent's sockets to containers and to tugd now set `SO_REUSEADDR`, as dockerd's listener does. This was reachable before links too: the agent already dialled 127.0.0.1 from a port of the VM for every relayed connection.
 
-**libkrun 0020, `[upstream bug]`: vsock packets for the guest overtake the ones that wait for a buffer.** Found with `port_abort.sh`: 50 clients send 1 MiB to an echo server and reset; afterwards 1 to 10 relays per round never end, on the build without any of this branch's network changes as well. The guest agent sits in a vsock write with unread data from the container behind it, tugd sits in a read of the same connection, and libkrun's counters show the guest 111 to 128 KiB past the last credit update. Linux 6.18 lets a guest send only its own buffer size (256 KiB) ahead of the last count the host gave it, libkrun updates every 128 KiB, and its waiting list delivers an older update after a newer one, which moves the guest's view back far enough that the next update is never due. The patch delivers in order. Stuck relays over three rounds: 17 to 31 before, 5 to 8 after. **Not closed**: something else still strands a few. The next suspect is the credit request, which libkrun builds with the count of the moment and queues later.
+**libkrun 0021, `[upstream bug]`: vsock packets for the guest overtake the ones that wait for a buffer.** Found with `port_abort.sh`: 50 clients send 1 MiB to an echo server and reset; afterwards 1 to 10 relays per round never end, on the build without any of this branch's network changes as well. The guest agent sits in a vsock write with unread data from the container behind it, tugd sits in a read of the same connection, and libkrun's counters show the guest 111 to 128 KiB past the last credit update. Linux 6.18 lets a guest send only its own buffer size (256 KiB) ahead of the last count the host gave it, libkrun updates every 128 KiB, and its waiting list delivers an older update after a newer one, which moves the guest's view back far enough that the next update is never due. The patch delivers in order. Stuck relays over three rounds: 17 to 31 before, 5 to 8 after. **Not closed**: something else still strands a few. The next suspect is the credit request, which libkrun builds with the count of the moment and queues later.
 
 ### B4. Numbers
 

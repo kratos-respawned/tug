@@ -11,8 +11,8 @@ written by pwritev() before the guest's close() returned, so what a Mac
 process sees does not change; only the Mac descriptor lives a little longer.
 
 Phase 4 tried this (change 12) and judged it by npm's wall time, which did
-not move then because the vCPU was still busy with the calls patches 0015 to
-0017 remove.
+not move then because the vCPU was still busy with the calls patches 0016 to
+0018 remove.
 
 Measured: bench/perf-bind-net.md.
 

@@ -22,8 +22,8 @@ var handBackOrder = func() int {
 // The page cache only shrinks under memory pressure, which a mostly empty guest never feels, and the
 // Mac caches the same files itself. During work only the cold part goes; once the disk is quiet, all of
 // it that no process maps. Freed memory lies in pieces between pages still in use, which compaction
-// moves together; it runs again only when compactionGrowth more has scattered than the last run left
-// behind.
+// moves together; it runs again only when compactionGrowth more has scattered than the last run in a
+// quiet minute left behind, because a run during work cannot move what the work holds.
 func returnFreeMemory(quiet bool, settled int64) int64 {
 	memory := memoryInfo()
 	unused := memory["Inactive(file)"]
@@ -36,7 +36,10 @@ func returnFreeMemory(quiet bool, settled int64) int64 {
 	scattered := scatteredFreeBytes()
 	if scattered > settled+compactionGrowth {
 		os.WriteFile("/proc/sys/vm/compact_memory", []byte("1"), 0)
-		return scatteredFreeBytes()
+		if quiet {
+			return scatteredFreeBytes()
+		}
+		return settled
 	}
 	return min(settled, scattered)
 }

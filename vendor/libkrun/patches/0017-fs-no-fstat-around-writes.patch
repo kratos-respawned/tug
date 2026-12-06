@@ -2,7 +2,7 @@ No fstat() before and after every write
 
 Patch 0007 carried the remembered owner override across a write by reading
 ctime before and after it: two fstat() calls for each WRITE, 222,718 of them
-in an npm ci of 44,439 files. With patch 0015 a file whose ctime moved costs
+in an npm ci of 44,439 files. With patch 0016 a file whose ctime moved costs
 one listxattr() the next time it is looked at, which is less than the two
 calls on every write, and many written files are never looked at again
 before they are forgotten.
