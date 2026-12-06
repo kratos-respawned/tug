@@ -53,6 +53,7 @@ private struct SidebarRow: View {
                     Text(String(count)).font(Theme.mono(11)).foregroundStyle(.secondary)
                 }
             }
+            .font(Theme.mono(12))
             .padding(.horizontal, 8)
             .frame(height: 28)
             .background(Color.primary.opacity(isSelected ? 0.1 : isHovered ? 0.05 : 0), in: .rect(cornerRadius: 8))
