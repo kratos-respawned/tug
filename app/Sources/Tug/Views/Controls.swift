@@ -98,12 +98,13 @@ struct Tag: View {
 
 struct Meter: View {
     let fraction: Double
+    var fill: Color?
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Theme.border
-                (fraction > 0.85 ? Theme.accent : Theme.text)
+                (fill ?? (fraction > 0.85 ? Theme.accent : Theme.text))
                     .frame(width: proxy.size.width * min(1, max(0, fraction)))
             }
         }

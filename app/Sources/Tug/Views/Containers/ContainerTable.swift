@@ -105,10 +105,11 @@ private struct NameCell: View {
                 } else if case .exited(let code) = container.state, code != 0 {
                     Text("exited \(code)").foregroundStyle(Tone.faint)
                 }
-                if case .x86(let running, _) = container.platform {
-                    Tag(text: "x86 · \(running.title)")
+                if case .x86(let running, let next) = container.platform {
+                    Tag(text: running == next ? "x86 · \(running.title)" : "x86 · \(running.title) → \(next.title)")
                         .layoutPriority(1)
-                        .help("An amd64 image, translated by \(running.title)")
+                        .help(running == next ? "An amd64 image, translated by \(running.title)"
+                              : "Translated by \(running.title) now, by \(next.title) from the next start")
                 }
             }
             .accessibilityElement(children: .combine)

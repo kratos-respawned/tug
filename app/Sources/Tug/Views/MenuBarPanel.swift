@@ -81,12 +81,13 @@ private struct ProjectBlock: View {
 
     var body: some View {
         let shown = containers.filter { !$0.state.canStart }
+        let sharedClock = name.isEmpty ? nil : ProjectGroup(name: name, containers: containers).sharedClock
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
                 Caption(name.isEmpty ? "Other containers" : name)
                 Text("\(shown.count)/\(containers.count)").font(Theme.mono(10)).foregroundStyle(Tone.faint)
                 Spacer()
-                if !name.isEmpty { ClockMenu(project: name, clock: ProjectGroup(name: name, containers: containers).sharedClock, engine: engine) }
+                if !name.isEmpty { ClockMenu(project: name, clock: sharedClock, engine: engine) }
                 if containers.contains(where: \.state.canStart) {
                     SmallButton(title: "Start all \(name)", symbol: "play.fill") { engine.perform(.start, on: containers.map(\.id)) }
                 } else {
@@ -98,8 +99,8 @@ private struct ProjectBlock: View {
             ForEach(shown) { container in
                 HStack(spacing: 8) {
                     StateDot(container: container.state)
-                    Text(container.name).lineLimit(1).truncationMode(.middle)
-                    if container.clock.isShifted { Tag(text: ClockWords.short(container.clock.offset), isAccent: true) }
+                    Text(container.shortName).lineLimit(1).truncationMode(.middle)
+                    if container.clock.isShifted && container.clock != sharedClock { Tag(text: ClockWords.short(container.clock.offset), isAccent: true) }
                     Spacer()
                     Text(verbatim: container.ports.first.map { String($0.host) } ?? "").font(Theme.mono(11)).foregroundStyle(Tone.faint)
                     SmallButton(title: "Stop \(container.name)", symbol: "stop.fill") { engine.perform(.stop, on: [container.id]) }

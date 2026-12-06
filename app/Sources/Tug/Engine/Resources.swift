@@ -58,7 +58,7 @@ enum EngineState: Hashable, Sendable {
     var title: String {
         switch self {
         case .running: "Running"
-        case .idle: "Idle, stopped"
+        case .idle: "Idle"
         case .starting: "Starting"
         case .stopping: "Stopping"
         case .stopped: "Stopped"

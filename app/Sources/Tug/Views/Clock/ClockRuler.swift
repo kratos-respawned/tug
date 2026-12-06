@@ -72,7 +72,7 @@ struct ClockControls: View {
             }
             row("Reset") {
                 Button("Follow the Mac") { move(nil) }
-                    .buttonStyle(FlatButtonStyle(kind: offset == 0 ? .plain : .primary))
+                    .buttonStyle(FlatButtonStyle())
                     .disabled(offset == 0)
             }
         }
@@ -81,7 +81,7 @@ struct ClockControls: View {
     }
 
     private func preset(_ value: TimeInterval) -> some View {
-        Button(ClockWords.short(value)) { move(value) }
+        Button { move(value) } label: { Text(ClockWords.short(value)).textCase(nil) }
             .buttonStyle(FlatButtonStyle(kind: abs(offset - value) < 1 ? .primary : .plain))
             .help("Move the clock \(ClockWords.offset(value).lowercased()) the Mac")
             .accessibilityLabel("Move clock \(ClockWords.offset(value))")

@@ -27,7 +27,7 @@ struct PullSheet: View {
                     ForEach(progress.layers) { layer in
                         HStack(spacing: 10) {
                             Text(layer.id).font(Theme.mono(11)).foregroundStyle(Tone.muted)
-                            Meter(fraction: Double(layer.done) / Double(layer.size))
+                            Meter(fraction: Double(layer.done) / Double(layer.size), fill: Theme.accent)
                             Text(layer.done >= layer.size ? "done" : "\(Format.bytes(layer.done)) / \(Format.bytes(layer.size))")
                                 .font(Theme.mono(11))
                                 .foregroundStyle(layer.done >= layer.size ? Theme.text : Theme.faint)

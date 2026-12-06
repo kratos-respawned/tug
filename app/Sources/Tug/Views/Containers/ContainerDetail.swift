@@ -99,7 +99,7 @@ struct TabStrip: View {
                     HStack(spacing: 6) {
                         Text(tab.rawValue)
                         if tab == .clock, let clockBadge {
-                            Text(clockBadge).foregroundStyle(selection == tab ? Theme.onAccent : Theme.accent)
+                            Text(clockBadge).textCase(nil).foregroundStyle(selection == tab ? Theme.onAccent : Theme.accent)
                         }
                     }
                 }

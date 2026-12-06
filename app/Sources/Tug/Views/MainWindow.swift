@@ -11,6 +11,8 @@ struct MainWindow: View {
         } detail: {
             detail
                 .scrollEdgeEffectStyle(.hard, for: .all)
+                .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
+                .toolbarBackground(Theme.background, for: .windowToolbar)
                 .frame(minWidth: 760, maxWidth: .infinity, maxHeight: .infinity)
                 .background(Theme.background)
         }

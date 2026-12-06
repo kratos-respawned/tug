@@ -65,7 +65,7 @@ struct LoadingList: View {
     }
 
     private func bar(width: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: 2).fill(Theme.hover).frame(width: width, height: 8)
+        RoundedRectangle(cornerRadius: 2).fill(Theme.border).frame(width: width, height: 8)
     }
 }
 

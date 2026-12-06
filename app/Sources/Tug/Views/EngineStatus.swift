@@ -5,6 +5,7 @@ struct EngineStatus: View {
 
     var body: some View {
         let machine = engine.machine
+        let isMeasured = engine.state.isUp && machine.memory > 0
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 StateDot(engine: engine.state)
@@ -15,9 +16,9 @@ struct EngineStatus: View {
                 PowerButton(state: engine.state, start: engine.start, stop: engine.stop)
             }
             .accessibilityElement(children: .combine)
-            Reading(label: "CPU", value: engine.state.isUp ? Format.percent(machine.cpu) : "–",
+            Reading(label: "CPU", value: isMeasured ? Format.percent(machine.cpu) : "–",
                     detail: "\(machine.cpuCount) cores", fraction: machine.cpu / 100)
-            Reading(label: "MEM", value: engine.state.isUp ? Format.bytes(machine.memory) : "–",
+            Reading(label: "MEM", value: isMeasured ? Format.bytes(machine.memory) : "–",
                     detail: "of \(Format.bytes(machine.memoryLimit))",
                     fraction: Double(machine.memory) / Double(max(machine.memoryLimit, 1)))
         }

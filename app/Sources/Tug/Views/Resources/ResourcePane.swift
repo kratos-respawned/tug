@@ -26,7 +26,6 @@ struct UsedBy: View {
         } else {
             Text(names.count > 2 ? "\(names[0]) and \(names.count - 1) more" : names.joined(separator: ", "))
                 .foregroundStyle(Tone.muted)
-                .truncationMode(.middle)
                 .help(names.joined(separator: "\n"))
         }
     }

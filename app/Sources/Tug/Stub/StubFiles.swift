@@ -11,9 +11,14 @@ enum StubFiles {
             folder("/usr", children: [folder("/usr/local", children: [folder("/usr/local/bin", files: [("docker-entrypoint.sh", 12_438, "-rwxr-xr-x")])])]),
         ]
         root.append(contentsOf: workloadFolders(workload))
-        for mount in container.mounts where mount.kind == .bind && !root.contains(where: { $0.path == mount.target }) {
-            root.append(folder(mount.target, files: [("package.json", 1_884, "-rw-r--r--"), ("tsconfig.json", 612, "-rw-r--r--"),
-                                                     ("README.md", 2_140, "-rw-r--r--")]))
+        for mount in container.mounts where mount.kind == .bind {
+            let target = mount.target as NSString
+            if target.pathExtension.isEmpty {
+                root.append(folder(mount.target, files: [("package.json", 1_884, "-rw-r--r--"), ("tsconfig.json", 612, "-rw-r--r--"),
+                                                         ("README.md", 2_140, "-rw-r--r--")]))
+            } else {
+                root.append(folder(target.deletingLastPathComponent, files: [(target.lastPathComponent, 4_210, "-rw-r--r--")]))
+            }
         }
         return root.sorted { $0.path < $1.path }
     }
