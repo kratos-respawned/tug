@@ -1,0 +1,13 @@
+17:23:08 run1 tar 4.48s READ=48841 requests=163167 Cached:911 Active(file):36 Inactive(file):890  load=30.00
+17:23:44 run2 tar 3.45s READ=0 requests=151736 Cached:911 Active(file):770 Inactive(file):157  load=31.23
+17:24:21 run3 tar 3.84s READ=12477 requests=153581 Cached:881 Active(file):418 Inactive(file):479  load=26.65
+17:24:59 run4 tar 4.76s READ=48691 requests=213607 Cached:837 Active(file):63 Inactive(file):775  load=26.46
+17:25:36 run5 tar 3.37s READ=0 requests=151733 Cached:837 Active(file):797 Inactive(file):41  load=22.75
+17:26:13 run6 tar 3.69s READ=0 requests=151743 Cached:837 Active(file):797 Inactive(file):42  load=17.87
+17:26:49 run7 tar 3.53s READ=0 requests=151739 Cached:837 Active(file):798 Inactive(file):42  load=13.47
+17:27:26 run8 tar 3.98s READ=0 requests=151755 Cached:838 Active(file):798 Inactive(file):42  load=11.22
+17:28:56 quiet minute 1 Cached:838 Active(file):798 Inactive(file):42 
+17:29:56 quiet minute 2 Cached:838 Active(file):798 Inactive(file):42 
+17:30:56 quiet minute 3 Cached:838 Active(file):798 Inactive(file):42 
+17:31:57 quiet minute 4 Cached:838 Active(file):798 Inactive(file):42 
+17:32:04 after-quiet tar 4.06s READ=0 requests=151753 Cached:838 Active(file):798 Inactive(file):42  load=6.84

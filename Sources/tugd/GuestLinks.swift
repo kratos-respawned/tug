@@ -77,7 +77,7 @@ final class ExpectedLink: Sendable {
         arrival.wait(timeout: .now() + .seconds(5)) == .success ? ifArrived : nil
     }
 
-    fileprivate func arrived(_ link: Int32) {
+    func arrived(_ link: Int32) {
         let kept = state.withLock { state in
             guard !state.isClosed else { return false }
             state.link = link

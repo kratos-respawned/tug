@@ -336,3 +336,22 @@ The 12 GiB VM holds about 65 MB more than the 8 GiB one for the same stack, the 
 2. Really held and not needed: 0.3 GB of free memory in pieces smaller than a 512 KiB block that the agent never compacted again, 0.1 to 0.2 GB of file cache its quiet rule never dropped, and 64 MB of bounce buffer.
 3. OrbStack marks free ranges at 16 KiB granularity and lets macOS take them when it is short. Its footprint drops in 4 s, but the Mac's free pages do not rise. It sat 0.55 to 0.65 GB above guest used on the same stack.
 4. After the fixes Tug sits 0.33 to 0.39 GB above guest used at 8 GiB from the second minute on, and does not drift in 160 minutes.
+
+## 8. On integration/stable, with bind mounts in the rule
+
+The combined branch adds two agent changes and one kernel patch to what is above (`bench/results/integration/`).
+
+**memory.reclaim and Go.** The kernel answers a write to `memory.reclaim` with EAGAIN when it freed less than asked. `os.WriteFile` took that as a full pipe and parked the goroutine until the file became writable, which never happens: a goroutine dump showed the minute loop stuck in that write for 11 minutes, and from then on the VM gave back no file cache and trimmed nothing. Its retries also dropped the cache of a repeated tar at odd moments (`00_bind_cache_before_reclaim_fix.txt`, runs 3 and 4). The agent now writes such files with a plain system call. The code was the same on `fix/trial-stability`.
+
+**Bind mounts count as work.** The rule called a minute quiet from the data disk alone. Nothing in the guest counted bind mount traffic: the FUSE control files show only waiting requests, and since `virtio-fs-reap-without-interrupt` a waiting request raises no interrupt (a find over 44,441 files sent 25,243 requests and raised 1 interrupt; a tar of them 247,104 requests and 51,330 interrupts). The kernel patch `virtio-fs-count-requests` adds `/sys/fs/virtiofs/<n>/requests`, one increment under a lock the request already holds. A minute with 1,000 or more requests is busy; an idle VM sends none, the idle trial stack about 450 a minute. While bind mounts are busy no file cache goes, because the kernel takes the cold part from what was read last, which is what the next run reads. Once the disk and the bind mounts are both quiet, all unmapped cache goes as before. Trimming still follows the disk alone.
+
+Tar of `bench/tmp/proj-large/node_modules` (44,441 files) on a bind mount, eight runs 36 s apart, READ requests counted by tugd with `fs-stats.patch` (`bench/scripts/tug/mem/bind_cache.sh`, load average 2.4 to 6):
+
+| | time | READ requests | guest file cache |
+|---|---|---|---|
+| first run, cold | 10.39 s | 48,574 | 910 MiB |
+| runs 2 to 8 | 3.19 to 3.39 s | 0 each | 910 MiB |
+| first quiet minute after the last run | | | 103 MiB |
+| tar after 4 quiet minutes | 9.99 s | 48,841 | 850 MiB |
+
+The stack with `load_idle.sh`, 4 CPUs, 8 GiB, its Postgres data on a bind mount (`01_memory_load_idle.txt`, load average 5 to 7): the first quiet minute came 2.3 minutes after the load, footprint 2.02 GB against 1.47 GB used (0.55 GB above). From 7.5 minutes to the end at 25 minutes the footprint stayed between 1.75 and 1.85 GB and 0.30 to 0.40 GB above guest used. Section 7 saw 0.48 GB at 2 minutes. Whether the minutes before the first quiet one were busy from the disk or from the bind mount, where Postgres writes its checkpoint after pgbench, was not measured.
