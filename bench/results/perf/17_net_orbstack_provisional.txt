@@ -1,0 +1,41 @@
+Unable to find image 'node:24' locally
+24: Pulling from library/node
+5253071eb434: Pulling fs layer
+67a2950493f9: Pulling fs layer
+41e80db409d5: Pulling fs layer
+0c4d528de4b5: Pulling fs layer
+2c03d9aa9a19: Pulling fs layer
+0691f2ec14a5: Pulling fs layer
+5c5c6c458d2f: Pulling fs layer
+9a67d2b899e1: Pulling fs layer
+67a2950493f9: Download complete
+5253071eb434: Download complete
+0c4d528de4b5: Download complete
+9a67d2b899e1: Download complete
+41e80db409d5: Download complete
+0691f2ec14a5: Download complete
+5253071eb434: Pull complete
+41e80db409d5: Pull complete
+0c4d528de4b5: Pull complete
+d84a0fbb155f: Download complete
+2c03d9aa9a19: Download complete
+85e3ca9b36ba: Download complete
+5c5c6c458d2f: Download complete
+0691f2ec14a5: Pull complete
+2c03d9aa9a19: Pull complete
+5c5c6c458d2f: Pull complete
+67a2950493f9: Pull complete
+9a67d2b899e1: Pull complete
+Digest: sha256:9a870218441ce75f25e49dff2ab2a8eefd47004b77da810b4b51986adf4cffcc
+Status: Downloaded newer image for node:24
+== orbstack, 4 GiB, load { 8.56 5.12 6.16 }
+into nc, Mac to container 1 stream: 1.14 s, 27.98 Gbit/s
+Mac to container 1 stream: 0.74 s, 43.20 Gbit/s
+container to Mac 1 stream: 0.75 s, 42.81 Gbit/s
+Mac to container 4 streams: 0.76 s, 42.29 Gbit/s
+container to Mac 4 streams: 1.07 s, 29.81 Gbit/s
+into nc, Mac to container 1 stream: 1.09 s, 29.35 Gbit/s
+Mac to container 1 stream: 0.74 s, 43.31 Gbit/s
+container to Mac 1 stream: 0.72 s, 44.15 Gbit/s
+Mac to container 4 streams: 0.76 s, 41.98 Gbit/s
+container to Mac 4 streams: 1.08 s, 29.65 Gbit/s
