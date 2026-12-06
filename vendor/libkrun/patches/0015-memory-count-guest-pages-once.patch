@@ -1,25 +1,41 @@
-Count each page of guest memory once in the footprint
+[upstream bug] Count each page of guest memory once in the footprint
 
-XNU keeps the footprint of a process per page table entry: an anonymous
-page counts once in every address space that maps it. Guest memory is
-mapped twice, in the guest (stage 2) and in the VMM, so a page that the
-guest uses and that a device has also read or written (every disk,
-network and virtio-fs transfer goes through the VMM's mapping) counts
-twice for as long as its block lives. The pages exist once, and the
-Mac gets no memory back when the second count goes away, but Activity
-Monitor shows the footprint.
+The bug: on macOS, guest RAM is anonymous memory from mmap(), mapped into
+the guest with hv_vm_map() and also used through the VMM's own mapping by
+every device (virtio-blk, virtio-net, virtio-fs copy through it). XNU
+keeps the footprint of a process per page table entry, so an anonymous
+page counts once in every address space that maps it: once for the guest
+(stage 2) and once more as soon as a device has read or written it. The
+second count stays for as long as the block lives. The pages exist once
+and the host gets nothing back when the second count goes away, but
+phys_footprint, which Activity Monitor shows as Memory, reports up to
+twice what the VM holds. It is so on any macOS host, for any guest that
+does I/O.
 
-A purgeable object is charged to the task that owns it, once per page,
-whatever maps it. The blocks of guest RAM are now purgeable objects that
-are never made volatile, so they behave as before in every other way and
-replacing a block still frees its pages.
+Smallest reproduction: bench/scripts/hvmem/hvmem.c in the Tug repository,
+a Hypervisor.framework program with 1 GiB of guest RAM mapped as libkrun
+maps it. `hvmem anon guest-write host-read`: the guest writes 512 MiB
+(footprint 514 MB), the process reads the same pages through its own
+mapping (footprint 1027 MB). pread() into the range does the same. With
+the backing of this patch, `hvmem pblocks512 guest-write host-read` shows
+514 MB and then 515 MB.
 
-Measured with bench/scripts/hvmem: 512 MiB written by the guest and read
-by the VMM counted 1027 MiB before and 515 MiB after. On Tug's dev stack,
-idle after load, the footprint went from 3.25 GB to 2.3 GB with the guest
-unchanged. Stopping the VM freed 1.7 GB under a footprint of 2.95 GB
-before, and 2.1 GB under a footprint of 2.3 GB after. See
-bench/memory-return.md.
+Seen on libkrun c4d283c2 (v1.19.8), macOS 27.0.1, Apple M4 Pro. Upstream
+issues libkrun/libkrun#938 and #947 report the same double count, both
+open and without a fix; #938 found that hv_vm_allocate() also avoids it.
+Docker documents the effect for Docker Desktop as a macOS bug.
+
+The fix: a purgeable object is charged to the task that owns it, once per
+page, whatever maps it. The blocks of guest RAM that free page reporting
+mode "replace" maps are now purgeable objects that are never made
+volatile, so they behave as before in every other way and replacing a
+block still frees its pages. Guest RAM that is not mapped in blocks (the
+default reporting mode) is unchanged.
+
+On Tug's dev stack (7 containers, 8 GiB guest), idle after load, the
+footprint went from 3.25 GB to 2.3 GB with the guest unchanged. Stopping
+the VM freed 1.7 GB under a footprint of 2.95 GB before, and 2.1 GB under
+a footprint of 2.3 GB after. See bench/memory-return.md.
 
 diff --git a/src/vmm/src/macos/vstate.rs b/src/vmm/src/macos/vstate.rs
 index b9039bd5..5fedc20a 100644
