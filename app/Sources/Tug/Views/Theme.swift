@@ -3,7 +3,6 @@ import SwiftUI
 
 nonisolated enum Theme {
     static let background = color(light: 0xFFFFFF, dark: 0x141211)
-    static let sidebar = color(light: 0xFAFAF9, dark: 0x181615)
     static let surface = color(light: 0xF5F5F4, dark: 0x1C1A19)
     static let border = color(light: 0xE7E5E4, dark: 0x2A2725)
     static let text = color(light: 0x0C0A09, dark: 0xE7E5E4)
