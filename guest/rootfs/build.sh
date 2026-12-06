@@ -8,9 +8,9 @@ mkdir -p "$root/build/guest"
 
 binfmt=tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
 if [ ! -f "$root/build/guest/qemu-x86_64" ]; then
-  docker --context "$context" create --name tugbuild-binfmt "$binfmt" >/dev/null
-  docker --context "$context" cp tugbuild-binfmt:/usr/bin/qemu-x86_64 "$root/build/guest/qemu-x86_64"
-  docker --context "$context" rm -v tugbuild-binfmt >/dev/null
+  docker --context "$context" create --name "${BUILD_NAME:-tugbuild}-binfmt" "$binfmt" >/dev/null
+  docker --context "$context" cp "${BUILD_NAME:-tugbuild}-binfmt":/usr/bin/qemu-x86_64 "$root/build/guest/qemu-x86_64"
+  docker --context "$context" rm -v "${BUILD_NAME:-tugbuild}-binfmt" >/dev/null
   docker --context "$context" rmi "$binfmt" >/dev/null
 fi
 

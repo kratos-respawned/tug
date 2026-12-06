@@ -23,7 +23,7 @@ git -C "$src" checkout -q -- .
 git -C "$src" submodule foreach -q git checkout -q -- .
 for patch in "$here"/patches/*.patch; do patch -s -p1 -d "$src" < "$patch"; done
 
-docker --context "$context" run --rm --name tugbuild-fex \
+docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-fex}" -e BUILD_NAME="${BUILD_NAME:-}" \
   -v "$src":/src:ro \
   -v tugbuild-cache:/cache \
   -v "$root/build/guest":/out \
@@ -31,7 +31,7 @@ docker --context "$context" run --rm --name tugbuild-fex \
     apt-get -qq update >/dev/null
     DEBIAN_FRONTEND=noninteractive apt-get -qq install -y --no-install-recommends \
       clang lld llvm cmake ninja-build python3 python3-packaging git ca-certificates libc6-dev >/dev/null
-    build=/cache/fex-build
+    build=/cache/fex-build${BUILD_NAME:+-$BUILD_NAME}
     mkdir -p $build
     rm -f $build/CMakeCache.txt
     cmake -S /src -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release \
