@@ -4,7 +4,7 @@
 
 Tug runs Docker on macOS in a small Linux VM. The `docker` command, compose and buildx work as they do with any Docker engine, because the engine inside the VM is stock dockerd. Tug starts the VM when a Docker command needs it and stops it when nothing has used it for a minute, so it costs nothing while you are not using Docker. It can also give a container, or every container of a compose project, its own clock.
 
-Tug needs an Apple silicon Mac with macOS 26 or later. To build it you need Xcode's command line tools, a Rust toolchain (`brew install rustup && rustup default stable`), git, and a Docker engine for the guest build (OrbStack or Tug itself).
+Tug needs an Apple silicon Mac with macOS 26 or later. To build it you need Xcode's command line tools, a Rust toolchain (`brew install rustup && rustup default stable`, then put `$(brew --prefix rustup)/bin` on your `PATH`), git, and a Docker engine for the guest build (OrbStack or Tug itself).
 
 ## Install
 
