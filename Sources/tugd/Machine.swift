@@ -11,9 +11,9 @@ enum Machine {
         unlink(Paths.agentSocket.path)
 
         // rcu_expedited takes about 0.1 s off every container start, which waits on network namespace setup.
-        // Free memory is reported in 512 KiB blocks, the size libkrun gives back (vendor/libkrun patch 0012).
+        // Free memory is reported in 128 KiB blocks, the size libkrun gives back (vendor/libkrun patch 0012).
         let commandLine = "console=hvc0 root=/dev/vda rw rootfstype=ext4 loglevel=4 rcupdate.rcu_expedited=1 "
-            + "page_reporting.page_reporting_order=7 "
+            + "page_reporting.page_reporting_order=5 "
             + "tug.address=\(network.guestAddress)/\(network.prefixLength) tug.gateway=\(network.gateway)"
             + (settings.portsOnAllAddresses ? " tug.ports=all" : "")
             + " tug.x86=\(settings.x86.rawValue)"
