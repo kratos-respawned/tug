@@ -4,7 +4,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 out=$(cd "$here/../../.." && pwd)/tmp/clock
 mkdir -p "$out"
-docker --context "${BUILD_CONTEXT:-orbstack}" run --rm --name tugbuild-clocktest \
+docker --context "${BUILD_CONTEXT:-orbstack}" run --rm --name "${BUILD_NAME:-tugbuild}-clocktest" \
   -v tugbuild-cache:/cache -v "$here":/src:ro -v "$out":/out alpine:latest sh -euc '
     apk add -q gcc musl-dev go
     gcc -O2 -static -Wall -o /out/clocktest /src/clocktest.c
