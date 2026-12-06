@@ -1,0 +1,30 @@
+virtio-fs: no interrupt for a request its sender reaps
+
+Since virtio-fs-complete-on-submit the task that sends a waiting request
+takes the answer off the used ring itself when the notification returns.
+The device still raised the used buffer interrupt for it: 100,000 statfs()
+calls gave 97,224 interrupts, all on CPU 0, each scheduling a work item
+there that found the ring empty.
+
+Turn the callback off before notifying for such a request. The reaping
+that follows turns it back on and checks the ring again, so an answer that
+arrives later, from a device that does not answer during the notification
+or for a background request, still gets its interrupt.
+
+Measured with Tug (bench/perf-bind-net.md).
+
+--- a/fs/fuse/virtio_fs.c
++++ b/fs/fuse/virtio_fs.c
+@@ -1509,6 +1509,12 @@
+ 	if (!in_flight)
+ 		inc_in_flight_req(fsvq);
+ 	notify = virtqueue_kick_prepare(vq);
++	/*
++	 * The sender of a waiting request reaps the used ring itself right
++	 * after the notification, which turns the interrupt back on.
++	 */
++	if (!in_flight && !test_bit(FR_BACKGROUND, &req->flags))
++		virtqueue_disable_cb(vq);
+ 
+ 	spin_unlock(&fsvq->lock);
+ 

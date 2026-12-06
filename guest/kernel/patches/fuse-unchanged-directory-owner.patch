@@ -1,0 +1,29 @@
+fuse: keep a directory's mode and owner when its entries change
+
+fuse_dir_changed() marks every attribute of the directory stale after a
+create, mkdir, unlink, rename or link in it. With default_permissions,
+which virtiofs always uses, the next path walk through that directory has
+to check its mode and owner, finds them stale and sends a GETATTR: one
+round trip to the server per created file, for attributes that an entry
+coming or going cannot change.
+
+Only the times, size and link count are marked stale now. stat() of the
+directory still asks the server, and the attribute timeout still expires
+the mode and owner as before.
+
+Measured with Tug (bench/perf-bind-net.md): npm ci of 44,439 files sent
+55,779 GETATTR requests before and 2,300 after.
+
+--- a/fs/fuse/dir.c
++++ b/fs/fuse/dir.c
+@@ -132,7 +132,9 @@
+ 
+ static void fuse_dir_changed(struct inode *dir)
+ {
+-	fuse_invalidate_attr(dir);
++	/* An entry coming or going never changes the directory's mode or owner. */
++	fuse_invalidate_attr_mask(dir, STATX_BASIC_STATS &
++				  ~(STATX_TYPE | STATX_MODE | STATX_UID | STATX_GID));
+ 	inode_maybe_inc_iversion(dir, false);
+ }
+ 
