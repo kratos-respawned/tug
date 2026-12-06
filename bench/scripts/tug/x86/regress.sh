@@ -11,7 +11,7 @@ docker --context ${BUILD_CONTEXT:-orbstack} run --rm --name tugbuild-x86cc -v ${
   DEBIAN_FRONTEND=noninteractive apt-get -qq install -y --no-install-recommends gcc-x86-64-linux-gnu libc6-dev-amd64-cross >/dev/null 2>&1
   for program in sigctx smc; do x86_64-linux-gnu-gcc -O1 -static -pthread -o /out/$program /src/$program.c; done'
 failed=0
-for test in "sigctx redirect" "sigctx inject" "sigctx edit" "sigctx frame" "sigctx poll" "sigctx null" \
+for test in "sigctx redirect" "sigctx inject" "sigctx edit" "sigctx frame" "sigctx prompt" "sigctx poll" "sigctx null" \
             "smc patch" "smc fresh" "smc flip" "smc mirror" "smc remap"; do
   result=$(docker run --rm --name x86fix-regress -v $bin:/x:ro "$@" alpine /x/${=test} $seconds 2>&1 | tail -1)
   [[ $result == PASS* ]] || { failed=$((failed + 1)); result="FAIL $test: $result" }

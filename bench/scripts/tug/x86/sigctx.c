@@ -1,5 +1,5 @@
 // x86-64 signal context checks for a translator, modelled on what Go, .NET and HotSpot do.
-// Usage: sigctx <redirect|inject|edit|frame|poll|null> [seconds]. Exit 0 pass, 1 wrong result, 2 hang.
+// Usage: sigctx <redirect|inject|edit|frame|prompt|poll|null> [seconds]. Exit 0 pass, 1 wrong result, 2 hang.
 #define _GNU_SOURCE
 #include <pthread.h>
 #include <signal.h>
@@ -173,6 +173,12 @@ static void handle(int signal, void (*handler)(int, siginfo_t *, void *)) {
   sigaction(signal, &action, NULL);
 }
 
+static double now(void) {
+  struct timespec time;
+  clock_gettime(CLOCK_MONOTONIC, &time);
+  return time.tv_sec + time.tv_nsec / 1e9;
+}
+
 static void nap(long nanoseconds) {
   struct timespec time = {0, nanoseconds};
   nanosleep(&time, NULL);
@@ -182,6 +188,20 @@ static void *send_signals(void *unused) {
   while (!stop) {
     syscall(SYS_tgkill, getpid(), worker_tid, SIGURG);
     nap(20000);
+  }
+  return NULL;
+}
+
+static atomic_ulong late_signals;
+
+static void *send_and_wait_for_handler(void *unused) {
+  while (!stop) {
+    unsigned long before = signals_in_range;
+    syscall(SYS_tgkill, getpid(), worker_tid, SIGURG);
+    double deadline = now() + 0.03;
+    while (signals_in_range == before && now() < deadline) nap(100000);
+    late_signals += signals_in_range == before;
+    nap(1700000);
   }
   return NULL;
 }
@@ -198,12 +218,6 @@ static void *arm_poll_page(void *unused) {
     nap(50000);
   }
   return NULL;
-}
-
-static double now(void) {
-  struct timespec time;
-  clock_gettime(CLOCK_MONOTONIC, &time);
-  return time.tv_sec + time.tv_nsec / 1e9;
 }
 
 #define FRAME_WORDS 96
@@ -271,6 +285,14 @@ int main(int argc, char **argv) {
       descend(0);
     }
     wrong = overwritten_frames;
+  } else if (!strcmp(mode, "prompt")) {
+    handle(SIGURG, nothing);
+    pthread_create(&helper, NULL, send_and_wait_for_handler, NULL);
+    for (; now() < end; rounds++) {
+      spin();
+      nap(100000000);
+    }
+    wrong = late_signals;
   } else if (!strcmp(mode, "poll")) {
     poll_page = mmap(NULL, 4096, PROT_READ, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     handle(SIGSEGV, check_poll);
@@ -284,7 +306,7 @@ int main(int argc, char **argv) {
     wrong += context_errors;
     helper = 0;
   } else {
-    fprintf(stderr, "usage: sigctx <redirect|inject|edit|frame|poll|null> [seconds]\n");
+    fprintf(stderr, "usage: sigctx <redirect|inject|edit|frame|prompt|poll|null> [seconds]\n");
     return 64;
   }
 

@@ -1,0 +1,136 @@
+Let a thread give up a replaced code buffer when it returns from a system call
+
+What: after a system call a thread moves to the newest shared code buffer,
+as it already does before it compiles a block.
+
+Why: when the shared buffer of translated code is full, FEX starts a new one
+(up to 128 MiB) and frees the old one once no thread uses it. A thread only
+moved on when it next compiled a block, so a thread that kept running code it
+had already translated, or woke up now and then, held its old buffer for
+good. A JVM retranslates a lot, because HotSpot keeps writing to pages that
+hold running code: under load it filled a 128 MiB buffer about every 40 s,
+and five of them were alive after three minutes. Returning from a system
+call goes through the dispatcher, where no translated code is in use.
+
+Effect: the Java 21 test server's memory under load went from a steady climb
+(1.0 GiB to 1.7 GiB in 21 cycles, then killed at the 1.75 GiB limit) to
+moving between 1.0 and 1.5 GiB over 25 cycles. Soaks: bench/x86-jit.md.
+
+--- a/FEXCore/Source/Interface/Context/Context.h
++++ b/FEXCore/Source/Interface/Context/Context.h
+@@ -224,6 +224,7 @@ public:
+ 
+   void OnCodeBufferAllocated(const std::shared_ptr<CPU::CodeBuffer>&) override;
+   void ClearCodeCache(FEXCore::Core::InternalThreadState* Thread, bool NewCodeBuffer = true) override;
++  void MoveToLatestCodeBuffer(FEXCore::Core::InternalThreadState* Thread) override;
+   void InvalidateCodeBuffersCodeRange(uint64_t Start, uint64_t Length) override;
+   void InvalidateThreadCachedCodeRange(FEXCore::Core::InternalThreadState* Thread, uint64_t Start, uint64_t Length) override;
+   FEXCore::Utils::WritePriorityMutex::Mutex& GetCodeInvalidationMutex() override {
+--- a/FEXCore/Source/Interface/Core/CPUBackend.cpp
++++ b/FEXCore/Source/Interface/Core/CPUBackend.cpp
+@@ -338,6 +338,10 @@ namespace CPU {
+     return nullptr;
+   }
+ 
++  bool CPUBackend::HasLatestCodeBuffer() const {
++    return CurrentCodeBuffer == SharedCodeBuffers.GetLatest();
++  }
++
+   bool CPUBackend::IsAddressInCodeBuffer(uintptr_t Address) const {
+     const auto CheckCodeBuffer = [](const CodeBuffer& Buffer, uintptr_t Address) {
+       const auto BufferPtr = reinterpret_cast<uintptr_t>(Buffer.GetBufferBase());
+--- a/FEXCore/Source/Interface/Core/CPUBackend.h
++++ b/FEXCore/Source/Interface/Core/CPUBackend.h
+@@ -126,6 +126,11 @@ namespace CPU {
+ 
+     virtual void ClearCache() {}
+ 
++    // Moves the thread to the newest code buffer, so that an older one it no longer runs in can be freed.
++    virtual void MoveToLatestCodeBuffer() {}
++
++    bool HasLatestCodeBuffer() const;
++
+     /**
+      * @brief Clear any relocations after JIT compiling
+      */
+--- a/FEXCore/Source/Interface/Core/Core.cpp
++++ b/FEXCore/Source/Interface/Core/Core.cpp
+@@ -506,6 +506,14 @@ void ContextImpl::ClearCodeCache(FEXCore::Core::InternalThreadState* Thread, boo
+   Allocator::VirtualDontNeed(Thread->CallRetStackBase, FEXCore::Core::InternalThreadState::CALLRET_STACK_SIZE);
+ }
+ 
++void ContextImpl::MoveToLatestCodeBuffer(FEXCore::Core::InternalThreadState* Thread) {
++  if (Thread->CPUBackend->HasLatestCodeBuffer()) {
++    return;
++  }
++  auto lk = GuardSignalDeferringSection<std::shared_lock>(CodeInvalidationMutex, Thread);
++  Thread->CPUBackend->MoveToLatestCodeBuffer();
++}
++
+ static void IRDumper(FEXCore::Core::InternalThreadState* Thread, IR::IREmitter* IREmitter, uint64_t GuestRIP) {
+   FEXCore::File::File FD = FEXCore::File::File::GetStdERR();
+   fextl::ostringstream out;
+--- a/FEXCore/Source/Interface/Core/JIT/JIT.cpp
++++ b/FEXCore/Source/Interface/Core/JIT/JIT.cpp
+@@ -689,6 +689,14 @@ void Arm64JITCore::ClearCache() {
+   ThreadState->LookupCache->ChangeGuestToHostMapping(*PrevCodeBuffer, *CodeBuffer->LookupCache, lk);
+ }
+ 
++void Arm64JITCore::MoveToLatestCodeBuffer() {
++  if (auto Prev = CheckCodeBufferUpdate()) {
++    Allocator::VirtualDontNeed(ThreadState->CallRetStackBase, FEXCore::Core::InternalThreadState::CALLRET_STACK_SIZE);
++    auto lk = ThreadState->LookupCache->AcquireWriteLock();
++    ThreadState->LookupCache->ChangeGuestToHostMapping(*Prev, *CurrentCodeBuffer->LookupCache, lk);
++  }
++}
++
+ Arm64JITCore::~Arm64JITCore() {}
+ 
+ bool Arm64JITCore::IsInlineConstant(const IR::OrderedNodeWrapper& WNode, uint64_t* Value) const {
+@@ -829,12 +837,7 @@ CodeBuffer::CodeBufferAllocation Arm64JITCore::AllocateCodeBufferInSharedCache(s
+   CodeBuffer::CodeBufferAllocation AllocatedInfo {};
+   LOGMAN_THROW_A_FMT(CurrentCodeBuffer->LookupCache.get() == ThreadState->LookupCache->Shared, "INVARIANT VIOLATED: SharedLookupCache "
+                                                                                                "doesn't match up!\n");
+-  // Bring CodeBuffer up to date
+-  if (auto Prev = CheckCodeBufferUpdate()) {
+-    Allocator::VirtualDontNeed(ThreadState->CallRetStackBase, FEXCore::Core::InternalThreadState::CALLRET_STACK_SIZE);
+-    auto lk = ThreadState->LookupCache->AcquireWriteLock();
+-    ThreadState->LookupCache->ChangeGuestToHostMapping(*Prev, *CurrentCodeBuffer->LookupCache, lk);
+-  }
++  MoveToLatestCodeBuffer();
+ 
+   // Attempt to allocate a buffer from the SharedCodeBuffers.
+   while (AllocatedInfo.BufferAllocationOffset == nullptr) {
+--- a/FEXCore/Source/Interface/Core/JIT/JITClass.h
++++ b/FEXCore/Source/Interface/Core/JIT/JITClass.h
+@@ -58,6 +58,7 @@ public:
+   CPUBackend::CompiledCode LoadCachedCode(std::span<const uint8_t> HostBytes) override;
+ 
+   void ClearCache() override;
++  void MoveToLatestCodeBuffer() override;
+ 
+   void ClearRelocations() override {
+     Relocations.clear();
+--- a/FEXCore/include/FEXCore/Core/Context.h
++++ b/FEXCore/include/FEXCore/Core/Context.h
+@@ -141,6 +141,8 @@ public:
+   virtual void FlushAndCloseCodeMap() = 0;
+ 
+   FEX_DEFAULT_VISIBILITY virtual void ClearCodeCache(FEXCore::Core::InternalThreadState* Thread, bool NewCodeBuffer = true) = 0;
++  // For a thread that is not in translated code: stop holding on to a code buffer that has been replaced.
++  FEX_DEFAULT_VISIBILITY virtual void MoveToLatestCodeBuffer(FEXCore::Core::InternalThreadState* Thread) = 0;
+   FEX_DEFAULT_VISIBILITY virtual void InvalidateCodeBuffersCodeRange(uint64_t Start, uint64_t Length) = 0;
+   FEX_DEFAULT_VISIBILITY virtual void
+   InvalidateThreadCachedCodeRange(FEXCore::Core::InternalThreadState* Thread, uint64_t Start, uint64_t Length) = 0;
+--- a/Source/Tools/LinuxEmulation/LinuxSyscalls/Syscalls.cpp
++++ b/Source/Tools/LinuxEmulation/LinuxSyscalls/Syscalls.cpp
+@@ -909,6 +909,9 @@ void SyscallHandler::HandleSyscall(FEXCore::Core::CpuStateFrame* Frame) {
+   // Skip past the `syscall` or `int 0x80` instruction. Both of which are 2-bytes.
+   auto Thread = FEX::HLE::ThreadManager::GetStateObjectFromCPUState(Frame);
+   Thread->Thread->CurrentFrame->State.rip += 2;
++
++  // The thread returns through the dispatcher, so it need not keep a replaced code buffer and its memory alive
++  CTX->MoveToLatestCodeBuffer(Thread->Thread);
+ }
+ 
+ #ifdef DEBUG_STRACE
