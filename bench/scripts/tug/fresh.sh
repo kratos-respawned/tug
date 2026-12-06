@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Usage: ./fresh.sh   Bind mount correctness on Tug: changes on either side seen within 1 s, git, npm,
-# links, modes and owners, locks, file events, and fsynced data after kill -9 of tugd.
+# links, modes, owners as the viewer, locks, file events, and fsynced data after kill -9 of tugd.
 # Every "seen" line gives the seconds until a check first held, counted from the change (docker exec
 # start-up included), and passes under 1 s. Needs Tug installed and the tugbench-npmcache volume, which
 # bind_bench.sh creates.
@@ -172,11 +172,15 @@ for where in /w/own /v; do
   docker run --rm -v $work:/w -v tugbench-own:/v $img sh -c "$listing" _ $where > $work/tools/list_${where:t}.txt
 done
 docker volume rm tugbench-own >/dev/null
-if diff $work/tools/list_v.txt $work/tools/list_own.txt >/dev/null && diff $work/tools/user_v.txt $work/tools/user_own.txt >/dev/null; then
-  verdict "modes and owners match a named volume, root and uid 1000" 1 "$(wc -l < $work/tools/list_own.txt | tr -d ' ') entries"
+# A bind mount shows the Mac user's files as owned by whoever looks, here root: only modes are compared.
+modes() { awk '{ $2 = ""; print }' $1; }
+if diff <(modes $work/tools/list_v.txt) <(modes $work/tools/list_own.txt) >/dev/null && diff $work/tools/user_v.txt $work/tools/user_own.txt >/dev/null; then
+  verdict "modes match a named volume, root and uid 1000" 1 "$(wc -l < $work/tools/list_own.txt | tr -d ' ') entries"
 else
-  verdict "modes and owners match a named volume, root and uid 1000" 0 "$(diff $work/tools/list_v.txt $work/tools/list_own.txt | tr '\n' ' ') $(diff $work/tools/user_v.txt $work/tools/user_own.txt | tr '\n' ' ')"
+  verdict "modes match a named volume, root and uid 1000" 0 "$(diff <(modes $work/tools/list_v.txt) <(modes $work/tools/list_own.txt) | tr '\n' ' ') $(diff $work/tools/user_v.txt $work/tools/user_own.txt | tr '\n' ' ')"
 fi
+owners=$(awk '{ print $2 }' $work/tools/list_own.txt | sort -u | tr '\n' ' ')
+verdict "bind mount owners are the viewer, root" $([[ $owners == "0:0 " ]] && echo 1 || echo 0) "$owners"
 sed 's/^/      /' $work/tools/list_own.txt; sed 's/^/      /' $work/tools/user_own.txt
 echo "      on the Mac: $(cd $work/own/t && stat -f '%N %Su:%Sg %Sp' a s d nd | tr '\n' ';')"
 print -n mac > $work/own/macfile && chmod 644 $work/own/macfile
