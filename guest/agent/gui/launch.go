@@ -97,7 +97,8 @@ func runInMachine(request Request) (Session, error) {
 	if err != nil {
 		return Session{}, err
 	}
-	output, _ := os.Create(filepath.Join(root, session.ID+".log"))
+	logPath := filepath.Join(root, session.ID+".log")
+	output, _ := os.Create(logPath)
 	command, err := InMachine(request.Machine, request.User, request.Command, request.Directory, Env(display, false), output)
 	if output != nil {
 		output.Close()
@@ -109,15 +110,35 @@ func runInMachine(request Request) (Session, error) {
 	mutex.Lock()
 	session.stopProgram = func() {
 		command.Process.Signal(syscall.SIGTERM)
-		os.Remove(filepath.Join(root, session.ID+".log"))
+		os.Remove(logPath)
 	}
 	copied := *session
 	mutex.Unlock()
 	go func() {
 		command.Wait()
-		programsEnded(session)
+		programsEnded(session, fmt.Sprintf(" (%s)", command.ProcessState)+lastLines(logPath))
 	}()
 	return copied, nil
+}
+
+// lastLines is the end of what a program wrote, each line on its own after a newline.
+func lastLines(path string) string {
+	const most, lines = 4096, 10
+	file, err := os.Open(path)
+	if err != nil {
+		return ""
+	}
+	defer file.Close()
+	end, _ := file.Seek(0, io.SeekEnd)
+	start := max(end-most, 0)
+	tail := make([]byte, end-start)
+	file.ReadAt(tail, start)
+	text := strings.TrimRight(string(tail), "\n")
+	if text == "" {
+		return ""
+	}
+	kept := strings.Split(text, "\n")
+	return "\n" + strings.Join(kept[max(len(kept)-lines, 0):], "\n")
 }
 
 // The lowest display above 0 that no session of the machine uses; 0 is the machine's default session.

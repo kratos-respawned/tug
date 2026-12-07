@@ -46,7 +46,7 @@ Exits 0 when no check fails, 1 when one does. It starts the VM if it is stopped,
 | `tug clock --machine <name> <time\|reset>` | the same as for containers | no |
 | `tug vm list\|info [<name>] [--json]` | desktop VMs, below | no |
 | `tug vm set <name> [--cpus N] [--memory 8G] [--display sharp\|smooth] [--discard-state]` | the settings it now has | no |
-| `tug app run [--machine <name> \| --container <name> \| --image <image>] [--clock <time>] -- <command>...` | the session id; its windows open as Mac windows | yes, if stopped |
+| `tug app run [--machine <name> \| --container <name> \| --image <image>] [--clock <time>] -- <command>...` | the session id once a window shows, or after 10 s; its windows open as Mac windows | yes, if stopped |
 | `tug app windows [--json]` | one row per window, or a JSON array of sessions | yes, if stopped |
 | `tug app stop <session>` | nothing | yes, if stopped |
 | `tug install` / `tug uninstall` | what was added or removed | no |
@@ -135,6 +135,7 @@ Running (keys sorted, dates ISO 8601 UTC, sizes in bytes):
 ## App windows
 
 - Each session's Wayland and X11 sockets are mounted only into its own machine or container (label `tug.gui=true`, or `tug app run`). Its compositor also refuses a Wayland program from any other cgroup.
+- `tug app run` waits up to 10 s for the first window. A session that ends before one shows exits 1 with `tug: <app> ended before it showed a window (exit status N)`, followed, for a machine, by the last 10 lines the program wrote.
 - Not covered: a `--privileged` container is root in the VM and reaches every session. A container with `--pid host`, or a bind of `/proc`, reaches a session's X11 socket through `/proc/<pid>/root` of one of its programs whenever it holds that program's capabilities, as a default root container does for GUI containers and machines; the session's Wayland socket refuses it.
 
 ## Machines

@@ -118,6 +118,8 @@ func answer(conn vsock.Conn, words []string, services *services) {
 	case words[0] == "gui" && len(words) == 2 && words[1] == "list":
 		text, err := json.Marshal(gui.List())
 		replyWith(conn, string(text), err)
+	case words[0] == "gui" && len(words) == 3 && words[1] == "wait":
+		reply(conn, gui.WaitForWindow(words[2]))
 	case words[0] == "gui" && len(words) == 3 && words[1] == "stop":
 		reply(conn, gui.Stop(words[2], "stopped"))
 	case words[0] == "halt":

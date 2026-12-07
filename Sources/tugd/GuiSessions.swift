@@ -17,6 +17,7 @@ final class GuiSessions: Sendable {
         case .run(let launch):
             let session = try decode(AppSession.self, try await agent.request("gui run \(String(decoding: try JSONEncoder().encode(launch), as: UTF8.self))"))
             openHost(for: session)
+            _ = try await agent.request("gui wait \(session.id)")
             reply.session = session
         case .windows:
             reply.sessions = try decode([AppSession].self, try await agent.request("gui list"))
