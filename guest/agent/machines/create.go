@@ -29,6 +29,8 @@ var dockerfiles embed.FS
 
 var validUser = regexp.MustCompile(`^[a-z_][a-z0-9_-]{0,31}$`)
 
+var terminalColors = regexp.MustCompile("\x1b\\[[0-9;]*m")
+
 var docker = &http.Client{Transport: &http.Transport{
 	DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, "unix", "/var/run/docker.sock")
@@ -55,6 +57,9 @@ func create(name, image, arch, owner, clockSetting string) error {
 	family, err := familyOf(image)
 	if err != nil {
 		return err
+	}
+	if family == "arch" && arch == "arm64" {
+		return fmt.Errorf("the official archlinux image is amd64 only: add --arch amd64")
 	}
 	dockerfile, err := dockerfiles.ReadFile("images/" + family + ".Dockerfile")
 	if err != nil {
@@ -139,7 +144,7 @@ func build(dockerfile []byte, tag, platform string, arguments map[string]string)
 		return err
 	}
 	defer response.Body.Close()
-	var recent []string
+	last := ""
 	lines := bufio.NewScanner(response.Body)
 	lines.Buffer(make([]byte, 64<<10), 1<<20)
 	for lines.Scan() {
@@ -148,10 +153,14 @@ func build(dockerfile []byte, tag, platform string, arguments map[string]string)
 			continue
 		}
 		if message.Error != "" {
-			return fmt.Errorf("building the machine failed: %s\n%s", strings.TrimSpace(message.Error), strings.Join(recent, ""))
+			reason := strings.TrimSpace(message.Error)
+			if _, code, found := strings.Cut(reason, "returned a non-zero code: "); found {
+				reason = "a setup command exited with " + code
+			}
+			return fmt.Errorf("building the machine failed: %s (last output: %s)", reason, last)
 		}
-		if message.Stream != "" {
-			recent = append(recent[max(len(recent)-9, 0):], message.Stream)
+		if line := strings.TrimSpace(terminalColors.ReplaceAllString(message.Stream, "")); line != "" && !strings.HasPrefix(line, "---> ") {
+			last = line
 		}
 	}
 	if response.StatusCode != http.StatusOK {

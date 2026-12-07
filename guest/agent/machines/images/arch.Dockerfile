@@ -1,7 +1,8 @@
 ARG IMAGE
 FROM ${IMAGE}
 ARG USER
-RUN pacman -Syu --noconfirm --needed sudo \
+RUN sed -i 's/^#DisableSandboxSyscalls/DisableSandboxSyscalls/' /etc/pacman.conf \
+ && pacman -Syu --noconfirm --needed sudo \
  && pacman -Scc --noconfirm \
  && useradd --create-home --uid 1000 --groups wheel "$USER" \
  && echo "$USER ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/tug \
