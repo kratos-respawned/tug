@@ -2,6 +2,14 @@ import Foundation
 import TugCore
 
 enum StatusReport {
+    static func showJSON() async throws {
+        do {
+            print(ControlReply(vm: .running, status: try await ControlClient().status()).readable)
+        } catch ControlError.notRunning {
+            print(ControlReply(vm: .stopped).readable)
+        }
+    }
+
     static func show() async throws {
         let status: Status
         do {

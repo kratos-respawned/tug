@@ -30,6 +30,10 @@ public struct ClockReading: Codable, Sendable, Equatable {
     }
 }
 
+public enum MachineState: String, Codable, Sendable {
+    case running, stopped
+}
+
 public enum ControlEvent: Sendable, Equatable {
     case running(Int)
     case clocksChanged
@@ -43,10 +47,12 @@ public struct ControlReply: Codable, Sendable, Equatable {
     public var notes: [String]?
     public var running: Int?
     public var clocksChanged: Bool?
+    public var vm: MachineState?
 
-    public init(error: String? = nil, status: Status? = nil, clocks: [ClockReading]? = nil, notes: [String]? = nil,
+    public init(error: String? = nil, vm: MachineState? = nil, status: Status? = nil, clocks: [ClockReading]? = nil, notes: [String]? = nil,
                 running: Int? = nil, clocksChanged: Bool? = nil) {
         self.error = error
+        self.vm = vm
         self.status = status
         self.clocks = clocks
         self.notes = notes
@@ -67,6 +73,14 @@ public struct ControlReply: Codable, Sendable, Equatable {
     }
 
     public var line: Data { (try! JSONEncoder().encode(self)) + Data("\n".utf8) }
+
+    // What tug status --json prints: the same reply, with dates a script can read.
+    public var readable: String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        encoder.dateEncodingStrategy = .iso8601
+        return String(decoding: try! encoder.encode(self), as: UTF8.self)
+    }
 }
 
 extension ControlRequest: Codable {
