@@ -1,5 +1,3 @@
-// tug-guest runs in a Tug desktop VM. Each time the Tug VM helper starts or resumes the VM it sends the Mac's time,
-// and the guest steps its clock, starts the clipboard agent again, and sets up the Mac's files, host.docker.internal and Rosetta.
 package main
 
 import (

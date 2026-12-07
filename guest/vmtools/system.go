@@ -153,7 +153,6 @@ func startClipboardAgents() error {
 	return nil
 }
 
-// desktopUsers are the users with a graphical login session, read from logind's session files.
 func desktopUsers() []string {
 	files, _ := filepath.Glob("/run/systemd/sessions/*")
 	seen := map[string]bool{}

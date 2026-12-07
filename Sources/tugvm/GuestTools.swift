@@ -21,7 +21,6 @@ struct GuestNotice: Codable, Equatable {
     }
 }
 
-// tug-guest in the VM connects here each time the VM starts or resumes, says its version, and gets the Mac's time.
 @MainActor
 final class GuestTools: NSObject, VZVirtioSocketListenerDelegate {
     static let port: UInt32 = 1024
