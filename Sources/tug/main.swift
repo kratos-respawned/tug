@@ -2,13 +2,20 @@ import Foundation
 import TugCore
 
 let usage = """
-    usage: tug install | uninstall | start | stop | status
+    usage: tug install | uninstall | start | stop
+           tug status [--json]
+           tug doctor [--json]
            tug clock <container> <time|reset>
            tug clock --project <compose project> <time|reset>
 
     <time> is the same as the tug.clock label: -30d, +2h, +90m, +45s,
     2026-01-01T09:00:00 (UTC) or 2026-01-01T09:00:00+05:30. Any running container
     can be moved; reset puts it back on its tug.clock label, or on the Mac's clock.
+
+    status never starts the VM. doctor checks the Mac, the install and the engine,
+    and starts the VM to ping Docker if it is stopped.
+
+    Exit codes: 0 done, 1 failed, 2 wrong usage, 3 Tug not installed or not running.
     """
 
 do {
@@ -19,13 +26,23 @@ do {
     case ("start", 1): try await Lifecycle.start()
     case ("stop", 1): try await Lifecycle.stop()
     case ("status", 1): try await StatusReport.show()
+    case ("status", 2) where arguments[1] == "--json": try await StatusReport.showJSON()
+    case ("doctor", 1): try await Doctor.run(json: false)
+    case ("doctor", 2) where arguments[1] == "--json": try await Doctor.run(json: true)
     case ("clock", 3): try await ClockChange.run(container: arguments[1], time: arguments[2])
     case ("clock", 4) where arguments[1] == "--project": try await ClockChange.run(project: arguments[2], time: arguments[3])
+    case ("help", 1), ("-h", 1), ("--help", 1): print(usage)
     default:
-        print(usage)
-        exit(2)
+        FileHandle.standardError.write(Data("tug: wrong usage \"\(arguments.joined(separator: " "))\", run tug help for the commands\n".utf8))
+        exit(ExitCode.wrongUsage)
     }
+} catch let failure as Failure {
+    FileHandle.standardError.write(Data("tug: \(failure)\n".utf8))
+    exit(failure.exitCode)
+} catch ControlError.notRunning {
+    FileHandle.standardError.write(Data("tug: \(Failure.notRunning)\n".utf8))
+    exit(ExitCode.unreachable)
 } catch {
     FileHandle.standardError.write(Data("tug: \(error)\n".utf8))
-    exit(1)
+    exit(ExitCode.failed)
 }
