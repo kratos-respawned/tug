@@ -885,15 +885,22 @@ impl Session {
             .windows
             .values()
             .filter_map(|window| {
-                let shown = window.shown.as_ref()?;
-                let geometry = shown.toplevel.geometry?;
-                let scale = shown
-                    .buffer
+                let Role::Toplevel(toplevel) = &window.role else {
+                    return None;
+                };
+                let now = self.describe(toplevel, &[]);
+                let geometry = now
+                    .geometry
+                    .filter(|geometry| geometry.width > 0 && geometry.height > 0)?;
+                let scale = window
+                    .shown
+                    .as_ref()
+                    .and_then(|shown| shown.buffer)
                     .map(|buffer| f64::from(buffer.scale) / wire::SCALE_UNIT)
                     .unwrap_or(self.scale);
                 Some(serde_json::json!({
                     "id": window.id,
-                    "title": shown.toplevel.title.clone().unwrap_or_default(),
+                    "title": now.title.unwrap_or_default(),
                     "width": geometry.width,
                     "height": geometry.height,
                     "scale": scale,

@@ -164,7 +164,8 @@ impl WprsCompositorState {
             &dh,
             xwayland_options.display,
             xwayland_options.listener,
-            &["-shm", "-nolock"],
+            // Only the session's own machine or container can reach the socket, whatever user it runs as.
+            &["-shm", "-nolock", "-ac"],
             std::iter::empty::<(&str, &str)>(),
             Stdio::inherit(),
             Stdio::inherit(),

@@ -38,7 +38,7 @@ func runProgram(name, userName string, args []string, directory string, env []st
 	if err != nil {
 		return nil, err
 	}
-	command := exec.Command(runc, "--root", runcRoot, "exec", "--process", "/dev/stdin", name)
+	command := exec.Command(runc, "--root", runcRoot, "exec", "--process", "/proc/self/fd/0", name)
 	command.Stdin = bytes.NewReader(spec)
 	command.Stdout, command.Stderr = output, output
 	return command, command.Start()
