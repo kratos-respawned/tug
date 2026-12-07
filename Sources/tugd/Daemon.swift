@@ -59,9 +59,10 @@ actor Daemon {
         }
         controlServer = try ControlServer(daemon: self)
         dockerSocket.startAccepting(agent: agent, idleStop: idleStop)
-        Machines.countRunning(agent: agent, idleStop: idleStop)
         let folderWatcher = MacFolderWatcher(agent: agent)
         self.folderWatcher = folderWatcher
+        let watched = FoldersToWatch(watcher: folderWatcher)
+        Machines.countRunning(agent: agent, idleStop: idleStop, watched: watched)
         Task { [agent, watchers] in
             do {
                 for try await report in agent.containerReports() {
@@ -69,7 +70,7 @@ actor Daemon {
                     case .running(let count):
                         idleStop.containersRunning(count)
                         watchers.send(.running(count))
-                    case .boundFolders(let folders): folderWatcher.watch(folders)
+                    case .boundFolders(let folders): watched.containers(folders)
                     }
                 }
             } catch {
