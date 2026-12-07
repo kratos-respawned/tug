@@ -103,7 +103,6 @@ final class SurfaceView: NSView {
         layer!.masksToBounds = true
         picture.anchorPoint = .zero
         picture.actions = ["contents": NSNull(), "bounds": NSNull(), "position": NSNull()]
-        picture.contentsGravity = .topLeft
         layer!.addSublayer(picture)
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .cursorUpdate, .activeAlways, .inVisibleRect],
                                        owner: self))
@@ -131,8 +130,7 @@ final class SurfaceView: NSView {
     }
 
     private func placePicture() {
-        picture.frame = CGRect(x: -offset.x, y: layer!.isGeometryFlipped ? -offset.y : bounds.height + offset.y - pictureSize.height,
-                               width: pictureSize.width, height: pictureSize.height)
+        picture.frame = CGRect(origin: CGPoint(x: -offset.x, y: -offset.y), size: pictureSize)
     }
 
     func surfacePoint(_ event: NSEvent) -> CGPoint {

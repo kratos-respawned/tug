@@ -18,7 +18,6 @@ final class FakeSession: @unchecked Sendable {
         var marker = 0
         var waitingForFrameDone = false
         var dirty = false
-        var configured: Configure?
     }
 
     private let queue = DispatchQueue(label: "fake-guest")
@@ -102,7 +101,6 @@ final class FakeSession: @unchecked Sendable {
             scriptStarted ? replay() : startScript()
         case .configure(let configure):
             guard var window = windows[surface] else { return }
-            window.configured = configure
             if configure.width > 0 && configure.height > 0 { window.size = Size(width: configure.width, height: configure.height) }
             windows[surface] = window
             sendWholeFrame(of: surface)
