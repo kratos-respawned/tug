@@ -67,9 +67,10 @@ func dialHelper() (*os.File, error) {
 func apply(notice message.Notice) {
 	report("clock", setClock(notice.Time))
 	report("clipboard", startClipboardAgents())
-	report("Mac home", mountHome(notice.Home))
 	report("host.docker.internal", pointAtMac())
 	report("Rosetta", registerRosetta())
+	// Last, as the mac share can wait on a question macOS asks the person at the Mac.
+	report("Mac home", mountHome(notice.Home))
 }
 
 func report(what string, err error) {
