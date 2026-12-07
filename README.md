@@ -188,7 +188,7 @@ sudo /mnt/mac/.tug/guest-tools/install.sh
 
 `Tug VM` puts the install folder in `~/.tug/guest-tools` each time it starts a VM, so running the install script again updates the tools (mount first if the guest has restarted). `tug vm info <name>` shows `Guest tools connected, version 1` once they talk to the Mac. Without them the VM works as before, and the home folder mounts by hand with the first command.
 
-`host.docker.internal` reaches Mac servers that listen on every address, not ones on 127.0.0.1 only. Files the guest writes in the Mac's folders belong to you on the Mac. The first time the guest opens a folder macOS protects, such as Desktop or Documents, macOS asks whether `Tug VM` may; until that is answered every access to the share waits, also while the Mac is locked.
+`host.docker.internal` reaches Mac servers that listen on every address, not ones on 127.0.0.1 only. Files the guest writes in the Mac's folders belong to you on the Mac. macOS asks once whether `Tug VM` may open Desktop, Documents and Downloads; `Tug VM` asks when its window first shows, so answer then. While a question is unanswered, the guest's first look into that folder makes every access to the share wait until someone answers, also while the Mac is locked; the clock, clipboard and the rest of the guest tools keep working.
 
 ## Known limits
 
