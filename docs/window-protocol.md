@@ -55,6 +55,8 @@ Every message is a 12 byte header followed by `length` bytes of payload. All int
 | 24 | `resize_request` | guest to host | JSON |
 | 25 | `state_request` | guest to host | JSON |
 | 26 | `bye` | guest to host | JSON |
+| 27 | `text_input` | guest to host | JSON |
+| 28 | `drag_status` | guest to host | JSON |
 | 48 | `configure` | host to guest | JSON |
 | 49 | `close` | host to guest | JSON |
 | 50 | `focus` | host to guest | JSON |
@@ -67,6 +69,12 @@ Every message is a 12 byte header followed by `length` bytes of payload. All int
 | 57 | `frame_done` | host to guest | empty |
 | 58 | `output` | host to guest | JSON |
 | 59 | `popup_dismiss` | host to guest | JSON |
+| 60 | `text_commit` | host to guest | JSON |
+| 61 | `text_preedit` | host to guest | JSON |
+| 62 | `drag_enter` | host to guest | JSON |
+| 63 | `drag_motion` | host to guest | JSON |
+| 64 | `drag_leave` | host to guest | empty |
+| 65 | `drop` | host to guest | empty |
 
 Types 1 to 15 mean the same in both directions. 16 to 47 are reserved for guest to host, 48 to 79 for host to guest. A message received in the wrong direction is skipped like an unknown type.
 
@@ -229,6 +237,14 @@ A cursor the app drew itself. Binary payload, never compressed:
 
 `{"reason":"exited"}`. The session is over, or this connection is no longer wanted. Reasons the guest uses: `exited`, `stopped`, `no such session`, `another host attached`, `version`, `protocol error`. The host closes the connection after reading it.
 
+### `text_input` (27), surface = the window with keyboard focus, 0 for none
+
+`{"cursor":{"x":120,"y":64,"width":2,"height":20},"enabled":true}`. Whether the focused client has a `zwp_text_input_v3` enabled, and its cursor rectangle in surface-local points of that window (zero until the client sets one). The guest sends it after `hello` and whenever the focused window, `enabled` or the rectangle changes. While `enabled` is true the host passes key presses through the Mac's input method: the text it gives goes as `text_commit` and `text_preedit`, and only the keys it does not turn into text (arrows, Return, Delete, shortcuts with Command or Control) go as `key`. The candidate window is placed at the cursor rectangle. Without an enabled text input the host sends keys only, as before.
+
+### `drag_status` (28), surface 0
+
+`{"accepted":true}`. During a drag from the Mac (`drag_enter`), whether the window under the pointer accepts what is dragged: it accepted one of the offered types and chose an action. Sent when it changes. The host shows the Mac's copy cursor while it is true or not yet known, and refuses the drop when it is false.
+
 ## Host to guest messages
 
 ### `configure` (48), surface = a toplevel
@@ -306,9 +322,33 @@ Empty payload. The surface's last frame is on screen and the display wants the n
 
 `{}`. The user clicked outside the session's popups or the app went to the background. The host hides the popup and every popup above it at once. The guest sends `xdg_popup.popup_done` for each, topmost first, and `remove` for each.
 
+### `text_commit` (60), surface = the window of the latest `text_input`
+
+`{"replace":"e","text":"é"}`. Text the Mac's input method finished: a typed character, a dead key's result, the choice from the press-and-hold menu, or composed Japanese or Chinese. `replace` (default `""`) is the text just before the cursor that `text` takes the place of, as the press-and-hold menu replaces the letter typed before it. The guest ends any preedit. A client that reports its surrounding text gets `delete_surrounding_text` for `replace` (its length in UTF-8 bytes) in the same `done`; any other gets one BackSpace key for each of its characters first. Then `commit_string` and `done`.
+
+### `text_preedit` (61), surface = the window of the latest `text_input`
+
+`{"cursorBegin":6,"cursorEnd":6,"text":"かな"}`. Text being composed, shown in the app at the cursor and underlined by it, replacing the previous preedit. `cursorBegin` and `cursorEnd` are UTF-8 byte offsets into `text`, as in `zwp_text_input_v3.preedit_string`. An empty `text` ends composing with nothing committed.
+
+### `drag_enter` (62), surface = the surface under the pointer
+
+`{"data":{"text/uri-list":"file:///Users/me/notes.txt\r\n"},"x":200.5,"y":150}`. Something is dragged from a Mac app onto a window. `x`, `y` are surface-local points; `data` maps each offered MIME type to its data, sent whole because it is small: files as `text/uri-list` (one `file://` URL a line, each ending in CR LF), text as the five text types of the clipboard. The host only sends files under `/Users`, the folder the VM shares; a drag with any file elsewhere is refused on the Mac and the guest never hears of it. The guest starts a drag of its own on the seat with these types and the copy action, so the app sees an ordinary Wayland drag.
+
+### `drag_motion` (63), surface = the surface under the pointer
+
+`{"x":210,"y":160.5}`. The drag moved, like `pointer_motion`.
+
+### `drag_leave` (64), surface = the surface the drag left
+
+Empty payload. The drag left the session's windows or was cancelled; the guest ends its drag with nothing dropped.
+
+### `drop` (65), surface = the surface under the pointer
+
+Empty payload. The user let go. The guest drops; the app then reads the data it chose from `drag_enter`.
+
 ## Clipboard
 
-Text only in version 1. MIME type names follow Wayland. Each side offers what it has; the other side asks for one type; requests are answered in the order they were asked, so they carry no serial.
+Text only in the first version of version 1; the types now carried are listed below. MIME type names follow Wayland. Each side offers what it has; the other side asks for one type; requests are answered in the order they were asked, so they carry no serial.
 
 ### `clipboard_offer` (2), surface 0, both directions
 
@@ -322,7 +362,11 @@ Text only in version 1. MIME type names follow Wayland. Each side offers what it
 
 The answer to one `clipboard_request`. Binary payload: the MIME type in UTF-8, one 0 byte, then the data. Text is UTF-8 with no terminating 0. When the clipboard changed and the type is no longer there, the data is empty.
 
-Flows:
+Types, from version 1 on 2026-12-08 (see "Changes"): text (the five text types above), `text/html`, `image/png` and `text/uri-list`. Neither side sends data before the other asks for it:
+- **Linux app copies.** The host puts a promise of each type it can carry on the Mac pasteboard (plain text, HTML, PNG). When a Mac app pastes, the host sends `clipboard_request` for that type and fills the promise with the answer; the main thread keeps running meanwhile. Only `text/uri-list` is asked for at once, as the Mac needs one pasteboard item per file: `file://` URLs become file URLs on the pasteboard, any other list falls back to the promises.
+- **Mac copies.** The host offers the types it has: text, `text/html`, `image/png` for a PNG or TIFF image (TIFF is turned into PNG when asked for), and `text/uri-list` for files under `/Users`. It reads the pasteboard off the main thread when the guest asks.
+
+Flows in the first version, text only:
 - **Linux app copies.** The guest sends `clipboard_offer`. The host asks at once with `clipboard_request` for `text/plain;charset=utf-8` (or the first `text/plain` type offered), and puts the answer on the Mac pasteboard as plain text.
 - **Mac copies.** When a window of the session becomes key, or before it passes on a key press, the host checks the pasteboard's change count. If the pasteboard changed and holds text, it sends `clipboard_offer` with `text/plain;charset=utf-8`, `text/plain`, `UTF8_STRING`, `TEXT` and `STRING`. The guest sets the Wayland and X11 selections to that offer. When an app pastes, the guest sends `clipboard_request` and writes the `clipboard_data` to the app's file descriptor.
 - The host never offers back text it just took from the guest.
@@ -375,6 +419,7 @@ A container labelled `tug.gui=true`, or a program in a machine that connects to 
 - `clipboard-data.bin`: type `text/plain;charset=utf-8`, text `Grüße, 東京 ✓`.
 - `frame-done.bin` and `pointer-leave.bin` have an empty payload; `remove`, `move-request`, `close` and `popup-dismiss` have `{}`.
 - Every other file holds the JSON example shown for its message above, `hello` as `host-hello.bin` and `guest-hello.bin`.
+- `text-input.bin`, `text-commit.bin`, `text-preedit.bin`, `drag-enter.bin`, `drag-motion.bin`, `drag-leave.bin` and `drop.bin` are on surface 7, `drag-status.bin` on 0. `drag-enter.bin` also offers `text/plain;charset=utf-8` with the data `/Users/me/notes.txt`.
 
 ## Changes
 
@@ -385,3 +430,6 @@ A container labelled `tug.gui=true`, or a program in a machine that connects to 
 - 2026-12-08, added to `key`: a key that arrives while no surface of the session has keyboard focus gives the toplevel it names focus first. Reason: the host sends keys only to its key window, and a `focus` false from a window that lost key status could otherwise swallow the keys that follow it.
 - 2026-12-08, added to "Agent requests": a session started by a program connecting to a machine's default socket is reported once it has a window, with the `.desktop` name of its app id. Reason: tools that only query the display would otherwise open an empty Mac app.
 - 2026-12-08, added to "Fixtures": two LZ4 encoders need not write the same block for the same pixels, so a test compares what `frame-lz4.bin` decodes to and every byte around the block, not the block itself.
+- 2026-12-08, new messages `text_input` (27), `text_commit` (60) and `text_preedit` (61), and an exception to `key`: while the focused client has a text input enabled, the host sends the text the Mac's input method gives instead of the keys that typed it. Reason: Japanese and Chinese input, dead keys and the press-and-hold accent menu are made by the Mac's input methods, which xkb cannot do. Text goes as commits only, never as keys, because GTK applies commits at once but queues keys, which put a replaced letter's BackSpace after its replacement.
+- 2026-12-08, new messages `drag_enter` (62), `drag_motion` (63), `drag_leave` (64), `drop` (65) and `drag_status` (28): files dragged from Finder, under `/Users` only, and text dragged from Mac apps. Reason: the VM sees `/Users` at the same path, so a dropped file opens where it is.
+- 2026-12-08, the clipboard carries `text/html`, `image/png` and `text/uri-list` besides text, and the host no longer asks for the guest's clipboard when it is offered, only when a Mac app pastes (except `text/uri-list`). Reason: an image can be tens of megabytes, which should cross only when someone pastes it.
