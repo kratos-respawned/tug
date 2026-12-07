@@ -27,12 +27,17 @@ Tools that do not read docker contexts, such as Testcontainers, find Tug through
 ## Commands
 
 ```
-tug start      boot the VM now
-tug stop       stop the containers and the VM
-tug status     VM state, memory and CPU on the Mac, running containers and their clocks
+tug start             boot the VM now
+tug stop              stop the containers and the VM
+tug status [--json]   VM state, memory and CPU on the Mac, running containers and their clocks
+tug doctor [--json]   check the Mac, the install and the engine; starts the VM to ping Docker
 tug clock <container> <time|reset>
 tug clock --project <compose project> <time|reset>
 ```
+
+Exit codes: 0 done, 1 failed (one line on stderr), 2 wrong usage, 3 Tug not installed or not running. `tug status --json` never starts the VM and prints `{"version":1,"vm":"stopped"}` when it is stopped. `AGENTS.md` has the JSON shapes and what scripts can rely on.
+
+Bind mounts work for folders under `/Users`, the only folder the VM shares. Creating a container that binds a path the Mac has outside it, such as `/tmp/x`, fails with an error naming the path; named volumes, tmpfs and the VM's own paths such as `/var/run/docker.sock` still work.
 
 ## Settings
 
