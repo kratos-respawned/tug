@@ -4,22 +4,20 @@ import TugCore
 
 enum Machines {
     static let usage = """
-        usage: tug machine create <name> [--image ubuntu:24.04] [--arch arm64|amd64] [--clock <time>]
+        tug machine create <name> [--image ubuntu:24.04] [--arch arm64|amd64] [--clock <time>]
                tug machine list [--json]
                tug machine info <name> [--json]
                tug machine start | stop | delete <name>
                tug machine shell <name> [-- <command>...]
-
-        A machine is a Linux distro with systemd that keeps its packages, runs in Tug's VM, has /Users
-        at the same path, and puts the ports it listens on at localhost on the Mac. Images: ubuntu,
-        debian, fedora, alpine, archlinux (amd64 only).
         """
 
-    static func run(_ arguments: [String]) async throws {
+    static func run(_ arguments: [String]) async throws -> Bool {
         let json = arguments.last == "--json" && ["list", "info"].contains(arguments.first)
         let words = json ? Array(arguments.dropLast()) : arguments
         switch (words.first, words.count) {
-        case ("create", 2...): try await create(Array(words.dropFirst()))
+        case ("create", 2...):
+            guard let options = createOptions(words.dropFirst(2)) else { return false }
+            try await create(words[1], options: options)
         case ("list", 1): try await list(json: json)
         case ("info", 2): try await info(words[1], json: json)
         case ("start", 2): _ = try await ask(.start(words[1]))
@@ -27,22 +25,22 @@ enum Machines {
         case ("delete", 2): _ = try await ask(.delete(words[1]))
         case ("shell", 2): try await shell(words[1], command: [])
         case ("shell", 4...) where words[2] == "--": try await shell(words[1], command: Array(words[3...]))
-        default:
-            FileHandle.standardError.write(Data((usage + "\n").utf8))
-            exit(2)
+        default: return false
         }
+        return true
     }
 
-    private static func create(_ arguments: [String]) async throws {
-        let name = arguments[0]
+    private static func createOptions(_ arguments: ArraySlice<String>) -> [String: String]? {
         var options = ["--image": "ubuntu:24.04", "--arch": "arm64"]
-        var rest = arguments.dropFirst()
+        var rest = arguments
         while let option = rest.popFirst() {
-            guard ["--image", "--arch", "--clock"].contains(option), let value = rest.popFirst() else {
-                throw Failure("unknown option \(option) for tug machine create, see tug machine")
-            }
+            guard ["--image", "--arch", "--clock"].contains(option), let value = rest.popFirst() else { return nil }
             options[option] = value
         }
+        return options
+    }
+
+    private static func create(_ name: String, options: [String: String]) async throws {
         let image = options["--image"]!
         print("creating \(name) from \(image) for \(options["--arch"]!), which installs its init system and takes a minute or two")
         _ = try await ask(.create(name: name, image: image, arch: options["--arch"]!, user: NSUserName().lowercased(),
@@ -96,7 +94,7 @@ enum Machines {
         do {
             return try await ControlClient().machines(request)
         } catch ControlError.notRunning {
-            _ = try await Lifecycle.wake()
+            _ = try await Lifecycle.ping()
             return try await ControlClient().machines(request)
         }
     }
@@ -111,7 +109,7 @@ enum Machines {
         do {
             connection = try ControlClient().openShell(request)
         } catch ControlError.notRunning {
-            _ = try await Lifecycle.wake()
+            _ = try await Lifecycle.ping()
             connection = try ControlClient().openShell(request)
         }
         exit(try ShellSession(connection: connection).run(terminal: terminal))
