@@ -8,6 +8,7 @@ final class VMWindow: NSObject, NSWindowDelegate, NSMenuItemValidation {
     private let view = VZVirtualMachineView()
     private let lifecycle: VMLifecycle
     private var sharp: Bool
+    private var askedForFolders = false
 
     static func create(for vm: DesktopVM) -> NSWindow {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800),
@@ -44,6 +45,19 @@ final class VMWindow: NSObject, NSWindowDelegate, NSMenuItemValidation {
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(view)
         NSApp.activate()
+        if !askedForFolders {
+            askedForFolders = true
+            Self.askForProtectedFolders()
+        }
+    }
+
+    // macOS asks once per protected folder, and the guest's whole mac share waits on an unanswered question, so ask while the window is in front.
+    private static func askForProtectedFolders() {
+        DispatchQueue.global().async {
+            for folder in ["Desktop", "Documents", "Downloads"] {
+                _ = try? FileManager.default.contentsOfDirectory(at: URL.homeDirectory.appending(path: folder), includingPropertiesForKeys: nil)
+            }
+        }
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
