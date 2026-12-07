@@ -117,7 +117,7 @@ func prepare(bundle string) error {
 		addQEMU(config)
 	}
 	if found[guiLabel] == "true" {
-		if err := addSession(config, filepath.Base(bundle)); err != nil {
+		if err := addSession(config, bundle); err != nil {
 			return err
 		}
 	}

@@ -31,8 +31,12 @@ type Request struct {
 	User      string   `json:"user"`
 }
 
-// InMachine runs a command in a machine, starting the machine if it is stopped. The machines package sets it.
-var InMachine func(machine, user string, command []string, directory string, env []string, output *os.File) (*exec.Cmd, error)
+// The machines package sets these: InMachine runs a command in a machine, starting the machine if it is
+// stopped, and MachineRoot is where a machine's files are.
+var (
+	InMachine   func(machine, user string, command []string, directory string, env []string, output *os.File) (*exec.Cmd, error)
+	MachineRoot func(machine string) string
+)
 
 const (
 	dockerSocket = "/var/run/docker.sock"
@@ -82,8 +86,9 @@ func runInMachine(request Request) (Session, error) {
 	if err != nil {
 		return Session{}, err
 	}
-	session := &Session{ID: newID(), Name: filepath.Base(request.Command[0]), Machine: request.Machine,
-		Command: request.Command, scope: scope, display: display}
+	rootfs := MachineRoot(request.Machine)
+	session := &Session{ID: newID(), Name: desktopName(rootfs, "", request.Command[0]), Machine: request.Machine,
+		Command: request.Command, scope: scope, rootfs: rootfs, display: display}
 	err = start(session, wayland, x11)
 	wayland.Close()
 	x11.Close()
@@ -154,8 +159,8 @@ func activate(machine string, wayland, x11 *os.File) {
 		go activate(machine, wayland, x11)
 		return
 	}
-	session := &Session{ID: newID(), Name: "-", Machine: machine, Command: []string{}, scope: MachineScope(machine),
-		programsLeft: true, rearm: func() { go activate(machine, wayland, x11) }}
+	session := &Session{ID: newID(), Name: machine, Machine: machine, Command: []string{}, scope: MachineScope(machine),
+		rootfs: MachineRoot(machine), hidden: true, programsLeft: true, rearm: func() { go activate(machine, wayland, x11) }}
 	if err := start(session, wayland, x11); err != nil {
 		time.Sleep(time.Second)
 		go activate(machine, wayland, x11)
@@ -238,19 +243,19 @@ func runImage(request Request) (Session, error) {
 
 // ForContainer starts the session of a container labelled tug.gui=true as runc creates it, and says what to add
 // to its bundle: the session's folder, its X11 sockets, and the environment.
-func ForContainer(id string, command []string) (mounts [][2]string, env []string, err error) {
+func ForContainer(id, rootfs string, command []string) (mounts [][2]string, env []string, err error) {
 	sessionID := newID()
 	scope := filepath.Join(root, "containers", sessionID)
 	wayland, x11, err := sockets(scope, 0)
 	if err != nil {
 		return nil, nil, err
 	}
-	name := "-"
+	name := containerName(id)
 	if len(command) > 0 {
-		name = filepath.Base(command[0])
+		name = desktopName(rootfs, "", command[0])
 	}
 	session := &Session{ID: sessionID, Name: name, Container: containerName(id), Command: command, scope: scope,
-		containerID: id, stopProgram: func() { go postJSON("/containers/"+id+"/stop", nil, nil) }}
+		rootfs: rootfs, containerID: id, stopProgram: func() { go postJSON("/containers/"+id+"/stop", nil, nil) }}
 	err = start(session, wayland, x11)
 	wayland.Close()
 	x11.Close()
@@ -263,7 +268,9 @@ func ForContainer(id string, command []string) (mounts [][2]string, env []string
 		arrived <- session
 	}
 	mutex.Unlock()
-	return [][2]string{{scope, Inside}, {filepath.Join(scope, x11Folder), InsideX11}}, Env(0, true), nil
+	// Appended after the image's own environment, so an image's LANG wins.
+	env = append(Env(0, true), "LANG=C.UTF-8")
+	return [][2]string{{scope, Inside}, {filepath.Join(scope, x11Folder), InsideX11}}, env, nil
 }
 
 // ContainerGone ends the session of a container runc deleted.
@@ -291,7 +298,7 @@ func containerName(id string) string {
 	return strings.TrimPrefix(record.Name, "/")
 }
 
-// serveRunc answers tug-runc: `container <id> <command as JSON>` as runc creates a labelled container, replied to
+// serveRunc answers tug-runc: `container <id> <rootfs> <command as JSON>` as runc creates a labelled container, replied to
 // with the mounts and environment as JSON, and `gone <id>` as runc deletes one.
 func serveRunc() {
 	os.Remove(runcSocket)
@@ -311,10 +318,11 @@ func serveRunc() {
 			word, rest, _ := strings.Cut(strings.TrimSpace(line), " ")
 			switch word {
 			case "container":
-				id, commandJSON, _ := strings.Cut(rest, " ")
+				id, rest, _ := strings.Cut(rest, " ")
+				rootfs, commandJSON, _ := strings.Cut(rest, " ")
 				var command []string
 				json.Unmarshal([]byte(commandJSON), &command)
-				mounts, env, err := ForContainer(id, command)
+				mounts, env, err := ForContainer(id, rootfs, command)
 				if err != nil {
 					fmt.Fprintf(conn, "error: %s\n", err)
 					return
@@ -378,4 +386,59 @@ func postJSON(path string, body any, into any) error {
 		return json.NewDecoder(response.Body).Decode(into)
 	}
 	return nil
+}
+
+// desktopName is the Name of the app's .desktop entry in rootfs, found by app id, by the command's file name, or by
+// the command its Exec runs; otherwise the command's file name.
+func desktopName(rootfs, appID, command string) string {
+	program := filepath.Base(command)
+	folder := filepath.Join(rootfs, "usr/share/applications")
+	if appID != "" {
+		if name := entryName(filepath.Join(folder, appID+".desktop"), ""); name != "" {
+			return name
+		}
+	}
+	if program == "." {
+		return ""
+	}
+	if name := entryName(filepath.Join(folder, program+".desktop"), program); name != "" {
+		return name
+	}
+	entries, _ := os.ReadDir(folder)
+	for _, entry := range entries {
+		if name := entryName(filepath.Join(folder, entry.Name()), program); name != "" {
+			return name
+		}
+	}
+	return program
+}
+
+// entryName reads Name from a .desktop file's main section, when its Exec runs program or program is "".
+func entryName(path, program string) string {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	name, runs, main := "", program == "", false
+	for _, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "[") {
+			main = line == "[Desktop Entry]"
+			continue
+		}
+		switch {
+		case !main:
+		case strings.HasPrefix(line, "Name="):
+			name = strings.TrimPrefix(line, "Name=")
+		case strings.HasPrefix(line, "Exec=") && program != "":
+			fields := strings.Fields(strings.TrimPrefix(line, "Exec="))
+			runs = len(fields) > 0 && filepath.Base(fields[0]) == program
+		case line == "NoDisplay=true":
+			return ""
+		}
+	}
+	if !runs {
+		return ""
+	}
+	return name
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -35,13 +36,18 @@ func askAgent(request string) (string, error) {
 
 // addSession gives a labelled container its own GUI session: its sockets mounted in, and the environment that
 // points programs at them.
-func addSession(config map[string]any, id string) error {
+func addSession(config map[string]any, bundle string) error {
 	process, _ := config["process"].(map[string]any)
 	if process == nil {
 		return fmt.Errorf("the container has no process")
 	}
 	args, _ := json.Marshal(process["args"])
-	answer, err := askAgent("container " + id + " " + string(args))
+	root, _ := config["root"].(map[string]any)
+	rootPath, _ := root["path"].(string)
+	if !filepath.IsAbs(rootPath) {
+		rootPath = filepath.Join(bundle, rootPath)
+	}
+	answer, err := askAgent("container " + filepath.Base(bundle) + " " + rootPath + " " + string(args))
 	if err != nil {
 		return fmt.Errorf("label %s: %w", guiLabel, err)
 	}

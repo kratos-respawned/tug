@@ -111,6 +111,7 @@ fn main() {
             loop {
                 match session.agent.receive() {
                     Ok(Some(Message::Host(hello, fd))) => attach(session, &hello, fd),
+                    Ok(Some(Message::Name(name))) => session.name = name,
                     Ok(Some(Message::Stop(reason))) => stop(session, &reason),
                     Ok(None) => break,
                     Err(()) => {
@@ -245,7 +246,7 @@ fn handle(session: &mut Session, message: Incoming) {
         Incoming::PointerButton(button) => session.pointer_button(button),
         Incoming::PointerAxis(axis) => session.pointer_axis(axis),
         Incoming::PointerLeave => session.pointer_leave(),
-        Incoming::Key(key) => session.key(key.key, key.pressed),
+        Incoming::Key(id, key) => session.key(id, key.key, key.pressed),
         Incoming::Modifiers(modifiers) => session.modifiers(modifiers),
         Incoming::FrameDone(id) => session.frame_done(id),
         Incoming::Output(id, output) => session.output_changed(id, output),

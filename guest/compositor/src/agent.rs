@@ -18,6 +18,8 @@ pub struct Agent {
 pub enum Message {
     /// A host connected; the text is its `hello` payload.
     Host(String, OwnedFd),
+    /// The app's name for the Mac, once the agent has found it.
+    Name(String),
     Stop(String),
 }
 
@@ -62,6 +64,7 @@ impl Agent {
         let (word, rest) = text.split_once(' ').unwrap_or((&text, ""));
         Ok(match (word, fd) {
             ("host", Some(fd)) => Some(Message::Host(rest.to_string(), fd)),
+            ("name", _) if !rest.is_empty() => Some(Message::Name(rest.into())),
             ("stop", _) => Some(Message::Stop(if rest.is_empty() {
                 "stopped".into()
             } else {

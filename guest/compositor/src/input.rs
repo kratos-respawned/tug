@@ -105,7 +105,16 @@ impl Session {
         pointer.frame(self);
     }
 
-    pub fn key(&mut self, code: u32, pressed: bool) {
+    pub fn key(&mut self, id: u32, code: u32, pressed: bool) {
+        let keyboard = self.seat.get_keyboard().unwrap();
+        // The host sends keys only to its key window, so a key after a lost focus means the window has it again.
+        if keyboard.current_focus().is_none() {
+            self.focus(id, true);
+        }
+        self.press(code, pressed);
+    }
+
+    fn press(&mut self, code: u32, pressed: bool) {
         let keyboard = self.seat.get_keyboard().unwrap();
         let state = if pressed { KeyState::Pressed } else { KeyState::Released };
         let time = self.time();
@@ -129,12 +138,12 @@ impl Session {
             (wanted.logo, held.logo, KEY_LEFTMETA),
         ] {
             if want != have {
-                self.key(key, want);
+                self.press(key, want);
             }
         }
         if wanted.caps_lock != held.caps_lock {
-            self.key(KEY_CAPSLOCK, true);
-            self.key(KEY_CAPSLOCK, false);
+            self.press(KEY_CAPSLOCK, true);
+            self.press(KEY_CAPSLOCK, false);
         }
     }
 

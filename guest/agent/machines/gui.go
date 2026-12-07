@@ -5,11 +5,15 @@ import (
 	"encoding/json"
 	"os"
 	"os/exec"
+	"path/filepath"
 
 	"tug/gui"
 )
 
-func init() { gui.InMachine = runProgram }
+func init() {
+	gui.InMachine = runProgram
+	gui.MachineRoot = func(name string) string { return filepath.Join(directory(name), "rootfs") }
+}
 
 // runProgram starts a GUI program as the machine's user, or as the user asked for.
 func runProgram(name, userName string, args []string, directory string, env []string, output *os.File) (*exec.Cmd, error) {

@@ -55,7 +55,11 @@ type Session struct {
 	Windows   []Window  `json:"windows"`
 
 	scope        string
+	rootfs       string
 	display      int
+	// A session a program started by connecting stays out of the list until it has a window, so the Mac
+	// opens no app for a program that draws nothing.
+	hidden       bool
 	containerID  string
 	control      *os.File
 	process      *os.Process
@@ -88,7 +92,9 @@ func List() []Session {
 	defer mutex.Unlock()
 	list := []Session{}
 	for _, session := range sessions {
-		list = append(list, *session)
+		if !session.hidden {
+			list = append(list, *session)
+		}
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i].StartedAt.Before(list[j].StartedAt) })
 	return list
@@ -190,6 +196,15 @@ func listen(session *Session) {
 			continue
 		}
 		mutex.Lock()
+		if session.hidden && len(state.Windows) > 0 {
+			if name := desktopName(session.rootfs, state.AppID, ""); name != "" {
+				session.Name = name
+			} else if state.AppID != "" {
+				session.Name = state.AppID
+			}
+			session.control.Write([]byte("name " + session.Name))
+			session.hidden = false
+		}
 		session.AppID, session.Host, session.clients, session.Windows = state.AppID, state.Host, state.Clients, state.Windows
 		notify()
 		mutex.Unlock()
