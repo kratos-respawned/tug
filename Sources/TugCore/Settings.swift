@@ -10,7 +10,7 @@ public struct Settings: Codable, Sendable, Equatable {
     public var x86 = Translator.fex
 
     public enum DiskFlush: String, Codable, Sendable, CaseIterable {
-        case fsync, none
+        case none, fsync, barrier, full
     }
 
     public enum Translator: String, Codable, Sendable, CaseIterable {

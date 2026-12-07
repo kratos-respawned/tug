@@ -42,7 +42,16 @@ tug clock --project <compose project> <time|reset>
 { "idleStopSeconds": 60, "cpus": 4, "memoryMiB": 8192, "diskFlush": "fsync", "subnet": "192.168.205.0", "portsOnAllAddresses": false, "x86": "fex" }
 ```
 
-`idleStopSeconds` is how long the VM waits with no running container and no connected Docker client before it stops. A container that Docker restarted by its restart policy counts as running once it has stayed up 10 s, so one that crashes in a loop does not keep the VM up. `diskFlush` is `fsync` by default: when a program in a container calls fsync, the data reaches the disk image file with an `fsync` on the Mac before the call returns. `none` skips that and is faster, and a crash or power loss of the Mac can then lose recent writes. An fsync on a bind mounted file is always an `fsync` of that file on the Mac before the call returns.
+`idleStopSeconds` is how long the VM waits with no running container and no connected Docker client before it stops. A container that Docker restarted by its restart policy counts as running once it has stayed up 10 s, so one that crashes in a loop does not keep the VM up. `diskFlush` decides what a program's fsync in a container does to the disk image file on the Mac before the call returns:
+
+| Value | On the Mac | Survives |
+|---|---|---|
+| `none` | nothing | a crash of the VM. A crash or power loss of the Mac can lose recent writes |
+| `fsync` (default) | `fsync` | a crash of the VM or of macOS. After a power loss the drive may have written its cache out of order, so the last commits can be lost or a database left needing repair |
+| `barrier` | `fcntl(F_BARRIERFSYNC)` | as `fsync`, and after a power loss the drive has kept the order of writes: the last commits can be lost, but what is on disk is consistent |
+| `full` | `fcntl(F_FULLFSYNC)` | everything a program fsynced, also after a power loss. Each flush waits for the drive to empty its cache |
+
+What each costs is in `bench/fix-batch-c.md`. An fsync on a bind mounted file is always an `fsync` of that file on the Mac before the call returns.
 
 `portsOnAllAddresses` opens published ports that name no address on every address of the Mac, as stock Docker does, instead of on localhost only.
 
