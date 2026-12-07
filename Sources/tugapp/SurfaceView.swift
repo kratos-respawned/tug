@@ -26,8 +26,12 @@ final class SurfaceBuffers {
         let buffer = buffers[target]
         buffer.lock(options: [], seed: nil)
         defer { buffer.unlock(options: [], seed: nil) }
-        if let newest, !stale[target].isEmpty { copy(stale[target], from: buffers[newest], to: buffer) }
-        try frame.withPixels(scratch: &scratch) { pixels in write(frame.damage, from: pixels, to: buffer) }
+        if let newest { copy(Self.uncovered(stale[target], by: frame.damage), from: buffers[newest], to: buffer) }
+        if let rows = frame.wholeRows, buffer.bytesPerRow == frame.width * 4 {
+            try frame.decode(into: buffer.baseAddress + rows.y * buffer.bytesPerRow)
+        } else {
+            try frame.withPixels(scratch: &scratch) { pixels in write(frame.damage, from: pixels, to: buffer) }
+        }
         for index in stale.indices where index != target { stale[index] = merged(stale[index] + frame.damage) }
         stale[target] = []
         newest = target
@@ -37,10 +41,16 @@ final class SurfaceBuffers {
     private func addBuffer() -> Int {
         let buffer = IOSurface(properties: [.width: size.width, .height: size.height, .bytesPerElement: 4,
                                             .pixelFormat: kCVPixelFormatType_32BGRA])!
-        IOSurfaceSetValue(buffer, kIOSurfaceColorSpace, CGColorSpace(name: CGColorSpace.sRGB)!.copyPropertyList()!)
+        // Core Animation reads the colour space on every commit; a name is cheaper for it than a property list.
+        IOSurfaceSetValue(buffer, kIOSurfaceColorSpace, CGColorSpace.sRGB)
         buffers.append(buffer)
         stale.append([Rect(x: 0, y: 0, width: size.width, height: size.height)])
         return buffers.count - 1
+    }
+
+    // The stale rectangles this frame's damage does not paint over anyway.
+    static func uncovered(_ stale: [Rect], by damage: [Rect]) -> [Rect] {
+        stale.filter { rect in !damage.contains { $0.contains(rect) } }
     }
 
     // Past a whole buffer's worth of rectangles, one rectangle over everything is cheaper to copy.
@@ -62,13 +72,14 @@ final class SurfaceBuffers {
     }
 
     private func copy(_ rects: [Rect], from source: IOSurface, to destination: IOSurface) {
+        guard !rects.isEmpty else { return }
         source.lock(options: .readOnly, seed: nil)
         defer { source.unlock(options: .readOnly, seed: nil) }
-        let stride = source.bytesPerRow
+        let from = source.baseAddress, to = destination.baseAddress, stride = source.bytesPerRow
         for rect in rects {
             for row in rect.y..<rect.y + rect.height {
                 let offset = row * stride + rect.x * 4
-                (destination.baseAddress + offset).copyMemory(from: source.baseAddress + offset, byteCount: rect.width * 4)
+                (to + offset).copyMemory(from: from + offset, byteCount: rect.width * 4)
             }
         }
     }
@@ -118,10 +129,12 @@ final class SurfaceView: NSView {
 
     func show(_ newPicture: Picture) {
         picture.contents = newPicture.buffer
-        picture.contentsScale = newPicture.scale
-        picture.isOpaque = newPicture.opaque
-        pictureSize = newPicture.pointSize
-        placePicture()
+        if picture.contentsScale != newPicture.scale { picture.contentsScale = newPicture.scale }
+        if picture.isOpaque != newPicture.opaque { picture.isOpaque = newPicture.opaque }
+        if pictureSize != newPicture.pointSize {
+            pictureSize = newPicture.pointSize
+            placePicture()
+        }
     }
 
     override func layout() {

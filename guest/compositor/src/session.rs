@@ -112,6 +112,9 @@ use crate::wire;
 /// How long the session waits for a host that went away without `bye`.
 pub const REATTACH_WINDOW: Duration = Duration::from_secs(30);
 
+/// A window whose frame did not compress sends this many raw before LZ4 is tried again: half a second at 60 Hz.
+const RAW_FRAMES: u32 = 30;
+
 pub struct Session {
     pub id: String,
     pub name: String,
@@ -151,6 +154,8 @@ pub struct Session {
     pub waiting_callbacks: Vec<WlSurface>,
     pub callbacks_armed: bool,
     pixels: Vec<u8>,
+    /// Room to compress a frame into, kept between frames.
+    packed: Vec<u8>,
     start: Instant,
     reported: String,
     pub signal: LoopSignal,
@@ -265,6 +270,7 @@ impl Session {
             waiting_callbacks: Vec::new(),
             callbacks_armed: false,
             pixels: Vec::new(),
+            packed: Vec::new(),
             start: Instant::now(),
             reported: String::new(),
             signal,
@@ -616,8 +622,18 @@ impl Session {
         drop(layers);
 
         let Some(host) = self.host.as_mut() else { return };
-        wire::frame(host.out(), id, buffer, &rects, &self.pixels);
-        if let Some(shown) = self.windows.get_mut(&id).and_then(|window| window.shown.as_mut()) {
+        let Some(window) = self.windows.get_mut(&id) else {
+            return;
+        };
+        let packed = (window.raw_frames == 0).then_some(&mut self.packed);
+        let tried = packed.is_some();
+        let compressed = wire::frame(host.out(), id, buffer, &rects, &self.pixels, packed);
+        window.raw_frames = if tried && !compressed {
+            RAW_FRAMES
+        } else {
+            window.raw_frames.saturating_sub(1)
+        };
+        if let Some(shown) = window.shown.as_mut() {
             shown.buffer = Some(buffer);
         }
     }

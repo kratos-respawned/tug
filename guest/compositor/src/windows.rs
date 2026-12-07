@@ -34,6 +34,8 @@ pub struct Window {
     pub output: Option<wire::Output>,
     /// A popup's buffer relative to its parent's buffer, in points.
     pub position: Point<i32, Logical>,
+    /// Frames to send without trying LZ4, after one that did not compress (video, noise).
+    pub raw_frames: u32,
 }
 
 pub struct Shown {
@@ -52,6 +54,7 @@ impl Window {
             committed: false,
             output: None,
             position: Point::default(),
+            raw_frames: 0,
         }
     }
 

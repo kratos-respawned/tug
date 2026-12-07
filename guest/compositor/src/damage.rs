@@ -161,11 +161,13 @@ fn paint_layer(layer: &Layer, rect: Rect, target: &mut [u8], replace: bool, forc
         if unscaled {
             let first = source_column(covered.x).unwrap_or(0) * 4;
             let input = &line[first..first + out.len()];
-            if replace {
-                out.copy_from_slice(input);
-                if force_alpha {
-                    out.chunks_exact_mut(4).for_each(|pixel| pixel[3] = 255);
+            if replace && force_alpha {
+                for (pixel, source) in out.chunks_exact_mut(4).zip(input.chunks_exact(4)) {
+                    let value = u32::from_le_bytes(source.try_into().unwrap()) | 0xff00_0000;
+                    pixel.copy_from_slice(&value.to_le_bytes());
                 }
+            } else if replace {
+                out.copy_from_slice(input);
             } else {
                 for (pixel, source) in out.chunks_exact_mut(4).zip(input.chunks_exact(4)) {
                     put(pixel, source, replace, force_alpha);

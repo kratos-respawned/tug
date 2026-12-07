@@ -52,4 +52,53 @@ struct WireTests {
         #expect(try GuestMessage.decode(type: 47, payload: Data("{}".utf8)) == nil)
         #expect(try HostMessage.decode(type: 79, payload: Data()) == nil)
     }
+
+    static let lz4Samples: [String: [UInt8]] = {
+        var random = SystemRandomNumberGenerator()
+        var mixed: [UInt8] = []
+        while mixed.count < 300_000 {
+            let period = Int.random(in: 1...40, using: &random)
+            let pattern = (0..<period).map { _ in UInt8.random(in: 0...255, using: &random) }
+            let run = Int.random(in: 1...300, using: &random)
+            mixed += (0..<run).map { pattern[$0 % period] }
+            mixed += (0..<Int.random(in: 0...40, using: &random)).map { _ in UInt8.random(in: 0...255, using: &random) }
+        }
+        return [
+            "one colour": Array([UInt8]([0x80, 0x40, 0x33, 0xFF]).repeated(160_000)),
+            "stripes": (0..<400).flatMap { row in [UInt8](repeating: UInt8(row / 8 * 15 & 0xFF), count: 4 * 300) },
+            "noise": (0..<200_000).map { _ in UInt8.random(in: 0...255, using: &random) },
+            "short and long repeats": mixed,
+        ]
+    }()
+
+    @Test(arguments: lz4Samples.keys.sorted())
+    func `LZ4 gives back the bytes it was given`(sample: String) throws {
+        let input = Data(Self.lz4Samples[sample]!)
+        let packed = try #require(LZ4.compress(input))
+        var output = [UInt8](repeating: 0, count: input.count)
+        #expect(output.withUnsafeMutableBytes { LZ4.decompress(packed, into: $0.baseAddress!, expected: input.count) })
+        #expect(output == Array(input))
+    }
+
+    // A guest could send anything; a block that lies about its lengths or offsets must not write past the frame.
+    @Test func `a damaged LZ4 block writes nothing past the frame`() throws {
+        let input = Data(Self.lz4Samples["short and long repeats"]!.prefix(20_000))
+        let packed = try #require(LZ4.compress(input))
+        var random = SystemRandomNumberGenerator()
+        for _ in 0..<2000 {
+            var damaged = packed
+            for _ in 0..<Int.random(in: 1...4, using: &random) {
+                damaged[Int.random(in: 0..<damaged.count, using: &random)] = UInt8.random(in: 0...255, using: &random)
+            }
+            var output = [UInt8](repeating: 0xA5, count: input.count + 64)
+            _ = output.withUnsafeMutableBytes { LZ4.decompress(damaged, into: $0.baseAddress!, expected: input.count) }
+            #expect(output.suffix(64).allSatisfy { $0 == 0xA5 })
+        }
+    }
+}
+
+private extension Array {
+    func repeated(_ times: Int) -> [Element] {
+        (0..<times).flatMap { _ in self }
+    }
 }

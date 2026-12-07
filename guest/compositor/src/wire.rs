@@ -350,9 +350,17 @@ pub struct Buffer {
     pub opaque: bool,
 }
 
-/// A `frame` of the damage rectangles `rects`, whose pixels are `pixels` in rectangle order. LZ4 is used
-/// when it saves at least an eighth.
-pub fn frame(out: &mut Vec<u8>, surface: u32, buffer: Buffer, rects: &[Rect], pixels: &[u8]) {
+/// A `frame` of the damage rectangles `rects`, whose pixels are `pixels` in rectangle order. LZ4 is tried when
+/// `packed` is given, as room to compress into, and used when it saves at least an eighth; the answer is whether
+/// it was.
+pub fn frame(
+    out: &mut Vec<u8>,
+    surface: u32,
+    buffer: Buffer,
+    rects: &[Rect],
+    pixels: &[u8],
+    packed: Option<&mut Vec<u8>>,
+) -> bool {
     let start = out.len();
     put_header(out, 0, kind::FRAME, surface);
     out.extend_from_slice(&buffer.width.to_le_bytes());
@@ -369,18 +377,24 @@ pub fn frame(out: &mut Vec<u8>, surface: u32, buffer: Buffer, rects: &[Rect], pi
             out.extend_from_slice(&(value as u32).to_le_bytes());
         }
     }
-    let data_at = out.len();
-    out.resize(data_at + lz4_flex::block::get_maximum_output_size(pixels.len()), 0);
-    let compressed = lz4_flex::block::compress_into(pixels, &mut out[data_at..]).unwrap_or(usize::MAX);
-    if compressed <= pixels.len() - pixels.len() / 8 {
-        out.truncate(data_at + compressed);
-        out[encoding_at..encoding_at + 2].copy_from_slice(&ENCODING_LZ4.to_le_bytes());
-    } else {
-        out.truncate(data_at);
-        out.extend_from_slice(pixels);
+    let compressed = packed.and_then(|packed| {
+        let room = lz4_flex::block::get_maximum_output_size(pixels.len());
+        if packed.len() < room {
+            packed.resize(room, 0);
+        }
+        let size = lz4_flex::block::compress_into(pixels, packed).ok()?;
+        (size <= pixels.len() - pixels.len() / 8).then(|| &packed[..size])
+    });
+    match compressed {
+        Some(block) => {
+            out.extend_from_slice(block);
+            out[encoding_at..encoding_at + 2].copy_from_slice(&ENCODING_LZ4.to_le_bytes());
+        },
+        None => out.extend_from_slice(pixels),
     }
     let length = (out.len() - start - HEADER) as u32;
     out[start..start + 4].copy_from_slice(&length.to_le_bytes());
+    compressed.is_some()
 }
 
 pub fn cursor_image(out: &mut Vec<u8>, surface: u32, buffer: Buffer, hot: (i32, i32), pixels: &[u8]) {
@@ -505,7 +519,9 @@ mod tests {
             scale: 240,
             opaque: false,
         };
-        let raw = encoded(|out| frame(out, 7, small, &[Rect::new(0, 0, 4, 2)], &pixels));
+        let raw = encoded(|out| {
+            frame(out, 7, small, &[Rect::new(0, 0, 4, 2)], &pixels, Some(&mut Vec::new()));
+        });
         assert_eq!(raw, fixture("frame-raw"));
 
         let rects = [Rect::new(0, 0, 64, 32), Rect::new(8, 40, 16, 8)];
@@ -517,7 +533,9 @@ mod tests {
             scale: 240,
             opaque: true,
         };
-        let ours = encoded(|out| frame(out, 7, large, &rects, &pixels));
+        let ours = encoded(|out| {
+            frame(out, 7, large, &rects, &pixels, Some(&mut Vec::new()));
+        });
         let theirs = fixture("frame-lz4");
         // Two LZ4 encoders need not write the same block for the same input, so the block is checked by what it
         // decodes to, and everything around it byte for byte.

@@ -64,10 +64,11 @@ final class SessionConnection {
         Thread.detachNewThread { [weak self] in
             var surfaces: [UInt32: SurfaceBuffers] = [:]
             var helloSeen = false
+            var buffer = Data()
             var timeout = timeval(tv_sec: 5, tv_usec: 0)
             setsockopt(socket.descriptor, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
             do {
-                while let (header, payload) = try socket.read() {
+                while let (header, payload) = try socket.read(into: &buffer) {
                     guard let message = try GuestMessage.decode(type: header.type, payload: payload) else { continue }
                     let surface = header.surface
                     switch message {

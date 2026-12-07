@@ -61,6 +61,10 @@ public struct Rect: Codable, Sendable, Equatable {
         self.width = width
         self.height = height
     }
+
+    public func contains(_ other: Rect) -> Bool {
+        other.x >= x && other.y >= y && other.x + other.width <= x + width && other.y + other.height <= y + height
+    }
 }
 
 public struct Size: Codable, Sendable, Equatable {
@@ -298,13 +302,26 @@ public struct Frame: Sendable, Equatable {
         damage.count == 1 && damage[0] == Rect(x: 0, y: 0, width: width, height: height)
     }
 
+    // One rectangle as wide as the buffer: its pixels are whole rows, which can go straight into memory laid out
+    // like the buffer.
+    public var wholeRows: Rect? {
+        damage.count == 1 && damage[0].x == 0 && damage[0].width == width ? damage[0] : nil
+    }
+
     // Calls body with the uncompressed pixel data, decoding into scratch when the frame is compressed.
     public func withPixels<Result>(scratch: inout [UInt8], _ body: (UnsafeRawBufferPointer) -> Result) throws -> Result {
         guard compressed else { return pixels.withUnsafeBytes(body) }
         if scratch.count < pixelBytes { scratch = [UInt8](repeating: 0, count: pixelBytes) }
-        let decoded = scratch.withUnsafeMutableBytes { LZ4.decompress(pixels, into: $0, expected: pixelBytes) }
-        guard decoded else { throw WireError("an LZ4 frame does not decode to \(pixelBytes) bytes") }
+        try scratch.withUnsafeMutableBytes { try decode(into: $0.baseAddress!) }
         return scratch.withUnsafeBytes { body(UnsafeRawBufferPointer(rebasing: $0[..<pixelBytes])) }
+    }
+
+    // Writes the uncompressed pixel data, pixelBytes of it.
+    public func decode(into destination: UnsafeMutableRawPointer) throws {
+        guard compressed else { return pixels.withUnsafeBytes { destination.copyMemory(from: $0.baseAddress!, byteCount: pixelBytes) } }
+        guard LZ4.decompress(pixels, into: destination, expected: pixelBytes) else {
+            throw WireError("an LZ4 frame does not decode to \(pixelBytes) bytes")
+        }
     }
 
     var payload: Data {
@@ -340,7 +357,7 @@ public struct Frame: Sendable, Equatable {
             return Rect(x: try reader.int(at: offset), y: try reader.int(at: offset + 4),
                         width: try reader.int(at: offset + 8), height: try reader.int(at: offset + 12))
         }
-        pixels = payload.subdata(in: payload.startIndex + Self.fixedSize + count * 16 ..< payload.endIndex)
+        pixels = payload[(payload.startIndex + Self.fixedSize + count * 16)...]
         let width = width, height = height
         guard damage.allSatisfy({ $0.width >= 1 && $0.height >= 1 && $0.x + $0.width <= width && $0.y + $0.height <= height }),
               damage.reduce(0, { $0 + $1.width * $1.height * 4 }) == pixelBytes,
@@ -363,12 +380,98 @@ enum LZ4 {
         return output
     }
 
-    static func decompress(_ input: Data, into destination: UnsafeMutableRawBufferPointer, expected: Int) -> Bool {
-        guard expected > 0 else { return input.isEmpty }
-        let written = input.withUnsafeBytes { source in
-            compression_decode_buffer(destination.baseAddress!, expected, source.baseAddress!, source.count, nil, COMPRESSION_LZ4_RAW)
+    // The LZ4 block format, written out because Compression's decoder copies long repeats of a pixel a few bytes at
+    // a time: a flat 400 by 400 area decoded 40 times slower there. Copies may run up to 32 bytes past a match or
+    // literal run when the destination has room, so the bounds checks are on the whole run.
+    static func decompress(_ input: Data, into destination: UnsafeMutableRawPointer, expected: Int) -> Bool {
+        input.withUnsafeBytes { source in
+            guard let start = source.baseAddress else { return expected == 0 }
+            return decode(start.assumingMemoryBound(to: UInt8.self), count: source.count,
+                          into: destination.assumingMemoryBound(to: UInt8.self), capacity: expected) == expected
         }
-        return written == expected
+    }
+
+    private static func decode(_ input: UnsafePointer<UInt8>, count inputCount: Int, into output: UnsafeMutablePointer<UInt8>,
+                               capacity: Int) -> Int {
+        var read = 0, written = 0
+        func runLength(_ start: Int) -> Int? {
+            guard start == 15 else { return start }
+            var total = start, byte = 255
+            while byte == 255 {
+                guard read < inputCount else { return nil }
+                byte = Int(input[read])
+                read += 1
+                total += byte
+            }
+            return total
+        }
+        while read < inputCount {
+            let token = Int(input[read])
+            read += 1
+            guard let literals = runLength(token >> 4), read + literals <= inputCount, written + literals <= capacity else { return -1 }
+            if read + literals + 16 <= inputCount && written + literals + 16 <= capacity {
+                var done = 0
+                repeat {
+                    copy16(to: output + written + done, from: input + read + done)
+                    done += 16
+                } while done < literals
+            } else {
+                (output + written).update(from: input + read, count: literals)
+            }
+            read += literals
+            written += literals
+            if read == inputCount { break }
+            guard read + 2 <= inputCount else { return -1 }
+            let offset = Int(input[read]) | Int(input[read + 1]) << 8
+            read += 2
+            guard let extra = runLength(token & 15), offset > 0, offset <= written, written + extra + 4 <= capacity else { return -1 }
+            copyMatch(output + written, offset: offset, count: extra + 4, room: capacity - written)
+            written += extra + 4
+        }
+        return written
+    }
+
+    // Copies count bytes from offset bytes back, where the two may overlap: a short offset repeats a pattern.
+    private static func copyMatch(_ to: UnsafeMutablePointer<UInt8>, offset: Int, count: Int, room: Int) {
+        let from = to - offset
+        if count > 64 && offset < 16 {
+            var done = 0
+            while done < count {
+                let chunk = min(done + offset, count - done)
+                (to + done).update(from: from, count: chunk)
+                done += chunk
+            }
+        } else if count + 32 > room {
+            for index in 0..<count { to[index] = from[index] }
+        } else if offset >= 16 {
+            var done = 0
+            repeat {
+                copy16(to: to + done, from: from + done)
+                done += 16
+            } while done < count
+        } else if offset >= 8 {
+            var done = 0
+            repeat {
+                copy8(to: to + done, from: from + done)
+                done += 8
+            } while done < count
+        } else {
+            for index in 0..<8 { to[index] = from[index] }
+            let period = (8 + offset - 1) / offset * offset
+            var done = 8
+            while done < count {
+                copy8(to: to + done, from: to + done - period)
+                done += 8
+            }
+        }
+    }
+
+    private static func copy16(to: UnsafeMutablePointer<UInt8>, from: UnsafePointer<UInt8>) {
+        UnsafeMutableRawPointer(to).storeBytes(of: UnsafeRawPointer(from).loadUnaligned(as: SIMD16<UInt8>.self), as: SIMD16<UInt8>.self)
+    }
+
+    private static func copy8(to: UnsafeMutablePointer<UInt8>, from: UnsafePointer<UInt8>) {
+        UnsafeMutableRawPointer(to).storeBytes(of: UnsafeRawPointer(from).loadUnaligned(as: UInt64.self), as: UInt64.self)
     }
 }
 
@@ -604,14 +707,15 @@ public struct MessageSocket: Sendable {
         setsockopt(descriptor, SOL_SOCKET, SO_NOSIGPIPE, &noSignal, socklen_t(MemoryLayout<Int32>.size))
     }
 
-    // nil when the other side closed.
-    public func read() throws -> (header: Header, payload: Data)? {
-        var head = Data(count: Wire.headerSize)
-        guard readExactly(into: &head) else { return nil }
+    // nil when the other side closed. The payload is a slice of buffer, which the next read reuses once nothing else
+    // holds the slice, so a steady stream of frames needs no new memory.
+    public func read(into buffer: inout Data) throws -> (header: Header, payload: Data)? {
+        var head = [UInt8](repeating: 0, count: Wire.headerSize)
+        guard head.withUnsafeMutableBytes({ readExactly(into: $0.baseAddress!, count: Wire.headerSize) }) else { return nil }
         let header = try head.withUnsafeBytes { try Header($0) }
-        var payload = Data(count: header.length)
-        guard readExactly(into: &payload) else { return nil }
-        return (header, payload)
+        if buffer.count < header.length { buffer = Data(count: header.length) }
+        guard buffer.withUnsafeMutableBytes({ readExactly(into: $0.baseAddress!, count: header.length) }) else { return nil }
+        return (header, buffer[..<header.length])
     }
 
     public func write(_ message: Data) -> Bool {
@@ -627,17 +731,14 @@ public struct MessageSocket: Sendable {
         }
     }
 
-    private func readExactly(into data: inout Data) -> Bool {
-        let count = data.count
-        return data.withUnsafeMutableBytes { bytes in
-            var done = 0
-            while done < count {
-                let got = Darwin.read(descriptor, bytes.baseAddress! + done, count - done)
-                if got < 0 && errno == EINTR { continue }
-                guard got > 0 else { return false }
-                done += got
-            }
-            return true
+    private func readExactly(into bytes: UnsafeMutableRawPointer, count: Int) -> Bool {
+        var done = 0
+        while done < count {
+            let got = Darwin.read(descriptor, bytes + done, count - done)
+            if got < 0 && errno == EINTR { continue }
+            guard got > 0 else { return false }
+            done += got
         }
+        return true
     }
 }
