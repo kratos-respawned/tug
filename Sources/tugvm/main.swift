@@ -112,6 +112,7 @@ guard HelperLock.take(vm) else {
     exit(1)
 }
 let headless = arguments.contains("--headless")
+NSWindow.allowsAutomaticWindowTabbing = false
 let helper = Helper(vm: vm, headless: headless)
 NSApplication.shared.setActivationPolicy(headless ? .accessory : .regular)
 NSApplication.shared.delegate = helper
