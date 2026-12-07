@@ -3,6 +3,12 @@ import TugCore
 
 enum Lifecycle {
     static func start() async throws {
+        let took = try await wake()
+        print("Docker is ready (\(took.formatted(.units(allowed: [.seconds, .milliseconds]))))")
+    }
+
+    // launchd starts tugd, and tugd the VM, for the first connection to the Docker socket.
+    static func wake() async throws -> Duration {
         guard FileManager.default.fileExists(atPath: Paths.launchAgent.path) else {
             throw Failure("Tug is not installed, run tug install first", exitCode: ExitCode.unreachable)
         }

@@ -44,6 +44,10 @@ final class ControlServer: Sendable {
                 return daemon.watchers.add(connection)
             case .docker:
                 return Thread.detachNewThread { daemon.agent.relayToDocker(connection) }
+            case .machine(.shell(let shell)):
+                return Thread.detachNewThread { Machines.relayShell(shell, client: connection) }
+            case .machine(let request):
+                reply = try await Machines.answer(request, agent: daemon.agent)
             }
         } catch let error as DecodingError {
             reply = ControlReply(error: Self.describe(error))
@@ -77,11 +81,12 @@ final class ControlServer: Sendable {
     }
 
     private static func changeClock(_ time: String, of target: ClockTarget, daemon: Daemon) async throws -> ControlReply {
-        let (kind, name) = switch target {
-        case .container(let name): ("container", name)
-        case .project(let name): ("project", name)
+        let request = switch target {
+        case .container(let name): "clock \(time) container \(name)"
+        case .project(let name): "clock \(time) project \(name)"
+        case .machine(let name): "machine clock \(name) \(time)"
         }
-        let changes = try await daemon.agent.request("clock \(time) \(kind) \(name)")
+        let changes = try await daemon.agent.request(request)
         daemon.watchers.send(.clocksChanged)
         var clocks: [ClockReading] = []
         var notes: [String] = []

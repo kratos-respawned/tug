@@ -10,6 +10,10 @@ enum ClockChange {
         try await change(time: time, target: .project(project))
     }
 
+    static func run(machine: String, time: String) async throws {
+        try await change(time: time, target: .machine(machine))
+    }
+
     private static func change(time: String, target: ClockTarget) async throws {
         let changes = try await ControlClient().setClock(time, of: target)
         let now = Date()

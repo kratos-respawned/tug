@@ -7,7 +7,9 @@ let usage = """
            tug doctor [--json]
            tug clock <container> <time|reset>
            tug clock --project <compose project> <time|reset>
+           tug clock --machine <machine> <time|reset>
            \(VirtualMachines.usage)
+           tug machine create | list | info | start | stop | delete | shell
 
     <time> is the same as the tug.clock label: -30d, +2h, +90m, +45s,
     2026-01-01T09:00:00 (UTC) or 2026-01-01T09:00:00+05:30. Any running container
@@ -32,8 +34,10 @@ do {
     case ("doctor", 2) where arguments[1] == "--json": try await Doctor.run(json: true)
     case ("clock", 3): try await ClockChange.run(container: arguments[1], time: arguments[2])
     case ("clock", 4) where arguments[1] == "--project": try await ClockChange.run(project: arguments[2], time: arguments[3])
+    case ("clock", 4) where arguments[1] == "--machine": try await ClockChange.run(machine: arguments[2], time: arguments[3])
     case ("help", 1), ("-h", 1), ("--help", 1): print(usage)
     case ("vm", _) where try await VirtualMachines.run(Array(arguments.dropFirst())): break
+    case ("machine", _): try await Machines.run(Array(arguments.dropFirst()))
     default:
         FileHandle.standardError.write(Data("tug: wrong usage \"\(arguments.joined(separator: " "))\", run tug help for the commands\n".utf8))
         exit(ExitCode.wrongUsage)

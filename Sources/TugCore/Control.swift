@@ -13,11 +13,13 @@ public enum ControlRequest: Sendable, Equatable {
     case watch
     // No reply line: the connection carries Docker API traffic from here on, without counting as a Docker client for idle stop.
     case docker
+    case machine(MachineRequest)
 }
 
 public enum ClockTarget: Sendable, Equatable {
     case container(String)
     case project(String)
+    case machine(String)
 }
 
 public struct ClockReading: Codable, Sendable, Equatable {
@@ -48,6 +50,8 @@ public struct ControlReply: Codable, Sendable, Equatable {
     public var running: Int?
     public var clocksChanged: Bool?
     public var vm: MachineState?
+    public var machines: [MachineInfo]?
+    public var machine: MachineInfo?
 
     public init(error: String? = nil, vm: MachineState? = nil, status: Status? = nil, clocks: [ClockReading]? = nil, notes: [String]? = nil,
                 running: Int? = nil, clocksChanged: Bool? = nil) {
@@ -85,7 +89,7 @@ public struct ControlReply: Codable, Sendable, Equatable {
 
 extension ControlRequest: Codable {
     private enum Keys: String, CodingKey {
-        case version, request, time, container, project
+        case version, request, time, container, project, machine
     }
 
     public init(from decoder: any Decoder) throws {
@@ -104,9 +108,12 @@ extension ControlRequest: Codable {
             let time = try values.decode(String.self, forKey: .time)
             if let container = try values.decodeIfPresent(String.self, forKey: .container) {
                 self = .clock(time, of: .container(container))
+            } else if let machine = try values.decodeIfPresent(String.self, forKey: .machine) {
+                self = .clock(time, of: .machine(machine))
             } else {
                 self = .clock(time, of: .project(try values.decode(String.self, forKey: .project)))
             }
+        case "machine": self = .machine(try MachineRequest(from: decoder))
         case let other:
             throw DecodingError.dataCorruptedError(forKey: .request, in: values, debugDescription: "unknown request \(other)")
         }
@@ -126,7 +133,11 @@ extension ControlRequest: Codable {
             switch target {
             case .container(let name): try values.encode(name, forKey: .container)
             case .project(let name): try values.encode(name, forKey: .project)
+            case .machine(let name): try values.encode(name, forKey: .machine)
             }
+        case .machine(let request):
+            try values.encode("machine", forKey: .request)
+            try request.encode(to: encoder)
         }
     }
 

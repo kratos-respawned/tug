@@ -5,9 +5,10 @@ final class IdleStop: Sendable {
         var clients = 0
         // nil until the guest has reported, so a VM still booting is never idle.
         var runningContainers: Int?
+        var runningMachines = 0
         var changes = 0
 
-        var isIdle: Bool { clients == 0 && runningContainers == 0 }
+        var isIdle: Bool { clients == 0 && runningContainers == 0 && runningMachines == 0 }
     }
 
     private let state = Mutex(State())
@@ -22,6 +23,7 @@ final class IdleStop: Sendable {
     func clientConnected() { update { $0.clients += 1 } }
     func clientDisconnected() { update { $0.clients -= 1 } }
     func containersRunning(_ count: Int) { update { $0.runningContainers = count } }
+    func machinesRunning(_ count: Int) { update { $0.runningMachines = count } }
 
     private func update(_ change: (inout State) -> Void) {
         let (idle, changes) = state.withLock { state in
