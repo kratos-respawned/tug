@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import vmnet
 
 final class Network: @unchecked Sendable {
@@ -9,6 +10,8 @@ final class Network: @unchecked Sendable {
 
     private let ownSocket: Int32
     private let interface: interface_ref
+    private let moverFromGuest = Mutex<(number: Int, writeBegan: ContinuousClock.Instant?, asleep: Int)>((0, nil, 0))
+    private static let mostMoversAsleep = 16
 
     static let defaultSubnets = ["192.168.205.0", "192.168.215.0", "192.168.225.0"]
     private static let frameSize = 65536 + 14
@@ -118,6 +121,28 @@ final class Network: @unchecked Sendable {
                 }
             }
         }
+        startMoverFromGuest()
+        Thread.detachNewThread { [self] in
+            while true {
+                usleep(100_000)
+                let isStuck = moverFromGuest.withLock { mover in
+                    guard let began = mover.writeBegan, began.duration(to: .now) > .milliseconds(100),
+                          mover.asleep < Self.mostMoversAsleep
+                    else { return false }
+                    mover = (mover.number + 1, nil, mover.asleep + 1)
+                    return true
+                }
+                guard isStuck else { continue }
+                log("the Mac holds a frame from the VM, the next ones go around it")
+                startMoverFromGuest()
+            }
+        }
+    }
+
+    // When the Mac runs out of network memory, vmnet_write sleeps for 15 s or more, long after the memory is back.
+    // The frames behind it cannot wait that long, so another thread takes them and this one ends with its write.
+    private func startMoverFromGuest() {
+        let number = moverFromGuest.withLock { $0.number }
         Thread.detachNewThread { [self] in
             let fromGuest = FrameBatch(count: 1, size: Self.frameSize)
             while true {
@@ -128,7 +153,17 @@ final class Network: @unchecked Sendable {
                 fromGuest.packets[0].vm_pkt_size = length
                 fromGuest.vectors[0].iov_len = length
                 var count: Int32 = 1
+                moverFromGuest.withLock { if $0.number == number { $0.writeBegan = .now } }
                 vmnet_write(interface, fromGuest.packets, &count)
+                let isReplaced = moverFromGuest.withLock { mover in
+                    guard mover.number == number else {
+                        mover.asleep -= 1
+                        return true
+                    }
+                    mover.writeBegan = nil
+                    return false
+                }
+                if isReplaced { return }
             }
         }
     }
@@ -145,6 +180,12 @@ private final class FrameBatch {
         packets = .allocate(capacity: count)
         vectors = .allocate(capacity: count)
         buffers = (0..<count).map { _ in .allocate(byteCount: size, alignment: 16) }
+    }
+
+    deinit {
+        packets.deallocate()
+        vectors.deallocate()
+        buffers.forEach { $0.deallocate() }
     }
 
     func reset() -> Int32 {
