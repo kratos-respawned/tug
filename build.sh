@@ -5,6 +5,7 @@ vendor/libkrun/build.sh
 swift build -c release --product tugd
 swift build -c release --product tug
 swift build -c release --product tugvm
+guest/vmtools/build.sh
 mkdir -p build/tug/bin build/tug/lib build/tug/share/tug
 cp .build/release/tug .build/release/tugd build/tug/bin/
 cp build/libkrun-out/lib/libkrun.dylib build/tug/lib/
@@ -22,6 +23,8 @@ for size in 16 32 128 256 512; do
   sips -z $((size * 2)) $((size * 2)) docs/icon.png --out build/tugvm.iconset/icon_${size}x${size}@2x.png >/dev/null
 done
 iconutil -c icns build/tugvm.iconset -o "$vm_app/Contents/Resources/Tug VM.icns"
+mkdir "$vm_app/Contents/Resources/guest-tools"
+cp build/guest/tug-guest guest/vmtools/install.sh guest/vmtools/tug-guest.service "$vm_app/Contents/Resources/guest-tools/"
 cat > "$vm_app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
