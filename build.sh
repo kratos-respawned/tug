@@ -6,6 +6,8 @@ swift build -c release --product tugd
 swift build -c release --product tug
 swift build -c release --product tugvm
 mkdir -p build/tug/bin build/tug/lib build/tug/share/tug
+# A running tugd keeps its files; writing over them in place would kill it.
+rm -f build/tug/bin/tug build/tug/bin/tugd build/tug/lib/libkrun.dylib build/tug/share/tug/kernel build/tug/share/tug/rootfs.img
 cp .build/release/tug .build/release/tugd build/tug/bin/
 cp build/libkrun-out/lib/libkrun.dylib build/tug/lib/
 codesign --force --sign - build/tug/lib/libkrun.dylib
