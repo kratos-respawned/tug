@@ -63,6 +63,8 @@ func MachineScope(machine string) string { return filepath.Join(root, "machines"
 
 func MachineX11(machine string) string { return filepath.Join(MachineScope(machine), x11Folder) }
 
+func MachineCgroup(machine string) string { return "/machines/" + machine }
+
 // Run starts a session for tugd and returns it, still waiting for its host.
 func Run(request Request) (Session, error) {
 	if len(request.Command) == 0 {
@@ -88,7 +90,7 @@ func runInMachine(request Request) (Session, error) {
 	}
 	rootfs := MachineRoot(request.Machine)
 	session := &Session{ID: newID(), Name: desktopName(rootfs, "", request.Command[0]), Machine: request.Machine,
-		Command: request.Command, scope: scope, rootfs: rootfs, display: display}
+		Command: request.Command, scope: scope, rootfs: rootfs, cgroup: MachineCgroup(request.Machine), display: display}
 	err = start(session, wayland, x11)
 	wayland.Close()
 	x11.Close()
@@ -160,7 +162,7 @@ func activate(machine string, wayland, x11 *os.File) {
 		return
 	}
 	session := &Session{ID: newID(), Name: machine, Machine: machine, Command: []string{}, scope: MachineScope(machine),
-		rootfs: MachineRoot(machine), hidden: true, programsLeft: true, rearm: func() { go activate(machine, wayland, x11) }}
+		rootfs: MachineRoot(machine), cgroup: MachineCgroup(machine), hidden: true, programsLeft: true, rearm: func() { go activate(machine, wayland, x11) }}
 	if err := start(session, wayland, x11); err != nil {
 		time.Sleep(time.Second)
 		go activate(machine, wayland, x11)
@@ -244,7 +246,7 @@ func runImage(request Request) (Session, error) {
 
 // ForContainer starts the session of a container labelled tug.gui=true as runc creates it, and says what to add
 // to its bundle: the session's folder, its X11 sockets, and the environment.
-func ForContainer(id, rootfs string, command []string) (mounts [][2]string, env []string, err error) {
+func ForContainer(id, rootfs, cgroup string, command []string) (mounts [][2]string, env []string, err error) {
 	sessionID := newID()
 	scope := filepath.Join(root, "containers", sessionID)
 	wayland, x11, err := sockets(scope, 0)
@@ -256,7 +258,7 @@ func ForContainer(id, rootfs string, command []string) (mounts [][2]string, env 
 		name = desktopName(rootfs, "", command[0])
 	}
 	session := &Session{ID: sessionID, Name: name, Container: containerName(id), Command: command, scope: scope,
-		rootfs: rootfs, containerID: id, stopProgram: func() { go postJSON("/containers/"+id+"/stop", nil, nil) }}
+		rootfs: rootfs, cgroup: cgroup, containerID: id, stopProgram: func() { go postJSON("/containers/"+id+"/stop", nil, nil) }}
 	err = start(session, wayland, x11)
 	wayland.Close()
 	x11.Close()
@@ -299,8 +301,8 @@ func containerName(id string) string {
 	return strings.TrimPrefix(record.Name, "/")
 }
 
-// serveRunc answers tug-runc: `container <id> <rootfs> <command as JSON>` as runc creates a labelled container, replied to
-// with the mounts and environment as JSON, and `gone <id>` as runc deletes one.
+// serveRunc answers tug-runc: `container <id> <rootfs> <cgroup> <command as JSON>` as runc creates a labelled
+// container, replied to with the mounts and environment as JSON, and `gone <id>` as runc deletes one.
 func serveRunc() {
 	os.Remove(runcSocket)
 	listener, err := net.Listen("unix", runcSocket)
@@ -320,10 +322,11 @@ func serveRunc() {
 			switch word {
 			case "container":
 				id, rest, _ := strings.Cut(rest, " ")
-				rootfs, commandJSON, _ := strings.Cut(rest, " ")
+				rootfs, rest, _ := strings.Cut(rest, " ")
+				cgroup, commandJSON, _ := strings.Cut(rest, " ")
 				var command []string
 				json.Unmarshal([]byte(commandJSON), &command)
-				mounts, env, err := ForContainer(id, rootfs, command)
+				mounts, env, err := ForContainer(id, rootfs, cgroup, command)
 				if err != nil {
 					fmt.Fprintf(conn, "error: %s\n", err)
 					return

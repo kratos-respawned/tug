@@ -47,7 +47,9 @@ func addSession(config map[string]any, bundle string) error {
 	if !filepath.IsAbs(rootPath) {
 		rootPath = filepath.Join(bundle, rootPath)
 	}
-	answer, err := askAgent("container " + filepath.Base(bundle) + " " + rootPath + " " + string(args))
+	linux, _ := config["linux"].(map[string]any)
+	cgroup, _ := linux["cgroupsPath"].(string)
+	answer, err := askAgent("container " + filepath.Base(bundle) + " " + rootPath + " " + cgroup + " " + string(args))
 	if err != nil {
 		return fmt.Errorf("label %s: %w", guiLabel, err)
 	}

@@ -139,7 +139,7 @@ func bundle(m Machine, offsetSeconds int64, translator string) spec {
 	s.Linux = linux{
 		UIDMappings: ids,
 		GIDMappings: ids,
-		CgroupsPath: "/machines/" + m.Name,
+		CgroupsPath: gui.MachineCgroup(m.Name),
 		Namespaces:  []namespace{{"user"}, {"pid"}, {"ipc"}, {"uts"}, {"mount"}, {"cgroup"}, {"time"}},
 		// runc adds /dev/null, /dev/zero, the ttys and the like after this; no disk of the VM is reachable.
 		Resources: resources{Devices: []deviceRule{{Allow: false, Access: "rwm"}}},

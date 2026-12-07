@@ -132,6 +132,11 @@ Running (keys sorted, dates ISO 8601 UTC, sizes in bytes):
 - The check uses the source as written, and a source in a Mac-only place that the Mac does not have passes to the VM.
 - The VM's `/run/tug` (also `/var/run/tug`) holds Tug's own sockets and every app session's. No container may bind anything in it, by any path, symlink, `/proc/<pid>/root` or local volume (`--opt device=`): `docker run` exits 125 with `bind source ... is in the VM's /run/tug ...`, also for a client on a Docker socket mounted into a container. A recursive bind of a folder above it, such as `-v /:/host`, gets an empty read-only folder in its place.
 
+## App windows
+
+- Each session's Wayland and X11 sockets are mounted only into its own machine or container (label `tug.gui=true`, or `tug app run`). Its compositor also refuses a Wayland program from any other cgroup.
+- Not covered: a `--privileged` container is root in the VM and reaches every session. A container with `--pid host`, or a bind of `/proc`, reaches a session's X11 socket through `/proc/<pid>/root` of one of its programs whenever it holds that program's capabilities, as a default root container does for GUI containers and machines; the session's Wayland socket refuses it.
+
 ## Machines
 
 A machine is a Linux distro with systemd (OpenRC on Alpine) that keeps what you install, in Tug's VM. It is not a container: `docker ps` and `docker system prune` do not see it.

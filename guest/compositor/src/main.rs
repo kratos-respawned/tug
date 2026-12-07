@@ -1,7 +1,8 @@
 //! tug-compositor: the headless Wayland compositor of one app session. The guest agent starts it with the session's
-//! id, the app's name and the X11 display number, and hands it three descriptors: 3, the agent's own socket; 4, the
-//! Wayland socket the session's programs connect to; 5, the X11 socket, served by the bridge once an X11 program
-//! connects. Windows and pixels go to the Mac window host that the agent hands over through descriptor 3.
+//! id, the app's name, the X11 display number and the cgroup of its container or machine, and hands it three
+//! descriptors: 3, the agent's own socket; 4, the Wayland socket the session's programs connect to; 5, the X11
+//! socket, served by the bridge once an X11 program connects. Windows and pixels go to the Mac window host that the
+//! agent hands over through descriptor 3.
 
 mod agent;
 mod damage;
@@ -48,10 +49,10 @@ const BRIDGE_X11_FD: i32 = 3;
 
 fn main() {
     let mut args = std::env::args().skip(1);
-    let (Some(id), Some(name), Some(display_number)) =
-        (args.next(), args.next(), args.next().and_then(|n| n.parse().ok()))
+    let (Some(id), Some(name), Some(display_number), Some(owner)) =
+        (args.next(), args.next(), args.next().and_then(|n| n.parse().ok()), args.next())
     else {
-        eprintln!("usage: tug-compositor <session> <name> <display number>, with descriptors 3 to 5 from the agent");
+        eprintln!("usage: tug-compositor <session> <name> <display number> <cgroup>, with descriptors 3 to 5 from the agent");
         std::process::exit(2);
     };
     // The agent passes these three as descriptors 3, 4 and 5, and nothing else in this process owns them.
@@ -80,8 +81,11 @@ fn main() {
     handle
         .insert_source(
             Generic::new(listener, Interest::READ, Mode::Level),
-            |_, listener, session| {
+            move |_, listener, session| {
                 while let Ok((stream, _)) = listener.accept() {
+                    if !runs_in(&stream, &owner) {
+                        continue;
+                    }
                     let client = ClientState::counted(&session.clients);
                     session.add_client(stream, client);
                 }
@@ -252,6 +256,21 @@ fn handle(session: &mut Session, message: Incoming) {
         Incoming::Output(id, output) => session.output_changed(id, output),
         Incoming::PopupDismiss(id) => session.dismiss(id),
     }
+}
+
+/// Whether the program at the other end runs in the session's own container or machine, in case another one reached
+/// the socket through a path the mount rules missed.
+fn runs_in(stream: &UnixStream, owner: &str) -> bool {
+    let Ok(peer) = nix::sys::socket::getsockopt(stream, nix::sys::socket::sockopt::PeerCredentials) else {
+        return false;
+    };
+    let Ok(cgroups) = std::fs::read_to_string(format!("/proc/{}/cgroup", peer.pid())) else {
+        return false;
+    };
+    cgroups
+        .lines()
+        .filter_map(|line| line.strip_prefix("0::"))
+        .any(|path| path == owner || path.strip_prefix(owner).is_some_and(|rest| rest.starts_with('/')))
 }
 
 /// Waits for the first X11 program, then starts the bridge and Xwayland on the socket it connected to.
