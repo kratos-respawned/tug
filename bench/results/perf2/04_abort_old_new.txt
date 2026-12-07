@@ -1,0 +1,4 @@
+A1 (integration build): round 1: held 0 round 2: held 4 round 3: held 5 round 4: held 6 round 5: held 6 
+B1 (this branch): round 1: held 0 round 2: held 0 round 3: held 0 round 4: held 0 round 5: held 0 
+A2 (integration build): round 1: held 1 round 2: held 4 round 3: held 5 round 4: held 7 round 5: held 8 
+B2 (this branch): round 1: held 0 round 2: held 0 round 3: held 0 round 4: held 0 round 5: held 0 

@@ -1,0 +1,54 @@
+== 4 vCPUs
+cpus4 npm 10.6984 rc=0 load { 21.29 20.71 20.57 }
+   CREATE 44439 (6.86 s), WRITE 80747 (4.40 s), LOOKUP 65232 (0.68 s), MKDIR 6060 (0.54 s), RELEASE 44577 (0.45 s), GETATTR 45510 (0.35 s), FORGET 50568 (0.03 s), READDIRPLUS 963 (0.03 s), OPEN 138 (0.00 s), OPENDIR 967 (0.00 s), SYMLINK 69 (0.00 s), SETATTR 69 (0.00 s), RELEASEDIR 967 (0.00 s), RENAME 2 (0.00 s), LINK 2 (0.00 s), GETXATTR 9 (0.00 s), READLINK 5 (0.00 s), READDIR 57 (0.00 s)
+   total 340381 requests, host busy 13.35 s
+bind npm ci 8.22249 s
+  DelayedTaskSche  cpu   0.00 s  waiting for a cpu   0.00 s  slices 3
+  V8Worker         cpu   0.35 s  waiting for a cpu   0.10 s  slices 955
+  V8Worker         cpu   0.31 s  waiting for a cpu   0.21 s  slices 963
+  V8Worker         cpu   0.31 s  waiting for a cpu   0.12 s  slices 846
+  V8Worker         cpu   0.35 s  waiting for a cpu   0.12 s  slices 1159
+  SignalInspector  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  libuv-worker     cpu   2.47 s  waiting for a cpu   0.75 s  slices 60847
+  libuv-worker     cpu   2.45 s  waiting for a cpu   0.75 s  slices 61044
+  libuv-worker     cpu   2.56 s  waiting for a cpu   0.80 s  slices 62932
+  libuv-worker     cpu   2.49 s  waiting for a cpu   0.77 s  slices 61268
+  npm              cpu   4.90 s  waiting for a cpu   0.68 s  slices 109287
+  all threads      cpu  16.18 s  waiting for a cpu   4.32 s
+  load { 21.50 20.77 20.60 }
+== 8 vCPUs
+cpus8 npm 8.18525 rc=0 load { 24.70 21.56 20.88 }
+   CREATE 44439 (3.14 s), WRITE 80747 (1.99 s), LOOKUP 61554 (0.64 s), MKDIR 6060 (0.40 s), GETATTR 47412 (0.39 s), RELEASE 44577 (0.06 s), FORGET 50568 (0.03 s), READDIRPLUS 963 (0.03 s), OPEN 138 (0.01 s), OPENDIR 967 (0.00 s), SYMLINK 69 (0.00 s), SETATTR 69 (0.00 s), RELEASEDIR 967 (0.00 s), RENAME 2 (0.00 s), LINK 2 (0.00 s), GETXATTR 8 (0.00 s), READLINK 5 (0.00 s), READDIR 57 (0.00 s)
+   total 338604 requests, host busy 6.70 s
+bind npm ci 7.31751 s
+  DelayedTaskSche  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  V8Worker         cpu   0.31 s  waiting for a cpu   0.00 s  slices 800
+  V8Worker         cpu   0.33 s  waiting for a cpu   0.00 s  slices 805
+  V8Worker         cpu   0.32 s  waiting for a cpu   0.00 s  slices 880
+  V8Worker         cpu   0.34 s  waiting for a cpu   0.00 s  slices 834
+  SignalInspector  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  libuv-worker     cpu   2.86 s  waiting for a cpu   0.01 s  slices 64086
+  libuv-worker     cpu   3.00 s  waiting for a cpu   0.01 s  slices 64208
+  libuv-worker     cpu   2.88 s  waiting for a cpu   0.01 s  slices 63809
+  libuv-worker     cpu   2.87 s  waiting for a cpu   0.01 s  slices 64228
+  npm              cpu   4.61 s  waiting for a cpu   0.00 s  slices 112001
+  all threads      cpu  17.52 s  waiting for a cpu   0.07 s
+  load { 23.28 21.36 20.82 }
+== 12 vCPUs
+cpus12 npm 7.44725 rc=0 load { 22.85 21.35 20.83 }
+   CREATE 44439 (3.36 s), WRITE 80747 (1.99 s), LOOKUP 61222 (0.73 s), MKDIR 6060 (0.46 s), GETATTR 46987 (0.45 s), RELEASE 44577 (0.07 s), FORGET 50568 (0.03 s), READDIRPLUS 963 (0.02 s), SYMLINK 69 (0.01 s), OPEN 138 (0.00 s), OPENDIR 967 (0.00 s), SETATTR 69 (0.00 s), RELEASEDIR 967 (0.00 s), RENAME 2 (0.00 s), LINK 2 (0.00 s), GETXATTR 8 (0.00 s), READLINK 5 (0.00 s), READDIR 57 (0.00 s)
+   total 337847 requests, host busy 7.12 s
+bind npm ci 7.40212 s
+  DelayedTaskSche  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  V8Worker         cpu   0.32 s  waiting for a cpu   0.00 s  slices 718
+  V8Worker         cpu   0.34 s  waiting for a cpu   0.00 s  slices 723
+  V8Worker         cpu   0.33 s  waiting for a cpu   0.00 s  slices 772
+  V8Worker         cpu   0.33 s  waiting for a cpu   0.00 s  slices 774
+  SignalInspector  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  libuv-worker     cpu   2.98 s  waiting for a cpu   0.00 s  slices 64872
+  libuv-worker     cpu   2.98 s  waiting for a cpu   0.00 s  slices 64248
+  libuv-worker     cpu   3.08 s  waiting for a cpu   0.02 s  slices 68089
+  libuv-worker     cpu   2.96 s  waiting for a cpu   0.00 s  slices 63984
+  npm              cpu   4.45 s  waiting for a cpu   0.00 s  slices 121241
+  all threads      cpu  17.77 s  waiting for a cpu   0.03 s
+  load { 23.67 21.58 20.92 }
