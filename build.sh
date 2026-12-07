@@ -12,8 +12,8 @@ rm -f build/tug/bin/tug build/tug/bin/tugd build/tug/lib/libkrun.dylib build/tug
 cp .build/release/tug .build/release/tugd build/tug/bin/
 cp build/libkrun-out/lib/libkrun.dylib build/tug/lib/
 codesign --force --sign - build/tug/lib/libkrun.dylib
-# libkrun needs the hypervisor entitlement and vmnet the virtualization one.
-codesign --force --sign - --entitlements tugd.entitlements build/tug/bin/tugd
+# libkrun needs the hypervisor entitlement and vmnet the virtualization one; naming tugd keeps macOS's /Users answer across builds.
+codesign --force --sign - --entitlements tugd.entitlements -i dev.tug.daemon -r='designated => identifier "dev.tug.daemon"' build/tug/bin/tugd
 cp -c build/guest/Image build/tug/share/tug/kernel
 cp -c build/guest/rootfs.img build/tug/share/tug/rootfs.img
 vm_app="build/tug/Tug VM.app"

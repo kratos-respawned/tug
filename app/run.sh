@@ -16,7 +16,8 @@ if [ ! -f build/Assets.car ] || [ -n "$(find Resources/Assets.xcassets -newer bu
     --output-partial-info-plist build/assets.plist >/dev/null
 fi
 cp build/Assets.car "$app/Contents/Resources/"
-codesign -s - --force "$app" 2>/dev/null
+# Naming the bundle, not this build, keeps macOS's folder answers across builds.
+codesign -s - --force -r='designated => identifier "dev.tug.app"' "$app" 2>/dev/null
 [ "$1" = "build" ] && exit 0
 pkill -x Tug || true
 open "$app"
