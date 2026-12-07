@@ -4,6 +4,7 @@ cd "$(dirname "$0")"
 vendor/libkrun/build.sh
 swift build -c release --product tugd
 swift build -c release --product tug
+swift build -c release --product tugvm
 mkdir -p build/tug/bin build/tug/lib build/tug/share/tug
 cp .build/release/tug .build/release/tugd build/tug/bin/
 cp build/libkrun-out/lib/libkrun.dylib build/tug/lib/
@@ -12,4 +13,30 @@ codesign --force --sign - build/tug/lib/libkrun.dylib
 codesign --force --sign - --entitlements tugd.entitlements build/tug/bin/tugd
 cp -c build/guest/Image build/tug/share/tug/kernel
 cp -c build/guest/rootfs.img build/tug/share/tug/rootfs.img
-echo "build/tug/bin/tug, build/tug/bin/tugd"
+vm_app="build/tug/Tug VM.app"
+rm -rf "$vm_app" build/tugvm.iconset
+mkdir -p "$vm_app/Contents/MacOS" "$vm_app/Contents/Resources" build/tugvm.iconset
+cp .build/release/tugvm "$vm_app/Contents/MacOS/"
+for size in 16 32 128 256 512; do
+  sips -z $size $size docs/icon.png --out build/tugvm.iconset/icon_${size}x${size}.png >/dev/null
+  sips -z $((size * 2)) $((size * 2)) docs/icon.png --out build/tugvm.iconset/icon_${size}x${size}@2x.png >/dev/null
+done
+iconutil -c icns build/tugvm.iconset -o "$vm_app/Contents/Resources/Tug VM.icns"
+cat > "$vm_app/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>tugvm</string>
+    <key>CFBundleIdentifier</key><string>dev.tug.vm</string>
+    <key>CFBundleName</key><string>Tug VM</string>
+    <key>CFBundleIconFile</key><string>Tug VM</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
+PLIST
+codesign --force --sign - --entitlements tugd.entitlements "$vm_app"
+echo "build/tug/bin/tug, build/tug/bin/tugd, build/tug/Tug VM.app"
