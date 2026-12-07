@@ -1,0 +1,2 @@
+21:43:05 transfer 6114: connect 0.00 send 0.00 first byte back after 0.00 total 17.39 got 8388608 gaps [(17.37, 2809456)]
+7176 transfers, 1 over 1 s

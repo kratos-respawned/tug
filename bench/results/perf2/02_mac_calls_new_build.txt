@@ -1,0 +1,25 @@
+== npm ci: npm ci --prefer-offline --no-audit --no-fund --loglevel=error (wall with container start 6.93 s, load { 21.59 20.70 20.57 })
+  CREATE        44439  host  2.662 s    59.9 us each,   57.6 in Mac calls: open 1.00x 54.3us, lstat 0.37x 5.4us, fstat 1.00x 1.3us
+  WRITE         80747  host  1.610 s    19.9 us each,   19.2 in Mac calls: pwritev 1.00x 18.0us, fstat 1.00x 1.2us
+  LOOKUP        60482  host  0.503 s     8.3 us each,    7.2 in Mac calls: lstat 1.00x 7.2us, listxattr 0.00x 4.7us
+  MKDIR          6060  host  0.349 s    57.6 us each,   55.5 in Mac calls: mkdir 1.00x 48.7us, lstat 1.31x 5.3us
+  GETATTR       46418  host  0.304 s     6.6 us each,    5.5 in Mac calls: lstat 1.00x 5.5us, listxattr 0.00x 14.5us
+  RELEASE       44577  host  0.058 s     1.3 us each,    0.0 in Mac calls: 
+  READDIRPLUS     963  host  0.024 s    25.0 us each,   24.2 in Mac calls: open 1.00x 16.5us, fdopendir 1.00x 6.1us, fstat 1.00x 0.4us, dup 1.00x 0.4us, closedir 1.00x 0.4us, close_nocancel 1.00x 0.3us, lstat 0.06x 3.6us, readdir 3.06x 0.0us
+  OPENDIR         967  host  0.004 s     4.1 us each,    3.1 in Mac calls: lstat 1.00x 3.1us
+  RELEASEDIR      967  host  0.002 s     1.7 us each,    0.0 in Mac calls: 
+  total 285986 requests, host busy 5.529 s, 5.175 s of it inside 398081 Mac calls
+== first find: sh -c find . -type f | wc -l (wall with container start 0.58 s, load { 21.59 20.70 20.57 })
+  READDIRPLUS    6061  host  0.314 s    51.8 us each,   44.2 in Mac calls: open 1.00x 17.2us, lstat 7.96x 2.3us, fdopendir 1.00x 6.7us, readdir 11.34x 0.1us, fstat 1.00x 0.3us, closedir 1.00x 0.2us, dup 1.00x 0.2us, close_nocancel 1.00x 0.2us
+  OPENDIR        6189  host  0.018 s     2.9 us each,    2.2 in Mac calls: lstat 1.00x 2.2us
+  RELEASEDIR     6189  host  0.005 s     0.7 us each,    0.0 in Mac calls: 
+  LOOKUP          527  host  0.002 s     4.1 us each,    2.8 in Mac calls: lstat 1.00x 2.8us, listxattr 0.00x 6.9us
+  GETATTR         112  host  0.000 s     3.2 us each,    2.2 in Mac calls: lstat 1.00x 2.2us
+  total 25157 requests, host busy 0.340 s, 0.284 s of it inside 160213 Mac calls
+== first tar: sh -c tar cf - node_modules | wc -c (wall with container start 2.01 s, load { 21.62 20.72 20.57 })
+  LOOKUP        50581  host  0.233 s     4.6 us each,    3.4 in Mac calls: lstat 1.00x 3.4us
+  RELEASE       44340  host  0.046 s     1.0 us each,    0.0 in Mac calls: 
+  OPENDIR        6064  host  0.015 s     2.4 us each,    1.9 in Mac calls: lstat 1.00x 1.9us
+  RELEASEDIR     6064  host  0.001 s     0.2 us each,    0.0 in Mac calls: 
+  GETATTR          21  host  0.000 s     5.4 us each,    3.2 in Mac calls: lstat 1.00x 3.2us
+  total 151479 requests, host busy 1.137 s, 0.999 s of it inside 145415 Mac calls

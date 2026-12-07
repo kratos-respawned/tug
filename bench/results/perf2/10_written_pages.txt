@@ -1,0 +1,9 @@
+PASS  round 1: container reads back what the Mac holds  300 files, 0 differ
+PASS  round 2: container reads back what the Mac holds  300 files, 0 differ
+PASS  round 3: container reads back what the Mac holds  300 files, 0 differ
+PASS  same-size Mac edit right after a container write  20 of 20 seen within 1 s
+PASS  Mac append to a file the container wrote  seen after 0.035 s
+PASS  Mac truncate and rewrite of a file the container wrote  seen after 0.034 s
+PASS  Mac replace by rename of a file the container wrote  seen after 0.034 s
+PASS  Mac edit after two container writes  seen after 0.042 s
+== 0 failures

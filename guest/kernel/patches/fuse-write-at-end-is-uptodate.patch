@@ -1,0 +1,40 @@
+fuse: a write that starts a page at the end of the file leaves it uptodate
+
+A write that does not go through the writeback cache marks a folio uptodate
+only when it fills the whole folio. A file smaller than a page, and the last
+page of any file, therefore stays in the page cache without that mark, and
+the first read asks the server for the bytes this client has just sent it.
+
+A folio that starts at or past the end of the file can hold nothing but the
+write: zero the rest and mark it uptodate, as fuse_write_begin() already
+does for the writeback cache. A short or failed write still clears the
+mark.
+
+Measured with Tug (bench/perf-reads-relays.md): tar of 44,439 files right
+after npm ci wrote them sent 51,371 READ requests before and none after,
+together with fuse-written-pages-stay.patch and libkrun patch 0022.
+
+--- a/fs/fuse/file.c
++++ b/fs/fuse/file.c
+@@ -1257,9 +1257,19 @@
+ 		if (offset == folio_size(folio))
+ 			offset = 0;
+ 
+-		/* If we copied full folio, mark it uptodate */
+-		if (tmp == folio_size(folio))
++		/*
++		 * A full folio is uptodate, and so is one that starts at or
++		 * past the end of the file: all it can hold is this write.
++		 */
++		if (tmp == folio_size(folio)) {
++			folio_mark_uptodate(folio);
++		} else if (!folio_test_uptodate(folio) &&
++			   folio_pos(folio) >= i_size_read(mapping->host)) {
++			folio_zero_segment(folio, 0, folio_offset);
++			folio_zero_segment(folio, folio_offset + tmp,
++					   folio_size(folio));
+ 			folio_mark_uptodate(folio);
++		}
+ 
+ 		if (folio_test_uptodate(folio)) {
+ 			folio_unlock(folio);

@@ -1,9 +1,9 @@
 #!/bin/zsh
-# Usage: ./fs_calls.sh [label] [command...]   Needs perf_vm.sh started with a libkrun built with
+# Usage: [TUG_HOME=~/.tug-perf] ./fs_calls.sh [label] [command...]   Needs perf_vm.sh started with a libkrun built with
 # fs-stats.patch and "syscount". Runs the command (default npm ci on the large set) in a container with
 # the bind mount and prints, per FUSE opcode, the requests, host time and every Mac call made for it.
-export DOCKER_CONTEXT=tug-perf
-home=$HOME/.tug-perf
+home=${TUG_HOME:-$HOME/.tug-perf}
+export DOCKER_CONTEXT=${${home:t}#.}
 label=${1:-calls}; shift
 proj=${0:A:h:h:h}/tmp/proj-large
 (( $# )) || { set -- npm ci --prefer-offline --no-audit --no-fund --loglevel=error; rm -rf $proj/node_modules }

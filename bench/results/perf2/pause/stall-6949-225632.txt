@@ -1,0 +1,217 @@
+client port 52780 paused 1.5s
+== net-stats
+[0.01s] toGuest 2278686 sendFail [:] readFail [:] fromGuest 2153549 writeFail [:] maxWriteMs 0 inWriteForMs 645 longWrites []
+== mbufs
+[0.01s] 473/916 mbufs in use:
+	310 mbufs allocated to data
+	6 mbufs allocated to packet headers
+	157 mbufs allocated to socket names and addresses
+	443 mbufs allocated to caches
+5/2080 mbuf 2KB clusters in use
+137/2000 mbuf 4KB clusters in use
+1/5462 mbuf 16KB clusters in use
+104075 KB allocated to network (0.9% in use)
+3588 requests for memory denied
+== mac netstat
+[0.01s] == mac if
+[6.71s] Name       Mtu   Network       Address            Ipkts Ierrs     Ibytes    Opkts Oerrs     Obytes  Coll Drop
+vmenet4    1500  <Link#33>   02:00:00:00:00:00        7     0        826     1658     0     652332     0   0
+vmenet0    1500  <Link#24>   02:00:00:00:00:00   272364     0   22816374   474603     0  687499410     0   0
+vmenet3    1500  <Link#26>   02:00:00:00:00:00  2153549     0 57825774722  2278686     0 42687054111     0   0
+bridge103  1500  192.168.237   192.168.237.1    2153568     - 57825775636  4879174     - 85395346914     -   -
+vmenet1    1500  <Link#28>   02:00:00:00:00:00        7     0        826       33     0      12272     0   0
+ip:
+	218676163 total packets received
+		0 bad header checksum
+		5346178 headers (106938588 bytes) checksummed in software
+		0 with size smaller than minimum
+		0 with data size < data length
+		1 with data size > data length
+			0 packet forced to software checksum
+		0 with ip length > max ip packet size
+		0 with header length < data size
+		0 with data length < header length
+		0 with bad options
+		0 with incorrect version number
+		0 fragment received
+			0 dropped (dup or out of space)
+			0 dropped after timeout
+			0 reassembled ok
+		210408602 packets for this host
+		4644 packets for unknown/unsupported protocol
+		8232792 packets forwarded (0 packet fast forwarded)
+		0 packet not forwardable
+		81 packets received for unknown multicast group
+		0 redirect sent
+		32350 input packets not chained due to collision
+		218603650 input packets processed in a chain
+		5148 input packets unable to chain
+		30741932 input packet chains processed with length greater than 2
+		23501827 input packet chains processed with length greater than 4
+		0 input packet did not go through list processing path
+		0 input packet that passed the weak ES interface address match
+		0 data packet (0 byte) retransmitted
+		0 received packet dropped due to low memory
+	0 listen queue overflow
+	0 connection closed (including 0 drop)
+	0 embryonic connection dropped
+	0 retransmit timeout
+		0 connection dropped by rexmit timeout
+		0 connection dropped after retransmitting FIN
+		0 unnecessary packet retransmissions
+		0 connection dropped by persist timeout
+		0 connection dropped by keepalive
+		0 connection dropped by keepalive offload
+	0 SACK scoreboard overflow
+	0 segment retransmitted in RACK recovery episodes
+	0 early retransmit done
+		0 time retransmit timeout triggered after probe
+		0 SACK based rescue retransmit
+		0 time lost ECN negotiating SYN, followed by retransmission
+		0 time lost ECN negotiating SYN-ACK, followed by retransmission
+		0 connection fell back caused by connection drop due to RST
+		0 connection fell back due to drop after multiple retransmits 
+		0 time retransmission was avoided by delaying recovery
+	0 retransmission due to tail loss
+		0 time recovered from bad retransmission using DSACK
+	0 connection were dropped after long sleep
+	0 FIN_WAIT timeout drop
+== vm_stat
+[0.01s] Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    31401.
+Pages active:                                 483747.
+Pages inactive:                               550216.
+Pages speculative:                              7325.
+Pages throttled:                                   0.
+Pages wired down:                             159311.
+Pages purgeable:                                2079.
+"Translation faults":                      948947932.
+Pages copy-on-write:                        26139676.
+Pages zero filled:                         251958211.
+Pages reactivated:                          15898274.
+vm.memory_pressure: 0
+kern.memorystatus_vm_pressure_level: 1
+== top
+[0.38s] 
+PID    COMMAND          %CPU MEM   STATE   
+99892  ExtensibleSSOSub 0.0  3728K sleeping
+99891  ManagedSettingsS 0.0  3856K sleeping
+99890  ASConfigurationS 0.0  4208K sleeping
+99889  ManagementTestSu 0.0  3216K sleeping
+99888  NetworkExtension 0.0  4400K sleeping
+99887  ManagedAppsSubsc 0.0  3584K sleeping
+99886  DeviceConfigurat 0.0  4016K sleeping
+99885  AccountSubscribe 0.0  4096K sleeping
+99884  PasscodeSettings 0.0  3808K sleeping
+99883  LegacyProfilesSu 0.0  3792K sleeping
+99882  ScreenSharingSub 0.0  3888K sleeping
+99880  InteractiveLegac 0.0  3872K sleeping
+== guest ss
+[0.03s] State    Recv-Q Send-Q  Local Address:Port   Peer Address:Port
+LAST-ACK 0      1957690 192.168.237.2:46412 192.168.237.1:58147 timer:(on,4.143sec,5) ino:0 sk:1 cgroup: ---
+	 skmem:(r0,rb5606694,t0,tb1976832,f3399,w1987257,o0,bl0,d78) ts sack cubic wscale:6,10 rto:6432 backoff:5 rtt:0.146/0.036 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:1 ssthresh:300 bytes_sent:7059433 bytes_retrans:7240 bytes_acked:6431002 bytes_received:6390281 segs_out:4976 segs_in:314 data_segs_out:4883 data_segs_in:232 send 79342466bps lastsnd:2289 lastrcv:8700 lastack:8694 pacing_rate 40775680000bps delivery_rate 20049230768bps delivered:4450 busy:8698ms rwnd_limited:1ms(0.0%) unacked:429 retrans:1/5 lost:429 rcv_rtt:0.164 rcv_space:997308 rcv_ssthresh:5063585 notsent:1336498 minrtt:0.066 snd_wnd:1047296 rcv_wnd:4534272 rehash:5
+== guest nstat
+[0.03s] IpInReceives                    13142609           0.0
+IpForwDatagrams                 536                0.0
+IpInDelivers                    13142005           0.0
+IpOutRequests                   13736883           0.0
+IpOutTransmits                  13737419           0.0
+TcpActiveOpens                  229323             0.0
+TcpPassiveOpens                 76441              0.0
+TcpEstabResets                  45959              0.0
+TcpInSegs                       13142003           0.0
+TcpOutSegs                      126710999          0.0
+TcpRetransSegs                  21322              0.0
+TcpOutRsts                      29093              0.0
+Ip6InReceives                   133                0.0
+Ip6InDelivers                   27                 0.0
+Ip6OutRequests                  210                0.0
+Ip6OutNoRoutes                  1                  0.0
+Ip6InMcastPkts                  133                0.0
+Ip6OutMcastPkts                 210                0.0
+Ip6InOctets                     38111              0.0
+Ip6OutOctets                    19600              0.0
+Ip6InMcastOctets                38111              0.0
+Ip6OutMcastOctets               19600              0.0
+Ip6InNoECTPkts                  133                0.0
+Ip6OutTransmits                 210                0.0
+TcpExtPruneCalled               1                  0.0
+TcpExtTW                        151525             0.0
+TcpExtTWRecycled                34820              0.0
+TcpExtDelayedACKs               1262               0.0
+TcpExtDelayedACKLocked          8                  0.0
+TcpExtDelayedACKLost            4948               0.0
+TcpExtTCPHPHits                 61697              0.0
+TcpExtTCPPureAcks               3411994            0.0
+TcpExtTCPHPAcks                 515177             0.0
+TcpExtTCPSackRecovery           663                0.0
+TcpExtTCPSACKReorder            516                0.0
+TcpExtTCPTSReorder              11                 0.0
+TcpExtTCPFullUndo               40                 0.0
+TcpExtTCPPartialUndo            5                  0.0
+TcpExtTCPDSACKUndo              483                0.0
+TcpExtTCPLostRetransmit         2835               0.0
+TcpExtTCPFastRetrans            12193              0.0
+TcpExtTCPTimeouts               7987               0.0
+TcpExtTCPLossProbes             2595               0.0
+TcpExtTCPLossProbeRecovery      25                 0.0
+TcpExtTCPBacklogCoalesce        1183568            0.0
+TcpExtTCPDSACKOldSent           4949               0.0
+TcpExtTCPDSACKRecv              5232               0.0
+TcpExtTCPAbortOnData            21                 0.0
+TcpExtTCPAbortOnClose           17369              0.0
+TcpExtTCPDSACKIgnoredOld        503                0.0
+TcpExtTCPDSACKIgnoredNoUndo     1086               0.0
+TcpExtTCPSackMerged             6                  0.0
+TcpExtTCPSackShiftFallback      1729               0.0
+TcpExtTCPRcvCoalesce            1135750            0.0
+TcpExtTCPOFOQueue               2836               0.0
+TcpExtTCPSpuriousRtxHostQueues  7                  0.0
+TcpExtTCPAutoCorking            94063              0.0
+TcpExtTCPFromZeroWindowAdv      5                  0.0
+TcpExtTCPToZeroWindowAdv        5                  0.0
+TcpExtTCPWantZeroWindowAdv      38169              0.0
+TcpExtTCPSynRetrans             7982               0.0
+TcpExtTCPOrigDataSent           121266617          0.0
+TcpExtTCPHystartTrainDetect     29691              0.0
+TcpExtTCPHystartTrainCwnd       7348273            0.0
+TcpExtTCPDelivered              120082350          0.0
+TcpExtTCPAckCompressed          232                0.0
+TcpExtTcpTimeoutRehash          7987               0.0
+TcpExtTCPDSACKRecvSegs          12172              0.0
+IpExtInOctets                   370275854298       0.0
+IpExtOutOctets                  385460790974       0.0
+IpExtInNoECTPkts                87577871           0.0
+== guest dev
+[0.03s] Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo: 216555964104 6786775    0    0    0     0          0         0 216555964104 6786775    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0: 42687064489 2278712    0    0    0     0          0         0 57826414660 2153706    0    0    0     0       0          0
+ teql0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+docker0: 111069403948 4166504    0    0    0     0          0         0 111182709398 4902820    0    0    0     0       0          0
+vethd05df4b: 111127660818 4166105    0    0    0     0          0         0 111182548408 4902663    0    0    0     0       0          0
+vethe79571a:     324       6    0    0    0     0          0         0      788       8    0    0    0     0       0          0
+qdisc pfifo_fast 0: root refcnt 2 bands 3 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1
+ Sent 60375474910 bytes 40775831 pkt (dropped 0, overlimits 0 requeues 368) 
+ backlog 0b 0p requeues 368
+== mbufs again
+[0.02s] 727/1192 mbufs in use:
+	437 mbufs allocated to data
+	6 mbufs allocated to packet headers
+	284 mbufs allocated to socket names and addresses
+	465 mbufs allocated to caches
+7/2080 mbuf 2KB clusters in use
+137/2000 mbuf 4KB clusters in use
+1/5462 mbuf 16KB clusters in use
+104075 KB allocated to network (1.0% in use)
+3588 requests for memory denied
+== 2s later net-stats
+[0.01s] toGuest 2278716 sendFail [:] readFail [:] fromGuest 2153549 writeFail [:] maxWriteMs 0 inWriteForMs 10705 longWrites []
+== 2s later guest ss
+[0.04s] State    Recv-Q Send-Q  Local Address:Port   Peer Address:Port
+LAST-ACK 0      1957690 192.168.237.2:46412 192.168.237.1:58147 timer:(on,2.016sec,5) ino:0 sk:1 cgroup: ---
+	 skmem:(r0,rb5606694,t0,tb1976832,f3399,w1987257,o0,bl0,d78) ts sack cubic wscale:6,10 rto:6432 backoff:5 rtt:0.146/0.036 ato:40 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:1 ssthresh:300 bytes_sent:7059433 bytes_retrans:7240 bytes_acked:6431002 bytes_received:6390281 segs_out:4976 segs_in:314 data_segs_out:4883 data_segs_in:232 send 79342466bps lastsnd:4416 lastrcv:10827 lastack:10821 pacing_rate 40775680000bps delivery_rate 20049230768bps delivered:4450 busy:10825ms rwnd_limited:1ms(0.0%) unacked:429 retrans:1/5 lost:429 rcv_rtt:0.164 rcv_space:997308 rcv_ssthresh:5063585 notsent:1336498 minrtt:0.066 snd_wnd:1047296 rcv_wnd:4534272 rehash:5
