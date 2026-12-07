@@ -8,23 +8,26 @@ struct SharedFoldersTests {
         return SharedFolders.unsharedSource(inCreate: body)
     }
 
-    @Test func `Mac folders outside /Users are refused, under any of their names`() throws {
+    @Test func `sources in places only a Mac has are refused when the Mac has them`() throws {
         let name = "tug-shared-folders-\(UUID().uuidString)"
         try FileManager.default.createDirectory(atPath: "/private/tmp/\(name)", withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(atPath: "/private/tmp/\(name)") }
+        let temporary = FileManager.default.temporaryDirectory.path
 
-        #expect(try Self.refused(binds: ["/tmp/\(name):/x"]) == "/tmp/\(name)")
-        #expect(try Self.refused(binds: ["/private/tmp/\(name):/x:ro"]) == "/private/tmp/\(name)")
+        #expect(temporary.hasPrefix("/var/folders/"))
+        for source in ["/tmp/\(name)", "/private/tmp/\(name)", temporary, "/Volumes", "/Applications"] {
+            #expect(try Self.refused(binds: ["\(source):/x:ro"]) == source)
+        }
         #expect(try Self.refused(mounts: [["Type": "bind", "Source": "/tmp/\(name)", "Target": "/x"]]) == "/tmp/\(name)")
-        #expect(try Self.refused(binds: [FileManager.default.temporaryDirectory.path + ":/x"]) != nil)
+        #expect(try Self.refused(binds: ["/tmp/not-on-this-mac-\(name):/x"]) == nil)
     }
 
-    @Test func `shared folders, volumes and the VM's own paths still mount`() throws {
+    @Test func `shared folders, volumes and the VM's own system paths still mount`() throws {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
-        #expect(home.hasPrefix("/Users/"))
         #expect(try Self.refused(
-            binds: ["\(home):/src", "data:/var/lib/postgresql/data", "/var/run/docker.sock:/var/run/docker.sock",
-                    "/etc/localtime:/etc/localtime:ro", "/proc:/host/proc:ro", "/not-on-the-mac:/x"],
+            binds: ["\(home):/src", "data:/var/lib/postgresql/data", "/:/rootfs:ro", "/etc/ssl/certs:/etc/ssl/certs:ro",
+                    "/etc/hosts:/etc/hosts:ro", "/usr/share/zoneinfo:/usr/share/zoneinfo:ro", "/var/lib/docker/volumes/x:/x",
+                    "/var/run/docker.sock:/var/run/docker.sock", "/etc/localtime:/etc/localtime:ro", "/proc:/host/proc:ro"],
             mounts: [["Type": "volume", "Source": "cache", "Target": "/cache"], ["Type": "tmpfs", "Target": "/tmp"],
                      ["Type": "bind", "Source": home, "Target": "/home"]]
         ) == nil)

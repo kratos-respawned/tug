@@ -3,10 +3,10 @@ import Foundation
 enum SharedFolders {
     static let users = "/Users"
 
-    // Folders Docker tools mount from the VM itself, even where the Mac has a file of the same name.
-    private static let guestPaths = ["/dev", "/proc", "/sys", "/run", "/var/run", "/var/lib/docker", "/etc/localtime", "/etc/timezone"]
+    // Places only a Mac has, so a source there means the Mac; every other path outside /Users means the VM's own.
+    private static let macOnly = ["/tmp", "/private", "/var/folders", "/Volumes", "/Applications", "/Library", "/System", "/cores",
+                                  "/opt/homebrew", "/usr/local"]
 
-    // A bind source the Mac has outside /Users would show up in the container as an empty folder the VM made.
     static func unsharedSource(inCreate body: Data) -> String? {
         guard let host = (try? JSONDecoder().decode(CreateRequest.self, from: body))?.hostConfig else { return nil }
         let binds = (host.binds ?? []).compactMap { $0.split(separator: ":", maxSplits: 1).first.map(String.init) }
@@ -20,12 +20,7 @@ enum SharedFolders {
     }
 
     private static func isOnMacOnly(_ source: String) -> Bool {
-        guard source.hasPrefix("/"), !guestPaths.contains(where: { source == $0 || source.hasPrefix($0 + "/") }),
-              let real = realpath(source, nil)
-        else { return false }
-        defer { free(real) }
-        let resolved = String(cString: real)
-        return resolved != users && !resolved.hasPrefix(users + "/")
+        macOnly.contains { source == $0 || source.hasPrefix($0 + "/") } && FileManager.default.fileExists(atPath: source)
     }
 
     private struct CreateRequest: Decodable {

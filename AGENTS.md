@@ -85,10 +85,10 @@ Running (keys sorted, dates ISO 8601 UTC, sizes in bytes):
 
 ## Shared folders
 
-- The VM sees only `/Users` from the Mac. Bind mount sources must be under `/Users`.
-- A container create that binds a path existing on the Mac outside `/Users` (such as `/tmp/x`, `/private/tmp/x`, `/var/folders/...`) fails with Docker's error `bind source path <path> is on the Mac outside /Users ...` and exit code 125 from `docker run`.
-- Still allowed: named volumes, tmpfs, paths that do not exist on the Mac (made inside the VM), and the VM's own `/dev`, `/proc`, `/sys`, `/run`, `/var/run` (so `/var/run/docker.sock`), `/var/lib/docker`, `/etc/localtime`, `/etc/timezone`.
-- Symlinks are followed on the Mac before the check, so `/Users/me/link-to-tmp` is refused too.
+- The VM sees only `/Users` from the Mac. Mac folders to bind mount must be under `/Users`.
+- Places only a Mac has: `/tmp`, `/private`, `/var/folders`, `/Volumes`, `/Applications`, `/Library`, `/System`, `/cores`, `/opt/homebrew`, `/usr/local`. A container create that binds a source in one of them which exists on the Mac fails with Docker's error `bind source path <path> is on the Mac outside /Users ...`; `docker run` exits 125.
+- Every other source outside `/Users` is the VM's own path, as before: `/`, `/etc/ssl/certs`, `/etc/hosts`, `/usr/share/zoneinfo`, `/var/lib/docker/...`, `/proc`, `/var/run/docker.sock`. Named volumes and tmpfs are unaffected.
+- The check uses the source as written, and a source in a Mac-only place that the Mac does not have passes to the VM.
 
 ## Known limits
 
