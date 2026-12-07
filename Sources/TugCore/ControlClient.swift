@@ -52,7 +52,6 @@ public struct ControlClient: Sendable {
         try await ask(.machine(request))
     }
 
-    // A connected socket that carries the shell's frames.
     public func openShell(_ shell: MachineShell) throws -> Int32 {
         try send(.machine(.shell(shell)))
     }

@@ -2,7 +2,6 @@ import Foundation
 import Synchronization
 import TugCore
 
-// Machine requests go to the agent as they are; tugd only relays shells and counts running machines.
 enum Machines {
     static func answer(_ request: MachineRequest, agent: GuestAgent) async throws -> ControlReply {
         var reply = ControlReply()
@@ -51,7 +50,6 @@ enum Machines {
         close(client)
     }
 
-    // Running machines keep the VM up the way running containers do.
     static func countRunning(agent: GuestAgent, idleStop: IdleStop, watched: FoldersToWatch) {
         Task {
             do {
