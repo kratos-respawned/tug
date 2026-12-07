@@ -15,6 +15,7 @@ final class Input {
     private var buttonsHeld = 0
     private var scrollStopPending = false
     private(set) var lastPress: NSEvent?
+    private(set) var isLeftButtonHeld = false
 
     init(appKeys: Settings.AppKeys, clipboard: Clipboard, measurements: Measurements, send: @escaping (HostMessage, UInt32) -> Void) {
         self.send = send
@@ -87,6 +88,7 @@ final class Input {
     }
 
     func click(_ button: Int, pressed: Bool, on surface: UInt32) {
+        if button == Evdev.leftButton { isLeftButtonHeld = pressed }
         buttonsHeld += pressed ? 1 : -1
         send(.pointerButton(button: button, pressed: pressed), surface)
     }

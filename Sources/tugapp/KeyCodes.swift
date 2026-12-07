@@ -30,8 +30,10 @@ struct KeyTranslator {
                 return nil
             }
             guard let evdev = evdev(code), !held.contains(evdev) else { return [] }
+            var messages = matchModifiers(to: flags)
             held.append(evdev)
-            return [.key(code: evdev, pressed: true)]
+            messages.append(.key(code: evdev, pressed: true))
+            return messages
         case .up(let code):
             if keptByMac.remove(code) != nil { return nil }
             guard let evdev = evdev(code), let index = held.firstIndex(of: evdev) else { return [] }
@@ -48,6 +50,25 @@ struct KeyTranslator {
             if pressed { held.append(evdev) } else { held.removeAll { $0 == evdev } }
             return [.key(code: evdev, pressed: pressed)]
         }
+    }
+
+    // A modifier pressed while another app was in front sends no flagsChanged here, so a key press brings them in line.
+    private mutating func matchModifiers(to flags: NSEvent.ModifierFlags) -> [HostMessage] {
+        let modifiers: [(flag: NSEvent.ModifierFlags, keys: [Int])] = [(.shift, [0x38, 0x3C]), (.control, [0x3B, 0x3E]), (.option, [0x3A, 0x3D]),
+                                                                       (.command, [0x37, 0x36])].map { ($0, $1.compactMap { evdev(UInt16($0)) }) }
+        var messages: [HostMessage] = []
+        var wanted: Set<Int> = []
+        for modifier in modifiers where flags.contains(modifier.flag) {
+            wanted.formUnion(modifier.keys)
+            guard !modifier.keys.contains(where: held.contains) else { continue }
+            held.append(modifier.keys[0])
+            messages.append(.key(code: modifier.keys[0], pressed: true))
+        }
+        for key in modifiers.flatMap(\.keys) where held.contains(key) && !wanted.contains(key) {
+            held.removeAll { $0 == key }
+            messages.append(.key(code: key, pressed: false))
+        }
+        return messages
     }
 
     mutating func releaseAll() -> [HostMessage] {

@@ -249,13 +249,13 @@ final class Toplevel: NSObject, NSWindowDelegate {
     }
 
     func moveWithPointer() {
-        guard NSEvent.pressedMouseButtons & 1 != 0, let press = input.lastPress, press.window === window else { return }
+        guard input.isLeftButtonHeld, let press = input.lastPress, press.window === window else { return }
         window.performDrag(with: press)
     }
 
     func resizeWithPointer(edges: String) {
-        guard NSEvent.pressedMouseButtons & 1 != 0 else { return }
-        let start = NSEvent.mouseLocation, startFrame = window.frame
+        guard input.isLeftButtonHeld, let press = input.lastPress, press.window === window else { return }
+        let start = window.convertPoint(toScreen: press.locationInWindow), startFrame = window.frame
         resizingForApp = true
         requestConfigure()
         window.trackEvents(matching: [.leftMouseDragged, .leftMouseUp], timeout: .infinity, mode: .eventTracking) { [self] event, stop in
@@ -263,7 +263,7 @@ final class Toplevel: NSObject, NSWindowDelegate {
                 stop.pointee = true
                 return
             }
-            let now = NSEvent.mouseLocation
+            let now = window.convertPoint(toScreen: event.locationInWindow)
             window.setFrame(Self.frame(startFrame, resizedBy: CGSize(width: now.x - start.x, height: now.y - start.y), edges: edges,
                                        limits: (window.minSize, window.maxSize)), display: true)
         }

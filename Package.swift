@@ -27,6 +27,6 @@ let package = Package(
         ),
         .testTarget(name: "TugCoreTests", dependencies: ["TugCore"]),
         .testTarget(name: "tugvmTests", dependencies: ["tugvm"], exclude: ["run.sh"]),
-        .testTarget(name: "tugappTests", dependencies: ["tugapp", "TugWire"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "tugappTests", dependencies: ["tugapp", "fake-guest", "TugCore", "TugWire"], resources: [.copy("Fixtures")]),
     ]
 )
