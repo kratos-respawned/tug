@@ -1,0 +1,4 @@
+37224 transfers, 0 over 1 s
+held: 0
+npm runs:      129
+18:31:59.472 the Mac holds a frame from the VM, the next ones go around it

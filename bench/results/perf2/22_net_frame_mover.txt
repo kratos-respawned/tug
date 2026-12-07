@@ -1,0 +1,102 @@
+== before round 1
+== tug-perf2, 4 GiB, load { 11.64 14.24 15.76 }
+into nc, Mac to container 1 stream: 1.51 s, 21.12 Gbit/s
+Mac to container 1 stream: 1.02 s, 31.27 Gbit/s
+container to Mac 1 stream: 0.99 s, 32.45 Gbit/s
+Mac to container 4 streams: 1.25 s, 25.62 Gbit/s
+container to Mac 4 streams: 1.35 s, 23.70 Gbit/s
+into nc, Mac to container 1 stream: 1.48 s, 21.64 Gbit/s
+Mac to container 1 stream: 0.98 s, 32.54 Gbit/s
+container to Mac 1 stream: 0.99 s, 32.38 Gbit/s
+Mac to container 4 streams: 1.26 s, 25.45 Gbit/s
+container to Mac 4 streams: 1.19 s, 26.91 Gbit/s
+into nc, Mac to container 1 stream: 1.46 s, 21.94 Gbit/s
+Mac to container 1 stream: 1.18 s, 27.06 Gbit/s
+container to Mac 1 stream: 1.01 s, 31.60 Gbit/s
+Mac to container 4 streams: 1.34 s, 23.93 Gbit/s
+container to Mac 4 streams: 1.57 s, 20.32 Gbit/s
+== after round 1
+== tug-perf2, 4 GiB, load { 10.19 13.69 15.52 }
+into nc, Mac to container 1 stream: 1.43 s, 22.42 Gbit/s
+Mac to container 1 stream: 1.09 s, 29.31 Gbit/s
+container to Mac 1 stream: 0.99 s, 32.41 Gbit/s
+Mac to container 4 streams: 1.17 s, 27.34 Gbit/s
+container to Mac 4 streams: 1.61 s, 19.88 Gbit/s
+into nc, Mac to container 1 stream: 1.12 s, 28.50 Gbit/s
+Mac to container 1 stream: 1.07 s, 30.05 Gbit/s
+container to Mac 1 stream: 0.99 s, 32.29 Gbit/s
+Mac to container 4 streams: 1.21 s, 26.52 Gbit/s
+container to Mac 4 streams: 1.46 s, 21.86 Gbit/s
+into nc, Mac to container 1 stream: 1.45 s, 22.08 Gbit/s
+Mac to container 1 stream: 1.04 s, 30.85 Gbit/s
+container to Mac 1 stream: 0.97 s, 32.96 Gbit/s
+Mac to container 4 streams: 1.20 s, 26.56 Gbit/s
+container to Mac 4 streams: 1.48 s, 21.61 Gbit/s
+== before round 2
+== tug-perf2, 4 GiB, load { 10.06 13.36 15.35 }
+into nc, Mac to container 1 stream: 1.45 s, 22.02 Gbit/s
+Mac to container 1 stream: 1.04 s, 30.72 Gbit/s
+container to Mac 1 stream: 0.97 s, 32.87 Gbit/s
+Mac to container 4 streams: 1.18 s, 27.18 Gbit/s
+container to Mac 4 streams: 1.50 s, 21.35 Gbit/s
+into nc, Mac to container 1 stream: 1.48 s, 21.66 Gbit/s
+Mac to container 1 stream: 1.21 s, 26.44 Gbit/s
+container to Mac 1 stream: 0.98 s, 32.72 Gbit/s
+Mac to container 4 streams: 1.20 s, 26.74 Gbit/s
+container to Mac 4 streams: 1.52 s, 21.05 Gbit/s
+into nc, Mac to container 1 stream: 1.60 s, 20.02 Gbit/s
+Mac to container 1 stream: 1.10 s, 29.20 Gbit/s
+container to Mac 1 stream: 0.97 s, 33.12 Gbit/s
+Mac to container 4 streams: 1.17 s, 27.31 Gbit/s
+container to Mac 4 streams: 1.53 s, 20.97 Gbit/s
+== after round 2
+== tug-perf2, 4 GiB, load { 9.54 13.03 15.18 }
+into nc, Mac to container 1 stream: 1.58 s, 20.31 Gbit/s
+Mac to container 1 stream: 0.99 s, 32.22 Gbit/s
+container to Mac 1 stream: 1.00 s, 32.11 Gbit/s
+Mac to container 4 streams: 1.23 s, 26.06 Gbit/s
+container to Mac 4 streams: 1.36 s, 23.51 Gbit/s
+into nc, Mac to container 1 stream: 1.42 s, 22.60 Gbit/s
+Mac to container 1 stream: 1.26 s, 25.46 Gbit/s
+container to Mac 1 stream: 0.96 s, 33.47 Gbit/s
+Mac to container 4 streams: 1.18 s, 27.13 Gbit/s
+container to Mac 4 streams: 1.47 s, 21.78 Gbit/s
+into nc, Mac to container 1 stream: 1.51 s, 21.21 Gbit/s
+Mac to container 1 stream: 1.22 s, 26.28 Gbit/s
+container to Mac 1 stream: 0.96 s, 33.28 Gbit/s
+Mac to container 4 streams: 1.21 s, 26.39 Gbit/s
+container to Mac 4 streams: 1.53 s, 20.97 Gbit/s
+== before round 3
+== tug-perf2, 4 GiB, load { 8.19 12.43 14.90 }
+into nc, Mac to container 1 stream: 1.44 s, 22.29 Gbit/s
+Mac to container 1 stream: 1.05 s, 30.34 Gbit/s
+container to Mac 1 stream: 0.98 s, 32.79 Gbit/s
+Mac to container 4 streams: 1.22 s, 26.13 Gbit/s
+container to Mac 4 streams: 1.44 s, 22.16 Gbit/s
+into nc, Mac to container 1 stream: 1.39 s, 22.97 Gbit/s
+Mac to container 1 stream: 1.22 s, 26.27 Gbit/s
+container to Mac 1 stream: 0.99 s, 32.34 Gbit/s
+Mac to container 4 streams: 1.16 s, 27.70 Gbit/s
+container to Mac 4 streams: 1.40 s, 22.84 Gbit/s
+into nc, Mac to container 1 stream: 1.61 s, 19.84 Gbit/s
+Mac to container 1 stream: 1.13 s, 28.43 Gbit/s
+container to Mac 1 stream: 0.97 s, 33.15 Gbit/s
+Mac to container 4 streams: 1.12 s, 28.62 Gbit/s
+container to Mac 4 streams: 1.53 s, 20.96 Gbit/s
+== after round 3
+== tug-perf2, 4 GiB, load { 8.78 12.25 14.76 }
+into nc, Mac to container 1 stream: 1.34 s, 23.80 Gbit/s
+Mac to container 1 stream: 0.93 s, 34.50 Gbit/s
+container to Mac 1 stream: 0.96 s, 33.46 Gbit/s
+Mac to container 4 streams: 1.20 s, 26.73 Gbit/s
+container to Mac 4 streams: 1.38 s, 23.16 Gbit/s
+into nc, Mac to container 1 stream: 1.52 s, 20.99 Gbit/s
+Mac to container 1 stream: 1.24 s, 25.82 Gbit/s
+container to Mac 1 stream: 0.97 s, 33.08 Gbit/s
+Mac to container 4 streams: 1.17 s, 27.44 Gbit/s
+container to Mac 4 streams: 1.53 s, 20.91 Gbit/s
+into nc, Mac to container 1 stream: 1.39 s, 23.00 Gbit/s
+Mac to container 1 stream: 1.26 s, 25.46 Gbit/s
+container to Mac 1 stream: 0.98 s, 32.52 Gbit/s
+Mac to container 4 streams: 1.15 s, 27.80 Gbit/s
+container to Mac 4 streams: 1.60 s, 20.01 Gbit/s

@@ -62,15 +62,58 @@ Throughput and latency, the integration build and this branch alternated three t
 
 With only `tugd` swapped and everything else the same, three alternating rounds of three `net_latency.sh` runs each (`08_latency_tugd_only.txt`): `ab -c 1` 0.282 to 0.593 ms with the probe (median 0.386) against 0.296 to 0.411 ms without (median 0.363); `ab -c 16` 5,766 to 9,917 requests per second (median 7,859) against 7,190 to 9,771 (median 8,761). The runs with the probe went first after each restart, the spread inside one build is wider than the difference, and the third round has the probe ahead on both. What the change adds is two `setsockopt` calls per accepted connection; no failed request in any run. No reduction that these runs can show; it needs the quiet machine to say more.
 
-### B4. Open: a transfer that pauses for many seconds
+### B4. A transfer that pauses for 17 to 30 seconds
 
-Found by the mixed run, not fixed, cause not established.
+Found by the mixed run: one 8 MiB transfer in about ten thousand stopped for 17 to 30 s and then finished intact (`11_mixed_soak.txt`, `13_stall_probe_this_branch.txt`).
 
-- `mixed_soak.sh` on the final build, ten minutes: 46 `npm ci` runs (slowest 16.9 s), 11,238 transfers of 8 MiB read back intact, 112,380 aborted clients, 0 client sockets held at the end, nothing hung. But the slowest transfer took 29.5 s (`11_mixed_soak.txt`).
-- `stall_probe.py` next to an `npm ci` loop, 400 s on the final build: 7,176 transfers, one over 1 s. It took 17.4 s, all of it one pause in the bytes coming back from the container after 2,809,456 of 8,388,608; connecting, sending and the first byte back took under 10 ms (`13_stall_probe_this_branch.txt`). Without the `npm ci` loop: 3,284 transfers in 150 s, none over 1 s.
-- The same probe on the integration build, 420 s: 6,062 transfers, none over 1 s, and 832 client sockets held (`14_stall_probe_integration.txt`). One clean run of that length does not clear it: at the rate seen on this branch (2 in 18,414) a run of 6,062 is clean half the time. The two builds also do different work here. On the integration build an aborted client's relay never ends, so what the echo server sends back for it never travels; on this branch it does, ten times per transfer.
-- After the runs the guest counted 11,732 TCP timeouts, 11,704 of them retransmitted SYNs, and 28,582 fast retransmits, so packets are lost between the VM and `tugd` under this load. Read in the code, not counted: `tugd` ignores the result of `send()` to libkrun's datagram socket and of `vmnet_write()` (`Sources/tugd/Network.swift`, `startMovingFrames`), and a full queue there drops the frame.
-- Inferred only: the pause is on the link (the direction has moved 1 MiB by then), and 17.4 s and 29.5 s fit six and seven doubled retransmission timeouts of about a quarter second. It is not a credit stall on vsock, which would not end by itself. Next step: count the dropped frames in `tugd`, and the retransmits per connection in the guest (`ss -ti`) during a pause.
+**Cause.** The Mac's kernel keeps network data in a pool of 16 KB buffers with a fixed limit, 5,462 of them (87 MiB) on this Mac. When the pool is at its limit, a `vmnet_write` goes to sleep inside the kernel, and it stays asleep for 15 to 25 s after buffers are free again. `tugd` moved every frame from the VM to the Mac on one thread (`Sources/tugd/Network.swift`, `startMovingFrames`), so every connection from the VM waited behind that one frame.
+
+What shows it, with a probe that captures state while a transfer is paused (`bench/results/perf2/pause/`):
+
+- `tugd`'s frame thread sits in `vmnet_write`, in `sendmsg_x`, for every one of the 438 samples of one second. A timer around the call measured 17,334, 16,522 and 25,468 ms on three pauses; the transfer's pause was 17.33, 16.52 and 25.47 s. The frames were 65,226 and 7,306 bytes.
+- No frame is lost between the VM and `tugd`, in either direction: over 10 million frames each way the guest's `eth0` counts and `tugd`'s counts are equal, and `send()` to libkrun and `vmnet_write()` never returned an error. The note in the earlier version of this section that guessed at dropped frames was wrong. The 11,704 retransmitted SYNs it quoted were from the start of containers, not from the pauses.
+- In the guest every link connection is retransmitting with a growing timeout and new ones sit in SYN-SENT; nothing from the VM reaches the Mac.
+- `netstat -m` at the pause: the pool at 5,462 of 5,462 allocated, and "requests for memory denied" up from 630 to 3,588.
+- On demand, without waiting for it: `bench/scripts/tug/fill_network_memory.py` queues 80 MiB that nobody reads on loopback connections for 6 s. Within the second, the running transfer pauses for 25.5 s on this branch and 29.6 s on the integration build.
+
+**Does `integration/stable` have it.** Yes, the code is the same file and the same call, and filling the pool pauses it for 29.6 s with no aborted clients and no `npm ci` running (`19_integration_pool_filled.txt`, stack in `pause/integration-pool-filled.sample`). What differs is how often the probe's own load fills the pool:
+
+| Build | Load | Time | Transfers | Over 1 s | Refused memory requests during the run |
+|---|---|---|---|---|---|
+| this branch before the fix | 10 aborts, no wait | 12 min | 11,473 | 1 (19.9 s) | not read |
+| this branch before the fix | 10 aborts, no wait | 11 min | about 12,700 | 3 (17.3, 16.5 s, one not timed) and one more made on purpose | 630 to 3,700 |
+| integration | 10 aborts, each waits 50 ms before its reset | 30 min | 3,054 | 0 | 0 |
+| integration | 10 aborts, no wait | 9 min | 7,598 | 0 | 0 |
+
+The 50 ms wait makes both builds see the reset, but it also slows the probe to a sixth of the transfers, so that run says little. The fourth row is the telling one: the same load that fills the pool on this branch does not on the integration build, where the relays of aborted clients never end (710 held at the end) and the megabyte the echo server sends back for each never travels. On this branch it does travel, 10 MiB after every transfer, into sockets that are about to close. So the port fix did not add the pause; it let this probe produce the traffic that fills the pool. Any heavy traffic on the Mac can do the same, from another program as well.
+
+**Fix.** A second thread looks every 100 ms whether a `vmnet_write` has been running for over 100 ms. If so, it starts a new thread that takes the frames from then on, and the sleeping one ends when its write returns. Its frame arrives late, which TCP treats as a duplicate. At most 16 writes are left asleep at a time. `tugd` logs each time it happens. The Mac to VM direction needs nothing: `vmnet_read` and `send()` to libkrun were never seen over 90 ms, with the pool filled.
+
+Not fixed, and not Tug's to fix: while the pool really is at its limit (the 6 s of the reproducer), every write sleeps, and the network of the whole Mac is slow. The kernel's 15 s is inferred to be the interval at which it returns cached buffers to the pool; nothing here can see inside the kernel.
+
+**After.**
+
+- Pool filled on purpose under the probe (`20_this_branch_pool_filled_with_fix.txt`): 11 writes went to sleep for 20.4 to 24.7 s each, 2,161 transfers, none over 1 s.
+- 30 minutes of `stall_probe.py` with 10 aborted clients a transfer beside an `npm ci` loop, Mac kept awake (`21_fixed_build_30min.txt`): 37,224 transfers and 372,240 aborted clients, no transfer and no round of aborts over 1 s, 0 client sockets held, 129 `npm ci` runs (8.0 to 17.2 s). The pool refused 202 requests in that time and `tugd` went around a sleeping write once.
+- `port_checks.sh` 12 of 12, `port_abort.sh` 0, 0, 0, `fresh.sh` 68 of 68 (`23_port_checks_final.txt`, `24_fresh_final.txt`).
+- Throughput with only `tugd` swapped, three alternating rounds of three runs, 4 GiB, load 8 to 12 (`22_net_frame_mover.txt`), Gbit/s, lowest to highest of nine:
+
+| | Before | After |
+|---|---|---|
+| Container to Mac, 1 stream (the direction changed) | 31.6 to 33.2 | 32.1 to 33.5 |
+| Mac to container, 1 stream | 26.3 to 32.5 | 25.5 to 34.5 |
+| Container to Mac, 4 streams | 20.3 to 26.9 | 19.9 to 23.5 |
+| Mac to container, 4 streams | 23.9 to 28.6 | 26.1 to 27.8 |
+
+The change adds two uncontended locks and one clock read per frame.
+
+One thing about the measurements: the Mac went to sleep twice during earlier runs (21:43 and 22:22). The runs above were kept awake with `caffeinate`, and no pause counted here overlaps a sleep.
+
+### B5. The guest's 4 KiB vsock receive buffers: measured, left alone
+
+The guest gives vsock 4 KiB receive buffers (`VIRTIO_VSOCK_DEFAULT_RX_BUF_SIZE`), so data from `tugd` to the VM on vsock arrives in packets of at most 3,732 bytes. That is the first megabyte of a relayed connection.
+
+Uploads to a sink in a container through a published port, 300 each, three rounds, medians: 1 KiB 0.23 to 0.31 ms, 960 KiB (all of it on vsock) 1.24 to 1.27 ms, 4 MiB 3.34 to 3.51 ms. So the megabyte on vsock costs 1.0 ms, and bigger buffers could save part of that on connections that upload a few hundred kilobytes or more. One request of `ab -c 1` is under 100 bytes and fits one packet, and a 4 GiB stream moves all but its first megabyte on the link, so neither number in the brief would move. Against that, 64 KiB buffers mean 16 MiB pinned for the queue and a 16-page allocation per buffer, which the kernel's own comment on that constant warns about. Not built.
 
 ## Part A: reads on bind mounts
 
@@ -182,12 +225,12 @@ One run each on the final build with `npm_threads.sh` and the request counter, l
 - `swift test`: 28 tests in 5 suites pass.
 - `fresh.sh`: 68 of 68 (`09_fresh_final_build.txt`). `written_pages.sh`: 8 of 8. `port_checks.sh`: 12 of 12.
 - Guest kernel log: no warning, taint 0, before and after the mixed run. The lines added during it are the time sync and Docker's bridge ports.
-- `mixed_soak.sh`, ten minutes: no hang, see B4 for the one long pause.
+- `mixed_soak.sh`, ten minutes: no hang, one long pause, which B4 explains and fixes. After that fix: `swift test` 28 pass, `fresh.sh` 68 of 68, `port_checks.sh` 12 of 12, kernel log clean and taint 0 again.
 
 ## Not done
 
 - Any measurement against OrbStack on the same day.
-- The third part of the task (single stream throughput and one request through a published port). One thing was seen on the way: the guest hands vsock 4 KiB receive buffers, so `tugd` to guest data on vsock arrives in packets of at most 3,732 bytes. That is the first megabyte of every relayed connection and every short request.
+- The third part of the task (where the per-byte and per-request cost of a published port sits). B5 covers the one piece looked at.
 - The two counts marked in A3 as worked out, not measured: the Mac calls of the second `find` and second `tar` on the final build follow from the request counts and the calls per request measured for the first ones.
 
 ## Where the patches are kept

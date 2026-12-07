@@ -1,0 +1,4 @@
+2161 transfers, 0 over 1 s
+held: 0
+sendFail [:] movers 11 long ["24679ms len 65226 mover 0", "21640ms len 65226 mover 7", "22467ms len 7306 mover 5", "24563ms len 65226 mover 1", "21475ms len 65226 mover 8", "22689ms len 65226 mover 4", "23429ms len 65226 mover 3", "21856ms len 65226 mover 6", "20448ms len 65226 mover 10", "20700ms len 65226 mover 9", "24459ms len 5858 mover 2"]
+npm runs:        9

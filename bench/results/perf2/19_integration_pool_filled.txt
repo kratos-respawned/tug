@@ -1,0 +1,5 @@
+captured /private/tmp/claude-501/s/364238928368/scratchpad/old3/stall-708-234535
+23:46:03 transfer 709: connect 0.00 send 0.01 first byte back after 0.00 total 29.60 got 8388608 gaps [(29.59, 6908952)]
+1471 transfers, 1 over 1 s
+held: 0
+npm runs: 

@@ -1,0 +1,2 @@
+captured /private/tmp/claude-501/s/364238928368/scratchpad/p3/stall-11472-224859
+22:49:18 transfer 11473: connect 0.00 send 0.00 first byte back after 0.00 total 19.90 got 8388608 gaps [(19.88, 5153888)]
