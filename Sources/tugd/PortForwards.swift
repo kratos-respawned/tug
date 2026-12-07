@@ -112,6 +112,10 @@ private final class TCPForward: Listener {
             var on: Int32 = 1
             setsockopt(client, IPPROTO_TCP, TCP_NODELAY, &on, socklen_t(MemoryLayout<Int32>.size))
             setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
+            // macOS loses the reset of a client that aborts while its data is still arriving. A probe finds the client gone.
+            var quietSecondsBeforeProbe: Int32 = 1
+            setsockopt(client, SOL_SOCKET, SO_KEEPALIVE, &on, socklen_t(MemoryLayout<Int32>.size))
+            setsockopt(client, IPPROTO_TCP, TCP_KEEPALIVE, &quietSecondsBeforeProbe, socklen_t(MemoryLayout<Int32>.size))
             Thread.detachNewThread { agent.relay(client, to: port) }
         }
         incoming.resume()
