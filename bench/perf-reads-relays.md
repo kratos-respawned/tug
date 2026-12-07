@@ -62,6 +62,16 @@ Throughput and latency, the integration build and this branch alternated three t
 
 With only `tugd` swapped and everything else the same, three alternating rounds of three `net_latency.sh` runs each (`08_latency_tugd_only.txt`): `ab -c 1` 0.282 to 0.593 ms with the probe (median 0.386) against 0.296 to 0.411 ms without (median 0.363); `ab -c 16` 5,766 to 9,917 requests per second (median 7,859) against 7,190 to 9,771 (median 8,761). The runs with the probe went first after each restart, the spread inside one build is wider than the difference, and the third round has the probe ahead on both. What the change adds is two `setsockopt` calls per accepted connection; no failed request in any run. No reduction that these runs can show; it needs the quiet machine to say more.
 
+### B4. Open: a transfer that pauses for many seconds
+
+Found by the mixed run, not fixed, cause not established.
+
+- `mixed_soak.sh` on the final build, ten minutes: 46 `npm ci` runs (slowest 16.9 s), 11,238 transfers of 8 MiB read back intact, 112,380 aborted clients, 0 client sockets held at the end, nothing hung. But the slowest transfer took 29.5 s (`11_mixed_soak.txt`).
+- `stall_probe.py` next to an `npm ci` loop, 400 s on the final build: 7,176 transfers, one over 1 s. It took 17.4 s, all of it one pause in the bytes coming back from the container after 2,809,456 of 8,388,608; connecting, sending and the first byte back took under 10 ms (`13_stall_probe_this_branch.txt`). Without the `npm ci` loop: 3,284 transfers in 150 s, none over 1 s.
+- The same probe on the integration build, 420 s: 6,062 transfers, none over 1 s, and 832 client sockets held (`14_stall_probe_integration.txt`). One clean run of that length does not clear it: at the rate seen on this branch (2 in 18,414) a run of 6,062 is clean half the time. The two builds also do different work here. On the integration build an aborted client's relay never ends, so what the echo server sends back for it never travels; on this branch it does, ten times per transfer.
+- After the runs the guest counted 11,732 TCP timeouts, 11,704 of them retransmitted SYNs, and 28,582 fast retransmits, so packets are lost between the VM and `tugd` under this load. Read in the code, not counted: `tugd` ignores the result of `send()` to libkrun's datagram socket and of `vmnet_write()` (`Sources/tugd/Network.swift`, `startMovingFrames`), and a full queue there drops the frame.
+- Inferred only: the pause is on the link (the direction has moved 1 MiB by then), and 17.4 s and 29.5 s fit six and seven doubled retransmission timeouts of about a quarter second. It is not a credit stall on vsock, which would not end by itself. Next step: count the dropped frames in `tugd`, and the retransmits per connection in the guest (`ss -ti`) during a pause.
+
 ## Part A: reads on bind mounts
 
 ### A1. Where each row's time goes, unchanged build
@@ -118,8 +128,8 @@ What the first three trust, and what still protects a Mac change:
 | `npm ci` | 315,764 | 287,511 | 390,615 (8.8 per file) | 398,081 (9.0 per file) |
 | first `find` | 25,243 | 25,175 | 207,265 | 160,213 |
 | first `tar` | 247,108 | 151,483 | 248,942 | 145,415 |
-| second `find` | 18,454 | 18,454 | 18,469 | 12,265 |
-| second `tar` | 151,479 | 151,476 | 151,476 | 145,415 |
+| second `find` | 18,454 | 18,454 | 18,469 | 12,265 (worked out) |
+| second `tar` | 151,479 | 151,476 | 151,476 | 145,415 (worked out) |
 
 - First `tar`: READ 51,371 to 0, GETATTR 44,279 to 25. It now sends the same requests as the second.
 - First `find`: `listxattr` 7.71 per directory to 0. READDIRPLUS is 52 us of Mac time (it now includes the `open()`), OPENDIR 2.9 us.
@@ -171,5 +181,22 @@ One run each on the final build with `npm_threads.sh` and the request counter, l
 
 - `swift test`: 28 tests in 5 suites pass.
 - `fresh.sh`: 68 of 68 (`09_fresh_final_build.txt`). `written_pages.sh`: 8 of 8. `port_checks.sh`: 12 of 12.
-- Guest kernel log: no warning, taint 0, before and after the mixed run.
+- Guest kernel log: no warning, taint 0, before and after the mixed run. The lines added during it are the time sync and Docker's bridge ports.
+- `mixed_soak.sh`, ten minutes: no hang, see B4 for the one long pause.
+
+## Not done
+
+- Any measurement against OrbStack on the same day.
+- The third part of the task (single stream throughput and one request through a published port). One thing was seen on the way: the guest hands vsock 4 KiB receive buffers, so `tugd` to guest data on vsock arrives in packets of at most 3,732 bytes. That is the first megabyte of every relayed connection and every short request.
+- The two counts marked in A3 as worked out, not measured: the Mac calls of the second `find` and second `tar` on the final build follow from the request counts and the calls per request measured for the first ones.
+
+## Where the patches are kept
+
+- Tug: branch `perf/reads-and-relays`.
+- libkrun fork `kratos-respawned/libkrun`, new branch `perf/reads-and-relays`: the fork's `integration/stable` (the pinned commit plus patches 0001 to 0021) plus 0022 to 0024, one commit each, head 2a912150. Its tree equals the tree `vendor/libkrun/build.sh` produces.
+- Linux fork `kratos-respawned/linux`, new branch `perf/reads-and-relays`: the fork's `integration/stable` plus the two new kernel patches, one commit each, head 02bd4992d. The six FUSE files compared have the same content as the tree the kernel build patched.
+
+## State left
+
+The VM is stopped and `~/.tug-perf2` and the docker context `tug-perf2` are removed. Build outputs stay under `build/` in the worktree: `build/guest/Image.new` is the new kernel, `build/guest/Image.base` the old one, `build/libkrun-out` the library with 24 patches, `build/libkrun-dev` and `build/linux-fork` the trees the fork branches were pushed from. The kernel source tree of this branch was in a Docker volume of the removed VM; `guest/kernel/build.sh` downloads and patches it again. It ran with `BUILD_CONTEXT=tug-perf2`, because OrbStack was down.
 
