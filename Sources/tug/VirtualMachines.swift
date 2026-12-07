@@ -155,8 +155,9 @@ enum VirtualMachines {
 
     private static func stop(_ vm: DesktopVM, force: Bool) async throws {
         guard vm.isRunning else {
-            try? FileManager.default.removeItem(at: vm.savedState)
-            return print("\(vm.name) is stopped")
+            guard vm.state == .suspended else { return print("\(vm.name) is stopped") }
+            try FileManager.default.removeItem(at: vm.savedState)
+            return print("stopped \(vm.name), its saved state is discarded")
         }
         _ = try vm.ask(.stop(force: force))
         let started = ContinuousClock.now
