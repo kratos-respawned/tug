@@ -49,3 +49,55 @@ Ubuntu 26.04.1 installed, GNOME session with a terminal open, 4 GiB guest, virti
 | Display size changed between save and restore | Restores fine (probe: saved with a 1920x1200 scanout, restored with 2880x1200). |
 
 Conclusion for the plan: suspend to disk works with sound and virtiofs attached, so the plan's fallback (keep the VM paused in memory) is not needed. Two guest-side gaps remain for the guest tools (phase 4): restart the clipboard agent after a resume, and step the clock after a resume (restart chrony or `chronyd -q`), told by a message over vsock.
+
+## Machine boot (Phase 0 item 5)
+
+Setup: a hand-started tugd from `feat/machines` with `TUG_HOME=~/.tug-machines` (4 CPUs, 8 GiB, subnet 192.168.249.0/24), kernel 6.18.66-tug and runc 1.6.0 from `integration/stable`. The Mac was shared with other VMs, load average 11 to 14.
+
+Root filesystem: `ubuntu:24.04` plus `systemd systemd-sysv dbus sudo locales` (`--no-install-recommends`), built with the VM's Docker, exported with `docker export` inside the VM into `/data/tug/spike/rootfs` (150 MB, 7 s). The export keeps `/etc/hosts` and `/etc/resolv.conf` as plain empty files, so bind mounts onto them land on the file and not on a symlink into `/run`.
+
+Bundle, written by hand and run with `runc --root /run/tug/spike run -d spike`:
+- namespaces pid, ipc, uts, mount, cgroup, time; none for network, so the machine is on the VM's network
+- cgroup `/machines/spike`, cgroup2 mounted read-write inside the cgroup namespace
+- capabilities: systemd-nspawn's default list plus `CAP_IPC_LOCK`, minus `CAP_SYS_BOOT`. Missing on purpose: `CAP_NET_ADMIN`, `CAP_SYS_MODULE`, `CAP_SYS_TIME`, `CAP_SYS_BOOT`, `CAP_SYS_RAWIO`, `CAP_BPF`, `CAP_PERFMON`, `CAP_SYSLOG`, `CAP_MAC_*`
+- `/proc`, a tmpfs `/dev` with runc's default devices, devpts, `/dev/shm`, mqueue, read-only sysfs, tmpfs `/run` and `/tmp`, `/Users` bound from the VM, the VM's `/etc/resolv.conf` read-only; runc's default masked and read-only paths
+- environment `container=tug`, `/sbin/init` as the process
+
+Result:
+
+```
+$ runc exec spike systemctl is-system-running
+running
+$ runc exec spike systemctl --failed --no-legend
+$ runc exec spike systemd-detect-virt
+container-other
+$ runc exec spike systemd-analyze
+Startup finished in 61ms (userspace)
+$ runc exec spike journalctl -b -p warning
+-- No entries --
+$ runc exec spike ps -eo pid,rss,comm
+    PID   RSS COMMAND
+      1 10716 systemd
+     21  6444 systemd-journal
+     50  3172 dbus-daemon
+     51  6044 systemd-logind
+```
+
+What systemd skips by itself, from the journal:
+- `systemd-networkd`: `ConditionCapability=CAP_NET_ADMIN` (installed and enabled by hand to check)
+- `systemd-timesyncd`: `ConditionVirtualization=!container`
+- `systemd-udevd`: `ConditionPathIsReadWrite=/sys`
+- `console-getty`, `getty@tty1`: no `/dev/console`, no `/dev/tty0`
+- `systemd-binfmt`: `/proc/sys/fs/binfmt_misc` is not a mount point in the machine, so the VM's FEX registration is untouched
+- `e2scrub_reap`: no `CAP_SYS_RAWIO`; `fstrim.timer`: container
+
+What does need masking: `systemd-resolved` starts and listens on 127.0.0.53:53 and 127.0.0.54:53 (TCP and UDP) in the VM's shared network namespace. A second machine with it would collide, and the machine's DNS is the VM's resolver through the bound `/etc/resolv.conf` anyway. With `systemd-resolved` installed after the first boot, dbus also logged `Unknown username "systemd-resolve"` once, until the next start.
+
+Kernel options: systemd complained about none. Checked in `guest/kernel/config-arm64`: `AUTOFS_FS`, `FHANDLE`, `TMPFS_XATTR`, `TMPFS_POSIX_ACL`, `CGROUP_PIDS`, `CGROUP_BPF`, `BPF_SYSCALL`, `USER_NS`, `TIME_NS`, `SECCOMP_FILTER`, `INOTIFY_USER`, `FANOTIFY`, `SIGNALFD`, `TIMERFD`, `INET_DIAG`, `SOCK_CGROUP_DATA` are on. No change to `guest/kernel/tug.fragment`.
+
+Other findings for phase 2:
+- runc 1.6.0 does not know the signal name `RTMIN+3` (`unknown signal "RTMIN+3"`). systemd's halt signal has to be sent as 37. With it, systemd stops its units and the container ends within a second, also without `CAP_SYS_BOOT`.
+- `CONFIG_KEXEC_FILE=y` is on, and `kexec_file_load` needs only `CAP_SYS_BOOT` in the VM's user namespace, so a machine must not have `CAP_SYS_BOOT`. Shutdown does not need it.
+- `runc exec` puts the new process in the cgroup it reads from `/proc/<init>/cgroup`, so whoever calls runc must be in the VM's cgroup namespace (the agent is).
+- `docker export ... | docker run -i ...` from the Mac, a large stream in both directions through tugd at once, stalled every Docker call and held tugd at 200% CPU until the clients were killed. Likely the open stuck-relay issue in `PLAN.md`. Machine creation therefore keeps the export inside the VM.
+- apt inside the machine works over the shared network with the VM's resolver.
