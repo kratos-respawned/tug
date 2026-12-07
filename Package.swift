@@ -17,6 +17,9 @@ let package = Package(
         ),
         .executableTarget(name: "tug", dependencies: ["TugCore"]),
         .executableTarget(name: "tugvm", dependencies: ["TugCore"]),
+        .target(name: "TugWire"),
+        .executableTarget(name: "tugapp", dependencies: ["TugCore", "TugWire"]),
+        .executableTarget(name: "fake-guest", dependencies: ["TugCore", "TugWire"], path: "Tests/FakeGuest"),
         .testTarget(
             name: "tugdTests",
             dependencies: ["tugd"],
@@ -24,5 +27,6 @@ let package = Package(
         ),
         .testTarget(name: "TugCoreTests", dependencies: ["TugCore"]),
         .testTarget(name: "tugvmTests", dependencies: ["tugvm"], exclude: ["run.sh"]),
+        .testTarget(name: "tugappTests", dependencies: ["tugapp", "fake-guest", "TugCore", "TugWire"], resources: [.copy("Fixtures")]),
     ]
 )

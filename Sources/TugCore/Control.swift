@@ -14,6 +14,7 @@ public enum ControlRequest: Sendable, Equatable {
     // No reply line: the connection carries Docker API traffic from here on, without counting as a Docker client for idle stop.
     case docker
     case machine(MachineRequest)
+    case app(AppRequest)
 }
 
 public enum ClockTarget: Sendable, Equatable {
@@ -52,6 +53,8 @@ public struct ControlReply: Codable, Sendable, Equatable {
     public var vm: MachineState?
     public var machines: [MachineInfo]?
     public var machine: MachineInfo?
+    public var sessions: [AppSession]?
+    public var session: AppSession?
 
     public init(error: String? = nil, vm: MachineState? = nil, status: Status? = nil, clocks: [ClockReading]? = nil, notes: [String]? = nil,
                 running: Int? = nil, clocksChanged: Bool? = nil) {
@@ -114,6 +117,7 @@ extension ControlRequest: Codable {
                 self = .clock(time, of: .project(try values.decode(String.self, forKey: .project)))
             }
         case "machine": self = .machine(try MachineRequest(from: decoder))
+        case "app": self = .app(try AppRequest(from: decoder))
         case let other:
             throw DecodingError.dataCorruptedError(forKey: .request, in: values, debugDescription: "unknown request \(other)")
         }
@@ -137,6 +141,9 @@ extension ControlRequest: Codable {
             }
         case .machine(let request):
             try values.encode("machine", forKey: .request)
+            try request.encode(to: encoder)
+        case .app(let request):
+            try values.encode("app", forKey: .request)
             try request.encode(to: encoder)
         }
     }

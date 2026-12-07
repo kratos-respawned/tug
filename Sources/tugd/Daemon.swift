@@ -4,6 +4,7 @@ import TugCore
 actor Daemon {
     let agent = GuestAgent()
     let watchers = Watchers()
+    let guiSessions: GuiSessions
     private let settings: Settings
     private let startedAt = Date()
     private var dockerSocket: DockerSocket?
@@ -15,6 +16,7 @@ actor Daemon {
 
     init(settings: Settings) {
         self.settings = settings
+        guiSessions = GuiSessions(agent: agent)
     }
 
     func run() async throws {
@@ -62,6 +64,7 @@ actor Daemon {
         let folderWatcher = MacFolderWatcher(agent: agent)
         self.folderWatcher = folderWatcher
         Machines.countRunning(agent: agent, idleStop: idleStop, homeWatcher: MacFolderWatcher(agent: agent))
+        guiSessions.watch(idleStop: idleStop)
         Task { [agent, watchers] in
             do {
                 for try await report in agent.containerReports() {
