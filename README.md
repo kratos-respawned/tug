@@ -136,6 +136,35 @@ If the port is taken on the Mac, `docker run` fails with Docker's own "port is a
 
 With `--network=host` a container shares the VM's network, so its ports are on the VM's address (`192.168.205.2` by default), not on the Mac's localhost.
 
+## Desktop VMs
+
+A desktop VM is a whole Linux system with its own kernel, installed from the distribution's ISO and shown in a Mac window. It runs on Apple's Virtualization framework in its own `Tug VM` process, apart from the Docker VM, so tugd does not need to run for it.
+
+```
+tug vm create ubuntu --iso ~/Downloads/ubuntu-26.04.1-desktop-arm64.iso
+tug vm open ubuntu
+```
+
+`create` takes `--cpus` (4), `--memory` (4G) and `--disk` (64G). The disk is sparse and takes space on the Mac only as the guest writes to it. `--iso` also takes a URL, downloaded into the VM's folder, and `--sha256` checks the image. The installer is attached until the disk has a partition table, so after the install the VM boots from its disk alone.
+
+```
+tug vm list [--json]
+tug vm info <name> [--json]
+tug vm open <name>             start or resume, and show the window
+tug vm start <name> --headless
+tug vm suspend <name>
+tug vm stop <name> [--force]   shut the guest down, or cut it off with --force
+tug vm delete <name>
+```
+
+Closing the window suspends the VM to disk: its memory is written to `state.vzsave`, the process ends, and the VM holds no memory or CPU until it is opened again. Quitting `Tug VM` or logging out of the Mac does the same. `stop` discards a saved state, so the next open boots fresh. If the `Tug VM` process is killed, the next open boots fresh and says that the VM was not shut down.
+
+The guest's resolution follows the window. **View > Sharp**, on by default, draws one guest pixel per screen pixel; turn it off for the point resolution scaled up by the window, which takes about half the CPU. If the guest's text is tiny in Sharp mode, set its display scale to 200% (GNOME: Settings > Displays). **View > Capture System Keys** sends Cmd+Tab and the like to the guest. Copy and paste work both ways through the guest's `spice-vdagent`, which Ubuntu's desktop ships. Each VM lives in `~/.tug/vms/<name>/`: `config.json`, `disk.img`, `efi-vars`, `machine-id`, `state.vzsave` while suspended, and `control.sock` while running.
+
+Two things do not come back by themselves after a resume, until Tug has guest tools: the clipboard (run `systemctl --user start spice-vdagent` in the guest) and the guest's clock, which stays behind by the time the VM was suspended (`sudo systemctl restart chrony`, `chronyd` on Fedora).
+
+Guest graphics are drawn by the CPU (Apple's framework gives Linux guests no GPU), which is fine for editors, terminals, a browser and 1080p video: a window drag holds 55 fps and 1080p30 video plays at full rate, at one to two cores of the Mac (`bench/linux-gui-spikes.md`). GNOME's overview switches without its animation. The Mac's home folder is shared with the tag `mac` (`sudo mount -t virtiofs mac /mnt/mac`), and Rosetta with the tag `rosetta`. The VM has its own address on the framework's NAT network, not on the containers' network.
+
 ## Known limits
 
 - Bind mounts cache what the Mac's files look like for a short time: names for 0.5 s and sizes, times and modes for 0.1 s. A file the Mac creates, changes, renames or deletes shows in a container within that time; `bench/scripts/tug/fresh.sh` checks it.

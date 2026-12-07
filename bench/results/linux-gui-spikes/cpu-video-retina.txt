@@ -1,0 +1,3 @@
+top -l 11 -s 1 of com.apple.Virtualization.VirtualMachine, %CPU per second (first sample is always 0)
+0.0 188.5 212.3 209.3 205.5 202.5 212.4 226.7 210.3 215.8 229.9
+guest top at the same time: gnome-shell 145.5%, firefox 127.3%
