@@ -49,7 +49,7 @@ Exits 0 when no check fails, 1 when one does. It starts the VM if it is stopped,
 | `tug install` / `tug uninstall` | what was added or removed | no |
 | `tug help` | usage | no |
 
-- The VM stops after `idleStopSeconds` with no running container or machine and no Docker client, and boots on the next Docker command.
+- The VM stops after `idleStopSeconds` with no running container or machine and no Docker client, and boots on the next Docker command. A container Docker restarted by its restart policy counts as running once it has stayed up 10 s, so one that crashes in a loop does not keep the VM up.
 - When it boots, a container stopped by hand stays stopped, whatever its restart policy, until it is started again. One that was running when the VM went down starts again as its restart policy says. Restart policies are never changed.
 
 ## Desktop VMs
@@ -153,11 +153,10 @@ A desktop VM is a whole Linux system in its own `Tug VM` process, apart from the
 - Published ports open on 127.0.0.1 and ::1 only, unless the port names an address or `"portsOnAllAddresses": true`.
 - `host.docker.internal` does not reach Mac servers bound to 127.0.0.1 only. No IPv6 to the internet.
 - The first Docker command after the VM stopped takes about 1 s while it boots.
-- A container that restarts in a loop keeps the VM from stopping when idle.
 - x86 under FEX is 7 to 15% slower than Rosetta, and an x86 JVM uses about 1 GiB more memory; give it 2 GiB or more.
-- First reads on bind mounts are 1.5 to 2 times slower than OrbStack. Bind mounts cache names for 0.5 s and attributes for 0.1 s.
-- Memory goes back to the Mac about 4 minutes after load, not at once.
-- Disk flush is a plain `fsync`: a power loss can lose the last commits; a VM crash cannot.
+- First reads on bind mounts got faster, but `find` and a repeated `tar` are still behind OrbStack. Over a 44,439-file `node_modules`, measured on a busy Mac (load 19 to 27): first `tar` 3.47 to 1.80 s (OrbStack 1.79), first `find` 0.72 to 0.47 s (OrbStack 0.28 to 0.35), second `tar` 1.92 to 1.81 s (OrbStack 1.36); OrbStack's numbers are from another, quieter day (`bench/perf-reads-relays.md`). Bind mounts cache names for 0.5 s and attributes for 0.1 s.
+- Memory goes back to the Mac within about 90 s after load, not at once (`bench/fix-batch-c.md`).
+- `diskFlush` is `none`, `fsync`, `barrier` or `full`, and `fsync` is the default: a VM crash loses nothing, a power loss can lose the last commits. `barrier` keeps the order of writes and `full` keeps every flushed write after a power loss, both at a cost in database speed (`bench/fix-batch-c.md`).
 - Killing `tugd` stops the VM as a power cut would.
 - Only one `tugd` runs at a time.
 - Arch machines run under FEX, where systemd's journald and D-Bus fail: the shell works, `systemctl` does not.
