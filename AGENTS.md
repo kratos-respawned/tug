@@ -41,6 +41,33 @@ Exits 0 when no check fails, 1 when one does. It starts the VM if it is stopped,
 | `tug install` / `tug uninstall` | what was added or removed | no |
 | `tug help` | usage | no |
 
+## Desktop VMs
+
+Full Linux VMs in their own `Tug VM` process, apart from Docker; tugd does not need to run. Each lives in `~/.tug/vms/<name>/`.
+
+| Command | Prints |
+|---|---|
+| `tug vm create <name> --iso <path or URL> [--sha256 <hash>] [--cpus 4] [--memory 4G] [--disk 64G]` | `created <name>, ...` |
+| `tug vm list [--json]` | a table, or a JSON array of the object below |
+| `tug vm info <name> [--json]` | the facts as text, or the object below |
+| `tug vm open <name>` | `<name> started in <time>` or `resumed in <time>`, and shows the window |
+| `tug vm start <name> --headless` | the same, without a window |
+| `tug vm suspend <name>` | `suspended <name> in <time>` |
+| `tug vm stop <name> [--force]` | `stopped <name>` |
+| `tug vm delete <name>` | `deleted <name>`; fails while it runs |
+
+`--json` prints pretty-printed JSON, keys sorted, sizes in bytes:
+
+```
+{"cpus":4,"diskBytes":68719476736,"diskUsedBytes":8572026880,"display":"2560x1476","folder":"/Users/me/.tug/vms/dev",
+ "guestTools":"1","memoryMiB":4096,"name":"dev","notShutDown":false,"state":"running"}
+```
+
+- `state` is `running`, `suspended` (memory saved to disk) or `stopped`.
+- `notShutDown` is true when the `Tug VM` process was killed; the next start is a cold boot.
+- `display` (guest pixels) and `guestTools` (version of the connected guest tools) are present only while running. `installer` is present until the guest has installed to its disk.
+- Exit codes as below: 1 with one `tug: ` line for a missing or busy VM, 2 for wrong usage, including a bad `--cpus`, `--memory`, `--disk` or name.
+
 ## Exit codes
 
 - `0` done. `tug status` exits 0 when the VM is stopped, and `tug stop` when it is not running.
