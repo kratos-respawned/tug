@@ -35,7 +35,7 @@ do {
 
 signal(SIGTERM, SIG_IGN)
 let termination = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .global())
-termination.setEventHandler { Task { await daemon.shutDown() } }
+termination.setEventHandler { @Sendable [daemon] in Task { await daemon.shutDown() } }
 termination.resume()
 
 Task {
