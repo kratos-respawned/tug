@@ -8,6 +8,7 @@ final class Helper: NSObject, NSApplicationDelegate {
     private var lifecycle: VMLifecycle?
     private var control: VMControl?
     private var window: VMWindow?
+    private let guestTools = GuestTools()
 
     init(vm: DesktopVM, headless: Bool) {
         self.vm = vm
@@ -32,12 +33,14 @@ final class Helper: NSObject, NSApplicationDelegate {
         let display = headless ? CGSize(width: 1920, height: 1200) : VMWindow.displayPixels(of: nativeWindow, sharp: sharp)
         let lifecycle = VMLifecycle(vm: vm, configuration: try VMConfiguration.make(for: vm, displayPixels: display))
         let window = VMWindow(window: nativeWindow, lifecycle: lifecycle, sharp: sharp)
-        let control = VMControl(lifecycle: lifecycle) { window.show() }
+        let control = VMControl(lifecycle: lifecycle, guestTools: guestTools) { window.show() }
         self.lifecycle = lifecycle
         self.window = window
         self.control = control
         NSApp.mainMenu = menu(for: window)
+        GuestTools.placeInstallFolder()
         try await lifecycle.begin()
+        guestTools.listen(in: lifecycle.machine)
         try control.listen()
         if !headless { window.show() }
     }

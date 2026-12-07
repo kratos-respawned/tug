@@ -175,9 +175,20 @@ Closing the window suspends the VM to disk: its memory is written to `state.vzsa
 
 The guest's resolution follows the window. **View > Sharp**, on by default, draws one guest pixel per screen pixel; turn it off for the point resolution scaled up by the window, which takes about half the CPU. If the guest's text is tiny in Sharp mode, set its display scale to 200% (GNOME: Settings > Displays). **View > Capture System Keys** sends Cmd+Tab and the like to the guest. Copy and paste work both ways through the guest's `spice-vdagent`, which Ubuntu's desktop ships. Each VM lives in `~/.tug/vms/<name>/`: `config.json`, `disk.img`, `efi-vars`, `machine-id`, `state.vzsave` while suspended, and `control.sock` while running.
 
-Two things do not come back by themselves after a resume, until Tug has guest tools: the clipboard (run `systemctl --user start spice-vdagent` in the guest) and the guest's clock, which stays behind by the time the VM was suspended (`sudo systemctl restart chrony`, `chronyd` on Fedora).
+Guest graphics are drawn by the CPU (Apple's framework gives Linux guests no GPU), which is fine for editors, terminals, a browser and 1080p video: a window drag holds 55 fps and 1080p30 video plays at full rate, at one to two cores of the Mac (`bench/linux-gui-spikes.md`). GNOME's overview switches without its animation. The Mac's home folder is shared with the tag `mac` and Rosetta with the tag `rosetta`. The VM has its own address on the framework's NAT network, not on the containers' network.
 
-Guest graphics are drawn by the CPU (Apple's framework gives Linux guests no GPU), which is fine for editors, terminals, a browser and 1080p video: a window drag holds 55 fps and 1080p30 video plays at full rate, at one to two cores of the Mac (`bench/linux-gui-spikes.md`). GNOME's overview switches without its animation. The Mac's home folder is shared with the tag `mac` (`sudo mount -t virtiofs mac /mnt/mac`), and Rosetta with the tag `rosetta`. The VM has its own address on the framework's NAT network, not on the containers' network.
+### Guest tools
+
+`tug-guest` is a small service for the guest (arm64 Linux with systemd, tried on Ubuntu 26.04 and Fedora 44). Each time the VM starts or resumes it sets the guest's clock to the Mac's and starts the clipboard agent of the logged-in user again, both of which a resume otherwise leaves behind. It also mounts the Mac's home folder at the same path as on the Mac (`/Users/<you>`), names the Mac `host.docker.internal` in `/etc/hosts`, and registers Rosetta, so x86-64 Linux programs run. Install it once, in a terminal in the guest:
+
+```
+sudo mount --mkdir -t virtiofs mac /mnt/mac
+sudo /mnt/mac/.tug/guest-tools/install.sh
+```
+
+`Tug VM` puts the install folder in `~/.tug/guest-tools` each time it starts a VM, so running the install script again updates the tools (mount first if the guest has restarted). `tug vm info <name>` shows `Guest tools connected, version 1` once they talk to the Mac. Without them the VM works as before, and the home folder mounts by hand with the first command.
+
+`host.docker.internal` reaches Mac servers that listen on every address, not ones on 127.0.0.1 only. Files the guest writes in the Mac's folders belong to you on the Mac. The first time the guest opens a folder macOS protects, such as Desktop or Documents, macOS asks whether `Tug VM` may; until that is answered every access to the share waits, also while the Mac is locked.
 
 ## Known limits
 

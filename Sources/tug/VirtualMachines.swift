@@ -24,6 +24,7 @@ enum VirtualMachines {
         var installer: String?
         var notShutDown: Bool
         var display: String?
+        var guestTools: String?
         var folder: String
     }
 
@@ -55,18 +56,18 @@ enum VirtualMachines {
     }
 
     private static func create(_ name: String, iso: String, sha256: String?, cpus: String?, memory: String?, disk: String?) async throws {
-        guard VMStore.isValid(name) else { throw Failure("a VM name is letters, digits, dots, dashes and underscores") }
+        guard VMStore.isValid(name) else { throw Failure("a VM name is letters, digits, dots, dashes and underscores", exitCode: ExitCode.wrongUsage) }
         guard (try? VMStore.vm(named: name)) == nil else { throw Failure("a VM named \(name) already exists") }
         let cpuCount = try cpus.map { try number($0, as: "--cpus") } ?? 4
         guard (1...ProcessInfo.processInfo.activeProcessorCount).contains(cpuCount) else {
-            throw Failure("--cpus must be between 1 and \(ProcessInfo.processInfo.activeProcessorCount)")
+            throw Failure("--cpus must be between 1 and \(ProcessInfo.processInfo.activeProcessorCount)", exitCode: ExitCode.wrongUsage)
         }
         let memoryBytes = try memory.map { try size($0, as: "--memory") } ?? 4 << 30
         guard memoryBytes >= 2 << 30, memoryBytes <= ProcessInfo.processInfo.physicalMemory / 4 * 3 else {
-            throw Failure("--memory must be between 2G and three quarters of the Mac's memory")
+            throw Failure("--memory must be between 2G and three quarters of the Mac's memory", exitCode: ExitCode.wrongUsage)
         }
         let diskBytes = try disk.map { try size($0, as: "--disk") } ?? 64 << 30
-        guard diskBytes >= 16 << 30 else { throw Failure("--disk must be at least 16G") }
+        guard diskBytes >= 16 << 30 else { throw Failure("--disk must be at least 16G", exitCode: ExitCode.wrongUsage) }
 
         let vm = VMStore.newVM(named: name)
         let remote = URL(string: iso).flatMap { ["http", "https"].contains($0.scheme) ? $0 : nil }
@@ -105,6 +106,7 @@ enum VirtualMachines {
         print("Name        \(summary.name)")
         print("State       \(summary.state.rawValue)\(summary.notShutDown ? ", was not shut down, starts with a cold boot" : "")")
         if let display = summary.display { print("Display     \(display)") }
+        if summary.state == .running { print("Guest tools \(summary.guestTools.map { "connected, version \($0)" } ?? "not connected")") }
         print("CPUs        \(summary.cpus)")
         print("Memory      \(bytes(summary.memoryMiB << 20))")
         print("Disk        \(bytes(summary.diskUsedBytes)) used of \(bytes(summary.diskBytes))")
@@ -171,11 +173,11 @@ enum VirtualMachines {
     private static func summary(_ vm: DesktopVM) throws -> Summary {
         let settings = try vm.settings()
         let disk = try vm.disk.resourceValues(forKeys: [.fileSizeKey, .totalFileAllocatedSizeKey])
-        let display = vm.isRunning ? (try? vm.ask(.info))?.display : nil
+        let running = vm.isRunning ? try? vm.ask(.info) : nil
         return Summary(name: vm.name, state: vm.state, cpus: settings.cpus, memoryMiB: settings.memoryMiB,
                        diskBytes: disk.fileSize ?? 0, diskUsedBytes: disk.totalFileAllocatedSize ?? 0,
                        installer: vm.needsInstaller ? settings.installer : nil, notShutDown: vm.wasNotShutDown,
-                       display: display, folder: vm.folder.path)
+                       display: running?.display, guestTools: running?.guestTools, folder: vm.folder.path)
     }
 
     private static func download(_ url: URL, to file: URL) async throws {
@@ -197,14 +199,14 @@ enum VirtualMachines {
     }
 
     private static func number(_ text: String, as option: String) throws -> Int {
-        guard let value = Int(text), value > 0 else { throw Failure("\(option) takes a whole number, not \(text)") }
+        guard let value = Int(text), value > 0 else { throw Failure("\(option) takes a whole number, not \(text)", exitCode: ExitCode.wrongUsage) }
         return value
     }
 
     private static func size(_ text: String, as option: String) throws -> UInt64 {
         let units: [Character: UInt64] = ["M": 1 << 20, "G": 1 << 30, "T": 1 << 40]
         guard let unit = text.last.flatMap({ units[Character($0.uppercased())] }), let value = UInt64(text.dropLast()), value > 0 else {
-            throw Failure("\(option) takes a size like 4G or 512M, not \(text)")
+            throw Failure("\(option) takes a size like 4G or 512M, not \(text)", exitCode: ExitCode.wrongUsage)
         }
         return value * unit
     }
