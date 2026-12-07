@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log"
@@ -10,6 +11,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"tug/gui"
 	"tug/machines"
 	"tug/vsock"
 )
@@ -24,6 +26,7 @@ func main() {
 	go published.listenForProxies()
 	go keepHandingBack()
 	machines.Begin(machinePorts{published})
+	gui.Begin()
 	listener, err := vsock.Listen(port)
 	if err != nil {
 		log.Fatal(err)
@@ -73,6 +76,14 @@ func serve(conn vsock.Conn, services *services, published *ports) {
 		case words[0] == "machine" && len(words) == 2 && words[1] == "watch":
 			machines.Watch(conn)
 			return
+		case words[0] == "gui" && len(words) == 2 && words[1] == "watch":
+			gui.Watch(conn)
+			return
+		case words[0] == "gui" && len(words) > 2 && words[1] == "run":
+			text, err := runGUI(strings.TrimSpace(strings.TrimPrefix(line, "gui run")))
+			replyWith(conn, text, err)
+			io.Copy(io.Discard, input)
+			return
 		default:
 			answer(conn, words, services)
 			// libkrun spins a core for 5 s on a connection the guest closed first, so the host hangs up.
@@ -103,12 +114,30 @@ func answer(conn vsock.Conn, words []string, services *services) {
 	case words[0] == "machine" && len(words) > 1:
 		text, err := machines.Answer(words[1:])
 		replyWith(conn, text, err)
+	case words[0] == "gui" && len(words) == 2 && words[1] == "list":
+		text, err := json.Marshal(gui.List())
+		replyWith(conn, string(text), err)
+	case words[0] == "gui" && len(words) == 3 && words[1] == "stop":
+		reply(conn, gui.Stop(words[2], "stopped"))
 	case words[0] == "halt":
 		prepareHalt(services)
 		reply(conn, nil)
 	default:
 		replyWith(conn, "", fmt.Errorf("unknown request %q", strings.Join(words, " ")))
 	}
+}
+
+func runGUI(request string) (string, error) {
+	var asked gui.Request
+	if err := json.Unmarshal([]byte(request), &asked); err != nil {
+		return "", err
+	}
+	session, err := gui.Run(asked)
+	if err != nil {
+		return "", err
+	}
+	text, err := json.Marshal(session)
+	return string(text), err
 }
 
 func reply(conn vsock.Conn, err error) {

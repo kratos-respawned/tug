@@ -15,6 +15,7 @@ import (
 	"golang.org/x/sys/unix"
 
 	"tug/clock"
+	"tug/gui"
 	"tug/x86"
 )
 
@@ -67,6 +68,9 @@ func start(name string) error {
 		}
 	}
 	if err := writeHosts(machine); err != nil {
+		return err
+	}
+	if err := gui.ArmMachine(name); err != nil {
 		return err
 	}
 	if err := writeJSON(filepath.Join(dir, "config.json"), bundle(machine, offset, x86.Default())); err != nil {
@@ -223,6 +227,7 @@ func remove(name string) error {
 		return err
 	}
 	halt(machine)
+	os.RemoveAll(gui.MachineScope(name))
 	return os.RemoveAll(directory(name))
 }
 

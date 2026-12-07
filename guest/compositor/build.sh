@@ -20,7 +20,7 @@ docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-compositor}"
   -w /src/guest/compositor \
   rust:1.88-alpine sh -euc '
     apk add -q musl-dev libxkbcommon-dev libxkbcommon-static pkgconf
-    export CARGO_TARGET_DIR=/cache/compositor${BUILD_NAME:+-$BUILD_NAME} PKG_CONFIG_ALL_STATIC=1
+    export CARGO_TARGET_DIR=/cache/compositor PKG_CONFIG_ALL_STATIC=1
     cargo build -q --locked --release --target aarch64-unknown-linux-musl
     for binary in tug-compositor xwayland-xdg-shell; do
       install -m 755 -s $CARGO_TARGET_DIR/aarch64-unknown-linux-musl/release/$binary /out/

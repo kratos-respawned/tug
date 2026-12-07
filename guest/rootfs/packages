@@ -13,3 +13,7 @@ e2fsprogs
 ca-certificates
 nftables
 tar
+xwayland
+xkeyboard-config
+libxkbcommon
+xauth

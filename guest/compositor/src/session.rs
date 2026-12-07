@@ -312,17 +312,16 @@ impl Session {
         } else {
             &hello.keyboard.layout
         };
-        let config = smithay::input::keyboard::XkbConfig {
-            layout,
-            variant: &hello.keyboard.variant,
-            ..Default::default()
-        };
-        if keyboard.set_xkb_config(self, config).is_err() {
-            let fallback = smithay::input::keyboard::XkbConfig {
-                layout: "us",
+        let choices = [(layout, hello.keyboard.variant.as_str()), (layout, ""), ("us", "")];
+        for (layout, variant) in choices {
+            let config = smithay::input::keyboard::XkbConfig {
+                layout,
+                variant,
                 ..Default::default()
             };
-            keyboard.set_xkb_config(self, fallback).ok();
+            if keyboard.set_xkb_config(self, config).is_ok() {
+                break;
+            }
         }
         if hello.keyboard.repeat_rate > 0 {
             keyboard.change_repeat_info(hello.keyboard.repeat_rate, hello.keyboard.repeat_delay);
@@ -606,16 +605,16 @@ impl Session {
         if resized {
             window.damage.whole(canvas);
         }
-        if window.damage.is_empty() {
+        let rects = window.damage.take();
+        self.announce(id);
+        if rects.is_empty() {
             self.waiting_callbacks.push(root);
             return;
         }
-        let rects = window.damage.take();
         self.pixels.clear();
         paint(&layers, &rects, &mut self.pixels);
         drop(layers);
 
-        self.announce(id);
         let Some(host) = self.host.as_mut() else { return };
         wire::frame(host.out(), id, buffer, &rects, &self.pixels);
         if let Some(shown) = self.windows.get_mut(&id).and_then(|window| window.shown.as_mut()) {
@@ -651,12 +650,11 @@ impl Session {
                         });
                     },
                     Some(shown) => {
-                        let changes = now.changes_from(&shown.toplevel);
+                        let changes = wire::Toplevel {
+                            states: None,
+                            ..now.changes_from(&shown.toplevel)
+                        };
                         if changes != wire::Toplevel::default() {
-                            let changes = wire::Toplevel {
-                                states: None,
-                                ..changes
-                            };
                             wire::json(host.out(), wire::kind::UPDATE, id, &changes);
                             shown.toplevel = now;
                         }
@@ -1210,6 +1208,7 @@ impl XdgShellHandler for Session {
         };
         if let Some(host) = &mut self.host {
             wire::empty(host.out(), wire::kind::MOVE_REQUEST, id);
+            host.flush();
         }
     }
 

@@ -1,0 +1,41 @@
+package machines
+
+import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"os/exec"
+
+	"tug/gui"
+)
+
+func init() { gui.InMachine = runProgram }
+
+// runProgram starts a GUI program as the machine's user, or as the user asked for.
+func runProgram(name, userName string, args []string, directory string, env []string, output *os.File) (*exec.Cmd, error) {
+	machine, err := load(name)
+	if err != nil {
+		return nil, err
+	}
+	lifecycle.Lock()
+	err = start(name)
+	lifecycle.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	if userName != "" {
+		machine.User = userName
+	}
+	account, err := lookUp(machine)
+	if err != nil {
+		return nil, err
+	}
+	spec, err := json.Marshal(account.process(machine, args, directory, env))
+	if err != nil {
+		return nil, err
+	}
+	command := exec.Command(runc, "--root", runcRoot, "exec", "--process", "/dev/stdin", name)
+	command.Stdin = bytes.NewReader(spec)
+	command.Stdout, command.Stderr = output, output
+	return command, command.Start()
+}

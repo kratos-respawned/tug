@@ -95,10 +95,6 @@ impl Damage {
         self.rects = vec![Rect::new(0, 0, canvas.0, canvas.1)];
     }
 
-    pub fn is_empty(&self) -> bool {
-        self.rects.is_empty()
-    }
-
     pub fn take(&mut self) -> Vec<Rect> {
         std::mem::take(&mut self.rects)
     }
@@ -237,7 +233,7 @@ mod tests {
             damage.add(Rect::new(i * 30, i * 20, 10, 10), canvas);
         }
         assert_eq!(damage.take(), vec![Rect::new(0, 0, 490, 330)]);
-        assert!(damage.is_empty());
+        assert!(damage.take().is_empty());
     }
 
     #[test]

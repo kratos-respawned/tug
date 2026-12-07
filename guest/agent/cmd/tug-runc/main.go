@@ -29,6 +29,9 @@ func main() {
 	if container, ok := containerToStart(os.Args[1:]); ok {
 		addMacNames(container)
 	}
+	if container, ok := containerToDelete(os.Args[1:]); ok {
+		askAgent("gone " + container)
+	}
 	err := syscall.Exec(runc, append([]string{runc}, os.Args[1:]...), os.Environ())
 	fmt.Fprintln(os.Stderr, "tug-runc:", err)
 	os.Exit(1)
@@ -112,6 +115,11 @@ func prepare(bundle string) error {
 	}
 	if translator == x86.QEMU && x86.FEXWorks() {
 		addQEMU(config)
+	}
+	if found[guiLabel] == "true" {
+		if err := addSession(config, filepath.Base(bundle)); err != nil {
+			return err
+		}
 	}
 	data, err = json.Marshal(config)
 	if err != nil {

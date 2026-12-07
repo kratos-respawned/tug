@@ -29,6 +29,7 @@ docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-rootfs}" \
     cp -a /in/files/. /rootfs/
     install -m 755 /out/tug-agent /out/tug-runc /out/tug-proxy /out/qemu-x86_64 /rootfs/usr/bin/
     install -m 755 /out/fex /rootfs/usr/bin/fex
+    install -m 755 /out/tug-compositor /out/xwayland-xdg-shell /rootfs/usr/bin/
     mkdir -p /rootfs/usr/lib/tug
     cp /out/fex.version /rootfs/usr/lib/tug/
     printf "$X86_EXIT_42" > /rootfs/usr/lib/tug/x86-exit-42

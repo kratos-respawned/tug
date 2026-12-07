@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"tug/gui"
 	"tug/x86"
 )
 
@@ -122,6 +123,10 @@ func bundle(m Machine, offsetSeconds int64, translator string) spec {
 		{"/sys", "bind", "/sys", []string{"rbind", "rro", "nosuid", "noexec", "nodev"}},
 		{"/sys/fs/cgroup", "cgroup", "cgroup", []string{"nosuid", "noexec", "nodev", "relatime", "rw"}},
 		{"/run", "tmpfs", "tmpfs", []string{"nosuid", "nodev", "mode=755"}},
+		// systemd leaves a /tmp that is already mounted alone, so the X11 sockets bound into it stay.
+		{"/tmp", "tmpfs", "tmpfs", []string{"nosuid", "nodev", "mode=1777"}},
+		{gui.Inside, "bind", gui.MachineScope(m.Name), []string{"rbind"}},
+		{gui.InsideX11, "bind", gui.MachineX11(m.Name), []string{"rbind"}},
 		{"/Users", "bind", "/Users", []string{"rbind"}},
 		{"/etc/hosts", "bind", filepath.Join(directory(m.Name), "hosts"), []string{"bind"}},
 		{"/etc/resolv.conf", "bind", "/etc/resolv.conf", []string{"bind", "ro"}},

@@ -1,0 +1,381 @@
+package gui
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"time"
+
+	"golang.org/x/sys/unix"
+)
+
+// What tugd's `gui run` asks for: a command in a machine, in a running container, or in a new container of an image.
+type Request struct {
+	Machine   string   `json:"machine"`
+	Container string   `json:"container"`
+	Image     string   `json:"image"`
+	Command   []string `json:"command"`
+	Directory string   `json:"directory"`
+	Clock     string   `json:"clock"`
+	User      string   `json:"user"`
+}
+
+// InMachine runs a command in a machine, starting the machine if it is stopped. The machines package sets it.
+var InMachine func(machine, user string, command []string, directory string, env []string, output *os.File) (*exec.Cmd, error)
+
+const (
+	dockerSocket = "/var/run/docker.sock"
+	runcSocket  = "/run/tug/gui.sock"
+	labelGUI     = "tug.gui"
+	labelClock   = "tug.clock"
+	containerTTL = 15 * time.Second
+)
+
+var dockerAPI = &http.Client{Transport: &http.Transport{
+	DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+		return (&net.Dialer{}).DialContext(ctx, "unix", dockerSocket)
+	},
+}}
+
+var (
+	// Containers from `gui run --image`, waiting for tug-runc to ask for their session.
+	waiting = map[string]chan *Session{}
+	// Machines whose default sockets wait for a first program.
+	armed = map[string]bool{}
+)
+
+func MachineScope(machine string) string { return filepath.Join(root, "machines", machine) }
+
+func MachineX11(machine string) string { return filepath.Join(MachineScope(machine), x11Folder) }
+
+// Run starts a session for tugd and returns it, still waiting for its host.
+func Run(request Request) (Session, error) {
+	if len(request.Command) == 0 {
+		return Session{}, fmt.Errorf("no command to run")
+	}
+	switch {
+	case request.Machine != "":
+		return runInMachine(request)
+	case request.Container != "":
+		return runInContainer(request)
+	case request.Image != "":
+		return runImage(request)
+	}
+	return Session{}, fmt.Errorf("give a machine, a container or an image")
+}
+
+func runInMachine(request Request) (Session, error) {
+	scope := MachineScope(request.Machine)
+	display := freeDisplay(request.Machine)
+	wayland, x11, err := sockets(scope, display)
+	if err != nil {
+		return Session{}, err
+	}
+	session := &Session{ID: newID(), Name: filepath.Base(request.Command[0]), Machine: request.Machine,
+		Command: request.Command, scope: scope, display: display}
+	err = start(session, wayland, x11)
+	wayland.Close()
+	x11.Close()
+	if err != nil {
+		return Session{}, err
+	}
+	output, _ := os.Create(filepath.Join(root, session.ID+".log"))
+	command, err := InMachine(request.Machine, request.User, request.Command, request.Directory, Env(display, false), output)
+	if output != nil {
+		output.Close()
+	}
+	if err != nil {
+		Stop(session.ID, "exited")
+		return Session{}, err
+	}
+	mutex.Lock()
+	session.stopProgram = func() {
+		command.Process.Signal(syscall.SIGTERM)
+		os.Remove(filepath.Join(root, session.ID+".log"))
+	}
+	copied := *session
+	mutex.Unlock()
+	go func() {
+		command.Wait()
+		programsEnded(session)
+	}()
+	return copied, nil
+}
+
+// The lowest display above 0 that no session of the machine uses; 0 is the machine's default session.
+func freeDisplay(machine string) int {
+	mutex.Lock()
+	defer mutex.Unlock()
+	for display := 1; ; display++ {
+		used := false
+		for _, session := range sessions {
+			used = used || (session.Machine == machine && session.display == display)
+		}
+		if !used {
+			return display
+		}
+	}
+}
+
+// ArmMachine makes a machine's default sockets, wayland-0 and X0. The first program that connects to either
+// starts its session; when that session ends they wait for the next one.
+func ArmMachine(machine string) error {
+	mutex.Lock()
+	defer mutex.Unlock()
+	if armed[machine] {
+		return nil
+	}
+	wayland, x11, err := sockets(MachineScope(machine), 0)
+	if err != nil {
+		return err
+	}
+	armed[machine] = true
+	go activate(machine, wayland, x11)
+	return nil
+}
+
+func activate(machine string, wayland, x11 *os.File) {
+	ready := []unix.PollFd{{Fd: int32(wayland.Fd()), Events: unix.POLLIN}, {Fd: int32(x11.Fd()), Events: unix.POLLIN}}
+	if _, err := unix.Poll(ready, -1); err != nil && err != unix.EINTR {
+		return
+	}
+	if ready[0].Revents == 0 && ready[1].Revents == 0 {
+		go activate(machine, wayland, x11)
+		return
+	}
+	session := &Session{ID: newID(), Name: "-", Machine: machine, Command: []string{}, scope: MachineScope(machine),
+		programsLeft: true, rearm: func() { go activate(machine, wayland, x11) }}
+	if err := start(session, wayland, x11); err != nil {
+		time.Sleep(time.Second)
+		go activate(machine, wayland, x11)
+	}
+}
+
+func runInContainer(request Request) (Session, error) {
+	found, err := inspect(request.Container)
+	if err != nil {
+		return Session{}, err
+	}
+	mutex.Lock()
+	var session *Session
+	for _, candidate := range sessions {
+		if candidate.containerID == found.ID {
+			session = candidate
+		}
+	}
+	mutex.Unlock()
+	if session == nil {
+		return Session{}, fmt.Errorf("%s was not started with --label %s=true", request.Container, labelGUI)
+	}
+	exec := map[string]any{"Cmd": request.Command, "Env": Env(session.display, true), "WorkingDir": request.Directory}
+	var created struct{ Id string }
+	if err := postJSON("/containers/"+found.ID+"/exec", exec, &created); err != nil {
+		return Session{}, err
+	}
+	if err := postJSON("/exec/"+created.Id+"/start", map[string]any{"Detach": true}, nil); err != nil {
+		return Session{}, err
+	}
+	mutex.Lock()
+	defer mutex.Unlock()
+	return *session, nil
+}
+
+// runImage makes a container of the image with the GUI label, so tug-runc asks for its session as it starts.
+func runImage(request Request) (Session, error) {
+	labels := map[string]string{labelGUI: "true"}
+	if request.Clock != "" {
+		labels[labelClock] = request.Clock
+	}
+	config := map[string]any{
+		"Image":      request.Image,
+		"Cmd":        request.Command,
+		"Labels":     labels,
+		"WorkingDir": request.Directory,
+		"HostConfig": map[string]any{"AutoRemove": true, "Binds": []string{"/Users:/Users"}},
+	}
+	var created struct{ Id string }
+	err := postJSON("/containers/create", config, &created)
+	if err != nil && strings.Contains(err.Error(), "No such image") {
+		if err = pull(request.Image); err == nil {
+			err = postJSON("/containers/create", config, &created)
+		}
+	}
+	if err != nil {
+		return Session{}, err
+	}
+	arrived := make(chan *Session, 1)
+	mutex.Lock()
+	waiting[created.Id] = arrived
+	mutex.Unlock()
+	defer func() {
+		mutex.Lock()
+		delete(waiting, created.Id)
+		mutex.Unlock()
+	}()
+	if err := postJSON("/containers/"+created.Id+"/start", nil, nil); err != nil {
+		return Session{}, err
+	}
+	select {
+	case session := <-arrived:
+		mutex.Lock()
+		defer mutex.Unlock()
+		return *session, nil
+	case <-time.After(containerTTL):
+		return Session{}, fmt.Errorf("the container of %s did not start", request.Image)
+	}
+}
+
+// ForContainer starts the session of a container labelled tug.gui=true as runc creates it, and says what to add
+// to its bundle: the session's folder, its X11 sockets, and the environment.
+func ForContainer(id string, command []string) (mounts [][2]string, env []string, err error) {
+	sessionID := newID()
+	scope := filepath.Join(root, "containers", sessionID)
+	wayland, x11, err := sockets(scope, 0)
+	if err != nil {
+		return nil, nil, err
+	}
+	name := "-"
+	if len(command) > 0 {
+		name = filepath.Base(command[0])
+	}
+	session := &Session{ID: sessionID, Name: name, Container: containerName(id), Command: command, scope: scope,
+		containerID: id, stopProgram: func() { go postJSON("/containers/"+id+"/stop", nil, nil) }}
+	err = start(session, wayland, x11)
+	wayland.Close()
+	x11.Close()
+	if err != nil {
+		os.RemoveAll(scope)
+		return nil, nil, err
+	}
+	mutex.Lock()
+	if arrived := waiting[id]; arrived != nil {
+		arrived <- session
+	}
+	mutex.Unlock()
+	return [][2]string{{scope, Inside}, {filepath.Join(scope, x11Folder), InsideX11}}, Env(0, true), nil
+}
+
+// ContainerGone ends the session of a container runc deleted.
+func ContainerGone(id string) {
+	mutex.Lock()
+	var ending []string
+	for _, session := range sessions {
+		if session.containerID == id {
+			ending = append(ending, session.ID)
+		}
+	}
+	mutex.Unlock()
+	for _, sessionID := range ending {
+		Stop(sessionID, "exited")
+	}
+}
+
+func containerName(id string) string {
+	data, err := os.ReadFile("/var/lib/docker/containers/" + id + "/config.v2.json")
+	if err != nil {
+		return id
+	}
+	var record struct{ Name string }
+	json.Unmarshal(data, &record)
+	return strings.TrimPrefix(record.Name, "/")
+}
+
+// serveRunc answers tug-runc: `container <id> <command as JSON>` as runc creates a labelled container, replied to
+// with the mounts and environment as JSON, and `gone <id>` as runc deletes one.
+func serveRunc() {
+	os.Remove(runcSocket)
+	listener, err := net.Listen("unix", runcSocket)
+	if err != nil {
+		return
+	}
+	os.Chmod(runcSocket, 0o600)
+	for {
+		conn, err := listener.Accept()
+		if err != nil {
+			continue
+		}
+		go func() {
+			defer conn.Close()
+			line, _ := bufio.NewReader(conn).ReadString('\n')
+			word, rest, _ := strings.Cut(strings.TrimSpace(line), " ")
+			switch word {
+			case "container":
+				id, commandJSON, _ := strings.Cut(rest, " ")
+				var command []string
+				json.Unmarshal([]byte(commandJSON), &command)
+				mounts, env, err := ForContainer(id, command)
+				if err != nil {
+					fmt.Fprintf(conn, "error: %s\n", err)
+					return
+				}
+				reply, _ := json.Marshal(map[string]any{"mounts": mounts, "env": env})
+				fmt.Fprintf(conn, "%s\n", reply)
+			case "gone":
+				ContainerGone(rest)
+				fmt.Fprintln(conn, "ok")
+			}
+		}()
+	}
+}
+
+type container struct {
+	ID string `json:"Id"`
+}
+
+func inspect(name string) (container, error) {
+	var found container
+	response, err := dockerAPI.Get("http://docker/containers/" + url.PathEscape(name) + "/json")
+	if err != nil {
+		return found, err
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return found, fmt.Errorf("no container named %s", name)
+	}
+	return found, json.NewDecoder(response.Body).Decode(&found)
+}
+
+func pull(image string) error {
+	response, err := dockerAPI.Post("http://docker/images/create?fromImage="+url.QueryEscape(image), "", nil)
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
+	io.Copy(io.Discard, response.Body)
+	if response.StatusCode != http.StatusOK {
+		return fmt.Errorf("cannot pull %s", image)
+	}
+	return nil
+}
+
+func postJSON(path string, body any, into any) error {
+	var data []byte
+	if body != nil {
+		data, _ = json.Marshal(body)
+	}
+	response, err := dockerAPI.Post("http://docker"+path, "application/json", bytes.NewReader(data))
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
+	if response.StatusCode >= 300 {
+		var failure struct{ Message string }
+		json.NewDecoder(response.Body).Decode(&failure)
+		return fmt.Errorf("%s", failure.Message)
+	}
+	if into != nil {
+		return json.NewDecoder(response.Body).Decode(into)
+	}
+	return nil
+}
