@@ -136,23 +136,26 @@ struct NewVMSheet: View {
     }
 
     private var recipe: VMRecipe? {
-        let installer: VMInstaller
         switch source {
         case .file:
-            guard let iso else { return nil }
-            installer = .file(iso)
+            iso.map { recipe(installing: .file($0)) }
         case .web:
-            guard case .download(let url) = VMInstaller(address.trimmingCharacters(in: .whitespaces)) else { return nil }
-            installer = .download(url)
+            if case .download(let url) = VMInstaller(address.trimmingCharacters(in: .whitespaces)) { recipe(installing: .download(url)) } else { nil }
         }
-        let hash = sha256.trimmingCharacters(in: .whitespaces)
-        return VMRecipe(name: name.trimmingCharacters(in: .whitespaces), installer: installer, sha256: source == .web && !hash.isEmpty ? hash : nil,
-                        cpus: cpus, memoryMiB: memoryMiB, diskBytes: UInt64(diskGiB) << 30)
     }
 
+    // The name and sizes are checked before the installer, which is the last thing people fill in.
     private var problem: String? {
-        guard let recipe else { return source == .file ? "choose the distribution's ISO file" : "paste a web address that starts with https://" }
-        return recipe.problem(takenNames: Set(engine.virtualMachines.map(\.name)), limits: engine.vmLimits)
+        let checked = recipe ?? recipe(installing: .file(URL(filePath: "/")))
+        if let problem = checked.problem(takenNames: Set(engine.virtualMachines.map(\.name)), limits: engine.vmLimits) { return problem }
+        guard recipe == nil else { return nil }
+        return source == .file ? "choose the distribution's ISO file" : "paste a web address that starts with https://"
+    }
+
+    private func recipe(installing installer: VMInstaller) -> VMRecipe {
+        let hash = sha256.trimmingCharacters(in: .whitespaces)
+        return VMRecipe(name: name.trimmingCharacters(in: .whitespaces), installer: installer,
+                        sha256: source == .web && !hash.isEmpty ? hash : nil, cpus: cpus, memoryMiB: memoryMiB, diskBytes: UInt64(diskGiB) << 30)
     }
 
     private func create() {
