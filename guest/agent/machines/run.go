@@ -87,8 +87,22 @@ func start(name string) error {
 	if err := adopt(name); err != nil {
 		return err
 	}
+	if familyOrNone(machine.Image) != "alpine" {
+		waitForSystemd(name)
+	}
 	machine.Running = true
 	return machine.save()
+}
+
+// The user's systemctl fails until systemd listens on the D-Bus socket, a few tens of milliseconds after start.
+func waitForSystemd(name string) {
+	pid, _ := runningPid(name)
+	socket := fmt.Sprintf("/proc/%d/root/run/dbus/system_bus_socket", pid)
+	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(5 * time.Millisecond) {
+		if _, err := os.Stat(socket); err == nil {
+			return
+		}
+	}
 }
 
 // Watches a running machine's init, also one an earlier agent started.
