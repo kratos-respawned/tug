@@ -378,4 +378,6 @@ A container labelled `tug.gui=true`, or a program in a machine that connects to 
 
 ## Changes
 
-None yet.
+- 2026-12-08, added to `configure`: the host counts a frame as the answer to a `configure` only when the toplevel's window geometry (from the latest `update`, or the buffer size in points without one) has exactly the size asked for. Frames of other sizes that arrive before the answer are shown pinned top-left and do not resize the Mac window. An app that keeps a size of its own (a minimum size, fixed steps) is followed 0.5 s after the `configure`. Reason: frames drawn for an older size arrived after the Mac window had moved on (leaving full screen), and resizing the window to them undid the user's size.
+- 2026-12-08, added to `hello`: xkb has no `mac` variant for some layouts the host may name. When the layout and variant do not compile, the guest uses the layout without the variant, then `us`. Reason: the host maps Mac input sources to xkb names from a table and cannot check them against the guest's xkeyboard-config.
+- 2026-12-08, added to `move_request`: the Mac starts a window drag only from a press it still holds, so the guest sends `move_request` as soon as the app asks, before any other message about that press.
