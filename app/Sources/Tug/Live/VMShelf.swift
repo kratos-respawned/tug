@@ -171,18 +171,15 @@ final class VMShelf {
         watches = ([VMStore.folder] + vms.map(\.folder)).compactMap(Self.folderWatch)
         for vm in vms where vm.isRunning {
             guard let text = try? String(contentsOf: vm.helperLock, encoding: .utf8), let pid = Int32(text) else { continue }
-            let exit = DispatchSource.makeProcessSource(identifier: pid, eventMask: .exit, queue: .main)
-            exit.setEventHandler { [weak self] in MainActor.assumeIsolated { self?.changed() } }
-            exit.resume()
-            watches.append(exit)
+            watches.append(DispatchSource.makeProcessSource(identifier: pid, eventMask: .exit, queue: .main))
         }
-        for source in watches.compactMap({ $0 as? any DispatchSourceFileSystemObject }) {
+        for source in watches {
             source.setEventHandler { [weak self] in MainActor.assumeIsolated { self?.changed() } }
             source.resume()
         }
     }
 
-    private static func folderWatch(_ folder: URL) -> (any DispatchSourceFileSystemObject)? {
+    private static func folderWatch(_ folder: URL) -> (any DispatchSourceProtocol)? {
         let descriptor = open(folder.path, O_EVTONLY)
         guard descriptor >= 0 else { return nil }
         let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: descriptor, eventMask: [.write, .delete, .rename], queue: .main)

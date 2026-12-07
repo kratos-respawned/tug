@@ -34,7 +34,8 @@ nonisolated enum VMStatus: Hashable, Sendable {
         case .shuttingDown: "Shutting down"
         case .deleting: "Deleting"
         case .downloading(let done, let total):
-            total.map { "Downloading \(Int(Double(done) / Double(max($0, 1)) * 100))%" } ?? "Downloading \(done.formatted(.byteCount(style: .file)))"
+            if let total { "Downloading \(Int(Double(done) / Double(max(total, 1)) * 100))%" }
+            else { done > 0 ? "Downloading \(done.formatted(.byteCount(style: .file)))" : "Downloading" }
         case .checking: "Checking SHA-256"
         case .failed: "Failed"
         }

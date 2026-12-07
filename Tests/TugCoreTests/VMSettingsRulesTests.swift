@@ -11,7 +11,7 @@ struct VMSettingsRulesTests {
     }()
 
     private func verdict(cpus: Int = 4, memoryMiB: Int = 4_096, sharp: Bool = true, state: VMState) -> VMChangeVerdict {
-        Self.current.verdict(on: VMSettingsChange(cpus: cpus, memoryMiB: memoryMiB, sharp: sharp), of: "dev", state: state, limits: Self.mac)
+        VMChoices(Self.current).verdict(on: VMChoices(cpus: cpus, memoryMiB: memoryMiB, sharp: sharp), of: "dev", state: state, limits: Self.mac)
     }
 
     @Test(arguments: [VMState.stopped, .suspended, .running])
@@ -67,13 +67,13 @@ struct VMSettingsRulesTests {
         #expect(badHash.problem(takenNames: [], limits: Self.mac) == "a SHA-256 is 64 hexadecimal digits")
     }
 
-    @Test func `a suspended VM keeps its saved state unless the change is confirmed`() throws {
+    @Test func `a suspended VM keeps its saved state unless new CPUs or memory are confirmed`() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "vm-rules-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let vm = DesktopVM(name: "dev", folder: folder)
         try vm.create(Self.current, diskBytes: 1 << 20)
         FileManager.default.createFile(atPath: vm.savedState.path, contents: Data("memory".utf8))
-        let more = VMSettingsChange(cpus: 6, memoryMiB: 4_096, sharp: true)
+        let more = VMChoices(cpus: 6, memoryMiB: 4_096, sharp: true)
 
         #expect(throws: VMError.refused("dev is suspended, and new CPUs or memory discard its saved state")) {
             try vm.change(to: more, discardingSavedState: false, limits: Self.mac)
@@ -81,7 +81,7 @@ struct VMSettingsRulesTests {
         #expect(try vm.settings().cpus == 4)
         #expect(vm.state == .suspended)
 
-        try vm.change(to: VMSettingsChange(cpus: 4, memoryMiB: 4_096, sharp: false), discardingSavedState: false, limits: Self.mac)
+        try vm.change(to: VMChoices(cpus: 4, memoryMiB: 4_096, sharp: false), discardingSavedState: true, limits: Self.mac)
         #expect(try vm.settings().sharp == false)
         #expect(vm.state == .suspended)
 

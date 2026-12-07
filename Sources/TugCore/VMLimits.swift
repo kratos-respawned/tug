@@ -34,9 +34,9 @@ public struct VMLimits: Sendable, Equatable {
     }
 }
 
-// The settings of an existing VM that can change: CPUs and memory are fixed while it runs and in a saved state;
+// What can change on an existing VM: CPUs and memory are fixed while it runs and in a saved state;
 // the display is read whenever its window opens.
-public struct VMSettingsChange: Sendable, Equatable {
+public struct VMChoices: Sendable, Equatable {
     public var cpus: Int
     public var memoryMiB: Int
     public var sharp: Bool
@@ -50,6 +50,17 @@ public struct VMSettingsChange: Sendable, Equatable {
     public init(_ settings: VMSettings) {
         self.init(cpus: settings.cpus, memoryMiB: settings.memoryMiB, sharp: settings.sharp)
     }
+
+    public func verdict(on wanted: VMChoices, of name: String, state: VMState, limits: VMLimits) -> VMChangeVerdict {
+        let needsColdBoot = wanted.cpus != cpus || wanted.memoryMiB != memoryMiB
+        guard needsColdBoot || wanted.sharp != sharp else { return .nothingToChange }
+        if needsColdBoot, let problem = limits.problem(cpus: wanted.cpus, memoryMiB: wanted.memoryMiB) { return .refused(problem) }
+        if state == .running {
+            return .refused(needsColdBoot ? "\(name) is running, shut it down to change its CPUs or memory"
+                            : "\(name) is running, switch its display in the window's View menu")
+        }
+        return needsColdBoot && state == .suspended ? .discardsSavedState : .allowed
+    }
 }
 
 public enum VMChangeVerdict: Sendable, Equatable {
@@ -59,41 +70,28 @@ public enum VMChangeVerdict: Sendable, Equatable {
     case refused(String)
 }
 
-extension VMSettings {
-    public func verdict(on change: VMSettingsChange, of name: String, state: VMState, limits: VMLimits) -> VMChangeVerdict {
-        let needsColdBoot = change.cpus != cpus || change.memoryMiB != memoryMiB
-        guard needsColdBoot || change.sharp != sharp else { return .nothingToChange }
-        if needsColdBoot, let problem = limits.problem(cpus: change.cpus, memoryMiB: change.memoryMiB) { return .refused(problem) }
-        if state == .running {
-            return .refused(needsColdBoot ? "\(name) is running, shut it down to change its CPUs or memory"
-                            : "\(name) is running, switch its display in the window's View menu")
-        }
-        return needsColdBoot && state == .suspended ? .discardsSavedState : .allowed
-    }
-
-    public func applying(_ change: VMSettingsChange) -> VMSettings {
-        var changed = self
-        changed.cpus = change.cpus
-        changed.memoryMiB = change.memoryMiB
-        changed.sharp = change.sharp
-        return changed
-    }
-}
-
 extension DesktopVM {
-    public func change(to change: VMSettingsChange, discardingSavedState: Bool, limits: VMLimits = .mac) throws {
+    public func change(to wanted: VMChoices, discardingSavedState: Bool, limits: VMLimits = .mac) throws {
         let settings = try settings()
-        switch settings.verdict(on: change, of: name, state: state, limits: limits) {
+        switch VMChoices(settings).verdict(on: wanted, of: name, state: state, limits: limits) {
         case .nothingToChange: return
         case .refused(let reason): throw VMError.refused(reason)
         case .discardsSavedState where !discardingSavedState:
             throw VMError.refused("\(name) is suspended, and new CPUs or memory discard its saved state")
         case .discardsSavedState:
-            try save(settings.applying(change))
+            try save(settings, choosing: wanted)
             try discardSavedState()
         case .allowed:
-            try save(settings.applying(change))
+            try save(settings, choosing: wanted)
         }
+    }
+
+    private func save(_ settings: VMSettings, choosing choices: VMChoices) throws {
+        var chosen = settings
+        chosen.cpus = choices.cpus
+        chosen.memoryMiB = choices.memoryMiB
+        chosen.sharp = choices.sharp
+        try save(chosen)
     }
 
     public func discardSavedState() throws {

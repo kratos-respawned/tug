@@ -72,14 +72,14 @@ enum VirtualMachines {
 
     private static func set(_ vm: DesktopVM, cpus: String?, memory: String?, display: String?, discardingSavedState: Bool) throws {
         let settings = try vm.settings()
-        var change = VMSettingsChange(settings)
+        var change = VMChoices(settings)
         if let cpus { change.cpus = try number(cpus, as: "--cpus") }
         if let memory { change.memoryMiB = Int(try size(memory, as: "--memory") >> 20) }
         if let display {
             guard let sharp = ["sharp": true, "smooth": false][display] else { throw Failure("--display takes sharp or smooth, not \(display)") }
             change.sharp = sharp
         }
-        let verdict = settings.verdict(on: change, of: vm.name, state: vm.state, limits: .mac)
+        let verdict = VMChoices(settings).verdict(on: change, of: vm.name, state: vm.state, limits: .mac)
         switch verdict {
         case .nothingToChange: return print("\(vm.name) already has these settings")
         case .refused(let reason): throw Failure(reason)
