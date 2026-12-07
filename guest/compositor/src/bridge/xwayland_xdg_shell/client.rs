@@ -120,6 +120,7 @@ use smithay_client_toolkit::subcompositor::SubcompositorState;
 
 use crate::buffer_pointer::BufferPointer;
 use crate::client_utils::SeatObject;
+use crate::constants::X11_SCALE;
 use crate::prelude::*;
 use crate::serialization;
 use crate::serialization::geometry::Point;
@@ -366,8 +367,8 @@ impl PopupHandler for WprsState {
             None
         } else {
             Some(Rectangle::new(
-                configure.position.into(),
-                (configure.width, configure.height).into(),
+                (configure.position.0 * X11_SCALE, configure.position.1 * X11_SCALE).into(),
+                (configure.width * X11_SCALE, configure.height * X11_SCALE).into(),
             ))
         };
 
@@ -446,7 +447,6 @@ impl SeatHandler for WprsState {
         }
 
         if capability == Capability::Pointer && seat_obj.pointer.is_none() {
-            println!("Set pointer capability");
             let themed_pointer = self
                 .client_state
                 .seat_state
@@ -716,7 +716,7 @@ impl PointerHandler for WprsState {
                         self,
                         Some((x11_surface, (0 as f64, 0 as f64).into())),
                         &MotionEvent {
-                            location: event.position.into(),
+                            location: in_x11(event.position),
                             serial,
                             time: 0, // unused
                         },
@@ -728,7 +728,7 @@ impl PointerHandler for WprsState {
                         self,
                         None,
                         &MotionEvent {
-                            location: event.position.into(),
+                            location: in_x11(event.position),
                             serial,
                             time: 0, // unused
                         },
@@ -739,7 +739,7 @@ impl PointerHandler for WprsState {
                         self,
                         Some((x11_surface, (0 as f64, 0 as f64).into())),
                         &MotionEvent {
-                            location: event.position.into(),
+                            location: in_x11(event.position),
                             serial: 0.into(), // unused
                             time,
                         },
@@ -785,8 +785,8 @@ impl PointerHandler for WprsState {
                             WlPointerAxisSource::WheelTilt => AxisSource::WheelTilt,
                             _ => unreachable!("got unknown AxisSource {:?}", source),
                         })
-                        .value(Axis::Horizontal, horizontal.absolute)
-                        .value(Axis::Vertical, vertical.absolute)
+                        .value(Axis::Horizontal, horizontal.absolute * f64::from(X11_SCALE))
+                        .value(Axis::Vertical, vertical.absolute * f64::from(X11_SCALE))
                         .v120(Axis::Horizontal, horizontal.discrete * 120)
                         .v120(Axis::Vertical, vertical.discrete * 120),
                 ),
@@ -941,8 +941,8 @@ impl XWaylandXdgToplevel {
                 _,
             ) => window_frame.subtract_borders(*width, *height),
             (_, Some(buffer_metadata)) => (
-                NonZeroU32::new(buffer_metadata.width as u32),
-                NonZeroU32::new(buffer_metadata.height as u32),
+                NonZeroU32::new(points(buffer_metadata.width) as u32),
+                NonZeroU32::new(points(buffer_metadata.height) as u32),
             ),
             _ => {
                 warn!(
@@ -968,7 +968,7 @@ impl XWaylandXdgToplevel {
         x11_surface
             .configure(Rectangle::new(
                 (-self.x11_offset.x, -self.x11_offset.y).into(),
-                (width as i32, height as i32).into(),
+                (width as i32 * X11_SCALE, height as i32 * X11_SCALE).into(),
             ))
             .location(loc!())?;
 
@@ -1012,7 +1012,8 @@ impl XWaylandXdgToplevel {
                     ..
                 }),
                 _,
-            ) => (width.get() as i32, height.get() as i32),
+            ) => (width.get() as i32 * X11_SCALE, height.get() as i32 * X11_SCALE),
+            _ if !x11_surface.geometry().is_empty() => x11_surface.geometry().size.into(),
             (_, Some(buffer_metadata)) => (buffer_metadata.width, buffer_metadata.height),
             _ => {
                 warn!(
@@ -1030,7 +1031,9 @@ impl XWaylandXdgToplevel {
             ))
             .location(loc!())?;
 
-        self.local_window.xdg_surface().set_window_geometry(0, 0, width, height);
+        self.local_window
+            .xdg_surface()
+            .set_window_geometry(0, 0, points(width), points(height));
 
         Ok((width, height))
     }
@@ -1076,13 +1079,14 @@ impl XWaylandXdgToplevel {
 
         let x11_surface = surface.get_x11_surface().location(loc!())?;
         local_window.set_title(x11_surface.title());
+        local_window.set_app_id(x11_surface.class());
 
         if let Some(max_size) = x11_surface.max_size() {
-            local_window.set_max_size(Some((max_size.w as u32, max_size.h as u32)));
+            local_window.set_max_size(Some(((max_size.w / X11_SCALE) as u32, (max_size.h / X11_SCALE) as u32)));
         }
 
         if let Some(min_size) = x11_surface.min_size() {
-            local_window.set_min_size(Some((min_size.w as u32, min_size.h as u32)));
+            local_window.set_min_size(Some((points(min_size.w) as u32, points(min_size.h) as u32)));
         }
 
         // TODO: decorations
@@ -1216,7 +1220,7 @@ impl XWaylandSubSurface {
 
             self.local_subsurface
                 .subsurface
-                .set_position(x + self.offset.x, y + self.offset.y);
+                .set_position((x + self.offset.x) / X11_SCALE, (y + self.offset.y) / X11_SCALE);
             local_wl_surface.frame(qh, local_wl_surface.clone());
             self.parent_surface.commit();
 
@@ -1255,10 +1259,10 @@ impl XWaylandXdgPopup {
         // TODO: move into function
         let positioner = XdgPositioner::new(xdg_shell_state).unwrap();
         let geometry = x11_surface.geometry();
-        positioner.set_size(geometry.size.w, geometry.size.h);
+        positioner.set_size(points(geometry.size.w).max(1), points(geometry.size.h).max(1));
         positioner.set_anchor_rect(
-            geometry.loc.x + parent.x11_offset.x,
-            geometry.loc.y + parent.x11_offset.y,
+            (geometry.loc.x + parent.x11_offset.x) / X11_SCALE,
+            (geometry.loc.y + parent.x11_offset.y) / X11_SCALE,
             1,
             1,
         );
@@ -1636,4 +1640,14 @@ impl Dispatch<WlSubsurface, SubSurfaceData> for WprsState {
     ) {
         dbg!("SUBSURFACE DISPATCH");
     }
+}
+
+/// A point on one of our surfaces, in the X11 pixels of the window under it.
+fn in_x11(position: (f64, f64)) -> smithay::utils::Point<f64, smithay::utils::Logical> {
+    (position.0 * f64::from(X11_SCALE), position.1 * f64::from(X11_SCALE)).into()
+}
+
+/// X11 pixels in whole points, rounded up so the window covers every pixel.
+fn points(pixels: i32) -> i32 {
+    (pixels + X11_SCALE - 1) / X11_SCALE
 }

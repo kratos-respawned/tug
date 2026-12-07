@@ -13,7 +13,7 @@
 // limitations under the License.
 
 /// Implementation of https://git.suckless.org/wmname/file/wmname.c.html to
-/// avoid depending on external packages.
+/// avoid depending on external packages, and the X resources that make X11 programs draw at the Mac's scale.
 use std::os::unix::net::UnixStream;
 use std::path::Path;
 
@@ -24,6 +24,7 @@ use x11rb::rust_connection::DefaultStream;
 use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt;
 
+use crate::constants::X11_SCALE;
 use crate::prelude::*;
 
 x11rb::atom_manager! {
@@ -34,7 +35,7 @@ x11rb::atom_manager! {
     }
 }
 
-pub fn set_wmname(socket: &Path, name: &str) -> Result<()> {
+pub fn set_up_root(socket: &Path, name: &str) -> Result<()> {
     let stream = DefaultStream::from_unix_stream(UnixStream::connect(socket).location(loc!())?)
         .location(loc!())?
         .0;
@@ -59,6 +60,20 @@ pub fn set_wmname(socket: &Path, name: &str) -> Result<()> {
         atoms._NET_WM_NAME,
         atoms.UTF8_STRING,
         name.as_bytes(),
+    )?;
+
+    // xterm's own default is a bitmap font, which is unreadable at 2x.
+    let resources = format!(
+        "Xft.dpi:\t{}\nXcursor.size:\t{}\nXTerm*faceName:\tMonospace\n",
+        96 * X11_SCALE,
+        24 * X11_SCALE
+    );
+    conn.change_property8(
+        PropMode::REPLACE,
+        root,
+        AtomEnum::RESOURCE_MANAGER,
+        AtomEnum::STRING,
+        resources.as_bytes(),
     )?;
 
     conn.flush().location(loc!())?;

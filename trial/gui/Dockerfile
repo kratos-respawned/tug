@@ -12,7 +12,7 @@ FROM debian:trixie
 ENV LANG=C.UTF-8
 RUN apt-get update && apt-get install -y --no-install-recommends \
       foot gtk-4-examples qt6-base-examples xterm firefox-esr mesa-utils libgl1-mesa-dri \
-      fonts-dejavu fonts-noto-cjk adwaita-icon-theme ca-certificates curl \
+      fonts-dejavu fonts-noto-cjk adwaita-icon-theme librsvg2-common ca-certificates curl \
  && curl -fsSL -o /tmp/code.deb "https://update.code.visualstudio.com/latest/linux-deb-arm64/stable" \
  && apt-get install -y --no-install-recommends /tmp/code.deb \
  && rm -rf /tmp/code.deb /var/lib/apt/lists/*

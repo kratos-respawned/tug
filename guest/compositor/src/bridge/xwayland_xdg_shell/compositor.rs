@@ -77,6 +77,7 @@ use smithay_client_toolkit::shell::WaylandSurface;
 use smithay_client_toolkit::shell::xdg::XdgSurface;
 
 use crate::compositor_utils;
+use crate::constants::X11_SCALE;
 use crate::fallible_entry::FallibleEntryExt;
 use crate::prelude::*;
 use crate::serialization::geometry::Point;
@@ -135,7 +136,7 @@ fn expand_output(local_output: &mut Output, output: &OutputInfo) -> Option<Point
         local_output,
         (width * 3, height * 3),
         mode.refresh_rate,
-        output.scale_factor,
+        1,
         output.location,
     );
     Some((-width, -height).into())
@@ -179,7 +180,7 @@ impl WprsCompositorState {
 
                 // Oh Java...
                 if let Some(path) = &socket_path {
-                    wmname::set_wmname(path, "LG3D").expect("Failed to set WM name.");
+                    wmname::set_up_root(path, "LG3D").expect("Failed to set up the root window.");
                 }
 
                 data.compositor_state.xwm = Some(wm);
@@ -647,8 +648,8 @@ impl SeatHandler for WprsState {
                 pointer.set_cursor(
                     self.client_state.last_enter_serial,
                     Some(xwayland_surface.wl_surface()),
-                    hotspot.x,
-                    hotspot.y,
+                    hotspot.x / X11_SCALE,
+                    hotspot.y / X11_SCALE,
                 );
             },
             CursorImageStatus::Named(name) => {

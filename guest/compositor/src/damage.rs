@@ -124,17 +124,15 @@ fn union(a: Rect, b: Rect) -> Rect {
 }
 
 /// The canvas pixels of `rects`, one after another, rows top to bottom, painted from `layers` bottom first.
-/// A lone opaque layer keeps its undefined alpha byte, and the frame is marked opaque instead.
+/// An opaque layer's alpha byte is undefined, and the Mac blends with it even in an opaque layer, so it is set.
 pub fn paint(layers: &[Layer], rects: &[Rect], out: &mut Vec<u8>) {
-    let lone = layers.len() == 1;
     for &rect in rects {
         let start = out.len();
         out.resize(start + (rect.width * rect.height * 4) as usize, 0);
         let target = &mut out[start..];
         for (index, layer) in layers.iter().enumerate() {
             let replace = index == 0 || layer.opaque;
-            let force_alpha = layer.opaque && !lone;
-            paint_layer(layer, rect, target, replace, force_alpha);
+            paint_layer(layer, rect, target, replace, layer.opaque);
         }
     }
 }
@@ -163,8 +161,11 @@ fn paint_layer(layer: &Layer, rect: Rect, target: &mut [u8], replace: bool, forc
         if unscaled {
             let first = source_column(covered.x).unwrap_or(0) * 4;
             let input = &line[first..first + out.len()];
-            if replace && !force_alpha {
+            if replace {
                 out.copy_from_slice(input);
+                if force_alpha {
+                    out.chunks_exact_mut(4).for_each(|pixel| pixel[3] = 255);
+                }
             } else {
                 for (pixel, source) in out.chunks_exact_mut(4).zip(input.chunks_exact(4)) {
                     put(pixel, source, replace, force_alpha);
@@ -301,7 +302,7 @@ mod tests {
     }
 
     #[test]
-    fn opaque_layers_keep_their_alpha_byte_alone_and_set_it_when_flattened() {
+    fn opaque_layers_get_a_full_alpha_byte_alone_and_flattened() {
         let below = solid(2, 1, [5, 5, 5, 0]);
         let lone = [Layer {
             pixels: &below,
@@ -313,7 +314,7 @@ mod tests {
         let rect = Rect::new(0, 0, 2, 1);
         let mut out = Vec::new();
         paint(&lone, &[rect], &mut out);
-        assert_eq!(out, [5, 5, 5, 0, 5, 5, 5, 0]);
+        assert_eq!(out, [5, 5, 5, 255, 5, 5, 5, 255]);
 
         let cursor = [0u8, 0, 0, 0];
         let stacked = [
