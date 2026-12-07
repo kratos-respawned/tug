@@ -197,6 +197,7 @@ final class Toplevel: NSObject, NSWindowDelegate {
         view = SurfaceView(surface: id, input: input)
         super.init()
         window.contentView = view
+        window.makeFirstResponder(view)
         window.delegate = self
         window.isReleasedWhenClosed = false
         window.collectionBehavior = [.fullScreenPrimary, .managed]

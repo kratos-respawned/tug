@@ -5,8 +5,10 @@
 
 mod agent;
 mod damage;
+mod drag;
 mod input;
 mod session;
+mod text_input;
 mod transport;
 mod windows;
 mod wire;
@@ -251,6 +253,12 @@ fn handle(session: &mut Session, message: Incoming) {
         Incoming::FrameDone(id) => session.frame_done(id),
         Incoming::Output(id, output) => session.output_changed(id, output),
         Incoming::PopupDismiss(id) => session.dismiss(id),
+        Incoming::TextCommit(commit) => session.text_commit(commit),
+        Incoming::TextPreedit(preedit) => session.text_preedit(preedit),
+        Incoming::DragEnter(id, enter) => session.drag_enter(id, enter),
+        Incoming::DragMotion(id, motion) => session.pointer_motion(id, motion),
+        Incoming::DragLeave => session.drag_leave(),
+        Incoming::Drop => session.drop_dragged(),
     }
 }
 

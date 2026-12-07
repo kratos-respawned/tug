@@ -6,6 +6,8 @@ import TugWire
 @MainActor
 final class Input {
     let cursors = Cursors()
+    let method: InputMethod
+    let drops: Drops
     private let send: (HostMessage, UInt32) -> Void
     private let clipboard: Clipboard
     private let measurements: Measurements
@@ -22,13 +24,28 @@ final class Input {
         self.clipboard = clipboard
         self.measurements = measurements
         keys = KeyTranslator(appKeys: appKeys, isISO: KeyboardLayout.isISO)
+        method = InputMethod { message, surface in
+            send(message, surface)
+            measurements.keySent(to: surface)
+        }
+        drops = Drops(send: send)
+        method.pressKey = { [unowned self] event, tap, surface in
+            _ = press(.down(code: event.keyCode, flags: event.modifierFlags), on: surface)
+            if tap { _ = press(.up(code: event.keyCode), on: surface) }
+        }
         NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] event in
             guard let self, let view = NSApp.keyWindow?.contentView as? SurfaceView else { return event }
-            return handleKey(event, for: view.surface) ? nil : event
+            return handleKey(event, in: view) ? nil : event
         }
     }
 
-    func handleKey(_ event: NSEvent, for surface: UInt32) -> Bool {
+    func handleKey(_ event: NSEvent, in view: SurfaceView) -> Bool {
+        if event.type == .keyDown, method.wants(event) {
+            clipboard.offerMacClipboardIfChanged()
+            method.handle(event, in: view)
+            return true
+        }
+        let surface = view.surface
         let key: MacKey = switch event.type {
         case .keyDown: .down(code: event.keyCode, flags: event.modifierFlags)
         case .keyUp: .up(code: event.keyCode)
@@ -39,7 +56,7 @@ final class Input {
 
     // false when the Mac keeps the key for its own menu or shortcut.
     func press(_ key: MacKey, on surface: UInt32) -> Bool {
-        if case .down = key { clipboard.offerMacTextIfChanged() }
+        if case .down = key { clipboard.offerMacClipboardIfChanged() }
         guard let messages = keys.translate(key) else { return false }
         for message in messages {
             send(message, surface)
@@ -53,8 +70,9 @@ final class Input {
     }
 
     func focusChanged(_ surface: UInt32, focused: Bool) {
+        method.reset()
         if focused {
-            clipboard.offerMacTextIfChanged()
+            clipboard.offerMacClipboardIfChanged()
             send(.focus(true), surface)
             send(.modifiers(keys.modifiers), surface)
         } else {
@@ -82,7 +100,10 @@ final class Input {
     }
 
     func button(in view: SurfaceView, _ event: NSEvent, pressed: Bool) {
-        if pressed { lastPress = event }
+        if pressed {
+            lastPress = event
+            method.reset()
+        }
         move(to: view.surface, view.surfacePoint(event))
         click(Self.buttons[min(event.buttonNumber, 4)], pressed: pressed, on: view.surface)
     }

@@ -28,6 +28,7 @@ final class AppHost: NSObject, NSApplicationDelegate {
         clipboard.send = { send($0, 0) }
         input = Input(appKeys: (try? Settings.load())?.appKeys ?? .mac, clipboard: clipboard, measurements: measurements, send: send)
         windows = WindowHost(input: input, measurements: measurements, send: send)
+        input.method.view = { [unowned self] surface in windows.window(of: surface)?.contentView as? SurfaceView }
         windows.lastToplevelRemoved = { [unowned self] in if quitting { NSApp.terminate(nil) } }
         if let debugSocketPath {
             do {
@@ -64,6 +65,10 @@ final class AppHost: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
         case .message(.clipboard(let message), _):
             clipboard.handle(message)
+        case .message(.textInput(let textInput), let surface):
+            input.method.update(textInput, surface: surface)
+        case .message(.dragStatus(let accepted), _):
+            input.drops.status(accepted: accepted)
         case .message(let message, let surface):
             windows.handle(message, surface: surface)
         case .lost:
