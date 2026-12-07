@@ -32,13 +32,14 @@ final class VMWindow: NSObject, NSWindowDelegate, NSMenuItemValidation {
         self.lifecycle = lifecycle
         self.sharp = sharp
         super.init()
-        view.virtualMachine = lifecycle.machine
         view.automaticallyReconfiguresDisplay = sharp
         window.contentView = view
         window.delegate = self
     }
 
+    // A headless VM gets its view only when shown, so the hidden window never resizes the guest's display.
     func show() {
+        view.virtualMachine = lifecycle.machine
         NSApp.setActivationPolicy(.regular)
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(view)
