@@ -120,6 +120,9 @@ func prepare(bundle string) error {
 		if err := addSession(config, bundle); err != nil {
 			return err
 		}
+		if err := growShm(config); err != nil {
+			return err
+		}
 	}
 	data, err = json.Marshal(config)
 	if err != nil {
