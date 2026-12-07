@@ -12,8 +12,6 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// Forwards opens a port on the Mac's localhost that leads to the same port in the VM, through the path
-// Docker's published ports take.
 type Forwards interface {
 	Open(transport, address, port string) (id int, ok bool)
 	Close(id int)
@@ -28,8 +26,7 @@ type listener struct {
 // Signalled when a machine starts, so the port loop sleeps while none runs.
 var machineStarted = make(chan struct{}, 1)
 
-// A machine shares the VM's network, so its servers listen in the VM. Once a second while a machine runs,
-// the listening sockets created by its processes, told apart by their cgroup, get a port on the Mac.
+// Machines share the VM's network, so the cgroup of a listening socket says which machine it belongs to.
 func forwardPorts(forwards Forwards) {
 	forwarded := map[listener]int{}
 	for {
@@ -95,8 +92,7 @@ type socket struct {
 	v6Only    bool
 }
 
-// Only wildcard and loopback addresses: those are the ones the Mac's localhost can stand for. A dual
-// stack socket on :: serves both.
+// Only the addresses the Mac's localhost can stand for; a dual stack socket on :: serves both families.
 func (s socket) listeners() []listener {
 	switch {
 	case s.address.IsUnspecified() && s.address.Is6() && !s.v6Only:
@@ -124,8 +120,6 @@ func listeningSockets() []socket {
 	return sockets
 }
 
-// One sock_diag request: struct inet_diag_req_v2 with the socket states wanted, answered with a struct
-// inet_diag_msg and its attributes per socket.
 func dump(family, protocol uint8, wanted int, transport string) []socket {
 	fd, err := unix.Socket(unix.AF_NETLINK, unix.SOCK_DGRAM|unix.SOCK_CLOEXEC, unix.NETLINK_SOCK_DIAG)
 	if err != nil {

@@ -55,7 +55,6 @@ func (f *frames) send(kind byte, data []byte) error {
 	return err
 }
 
-// Shell runs a command, or the user's login shell, in a machine, starting the machine if it is stopped.
 // tugd hangs up after the exit status, because libkrun spins a core on a connection the guest closes first.
 func Shell(request string, fromHost *bufio.Reader, host io.Writer) {
 	toHost := &frames{host: host}

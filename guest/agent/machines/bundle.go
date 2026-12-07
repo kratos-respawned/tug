@@ -74,9 +74,7 @@ type deviceRule struct {
 	Access string `json:"access"`
 }
 
-// systemd-nspawn's default set and CAP_IPC_LOCK. Left out so a machine cannot change the VM's network,
-// load kernel code, set the VM's clock, or boot another kernel with kexec_file_load: CAP_NET_ADMIN,
-// CAP_SYS_MODULE, CAP_SYS_TIME, CAP_SYS_BOOT, and with them CAP_SYS_RAWIO, CAP_BPF and CAP_PERFMON.
+// systemd-nspawn's set without the ones that change the VM's network, kernel or clock, or kexec another kernel.
 var machineCapabilities = []string{
 	"CAP_AUDIT_CONTROL", "CAP_AUDIT_WRITE", "CAP_CHOWN", "CAP_DAC_OVERRIDE", "CAP_DAC_READ_SEARCH", "CAP_FOWNER",
 	"CAP_FSETID", "CAP_IPC_LOCK", "CAP_IPC_OWNER", "CAP_KILL", "CAP_LEASE", "CAP_LINUX_IMMUTABLE", "CAP_MKNOD",
@@ -112,8 +110,7 @@ func bundle(m Machine, offsetSeconds int64, translator string) spec {
 		{"/etc/hosts", "bind", filepath.Join(directory(m.Name), "hosts"), []string{"bind"}},
 		{"/etc/resolv.conf", "bind", "/etc/resolv.conf", []string{"bind", "ro"}},
 	}
-	// FEX hands a program over to the QEMU it finds here (guest/fex/patches); without a working FEX the
-	// VM registered QEMU itself.
+	// FEX hands what it cannot run to the QEMU at this path; without FEX, binfmt_misc points at QEMU itself.
 	if m.Arch == "amd64" && translator == x86.QEMU && x86.FEXWorks() {
 		s.Mounts = append(s.Mounts, mount{x86.QEMUInContainer, "bind", x86.QEMUInVM, []string{"bind", "ro", "nosuid"}})
 	}

@@ -37,8 +37,6 @@ var docker = &http.Client{Transport: &http.Transport{
 	},
 }}
 
-// The root filesystem is the official image plus an init system and the user, built by the VM's own Docker
-// and exported; the build container and image are removed after.
 func create(name, image, arch, owner, clockSetting string) error {
 	if !validName.MatchString(name) {
 		return fmt.Errorf("%q is not a machine name: use lowercase letters, digits and dashes", name)
@@ -121,8 +119,7 @@ func buildRootfs(machine Machine, dockerfile []byte) error {
 	return nil
 }
 
-// systemd keeps many services from making memory writable and executable with PR_SET_MDWE, which holds for
-// the x86 translator's own generated code too, so under FEX or QEMU those services crash at their first block.
+// systemd's MemoryDenyWriteExecute also forbids the x86 translator's generated code, so those services crash.
 func allowTranslatedCode(rootfs string) error {
 	dropIns := filepath.Join(rootfs, "etc/systemd/system/service.d")
 	if err := os.MkdirAll(dropIns, 0o755); err != nil {

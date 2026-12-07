@@ -7,14 +7,12 @@ import (
 	"strings"
 )
 
-// Begin starts the machines marked running and forwards the ports they listen on.
 func Begin(forwards Forwards) {
 	os.MkdirAll(runcRoot, 0o700)
 	go startMarked()
 	go forwardPorts(forwards)
 }
 
-// Answer serves the agent's one-shot machine requests; shell and watch are streams of their own.
 func Answer(words []string) (string, error) {
 	switch {
 	case len(words) == 6 && words[0] == "create":

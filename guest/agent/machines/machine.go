@@ -103,7 +103,6 @@ func memoryOf(name string) int64 {
 
 func cgroupOf(name string) string { return "/sys/fs/cgroup/machines/" + name }
 
-// The image family picks the Dockerfile that adds an init system, sudo and the user to an official image.
 func familyOf(image string) (string, error) {
 	repository := image
 	if at := strings.IndexByte(repository, '@'); at >= 0 {

@@ -248,7 +248,7 @@ func startMarked() {
 	}
 }
 
-// StopAll halts every machine before the VM powers off, and keeps their marks so they start again with it.
+// Keeps the marks, so the machines start again with the VM.
 func StopAll() {
 	lifecycle.Lock()
 	defer lifecycle.Unlock()
@@ -278,7 +278,6 @@ func countChanged() {
 	}
 }
 
-// Watch reports the number of running machines whenever it changes, for tugd's idle stop.
 func Watch(host io.Writer) {
 	counts := make(chan int, 1)
 	state.Lock()
