@@ -127,6 +127,10 @@ func adopt(name string) error {
 	running[name] = found
 	state.Unlock()
 	countChanged()
+	select {
+	case machineStarted <- struct{}{}:
+	default:
+	}
 	go func() {
 		for {
 			if _, err := unix.Poll([]unix.PollFd{{Fd: int32(pidfd), Events: unix.POLLIN}}, -1); err != unix.EINTR {

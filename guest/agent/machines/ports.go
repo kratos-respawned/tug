@@ -25,13 +25,17 @@ type listener struct {
 	port      uint16
 }
 
+// Signalled when a machine starts, so the port loop sleeps while none runs.
+var machineStarted = make(chan struct{}, 1)
+
 // A machine shares the VM's network, so its servers listen in the VM. Once a second while a machine runs,
 // the listening sockets created by its processes, told apart by their cgroup, get a port on the Mac.
 func forwardPorts(forwards Forwards) {
 	forwarded := map[listener]int{}
-	for range time.Tick(time.Second) {
+	for {
 		owned := machineCgroups()
 		if len(owned) == 0 && len(forwarded) == 0 {
+			<-machineStarted
 			continue
 		}
 		found := map[listener]bool{}
@@ -57,6 +61,7 @@ func forwardPorts(forwards Forwards) {
 				forwarded[each] = id
 			}
 		}
+		time.Sleep(time.Second)
 	}
 }
 
