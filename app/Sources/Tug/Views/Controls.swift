@@ -113,3 +113,13 @@ struct Meter: View {
         .animation(.easeOut(duration: 0.4), value: fraction)
     }
 }
+
+extension View {
+    func fieldBox(isFocused: Bool) -> some View {
+        textFieldStyle(.plain)
+            .font(Theme.mono(13))
+            .padding(.horizontal, 8)
+            .frame(height: 28)
+            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(isFocused ? Theme.accent : Theme.border))
+    }
+}

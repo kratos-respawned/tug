@@ -13,7 +13,7 @@ nonisolated struct VirtualMachine: Identifiable, Hashable, Sendable {
     var installer: String?
     var folder: URL
 
-    var settings: VMSettingsChange { VMSettingsChange(cpus: cpus, memoryMiB: memoryMiB, sharp: sharp) }
+    var choices: VMChoices { VMChoices(cpus: cpus, memoryMiB: memoryMiB, sharp: sharp) }
 }
 
 nonisolated enum VMStatus: Hashable, Sendable {

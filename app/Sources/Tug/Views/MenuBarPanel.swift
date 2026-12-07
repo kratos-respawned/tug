@@ -17,6 +17,7 @@ struct MenuBarPanel: View {
                     .foregroundStyle(Tone.muted)
                     .padding(14)
             }
+            RunningDesktops(engine: engine, navigation: navigation)
             Hairline()
             VStack(spacing: 2) {
                 MenuRow(title: "Open Tug", shortcut: "⌘O") { show(.containers) }
@@ -38,7 +39,7 @@ struct MenuBarPanel: View {
         case .connecting: "Connecting to the engine…"
         case .tooOld: "This engine is older than the app."
         case .notInstalled: "Tug is not installed."
-        default: "Nothing runs while the engine is stopped."
+        default: "No container runs while the engine is stopped."
         }
     }
 
@@ -120,6 +121,70 @@ private struct ProjectBlock: View {
                 .frame(height: 24)
             }
         }
+    }
+}
+
+// VMs run on their own, so they show whatever the engine is doing; machines need it up.
+private struct RunningDesktops: View {
+    let engine: any Engine
+    let navigation: Navigation
+
+    var body: some View {
+        let vms = engine.virtualMachines.filter { $0.state == .running }
+        let machines = engine.machines.filter { $0.state == .running }
+        if !vms.isEmpty || !machines.isEmpty {
+            Hairline()
+            VStack(alignment: .leading, spacing: 10) {
+                if !vms.isEmpty {
+                    block("VMs", count: vms.count) {
+                        ForEach(vms) { vm in
+                            row(vm.name, dot: StateDot(vm: vm.state), detail: "\(vm.cpus) CPUs  \(Format.bytes(Int64(vm.memoryMiB) << 20))") {
+                                SmallButton(title: "Show \(vm.name)", symbol: "macwindow") { engine.perform(.open, on: vm.id) }
+                                SmallButton(title: "Suspend \(vm.name)", symbol: "pause.fill") { engine.perform(.suspend, on: vm.id) }
+                            }
+                        }
+                    }
+                }
+                if !machines.isEmpty {
+                    block("Machines", count: machines.count) {
+                        ForEach(machines) { machine in
+                            row(machine.name, dot: StateDot(machine: machine.state), detail: machine.memory.map(Format.bytes) ?? "") {
+                                if machine.clock.isShifted { Tag(text: ClockWords.short(machine.clock.offset), isAccent: true) }
+                                SmallButton(title: "Open a shell in \(machine.name)", symbol: "apple.terminal") {
+                                    MachineCommands(engine: engine, navigation: navigation, askToDelete: { _ in }).openShell(machine)
+                                }
+                                SmallButton(title: "Stop \(machine.name)", symbol: "stop.fill") { engine.perform(.stop, on: machine.id) }
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 10)
+        }
+    }
+
+    private func block<Rows: View>(_ title: String, count: Int, @ViewBuilder rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+                Caption(title)
+                Text(String(count)).font(Theme.mono(10)).foregroundStyle(Tone.faint)
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 24)
+            rows()
+        }
+    }
+
+    private func row<Actions: View>(_ name: String, dot: StateDot, detail: String, @ViewBuilder actions: () -> Actions) -> some View {
+        HStack(spacing: 8) {
+            dot
+            Text(name).lineLimit(1).truncationMode(.middle)
+            Spacer()
+            Text(detail).font(Theme.mono(11)).foregroundStyle(Tone.faint).monospacedDigit()
+            actions()
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 24)
     }
 }
 

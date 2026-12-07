@@ -72,9 +72,9 @@ final class VMShelf {
         }
     }
 
-    func change(_ name: String, to settings: VMSettingsChange) {
+    func change(_ name: String, to choices: VMChoices) {
         do {
-            try VMStore.vm(named: name).change(to: settings, discardingSavedState: true)
+            try VMStore.vm(named: name).change(to: choices, discardingSavedState: true)
         } catch {
             fail(error)
         }

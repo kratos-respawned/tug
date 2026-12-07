@@ -49,7 +49,7 @@ protocol Engine: AnyObject, Observable {
     func createVM(_ recipe: VMRecipe)
     // Stops a download, or clears a creation that failed.
     func cancelCreation(of vm: VirtualMachine.ID)
-    func change(_ vm: VirtualMachine.ID, to settings: VMSettingsChange)
+    func change(_ vm: VirtualMachine.ID, to choices: VMChoices)
 }
 
 nonisolated struct EngineFailure: Identifiable, Equatable, Sendable {

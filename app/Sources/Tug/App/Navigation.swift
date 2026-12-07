@@ -2,11 +2,11 @@ import AppKit
 import Observation
 
 enum Pane: String, CaseIterable, Identifiable {
-    case containers, images, volumes, networks, settings
+    case containers, images, volumes, networks, machines, vms, settings
 
     var id: Self { self }
 
-    var title: String { rawValue.capitalized }
+    var title: String { self == .vms ? "VMs" : rawValue.capitalized }
 
     var symbol: String {
         switch self {
@@ -14,11 +14,13 @@ enum Pane: String, CaseIterable, Identifiable {
         case .images: "square.stack.3d.up"
         case .volumes: "externaldrive"
         case .networks: "point.3.connected.trianglepath.dotted"
+        case .machines: "terminal"
+        case .vms: "macwindow"
         case .settings: "gearshape"
         }
     }
 
-    static let lists: [Pane] = [.containers, .images, .volumes, .networks]
+    static let lists: [Pane] = [.containers, .images, .volumes, .networks, .machines, .vms]
 }
 
 @Observable

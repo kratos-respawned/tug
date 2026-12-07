@@ -466,8 +466,8 @@ final class LiveEngine: Engine {
         vms.cancelCreation(of: vm)
     }
 
-    func change(_ vm: VirtualMachine.ID, to settings: VMSettingsChange) {
-        vms.change(vm, to: settings)
+    func change(_ vm: VirtualMachine.ID, to choices: VMChoices) {
+        vms.change(vm, to: choices)
     }
 
     // MARK: Settings and failures

@@ -5,6 +5,7 @@ struct ClockPanel: View {
     let clock: ContainerClock
     let engine: any Engine
     let note: String
+    var subject = "Container"
 
     var body: some View {
         ScrollView {
@@ -12,7 +13,7 @@ struct ClockPanel: View {
                 if clock == .cannotShift {
                     FixedClock()
                 } else {
-                    ClockFaces(offset: clock.offset)
+                    ClockFaces(subject: subject, offset: clock.offset)
                     ClockRuler(offset: clock.offset)
                     ClockControls(offset: clock.offset) { engine.setClock($0, for: target) }
                     Text(note)
@@ -29,12 +30,13 @@ struct ClockPanel: View {
 }
 
 private struct ClockFaces: View {
+    let subject: String
     let offset: TimeInterval
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             HStack(alignment: .top, spacing: 0) {
-                Face(caption: "Container", time: context.date.addingTimeInterval(offset), isShifted: offset != 0)
+                Face(caption: subject, time: context.date.addingTimeInterval(offset), isShifted: offset != 0)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(spacing: 6) {
                     Text(ClockWords.offset(offset))

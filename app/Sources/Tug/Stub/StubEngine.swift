@@ -293,12 +293,12 @@ final class StubEngine: Engine {
         virtualMachines.removeAll { $0.name == name && $0.state.isBeingCreated }
     }
 
-    func change(_ name: VirtualMachine.ID, to settings: VMSettingsChange) {
+    func change(_ name: VirtualMachine.ID, to choices: VMChoices) {
         updateVM(name) { vm in
-            if vm.state == .suspended && (settings.cpus != vm.cpus || settings.memoryMiB != vm.memoryMiB) { vm.state = .stopped }
-            vm.cpus = settings.cpus
-            vm.memoryMiB = settings.memoryMiB
-            vm.sharp = settings.sharp
+            if vm.state == .suspended && (choices.cpus != vm.cpus || choices.memoryMiB != vm.memoryMiB) { vm.state = .stopped }
+            vm.cpus = choices.cpus
+            vm.memoryMiB = choices.memoryMiB
+            vm.sharp = choices.sharp
         }
     }
 

@@ -28,6 +28,8 @@ struct Sidebar: View {
         case .images: engine.images.value?.count
         case .volumes: engine.volumes.value?.count
         case .networks: engine.networks.value?.count
+        case .machines: engine.machines.count
+        case .vms: engine.virtualMachines.count
         case .settings: nil
         }
     }
