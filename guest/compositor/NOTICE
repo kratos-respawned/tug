@@ -8,8 +8,10 @@ Taken from wprs at commit 12b864d and changed for Tug:
   helpers it uses (prelude, error_utils, utils, buffer_pointer, compositor_utils, client_utils,
   fallible_entry, constants, and the wire types it needs from src/serialization). Changed: no
   configuration file or options, no rkyv, Xwayland started on the session's own X11 socket with -shm,
-  the bridge exits when Xwayland does, outputs taken straight from smithay-client-toolkit, and the
-  decoration choice fixed to wprs's automatic behaviour.
+  the bridge exits when Xwayland does, outputs taken straight from smithay-client-toolkit, the
+  decoration choice fixed to wprs's automatic behaviour, X11 windows drawn at 2x (buffer scale,
+  sizes, positions and pointer coordinates converted between X11 pixels and points, Xft.dpi set),
+  and an X11 window keeping its own size until the Mac asks for another.
 - src/session.rs and src/input.rs started from wprs's src/server/smithay_handlers.rs and
   src/server/client_handlers.rs. wprs's serialization and client were replaced by src/wire.rs and
   src/transport.rs, which speak Tug's window protocol (docs/window-protocol.md).

@@ -181,7 +181,7 @@ Changed pixels of one surface. Binary payload:
 | 4 | u32 | `height` | buffer height in pixels |
 | 8 | u32 | `scale` | buffer scale in 120ths (240 = 2) |
 | 12 | u16 | `encoding` | 0 raw, 1 LZ4 block |
-| 14 | u16 | `options` | bit 0: opaque. Other bits 0 |
+| 14 | u16 | `options` | bit 0: opaque, every pixel's alpha byte is 255. Other bits 0 |
 | 16 | u32 | `count` | number of damage rectangles, at least 1 |
 | 20 | u32 | `pixelBytes` | byte length of the pixel data before compression: the sum of `w * h * 4` over the rectangles |
 | 24 | 16 × `count` | rectangles | each `u32 x, u32 y, u32 w, u32 h` in buffer pixels, top-left origin, inside the buffer, `w` and `h` at least 1 |
@@ -363,7 +363,7 @@ Requests:
 - `gui stop <id>`: closes the session's windows, stops its programs and ends the session (`bye` with reason `stopped`). Reply `ok`.
 - `gui watch`: no single reply; the connection stays open and the agent writes `gui <json array of sessions>` once at once and again after every change of a session's existence, `host` or window list. `tugd` uses it to open a host for each session whose `host` is `waiting`, and to count sessions for idle stop.
 
-A container labelled `tug.gui=true`, or a program in a machine that connects to the default session socket, creates a session in state `waiting` that `gui watch` reports, and `tugd` opens a host for it.
+A container labelled `tug.gui=true`, or a program in a machine that connects to the default session socket, creates a session in state `waiting` that `gui watch` reports, and `tugd` opens a host for it. A session started by a connection is reported once it has a window, so a program that draws nothing opens no Mac app.
 
 ## Fixtures
 
@@ -381,3 +381,7 @@ A container labelled `tug.gui=true`, or a program in a machine that connects to 
 - 2026-12-08, added to `configure`: the host counts a frame as the answer to a `configure` only when the toplevel's window geometry (from the latest `update`, or the buffer size in points without one) has exactly the size asked for. Frames of other sizes that arrive before the answer are shown pinned top-left and do not resize the Mac window. An app that keeps a size of its own (a minimum size, fixed steps) is followed 0.5 s after the `configure`. Reason: frames drawn for an older size arrived after the Mac window had moved on (leaving full screen), and resizing the window to them undid the user's size.
 - 2026-12-08, added to `hello`: xkb has no `mac` variant for some layouts the host may name. When the layout and variant do not compile, the guest uses the layout without the variant, then `us`. Reason: the host maps Mac input sources to xkb names from a table and cannot check them against the guest's xkeyboard-config.
 - 2026-12-08, added to `move_request`: the Mac starts a window drag only from a press it still holds, so the guest sends `move_request` as soon as the app asks, before any other message about that press.
+- 2026-12-08, added to `frame`: the guest sets the alpha byte of every pixel to 255 in an opaque frame. Reason: an X11 window's buffer has an undefined alpha byte, and Core Animation blends with it even in an opaque layer, so xterm's text drew hollow.
+- 2026-12-08, added to `key`: a key that arrives while no surface of the session has keyboard focus gives the toplevel it names focus first. Reason: the host sends keys only to its key window, and a `focus` false from a window that lost key status could otherwise swallow the keys that follow it.
+- 2026-12-08, added to "Agent requests": a session started by a program connecting to a machine's default socket is reported once it has a window, with the `.desktop` name of its app id. Reason: tools that only query the display would otherwise open an empty Mac app.
+- 2026-12-08, added to "Fixtures": two LZ4 encoders need not write the same block for the same pixels, so a test compares what `frame-lz4.bin` decodes to and every byte around the block, not the block itself.
