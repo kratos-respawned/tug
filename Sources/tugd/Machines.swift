@@ -1,5 +1,4 @@
 import Foundation
-import Synchronization
 import TugCore
 
 enum Machines {
@@ -50,7 +49,9 @@ enum Machines {
         close(client)
     }
 
-    static func countRunning(agent: GuestAgent, idleStop: IdleStop, watched: FoldersToWatch) {
+    // A machine sees all of /Users. The home has a stream of its own, so the heavy traffic there never makes
+    // FSEvents drop the containers' events.
+    static func countRunning(agent: GuestAgent, idleStop: IdleStop, homeWatcher: MacFolderWatcher) {
         Task {
             do {
                 let connection = try AgentConnections.open()
@@ -60,7 +61,7 @@ enum Machines {
                 while let line = await reader.line() {
                     if let count = Int(line.dropFirst("machines ".count)), line.hasPrefix("machines ") {
                         idleStop.machinesRunning(count)
-                        watched.machines(running: count > 0)
+                        homeWatcher.watch(count > 0 ? [NSHomeDirectory()] : [])
                     }
                 }
                 close(connection)
@@ -76,26 +77,6 @@ enum Machines {
             let count = read(source, &buffer, buffer.count)
             if count < 0 && errno == EINTR { continue }
             guard count > 0, buffer.withUnsafeBytes({ Relay.writeAll(destination, UnsafeRawBufferPointer(rebasing: $0[..<count])) }) else { return }
-        }
-    }
-}
-
-// A machine sees all of /Users, so while one runs the Mac user's home is watched along with the containers' bind mounts.
-final class FoldersToWatch: Sendable {
-    private let state = Mutex((containers: [String](), machines: false))
-    private let watcher: MacFolderWatcher
-
-    init(watcher: MacFolderWatcher) {
-        self.watcher = watcher
-    }
-
-    func containers(_ folders: [String]) { update { $0.containers = folders } }
-    func machines(running: Bool) { update { $0.machines = running } }
-
-    private func update(_ change: (inout (containers: [String], machines: Bool)) -> Void) {
-        state.withLock { state in
-            change(&state)
-            watcher.watch(state.containers + (state.machines ? [NSHomeDirectory()] : []))
         }
     }
 }
