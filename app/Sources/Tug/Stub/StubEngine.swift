@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import TugCore
 
 @Observable
 final class StubEngine: Engine {
@@ -16,6 +17,9 @@ final class StubEngine: Engine {
     private(set) var images: Loadable<[ContainerImage]> = .loading
     private(set) var volumes: Loadable<[Volume]> = .loading
     private(set) var networks: Loadable<[Network]> = .loading
+    private(set) var machines: [Machine] = []
+    private(set) var virtualMachines: [VirtualMachine] = []
+    let vmLimits = VMLimits(macCPUs: 12, macMemoryBytes: 36 << 30)
     var settings = EngineSettings(subnet: "192.168.205.0") {
         didSet { machine.cpuCount = settings.cpus; machine.memoryLimit = Int64(settings.memoryGiB) << 30 }
     }
@@ -39,8 +43,9 @@ final class StubEngine: Engine {
         self.scenario = scenario
         generation += 1
         usage = [:]
+        showDesktops(for: scenario)
         switch scenario {
-        case .realStack, .crowd, .worstCase, .empty, .failing:
+        case .realStack, .crowd, .worstCase, .empty, .failing, .vmDownloads:
             state = .running
             setLists(.loading)
             later(0.7) { $0.fill(from: scenario) }
@@ -82,6 +87,7 @@ final class StubEngine: Engine {
             engine.state = .stopped
             engine.usage = [:]
             engine.setLists(.loading)
+            engine.machines = engine.machines.map(\.resting)
         }
     }
 
@@ -119,6 +125,7 @@ final class StubEngine: Engine {
 
     func setClock(_ offset: TimeInterval?, for target: ClockTarget) {
         let clock: ContainerClock = offset.map { $0 == 0 ? .followsMac : .shifted(by: $0) } ?? .followsMac
+        if case .machine(let name) = target { return updateMachine(name) { $0.clock = clock } }
         guard var list = containers.value else { return }
         for index in list.indices where list[index].clock != .cannotShift {
             switch target {
@@ -227,6 +234,113 @@ final class StubEngine: Engine {
     func pruneVolumes() { removeVolumes(volumes.value?.filter(\.usedBy.isEmpty).map(\.id) ?? []) }
     func pruneNetworks() { removeNetworks(networks.value?.filter { $0.usedBy.isEmpty && !$0.isBuiltIn }.map(\.id) ?? []) }
 
+    // MARK: Machines and desktop VMs
+
+    func perform(_ action: MachineAction, on name: Machine.ID) {
+        switch action {
+        case .start:
+            start()
+            updateMachine(name) { $0.state = .starting }
+            later(state.isUp ? 1.2 : 3.6) { $0.updateMachine(name) { $0.state = .running; $0.memory = 96 << 20 } }
+        case .stop:
+            updateMachine(name) { $0.state = .stopping }
+            later(1.5) { $0.updateMachine(name) { $0.state = .stopped; $0.memory = nil } }
+        case .delete:
+            updateMachine(name) { $0.state = .deleting }
+            later(0.8) { $0.machines.removeAll { $0.name == name } }
+        }
+    }
+
+    func createMachine(_ recipe: MachineRecipe) {
+        start()
+        machines.append(Machine(name: recipe.name, image: recipe.image.rawValue, arch: recipe.arch, state: .creating, clock: .followsMac))
+        machines.sort { $0.name < $1.name }
+        later(recipe.arch == "amd64" ? 9 : 5) { $0.updateMachine(recipe.name) { $0.state = .running; $0.memory = 38 << 20 } }
+    }
+
+    func perform(_ action: VMAction, on name: VirtualMachine.ID) {
+        guard let vm = virtualMachines.first(where: { $0.name == name }) else { return }
+        switch action {
+        case .open:
+            guard vm.state != .running else { return }
+            updateVM(name) { $0.state = .opening }
+            later(vm.state == .suspended ? 1.2 : 2.4) { $0.updateVM(name) { $0.state = .running } }
+        case .suspend:
+            updateVM(name) { $0.state = .suspending }
+            later(2.2) { $0.updateVM(name) { $0.state = .suspended } }
+        case .shutDown where vm.state == .suspended:
+            updateVM(name) { $0.state = .stopped }
+        case .shutDown, .forceStop:
+            updateVM(name) { $0.state = .shuttingDown }
+            later(action == .forceStop ? 0.3 : 2.6) { $0.updateVM(name) { $0.state = .stopped } }
+        case .delete:
+            updateVM(name) { $0.state = .deleting }
+            later(0.8) { $0.virtualMachines.removeAll { $0.name == name } }
+        }
+    }
+
+    func createVM(_ recipe: VMRecipe) {
+        let downloads = if case .download = recipe.installer { true } else { false }
+        var vm = VirtualMachine(name: recipe.name, state: downloads ? .downloading(done: 0, total: 5_870 << 20) : .stopped, cpus: recipe.cpus,
+                                memoryMiB: recipe.memoryMiB, sharp: true, diskBytes: Int64(recipe.diskBytes), diskUsedBytes: 0,
+                                installer: nil, folder: URL.homeDirectory.appending(path: ".tug/vms/\(recipe.name)"))
+        if case .file(let iso) = recipe.installer { vm.installer = (iso.path as NSString).abbreviatingWithTildeInPath }
+        virtualMachines.append(vm)
+        virtualMachines.sort { $0.name < $1.name }
+    }
+
+    func cancelCreation(of name: VirtualMachine.ID) {
+        virtualMachines.removeAll { $0.name == name && $0.state.isBeingCreated }
+    }
+
+    func change(_ name: VirtualMachine.ID, to settings: VMSettingsChange) {
+        updateVM(name) { vm in
+            if vm.state == .suspended && (settings.cpus != vm.cpus || settings.memoryMiB != vm.memoryMiB) { vm.state = .stopped }
+            vm.cpus = settings.cpus
+            vm.memoryMiB = settings.memoryMiB
+            vm.sharp = settings.sharp
+        }
+    }
+
+    private func showDesktops(for scenario: Scenario) {
+        switch scenario {
+        case .empty:
+            machines = []
+            virtualMachines = []
+        case .worstCase:
+            machines = StubDesktops.worstCaseMachines
+            virtualMachines = StubDesktops.worstCaseVMs
+        case .idle, .stopped:
+            machines = StubDesktops.machines.map(\.resting)
+            virtualMachines = StubDesktops.virtualMachines
+        case .vmDownloads:
+            machines = StubDesktops.machines
+            virtualMachines = (StubDesktops.virtualMachines + [StubDesktops.downloading, StubDesktops.failedDownload]).sorted { $0.name < $1.name }
+        default:
+            machines = StubDesktops.machines
+            virtualMachines = StubDesktops.virtualMachines
+        }
+    }
+
+    // A download moves on by about 45 MB a second.
+    private func advanceDownloads() {
+        for vm in virtualMachines {
+            guard case .downloading(let done, let total?) = vm.state else { continue }
+            let next = min(total, done + Int64.random(in: 30...60) << 20)
+            updateVM(vm.name) { $0.state = next < total ? .downloading(done: next, total: total) : .stopped }
+        }
+    }
+
+    private func updateMachine(_ name: Machine.ID, _ change: (inout Machine) -> Void) {
+        guard let index = machines.firstIndex(where: { $0.name == name }) else { return }
+        change(&machines[index])
+    }
+
+    private func updateVM(_ name: VirtualMachine.ID, _ change: (inout VirtualMachine) -> Void) {
+        guard let index = virtualMachines.firstIndex(where: { $0.name == name }) else { return }
+        change(&virtualMachines[index])
+    }
+
     private func fill(from scenario: Scenario) {
         switch scenario {
         case .failing:
@@ -265,6 +379,7 @@ final class StubEngine: Engine {
 
     private func tick() {
         second += 1
+        advanceDownloads()
         guard state == .running || state == .stopping, let list = containers.value else {
             machine.cpu = 0
             machine.memory = 0
@@ -339,6 +454,15 @@ final class StubEngine: Engine {
 
 private extension Container {
     var labelClock: ContainerClock { labels["tug.clock"] == "none" ? .cannotShift : .followsMac }
+}
+
+private extension Machine {
+    var resting: Machine {
+        var stopped = self
+        stopped.state = .stopped
+        stopped.memory = nil
+        return stopped
+    }
 }
 
 private extension Platform {

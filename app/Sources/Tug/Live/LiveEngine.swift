@@ -13,6 +13,8 @@ final class LiveEngine: Engine {
     private(set) var state = EngineState.stopped
     private(set) var machine = MachineUsage(cpu: 0, cpuCount: 0, memory: 0, memoryLimit: 0)
     private(set) var failure: EngineFailure?
+    private(set) var machines: [Machine] = []
+    let vmLimits = VMLimits.mac
     private var status: Status?
     private var savedSettings: Settings
 
@@ -21,6 +23,7 @@ final class LiveEngine: Engine {
     var volumes: Loadable<[Volume]> { mirror.volumes }
     var networks: Loadable<[Network]> { mirror.networks }
     var usage: [Container.ID: Usage] { meter.usage }
+    var virtualMachines: [VirtualMachine] { vms.machines }
 
     var settings: EngineSettings {
         get { EngineSettings(savedSettings) }
@@ -47,6 +50,10 @@ final class LiveEngine: Engine {
     @ObservationIgnored private var windows: WindowsOnScreen?
     @ObservationIgnored private var isOnScreen = false
     @ObservationIgnored private var isTooOld = false
+    @ObservationIgnored private lazy var vms = VMShelf { [weak self] in self?.fail($0) }
+    @ObservationIgnored private var listedMachines: [MachineInfo] = []
+    @ObservationIgnored private var machineWork: [Machine.ID: MachineStatus] = [:]
+    @ObservationIgnored private var newMachines: [Machine.ID: Machine] = [:]
 
     init() {
         savedSettings = (try? Settings.load()) ?? Settings()
@@ -57,9 +64,18 @@ final class LiveEngine: Engine {
         mirror.containerStarted = { [weak self] _ in
             self?.later.once("status", after: .seconds(1)) { await self?.refreshStatus() }
         }
-        home = HomeWatcher { [weak self] in self?.connect() }
+        home = HomeWatcher { [weak self] in self?.homeChanged() }
         windows = WindowsOnScreen { [weak self] visible in self?.windowsChanged(visible) }
         connect()
+        vms.reload()
+        Task { await refreshMachines() }
+    }
+
+    // tugd's sockets, the saved machine list and the VMs folder all live in the home.
+    private func homeChanged() {
+        connect()
+        vms.reload()
+        later.once("machines", after: .milliseconds(100)) { [weak self] in await self?.refreshMachines() }
     }
 
     // MARK: Engine state
@@ -110,6 +126,7 @@ final class LiveEngine: Engine {
         }
         show(first)
         watchMachine()
+        Task { await refreshMachines() }
     }
 
     private func wentDown() {
@@ -121,6 +138,7 @@ final class LiveEngine: Engine {
         status = nil
         machine = Self.resting(savedSettings)
         settle()
+        Task { await refreshMachines() }
     }
 
     // Down: say why, and if a stale socket is left behind, try again a little later.
@@ -175,6 +193,10 @@ final class LiveEngine: Engine {
         let limit = Int64(status.settings?.memoryMiB ?? 0) << 20
         machine = MachineUsage(cpu: status.cpuPercent / Double(max(status.cpus, 1)), cpuCount: status.cpus,
                                memory: Int64(status.hostMemoryBytes), memoryLimit: limit > 0 ? limit : status.guestMemoryTotal)
+        if let machines = status.machines {
+            listedMachines = machines
+            showMachines()
+        }
     }
 
     // What the VM will get when it starts, shown while it is down.
@@ -196,20 +218,29 @@ final class LiveEngine: Engine {
             state = .notInstalled
             return
         }
-        state = .starting
         Task {
             do {
-                // launchd starts tugd for the first client on Docker's socket, as for any docker command.
-                _ = try await mirror.docker.data(.get, "/_ping", route: .active)
-                connect()
+                try await wake()
                 // Docker answered but tugd's control socket is not there: nothing will move us on from starting.
                 if greeting == nil && session == nil { giveUp() }
             } catch {
-                state = .stopped
-                failure = EngineFailure(text: "The engine did not start. Nothing answers on \((Paths.dockerSocket.path as NSString).abbreviatingWithTildeInPath); `tug install` sets that up.")
-                settle()
+                fail(error)
             }
         }
+    }
+
+    // launchd starts tugd for the first client on Docker's socket, as for any docker command.
+    private func wake() async throws {
+        guard !Self.controlSocketExists else { return }
+        state = .starting
+        do {
+            _ = try await mirror.docker.data(.get, "/_ping", route: .active)
+        } catch {
+            state = .stopped
+            settle()
+            throw EngineError.didNotStart
+        }
+        connect()
     }
 
     func stop() {
@@ -270,10 +301,12 @@ final class LiveEngine: Engine {
         // tugd reports by name, and so the engine's messages name the container as the user knows it.
         case .container(let id): .container(mirror.containers.value?.first { $0.id == id }?.name ?? id)
         case .project(let name): .project(name)
+        case .machine(let name): .machine(name)
         }
         Task {
             do {
                 let changes = try await ControlClient().setClock(time, of: destination)
+                guard case .container = target else { return await refreshMachines() }
                 var facts = mirror.facts
                 for clock in changes.clocks { facts.clocks[clock.name] = clock.offsetSeconds }
                 mirror.facts = facts
@@ -364,6 +397,79 @@ final class LiveEngine: Engine {
         }
     }
 
+    // MARK: Machines
+
+    func perform(_ action: MachineAction, on name: Machine.ID) {
+        let request: MachineRequest = switch action {
+        case .start: .start(name)
+        case .stop: .stop(name)
+        case .delete: .delete(name)
+        }
+        change(name, to: action.busy, asking: request)
+    }
+
+    func createMachine(_ recipe: MachineRecipe) {
+        newMachines[recipe.name] = Machine(name: recipe.name, image: recipe.image.rawValue, arch: recipe.arch, state: .creating,
+                                           clock: .followsMac, memory: nil)
+        change(recipe.name, to: .creating, asking: .create(name: recipe.name, image: recipe.image.rawValue, arch: recipe.arch,
+                                                           user: NSUserName().lowercased(), clock: nil))
+    }
+
+    private func change(_ name: Machine.ID, to status: MachineStatus, asking request: MachineRequest) {
+        machineWork[name] = status
+        showMachines()
+        Task {
+            do {
+                try await wake()
+                _ = try await ControlClient().machines(request)
+            } catch {
+                fail(error)
+            }
+            machineWork[name] = nil
+            newMachines[name] = nil
+            await refreshMachines()
+        }
+    }
+
+    // While the engine is down the list is the one tugd last saved, so showing machines never boots the VM.
+    private func refreshMachines() async {
+        do {
+            listedMachines = try await ControlClient().machines(.list).machines ?? []
+        } catch ControlError.notRunning {
+            listedMachines = KnownMachines.whileStopped()
+        } catch {
+            return
+        }
+        showMachines()
+    }
+
+    private func showMachines() {
+        let listed = listedMachines.map { info in
+            Machine(name: info.name, image: info.image, arch: info.arch, state: machineWork[info.name] ?? (info.isRunning ? .running : .stopped),
+                    clock: info.offsetSeconds == 0 ? .followsMac : .shifted(by: TimeInterval(info.offsetSeconds)), memory: info.memoryBytes)
+        }
+        let waiting = newMachines.values.filter { new in !listed.contains { $0.name == new.name } }
+        machines = (listed + waiting).sorted { $0.name < $1.name }
+    }
+
+    // MARK: Desktop VMs
+
+    func perform(_ action: VMAction, on vm: VirtualMachine.ID) {
+        vms.perform(action, on: vm)
+    }
+
+    func createVM(_ recipe: VMRecipe) {
+        vms.create(recipe)
+    }
+
+    func cancelCreation(of vm: VirtualMachine.ID) {
+        vms.cancelCreation(of: vm)
+    }
+
+    func change(_ vm: VirtualMachine.ID, to settings: VMSettingsChange) {
+        vms.change(vm, to: settings)
+    }
+
     // MARK: Settings and failures
 
     private func saveSettings() {
@@ -395,5 +501,13 @@ private extension EngineSettings {
         changed.subnet = subnet.isEmpty ? nil : subnet
         changed.idleStopSeconds = idleStopSeconds
         return changed
+    }
+}
+
+private enum EngineError: Error, CustomStringConvertible {
+    case didNotStart
+
+    var description: String {
+        "The engine did not start. Nothing answers on \((Paths.dockerSocket.path as NSString).abbreviatingWithTildeInPath); `tug install` sets that up."
     }
 }

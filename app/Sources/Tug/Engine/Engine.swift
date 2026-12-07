@@ -1,4 +1,5 @@
 import Foundation
+import TugCore
 
 protocol Engine: AnyObject, Observable {
     var isDemo: Bool { get }
@@ -14,6 +15,9 @@ protocol Engine: AnyObject, Observable {
     var failure: EngineFailure? { get }
     var canSwitchTranslator: Bool { get }
     var canListFiles: Bool { get }
+    var machines: [Machine] { get }
+    var virtualMachines: [VirtualMachine] { get }
+    var vmLimits: VMLimits { get }
 
     func start()
     func stop()
@@ -36,6 +40,16 @@ protocol Engine: AnyObject, Observable {
     func pruneImages()
     func pruneVolumes()
     func pruneNetworks()
+
+    // Starting, creating or deleting a machine may boot the engine; listing never does.
+    func perform(_ action: MachineAction, on machine: Machine.ID)
+    func createMachine(_ recipe: MachineRecipe)
+
+    func perform(_ action: VMAction, on vm: VirtualMachine.ID)
+    func createVM(_ recipe: VMRecipe)
+    // Stops a download, or clears a creation that failed.
+    func cancelCreation(of vm: VirtualMachine.ID)
+    func change(_ vm: VirtualMachine.ID, to settings: VMSettingsChange)
 }
 
 nonisolated struct EngineFailure: Identifiable, Equatable, Sendable {
