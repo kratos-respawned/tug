@@ -6,13 +6,19 @@ import (
 	"fmt"
 	"net"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 const (
 	guiLabel  = "tug.gui"
 	guiSocket = "/run/tug/gui.sock"
+	// Docker's /dev/shm unless --shm-size says otherwise. Chromium and Electron crash in it.
+	dockerShmSize = 64 << 20
+	guiShmSize    = 1 << 30
 )
 
 // askAgent sends one line to the agent's GUI socket and returns its one-line answer.
@@ -75,6 +81,37 @@ func addSession(config map[string]any, bundle string) error {
 		env = append(env, entry)
 	}
 	process["env"] = env
+	return nil
+}
+
+// growShm gives a GUI container the /dev/shm `tug app run --image` gives, when it has Docker's default size. A
+// private /dev/shm is a tmpfs in the bundle; a shareable one is dockerd's tmpfs, bound in, which is grown in place.
+func growShm(config map[string]any) error {
+	mounts, _ := config["mounts"].([]any)
+	for _, entry := range mounts {
+		mount, _ := entry.(map[string]any)
+		if mount["destination"] != "/dev/shm" {
+			continue
+		}
+		switch mount["type"] {
+		case "tmpfs":
+			options, _ := mount["options"].([]any)
+			for i, option := range options {
+				if option == "size="+strconv.Itoa(dockerShmSize) {
+					options[i] = "size=" + strconv.Itoa(guiShmSize)
+				}
+			}
+		case "bind":
+			source, _ := mount["source"].(string)
+			var stat unix.Statfs_t
+			if unix.Statfs(source, &stat) != nil || stat.Blocks*uint64(stat.Bsize) != dockerShmSize {
+				continue
+			}
+			if err := unix.Mount("", source, "", unix.MS_REMOUNT, "size="+strconv.Itoa(guiShmSize)); err != nil {
+				return fmt.Errorf("/dev/shm: %w", err)
+			}
+		}
+	}
 	return nil
 }
 

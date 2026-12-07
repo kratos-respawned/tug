@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -80,6 +81,9 @@ func serve(conn vsock.Conn, services *services, published *ports) {
 		case words[0] == "gui" && len(words) == 2 && words[1] == "watch":
 			gui.Watch(conn)
 			return
+		case words[0] == "gui" && len(words) == 2 && words[1] == "apps":
+			gui.WatchApps(conn)
+			return
 		case words[0] == "gui" && len(words) > 2 && words[1] == "run":
 			text, err := runGUI(strings.TrimSpace(strings.TrimPrefix(line, "gui run")))
 			replyWith(conn, text, err)
@@ -122,6 +126,9 @@ func answer(conn vsock.Conn, words []string, services *services) {
 		reply(conn, gui.WaitForWindow(words[2]))
 	case words[0] == "gui" && len(words) == 3 && words[1] == "stop":
 		reply(conn, gui.Stop(words[2], "stopped"))
+	case words[0] == "gui" && len(words) == 4 && words[1] == "icon":
+		kind, data, err := gui.Icon(words[2], words[3])
+		replyWith(conn, kind+" "+base64.StdEncoding.EncodeToString(data), err)
 	case words[0] == "halt":
 		prepareHalt(services)
 		reply(conn, nil)

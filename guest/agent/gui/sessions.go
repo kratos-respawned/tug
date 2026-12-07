@@ -56,10 +56,10 @@ type Session struct {
 	StartedAt time.Time `json:"startedAt"`
 	Windows   []Window  `json:"windows"`
 
-	scope        string
-	rootfs       string
-	cgroup       string
-	display      int
+	scope   string
+	rootfs  string
+	cgroup  string
+	display int
 	// A session a program started by connecting stays out of the list until it has a window, so the Mac
 	// opens no app for a program that draws nothing.
 	hidden       bool
@@ -89,6 +89,8 @@ func Begin() {
 	go acceptHosts()
 	go serveRunc()
 	go endIdle()
+	go relaySound()
+	go watchApps()
 }
 
 func List() []Session {

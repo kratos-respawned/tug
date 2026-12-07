@@ -1,5 +1,7 @@
 //! The window protocol between this compositor and the Mac window host, as `docs/window-protocol.md` defines it.
 
+use std::collections::BTreeMap;
+
 use serde::Deserialize;
 use serde::Serialize;
 
@@ -23,6 +25,8 @@ pub mod kind {
     pub const RESIZE_REQUEST: u16 = 24;
     pub const STATE_REQUEST: u16 = 25;
     pub const BYE: u16 = 26;
+    pub const TEXT_INPUT: u16 = 27;
+    pub const DRAG_STATUS: u16 = 28;
     pub const CONFIGURE: u16 = 48;
     pub const CLOSE: u16 = 49;
     pub const FOCUS: u16 = 50;
@@ -35,6 +39,12 @@ pub mod kind {
     pub const FRAME_DONE: u16 = 57;
     pub const OUTPUT: u16 = 58;
     pub const POPUP_DISMISS: u16 = 59;
+    pub const TEXT_COMMIT: u16 = 60;
+    pub const TEXT_PREEDIT: u16 = 61;
+    pub const DRAG_ENTER: u16 = 62;
+    pub const DRAG_MOTION: u16 = 63;
+    pub const DRAG_LEAVE: u16 = 64;
+    pub const DROP: u16 = 65;
 }
 
 pub const SCALE_UNIT: f64 = 120.0;
@@ -242,6 +252,43 @@ pub struct Modifiers {
     pub caps_lock: bool,
 }
 
+/// Where the focused client edits text, so the host can place its input method's candidate window there.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
+pub struct TextInput {
+    pub cursor: Rect,
+    pub enabled: bool,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct TextCommit {
+    pub text: String,
+    /// Text just before the cursor that the commit replaces.
+    pub replace: String,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TextPreedit {
+    pub text: String,
+    pub cursor_begin: i32,
+    pub cursor_end: i32,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct DragEnter {
+    pub x: f64,
+    pub y: f64,
+    /// Each offered MIME type with its data.
+    pub data: BTreeMap<String, String>,
+}
+
+#[derive(Serialize)]
+pub struct DragStatus {
+    pub accepted: bool,
+}
+
 #[derive(Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Output {
@@ -267,6 +314,12 @@ pub enum Incoming {
     FrameDone(u32),
     Output(u32, Output),
     PopupDismiss(u32),
+    TextCommit(TextCommit),
+    TextPreedit(TextPreedit),
+    DragEnter(u32, DragEnter),
+    DragMotion(u32, Motion),
+    DragLeave,
+    Drop,
 }
 
 #[derive(Debug)]
@@ -313,6 +366,12 @@ pub fn decode(kind: u16, surface: u32, payload: &[u8]) -> Result<Option<Incoming
         kind::FRAME_DONE => Incoming::FrameDone(surface),
         kind::OUTPUT => Incoming::Output(surface, json(payload)?),
         kind::POPUP_DISMISS => Incoming::PopupDismiss(surface),
+        kind::TEXT_COMMIT => Incoming::TextCommit(json(payload)?),
+        kind::TEXT_PREEDIT => Incoming::TextPreedit(json(payload)?),
+        kind::DRAG_ENTER => Incoming::DragEnter(surface, json(payload)?),
+        kind::DRAG_MOTION => Incoming::DragMotion(surface, json(payload)?),
+        kind::DRAG_LEAVE => Incoming::DragLeave,
+        kind::DROP => Incoming::Drop,
         _ => return Ok(None),
     }))
 }
@@ -485,6 +544,20 @@ mod tests {
                 "clipboard-data",
                 encoded(|out| clipboard_data(out, types[0], "Grüße, 東京 ✓".as_bytes())),
             ),
+            (
+                "text-input",
+                encoded(|out| {
+                    let text_input = TextInput {
+                        cursor: Rect::new(120, 64, 2, 20),
+                        enabled: true,
+                    };
+                    json(out, kind::TEXT_INPUT, 7, &text_input)
+                }),
+            ),
+            (
+                "drag-status",
+                encoded(|out| json(out, kind::DRAG_STATUS, 0, &DragStatus { accepted: true })),
+            ),
         ];
         for (name, bytes) in cases {
             assert_eq!(bytes, fixture(name), "{name}");
@@ -587,7 +660,29 @@ mod tests {
             panic!()
         };
         assert_eq!(data, "Grüße, 東京 ✓".as_bytes());
+        let Incoming::TextCommit(commit) = read("text-commit") else {
+            panic!()
+        };
+        assert_eq!((commit.text.as_str(), commit.replace.as_str()), ("é", "e"));
+        let Incoming::TextPreedit(preedit) = read("text-preedit") else {
+            panic!()
+        };
+        assert_eq!(
+            (preedit.text.as_str(), preedit.cursor_begin, preedit.cursor_end),
+            ("かな", 6, 6)
+        );
+        let Incoming::DragEnter(7, enter) = read("drag-enter") else {
+            panic!()
+        };
+        assert_eq!((enter.x, enter.y), (200.5, 150.0));
+        assert_eq!(enter.data["text/uri-list"], "file:///Users/me/notes.txt\r\n");
+        let Incoming::DragMotion(7, motion) = read("drag-motion") else {
+            panic!()
+        };
+        assert_eq!((motion.x, motion.y), (210.0, 160.5));
         for name in [
+            "drag-leave",
+            "drop",
             "close",
             "focus",
             "pointer-motion",

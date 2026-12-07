@@ -51,6 +51,15 @@ enum Fixtures {
         ("frame-done", .host(.frameDone, surface: 7)),
         ("output", .host(.output(Output(scale: 2, usable: Rect(x: -310, y: -120, width: 1512, height: 945))), surface: 7)),
         ("popup-dismiss", .host(.popupDismiss, surface: 9)),
+        ("text-input", .guest(.textInput(TextInput(enabled: true, cursor: Rect(x: 120, y: 64, width: 2, height: 20))), surface: 7)),
+        ("drag-status", .guest(.dragStatus(accepted: true), surface: 0)),
+        ("text-commit", .host(.textCommit("é", replace: "e"), surface: 7)),
+        ("text-preedit", .host(.textPreedit(Preedit(text: "かな", cursorBegin: 6, cursorEnd: 6)), surface: 7)),
+        ("drag-enter", .host(.dragEnter(x: 200.5, y: 150, data: ["text/uri-list": "file:///Users/me/notes.txt\r\n",
+                                                                  ClipboardMessage.textType: "/Users/me/notes.txt"]), surface: 7)),
+        ("drag-motion", .host(.dragMotion(x: 210, y: 160.5), surface: 7)),
+        ("drag-leave", .host(.dragLeave, surface: 7)),
+        ("drop", .host(.drop, surface: 7)),
     ]
 
     static func write(to folder: URL) throws {

@@ -21,8 +21,10 @@ import (
 )
 
 // What tugd's `gui run` asks for: a command in a machine, in a running container, or in a new container of an image.
+// Desktop names a machine's app instead of a command.
 type Request struct {
 	Machine   string   `json:"machine"`
+	Desktop   string   `json:"desktop"`
 	Container string   `json:"container"`
 	Image     string   `json:"image"`
 	Command   []string `json:"command"`
@@ -40,7 +42,7 @@ var (
 
 const (
 	dockerSocket = "/var/run/docker.sock"
-	runcSocket  = "/run/tug/gui.sock"
+	runcSocket   = "/run/tug/gui.sock"
 	labelGUI     = "tug.gui"
 	labelClock   = "tug.clock"
 	containerTTL = 15 * time.Second
@@ -67,12 +69,20 @@ func MachineCgroup(machine string) string { return "/machines/" + machine }
 
 // Run starts a session for tugd and returns it, still waiting for its host.
 func Run(request Request) (Session, error) {
+	name := ""
+	if request.Desktop != "" {
+		app, err := findApp(request.Machine, request.Desktop)
+		if err != nil {
+			return Session{}, err
+		}
+		request.Command, name = app.Command, app.Name
+	}
 	if len(request.Command) == 0 {
 		return Session{}, fmt.Errorf("no command to run")
 	}
 	switch {
 	case request.Machine != "":
-		return runInMachine(request)
+		return runInMachine(request, name)
 	case request.Container != "":
 		return runInContainer(request)
 	case request.Image != "":
@@ -81,7 +91,7 @@ func Run(request Request) (Session, error) {
 	return Session{}, fmt.Errorf("give a machine, a container or an image")
 }
 
-func runInMachine(request Request) (Session, error) {
+func runInMachine(request Request, name string) (Session, error) {
 	scope := MachineScope(request.Machine)
 	display := freeDisplay(request.Machine)
 	wayland, x11, err := sockets(scope, display)
@@ -89,7 +99,10 @@ func runInMachine(request Request) (Session, error) {
 		return Session{}, err
 	}
 	rootfs := MachineRoot(request.Machine)
-	session := &Session{ID: newID(), Name: desktopName(rootfs, "", request.Command[0]), Machine: request.Machine,
+	if name == "" {
+		name = desktopName(rootfs, "", request.Command[0])
+	}
+	session := &Session{ID: newID(), Name: name, Machine: request.Machine,
 		Command: request.Command, scope: scope, rootfs: rootfs, cgroup: MachineCgroup(request.Machine), display: display}
 	err = start(session, wayland, x11)
 	wayland.Close()
@@ -294,7 +307,7 @@ func ForContainer(id, rootfs, cgroup string, command []string) (mounts [][2]stri
 	mutex.Unlock()
 	// Appended after the image's own environment, so an image's LANG wins.
 	env = append(Env(0, true), "LANG=C.UTF-8")
-	return [][2]string{{scope, Inside}, {filepath.Join(scope, x11Folder), InsideX11}}, env, nil
+	return [][2]string{{scope, Inside}, {filepath.Join(scope, x11Folder), InsideX11}, {SoundSockets, SoundFolder}}, env, nil
 }
 
 // ContainerGone ends the session of a container runc deleted.

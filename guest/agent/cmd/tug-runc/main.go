@@ -81,7 +81,9 @@ func refreshBoundFolders(bundle string) {
 	if err != nil {
 		return
 	}
-	var config struct{ Mounts []struct{ Type, Source string } }
+	var config struct {
+		Mounts []struct{ Type, Source string }
+	}
 	if json.Unmarshal(data, &config) != nil {
 		return
 	}
@@ -136,6 +138,9 @@ func prepare(bundle string) error {
 	}
 	if found[guiLabel] == "true" {
 		if err := addSession(config, bundle); err != nil {
+			return err
+		}
+		if err := growShm(config); err != nil {
 			return err
 		}
 	}
