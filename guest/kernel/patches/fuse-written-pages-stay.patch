@@ -1,0 +1,50 @@
+fuse: keep the pages of a file whose mtime moved by this client's own write
+
+With FUSE_AUTO_INVAL_DATA every attribute reply whose mtime differs from
+the cached one drops the file's pages. A write that does not go through
+the writeback cache moves the mtime on the server, and the client learns
+the new value only with the next reply, so the first stat() or read() after
+its own write throws away the pages that write has just filled, and the
+data comes back from the server.
+
+The client cannot tell its own write from a change made behind its back.
+The server can: FUSE_ATTR_OWN_WRITE in fuse_attr.flags says the mtime in
+this reply is the one this client's last write left. Such a reply does not
+invalidate. A size the client does not expect still does, and a server
+that never sets the flag changes nothing.
+
+Tug's libkrun sets the flag when the file's mtime equals the one it read
+right after the guest's last write (patch 0022).
+
+Measured: see fuse-write-at-end-is-uptodate.patch.
+
+--- a/include/uapi/linux/fuse.h
++++ b/include/uapi/linux/fuse.h
+@@ -578,9 +578,11 @@
+  *
+  * FUSE_ATTR_SUBMOUNT: Object is a submount root
+  * FUSE_ATTR_DAX: Enable DAX for this file in per inode DAX mode
++ * FUSE_ATTR_OWN_WRITE: The mtime is the one this client's last write left
+  */
+ #define FUSE_ATTR_SUBMOUNT      (1 << 0)
+ #define FUSE_ATTR_DAX		(1 << 1)
++#define FUSE_ATTR_OWN_WRITE	(1U << 31)
+ 
+ /**
+  * Open flags
+--- a/fs/fuse/inode.c
++++ b/fs/fuse/inode.c
+@@ -391,9 +391,11 @@
+ 
+ 			/*
+ 			 * Auto inval mode also checks and invalidates if mtime
+-			 * has changed.
++			 * has changed, unless the server says the change is
++			 * this client's own write, which the pages already hold.
+ 			 */
+-			if (!timespec64_equal(&old_mtime, &new_mtime))
++			if (!timespec64_equal(&old_mtime, &new_mtime) &&
++			    !(attr->flags & FUSE_ATTR_OWN_WRITE))
+ 				inval = true;
+ 		}
+ 
