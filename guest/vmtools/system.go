@@ -10,8 +10,11 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"os/user"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"golang.org/x/sys/unix"
@@ -128,10 +131,20 @@ func isMounted(folder string) bool {
 
 func startClipboardAgents() error {
 	var failed []string
-	for _, user := range desktopUsers() {
-		output, err := exec.Command("systemctl", "--user", "--machine="+user+"@.host", "start", "spice-vdagent.service").CombinedOutput()
+	for _, name := range desktopUsers() {
+		account, err := user.Lookup(name)
 		if err != nil {
-			failed = append(failed, fmt.Sprintf("%s: %s", user, strings.TrimSpace(string(output))))
+			failed = append(failed, err.Error())
+			continue
+		}
+		uid, _ := strconv.ParseUint(account.Uid, 10, 32)
+		gid, _ := strconv.ParseUint(account.Gid, 10, 32)
+		// As the user, not through systemctl --machine, which SELinux on Fedora refuses to a system service.
+		agent := exec.Command("systemctl", "--user", "start", "spice-vdagent.service")
+		agent.Env = []string{"XDG_RUNTIME_DIR=/run/user/" + account.Uid}
+		agent.SysProcAttr = &syscall.SysProcAttr{Credential: &syscall.Credential{Uid: uint32(uid), Gid: uint32(gid)}}
+		if output, err := agent.CombinedOutput(); err != nil {
+			failed = append(failed, fmt.Sprintf("%s: %s", name, strings.TrimSpace(string(output))))
 		}
 	}
 	if len(failed) > 0 {
@@ -156,10 +169,10 @@ func desktopUsers() []string {
 				values[key] = value
 			}
 		}
-		user := values["USER"]
-		if values["CLASS"] == "user" && (values["TYPE"] == "wayland" || values["TYPE"] == "x11") && !seen[user] {
-			seen[user] = true
-			users = append(users, user)
+		name := values["USER"]
+		if values["CLASS"] == "user" && (values["TYPE"] == "wayland" || values["TYPE"] == "x11") && !seen[name] {
+			seen[name] = true
+			users = append(users, name)
 		}
 	}
 	return users
