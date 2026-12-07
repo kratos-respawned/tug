@@ -160,7 +160,8 @@ enum Doctor {
             return .fail("ports", "in use by another program: " + list.joined(separator: ", "),
                          fix: "stop what holds them (another Docker engine, perhaps), or publish other ports")
         }
-        return .pass("ports", wanted.isEmpty ? "no stopped container publishes a port" : "the \(wanted.count) ports stopped containers publish are free")
+        let published = wanted.count == 1 ? "the port a stopped container publishes is" : "the \(wanted.count) ports stopped containers publish are"
+        return .pass("ports", wanted.isEmpty ? "no stopped container publishes a port" : "\(published) free")
     }
 
     private static func isFree(_ port: UInt16) -> Bool {
