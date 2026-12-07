@@ -7,6 +7,8 @@ use std::collections::BTreeMap;
 use std::collections::HashMap;
 use std::collections::VecDeque;
 use std::os::fd::OwnedFd;
+use std::path::Path;
+use std::path::PathBuf;
 use std::process::Child;
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -101,7 +103,10 @@ use crate::agent::Agent;
 use crate::damage::Area;
 use crate::damage::Layer;
 use crate::damage::paint;
+use crate::damage::paint_canvas;
+use crate::transport;
 use crate::transport::BACKLOG_LIMIT;
+use crate::transport::Canvas;
 use crate::transport::Host;
 use crate::windows;
 use crate::windows::Role;
@@ -154,6 +159,8 @@ pub struct Session {
     pub waiting_callbacks: Vec<WlSurface>,
     pub callbacks_armed: bool,
     pixels: Vec<u8>,
+    /// Where windows' canvas files go, while the host maps them.
+    pub frames: Option<PathBuf>,
     /// Room to compress a frame into, kept between frames.
     packed: Vec<u8>,
     start: Instant,
@@ -270,6 +277,7 @@ impl Session {
             waiting_callbacks: Vec::new(),
             callbacks_armed: false,
             pixels: Vec::new(),
+            frames: None,
             packed: Vec::new(),
             start: Instant::now(),
             reported: String::new(),
@@ -335,6 +343,13 @@ impl Session {
         let surfaces: Vec<WlSurface> = self.windows.values().map(|window| window.surface().clone()).collect();
         for surface in surfaces {
             self.prefer_scale(&surface, self.scale);
+        }
+        self.frames = transport::frames_folder(hello.shared_frames, Path::new(transport::FRAMES));
+        for window in self.windows.values_mut() {
+            window.waiting_for_host = false;
+            if self.frames.is_none() {
+                window.canvas = None;
+            }
         }
     }
 
@@ -515,7 +530,7 @@ impl Session {
         let ids: Vec<u32> = self
             .windows
             .iter()
-            .filter(|(_, window)| window.committed)
+            .filter(|(_, window)| window.committed && !window.waiting_for_host)
             .map(|(id, _)| *id)
             .collect();
         for id in ids {
@@ -617,14 +632,28 @@ impl Session {
             self.waiting_callbacks.push(root);
             return;
         }
-        self.pixels.clear();
-        paint(&layers, &rects, &mut self.pixels);
-        drop(layers);
-
         let Some(host) = self.host.as_mut() else { return };
         let Some(window) = self.windows.get_mut(&id) else {
             return;
         };
+        if let Some(folder) = &self.frames {
+            if window.canvas.as_ref().is_none_or(|file| file.size != canvas) {
+                window.canvas = None;
+                window.canvas = Canvas::create(folder, &self.id, id, canvas).ok();
+            }
+            if let Some(file) = window.canvas.as_mut() {
+                paint_canvas(&layers, &rects, file.pixels(), canvas.0);
+                wire::shared_frame(host.out(), id, buffer, &rects);
+                window.waiting_for_host = true;
+                if let Some(shown) = window.shown.as_mut() {
+                    shown.buffer = Some(buffer);
+                }
+                return;
+            }
+        }
+        self.pixels.clear();
+        paint(&layers, &rects, &mut self.pixels);
+        drop(layers);
         let packed = (window.raw_frames == 0).then_some(&mut self.packed);
         let tried = packed.is_some();
         let compressed = wire::frame(host.out(), id, buffer, &rects, &self.pixels, packed);
@@ -743,6 +772,7 @@ impl Session {
         self.next_id += 1;
         window.id = new_id;
         window.damage = Default::default();
+        window.canvas = None;
         self.ids.insert(window.surface().clone(), new_id);
         self.windows.insert(new_id, window);
         for child in self.windows.values_mut() {
@@ -785,7 +815,10 @@ impl Session {
     }
 
     pub fn frame_done(&mut self, id: u32) {
-        let Some(window) = self.windows.get(&id) else { return };
+        let Some(window) = self.windows.get_mut(&id) else {
+            return;
+        };
+        window.waiting_for_host = false;
         let root = window.surface().clone();
         let time = self.time();
         compositor::with_surface_tree_downward(

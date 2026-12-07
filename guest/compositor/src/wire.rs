@@ -40,6 +40,7 @@ pub mod kind {
 pub const SCALE_UNIT: f64 = 120.0;
 const ENCODING_RAW: u16 = 0;
 const ENCODING_LZ4: u16 = 1;
+const ENCODING_SHARED: u16 = 2;
 const OPTION_OPAQUE: u16 = 1;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -80,6 +81,8 @@ pub struct HostHello {
     pub scale: f64,
     pub screen: Screen,
     pub keyboard: Keyboard,
+    #[serde(rename = "sharedFrames")]
+    pub shared_frames: bool,
 }
 
 #[derive(Serialize)]
@@ -88,6 +91,8 @@ pub struct GuestHello<'a> {
     pub app_id: &'a str,
     pub name: &'a str,
     pub session: &'a str,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub shared_frames: bool,
     pub version: u32,
 }
 
@@ -362,21 +367,7 @@ pub fn frame(
     packed: Option<&mut Vec<u8>>,
 ) -> bool {
     let start = out.len();
-    put_header(out, 0, kind::FRAME, surface);
-    out.extend_from_slice(&buffer.width.to_le_bytes());
-    out.extend_from_slice(&buffer.height.to_le_bytes());
-    out.extend_from_slice(&buffer.scale.to_le_bytes());
-    let encoding_at = out.len();
-    out.extend_from_slice(&ENCODING_RAW.to_le_bytes());
-    let options = if buffer.opaque { OPTION_OPAQUE } else { 0 };
-    out.extend_from_slice(&options.to_le_bytes());
-    out.extend_from_slice(&(rects.len() as u32).to_le_bytes());
-    out.extend_from_slice(&(pixels.len() as u32).to_le_bytes());
-    for rect in rects {
-        for value in [rect.x, rect.y, rect.width, rect.height] {
-            out.extend_from_slice(&(value as u32).to_le_bytes());
-        }
-    }
+    let encoding_at = frame_fields(out, surface, buffer, rects, ENCODING_RAW);
     let compressed = packed.and_then(|packed| {
         let room = lz4_flex::block::get_maximum_output_size(pixels.len());
         if packed.len() < room {
@@ -395,6 +386,35 @@ pub fn frame(
     let length = (out.len() - start - HEADER) as u32;
     out[start..start + 4].copy_from_slice(&length.to_le_bytes());
     compressed.is_some()
+}
+
+/// A `frame` whose pixels are already in the window's canvas file: only the damage rectangles cross.
+pub fn shared_frame(out: &mut Vec<u8>, surface: u32, buffer: Buffer, rects: &[Rect]) {
+    let start = out.len();
+    frame_fields(out, surface, buffer, rects, ENCODING_SHARED);
+    let length = (out.len() - start - HEADER) as u32;
+    out[start..start + 4].copy_from_slice(&length.to_le_bytes());
+}
+
+/// The header and fixed fields of a `frame`, its length still 0; the answer is where the encoding is.
+fn frame_fields(out: &mut Vec<u8>, surface: u32, buffer: Buffer, rects: &[Rect], encoding: u16) -> usize {
+    put_header(out, 0, kind::FRAME, surface);
+    out.extend_from_slice(&buffer.width.to_le_bytes());
+    out.extend_from_slice(&buffer.height.to_le_bytes());
+    out.extend_from_slice(&buffer.scale.to_le_bytes());
+    let encoding_at = out.len();
+    out.extend_from_slice(&encoding.to_le_bytes());
+    let options = if buffer.opaque { OPTION_OPAQUE } else { 0 };
+    out.extend_from_slice(&options.to_le_bytes());
+    out.extend_from_slice(&(rects.len() as u32).to_le_bytes());
+    let pixel_bytes: i32 = rects.iter().map(|rect| rect.width * rect.height * 4).sum();
+    out.extend_from_slice(&(pixel_bytes as u32).to_le_bytes());
+    for rect in rects {
+        for value in [rect.x, rect.y, rect.width, rect.height] {
+            out.extend_from_slice(&(value as u32).to_le_bytes());
+        }
+    }
+    encoding_at
 }
 
 pub fn cursor_image(out: &mut Vec<u8>, surface: u32, buffer: Buffer, hot: (i32, i32), pixels: &[u8]) {
@@ -451,7 +471,12 @@ mod tests {
             app_id: "foot",
             name: "foot",
             session: "s1",
+            shared_frames: false,
             version: 1,
+        };
+        let shared_hello = GuestHello {
+            shared_frames: true,
+            ..hello
         };
         let types = [
             "text/plain;charset=utf-8",
@@ -466,6 +491,10 @@ mod tests {
         let request = Request { mime: types[0].into() };
         let cases: Vec<(&str, Vec<u8>)> = vec![
             ("guest-hello", encoded(|out| json(out, kind::HELLO, 0, &hello))),
+            (
+                "guest-hello-shared",
+                encoded(|out| json(out, kind::HELLO, 0, &shared_hello)),
+            ),
             ("toplevel", encoded(|out| json(out, kind::TOPLEVEL, 7, &toplevel))),
             ("update", encoded(|out| json(out, kind::UPDATE, 7, &update))),
             ("popup", encoded(|out| json(out, kind::POPUP, 9, &popup))),
@@ -560,6 +589,9 @@ mod tests {
         };
         let image = encoded(|out| cursor_image(out, 7, cursor, (1, 1), &[0, 0, 0, 0xff].repeat(4)));
         assert_eq!(image, fixture("cursor-image"));
+
+        let shared = encoded(|out| shared_frame(out, 7, large, &rects));
+        assert_eq!(shared, fixture("frame-shared"));
     }
 
     #[test]
@@ -582,6 +614,10 @@ mod tests {
             ),
             ("us", 500, 30)
         );
+        assert!(!hello.shared_frames);
+        let bytes = fixture("host-hello-shared");
+        let hello: HostHello = serde_json::from_slice(&bytes[HEADER..]).unwrap();
+        assert!(hello.shared_frames);
         let Incoming::Configure(_, configure) = read("configure") else {
             panic!()
         };

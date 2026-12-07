@@ -1,11 +1,20 @@
 import AppKit
 import IOSurface
+import Metal
+import TugCore
 import TugWire
 
 // One guest surface's pixels, written on the connection's reading thread. Each frame's damage goes into a buffer the
-// screen is not showing; the buffers it skipped catch up from the newest one before their next turn.
+// screen is not showing; the buffers it skipped catch up from the newest one before their next turn. A shared
+// frame's pixels come from the surface's canvas file instead of the message, and the GPU copies them: on the
+// efficiency cores this thread mostly gets, copying a full window with the CPU took six times as long.
 final class SurfaceBuffers {
+    private let session: String
+    private let surface: UInt32
+    private let canvasFolder: URL
+    private var canvas: CanvasFile?
     private var buffers: [IOSurface] = []
+    private var textures: [MTLTexture] = []
     private var stale: [[Rect]] = []
     private var newest: Int?
     private var size = Size(width: 0, height: 0)
@@ -13,29 +22,86 @@ final class SurfaceBuffers {
     private var scratch: [UInt8] = []
     let inFlight = DispatchSemaphore(value: 2)
 
+    private static let device = MTLCreateSystemDefaultDevice()!
+    private static let queue = device.makeCommandQueue()!
+
+    init(session: String, surface: UInt32, canvasFolder: URL = Paths.frames) {
+        self.session = session
+        self.surface = surface
+        self.canvasFolder = canvasFolder
+    }
+
     func draw(_ frame: Frame) throws -> Picture? {
         if frame.width != size.width || frame.height != size.height || frame.scale != scale {
             guard frame.coversWholeBuffer else { return nil }
             buffers = []
+            textures = []
             stale = []
             newest = nil
             size = Size(width: frame.width, height: frame.height)
             scale = frame.scale
         }
         let target = buffers.indices.first { $0 != newest && !buffers[$0].isInUse } ?? addBuffer()
-        let buffer = buffers[target]
+        let catchUp = newest.map { _ in Self.uncovered(stale[target], by: frame.damage) } ?? []
+        if frame.encoding == .shared {
+            try copyOnGPU(catchUp, damage: frame.damage, from: canvas(for: frame), into: target)
+        } else {
+            try drawOnCPU(frame, catchUp: catchUp, into: buffers[target])
+        }
+        for index in stale.indices where index != target { stale[index] = merged(stale[index] + frame.damage) }
+        stale[target] = []
+        newest = target
+        return Picture(buffer: buffers[target], scale: frame.scale, opaque: frame.opaque)
+    }
+
+    // The stale rectangles this frame's damage does not paint over anyway.
+    static func uncovered(_ stale: [Rect], by damage: [Rect]) -> [Rect] {
+        stale.filter { rect in !damage.contains { $0.contains(rect) } }
+    }
+
+    private func drawOnCPU(_ frame: Frame, catchUp: [Rect], into buffer: IOSurface) throws {
         buffer.lock(options: [], seed: nil)
         defer { buffer.unlock(options: [], seed: nil) }
-        if let newest { copy(Self.uncovered(stale[target], by: frame.damage), from: buffers[newest], to: buffer) }
+        if let newest, !catchUp.isEmpty {
+            let source = buffers[newest]
+            source.lock(options: .readOnly, seed: nil)
+            copy(catchUp, from: source.baseAddress, stride: source.bytesPerRow, to: buffer)
+            source.unlock(options: .readOnly, seed: nil)
+        }
         if let rows = frame.wholeRows, buffer.bytesPerRow == frame.width * 4 {
             try frame.decode(into: buffer.baseAddress + rows.y * buffer.bytesPerRow)
         } else {
             try frame.withPixels(scratch: &scratch) { pixels in write(frame.damage, from: pixels, to: buffer) }
         }
-        for index in stale.indices where index != target { stale[index] = merged(stale[index] + frame.damage) }
-        stale[target] = []
-        newest = target
-        return Picture(buffer: buffer, scale: frame.scale, opaque: frame.opaque)
+    }
+
+    private func copyOnGPU(_ catchUp: [Rect], damage: [Rect], from canvas: CanvasFile, into target: Int) {
+        let commands = Self.queue.makeCommandBuffer()!
+        let blit = commands.makeBlitCommandEncoder()!
+        let stride = size.width * 4
+        if let newest {
+            for rect in catchUp {
+                blit.copy(from: textures[newest], sourceSlice: 0, sourceLevel: 0, sourceOrigin: rect.origin, sourceSize: rect.size,
+                          to: textures[target], destinationSlice: 0, destinationLevel: 0, destinationOrigin: rect.origin)
+            }
+        }
+        for rect in damage {
+            blit.copy(from: canvas.buffer, sourceOffset: rect.y * stride + rect.x * 4, sourceBytesPerRow: stride,
+                      sourceBytesPerImage: rect.height * stride, sourceSize: rect.size, to: textures[target], destinationSlice: 0,
+                      destinationLevel: 0, destinationOrigin: rect.origin)
+        }
+        blit.endEncoding()
+        commands.commit()
+        commands.waitUntilCompleted()
+    }
+
+    private func canvas(for frame: Frame) throws -> CanvasFile {
+        let name = frame.canvasName(session: session, surface: surface)
+        if let canvas, canvas.name == name { return canvas }
+        canvas = nil
+        let file = try CanvasFile(folder: canvasFolder, name: name, length: frame.width * frame.height * 4, device: Self.device)
+        canvas = file
+        return file
     }
 
     private func addBuffer() -> Int {
@@ -43,14 +109,13 @@ final class SurfaceBuffers {
                                             .pixelFormat: kCVPixelFormatType_32BGRA])!
         // Core Animation reads the colour space on every commit; a name is cheaper for it than a property list.
         IOSurfaceSetValue(buffer, kIOSurfaceColorSpace, CGColorSpace.sRGB)
+        let description = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: size.width, height: size.height,
+                                                                   mipmapped: false)
+        description.storageMode = .shared
         buffers.append(buffer)
+        textures.append(Self.device.makeTexture(descriptor: description, iosurface: buffer, plane: 0)!)
         stale.append([Rect(x: 0, y: 0, width: size.width, height: size.height)])
         return buffers.count - 1
-    }
-
-    // The stale rectangles this frame's damage does not paint over anyway.
-    static func uncovered(_ stale: [Rect], by damage: [Rect]) -> [Rect] {
-        stale.filter { rect in !damage.contains { $0.contains(rect) } }
     }
 
     // Past a whole buffer's worth of rectangles, one rectangle over everything is cheaper to copy.
@@ -71,18 +136,51 @@ final class SurfaceBuffers {
         }
     }
 
-    private func copy(_ rects: [Rect], from source: IOSurface, to destination: IOSurface) {
-        guard !rects.isEmpty else { return }
-        source.lock(options: .readOnly, seed: nil)
-        defer { source.unlock(options: .readOnly, seed: nil) }
-        let from = source.baseAddress, to = destination.baseAddress, stride = source.bytesPerRow
+    private func copy(_ rects: [Rect], from source: UnsafeRawPointer, stride: Int, to destination: IOSurface) {
+        let to = destination.baseAddress, toStride = destination.bytesPerRow
         for rect in rects {
             for row in rect.y..<rect.y + rect.height {
-                let offset = row * stride + rect.x * 4
-                (to + offset).copyMemory(from: from + offset, byteCount: rect.width * 4)
+                (to + row * toStride + rect.x * 4).copyMemory(from: source + row * stride + rect.x * 4, byteCount: rect.width * 4)
             }
         }
     }
+}
+
+// A surface's canvas file in the frames folder, mapped for reading and seen by the GPU without a copy. The guest
+// makes a new file for every size and never shrinks one, so the mapping stays whole while it is read.
+final class CanvasFile {
+    let name: String
+    let buffer: MTLBuffer
+    private let mapped: UnsafeMutableRawPointer
+    private let length: Int
+
+    init(folder: URL, name: String, length: Int, device: MTLDevice) throws {
+        let descriptor = open(folder.appending(path: name).path, O_RDONLY)
+        guard descriptor >= 0 else { throw POSIXError.current }
+        defer { close(descriptor) }
+        var status = stat()
+        guard fstat(descriptor, &status) == 0, Int(status.st_size) >= length else { throw POSIXError(.EINVAL) }
+        // Metal takes whole pages; the rest of the last page past the end of the file reads as zeros.
+        let pages = (length + Int(getpagesize()) - 1) / Int(getpagesize()) * Int(getpagesize())
+        guard let mapped = mmap(nil, pages, PROT_READ, MAP_SHARED, descriptor, 0), mapped != MAP_FAILED else { throw POSIXError.current }
+        guard let buffer = device.makeBuffer(bytesNoCopy: mapped, length: pages, options: .storageModeShared, deallocator: nil) else {
+            munmap(mapped, pages)
+            throw POSIXError(.ENOMEM)
+        }
+        self.name = name
+        self.buffer = buffer
+        self.mapped = mapped
+        self.length = pages
+    }
+
+    deinit {
+        munmap(mapped, length)
+    }
+}
+
+private extension Rect {
+    var origin: MTLOrigin { MTLOrigin(x: x, y: y, z: 0) }
+    var size: MTLSize { MTLSize(width: width, height: height, depth: 1) }
 }
 
 // A finished frame on its way to the screen. IOSurface is thread safe; only the reading thread writes it, and only

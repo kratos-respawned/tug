@@ -30,7 +30,7 @@ final class SessionConnection {
             self.socket = socket
             lostAt = nil
             send(.hello(HostHello(session: session, scale: Double(NSScreen.main?.backingScaleFactor ?? 2), screen: Self.screenSize,
-                                  keyboard: KeyboardLayout.current)))
+                                  keyboard: KeyboardLayout.current, sharedFrames: Self.canMapCanvases ? true : nil)))
             read(socket)
         } catch {
             retry()
@@ -61,7 +61,8 @@ final class SessionConnection {
     }
 
     private func read(_ socket: MessageSocket) {
-        Thread.detachNewThread { [weak self] in
+        let session = session
+        let reader = Thread { [weak self] in
             var surfaces: [UInt32: SurfaceBuffers] = [:]
             var helloSeen = false
             var buffer = Data()
@@ -87,7 +88,7 @@ final class SessionConnection {
                         let inFlight = buffers.inFlight
                         self?.post(.picture(picture, surface: surface, shown: { inFlight.signal() }))
                     case .toplevel, .popup:
-                        if surfaces[surface] == nil { surfaces[surface] = SurfaceBuffers() }
+                        if surfaces[surface] == nil { surfaces[surface] = SurfaceBuffers(session: session, surface: surface) }
                         self?.post(.message(message, surface: surface))
                     case .remove:
                         surfaces[surface] = nil
@@ -104,6 +105,9 @@ final class SessionConnection {
             }
             self?.post(.lost)
         }
+        // Frames are copied on this thread; at a lower class it lands on efficiency cores, which copy at half the speed.
+        reader.qualityOfService = .userInteractive
+        reader.start()
     }
 
     nonisolated private func post(_ event: Event) {
@@ -117,6 +121,12 @@ final class SessionConnection {
             retry()
         }
         onEvent(event)
+    }
+
+    // tugd makes the frames folder when it shares it with the VM.
+    private static var canMapCanvases: Bool {
+        var isFolder: ObjCBool = false
+        return FileManager.default.fileExists(atPath: Paths.frames.path, isDirectory: &isFolder) && isFolder.boolValue
     }
 
     private static var screenSize: Size {

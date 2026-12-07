@@ -163,6 +163,7 @@ fn attach(session: &mut Session, hello: &str, fd: OwnedFd) {
         app_id: &app_id,
         name: &session.name,
         session: &session.id,
+        shared_frames: session.frames.is_some(),
         version: wire::VERSION,
     };
     wire::json(host.out(), wire::kind::HELLO, 0, &ours);

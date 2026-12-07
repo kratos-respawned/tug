@@ -36,6 +36,8 @@ enum Machine {
             try check(krun_add_disk3(context, name, disk.path, UInt32(KRUN_DISK_FORMAT_RAW), false, false, UInt32(flush)), "\(name) disk")
         }
         try check(krun_add_virtiofs(context, "users", SharedFolders.users), "\(SharedFolders.users) share")
+        try prepareFrames()
+        try check(krun_add_virtiofs2(context, "frames", Paths.frames.path, 1 << 30), "frames share")
         try check(krun_add_net_unixgram(context, nil, network.guestSocket, &mac, networkFeatures, 0), "network")
         try check(krun_disable_implicit_vsock(context), "vsock")
         try check(krun_add_vsock(context, 0), "vsock")
@@ -49,6 +51,12 @@ enum Machine {
             log("VM did not start: \(String(cString: strerror(-result)))")
             exit(1)
         }
+    }
+
+    // Sessions do not outlive the VM, so neither do their pixels.
+    private static func prepareFrames() throws {
+        try? FileManager.default.removeItem(at: Paths.frames)
+        try FileManager.default.createDirectory(at: Paths.frames, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
     }
 
     // A fresh copy of the root disk each boot, so a crash never leaves it half written.

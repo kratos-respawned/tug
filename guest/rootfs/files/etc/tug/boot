@@ -60,3 +60,6 @@ done
 
 mkdir -p /Users
 mount -t virtiofs users /Users || echo "tug: no /Users share"
+# App windows' pixels, mapped by the compositor and the Mac alike (docs/window-protocol.md, shared frames).
+mkdir -p /run/tug/frames
+mount -t virtiofs -o dax=always frames /run/tug/frames && chmod 700 /run/tug/frames || rmdir /run/tug/frames

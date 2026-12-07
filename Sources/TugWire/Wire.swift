@@ -83,6 +83,8 @@ public struct HostHello: Codable, Sendable, Equatable {
     public var scale: Double
     public var screen: Size
     public var keyboard: Keyboard
+    // The host can map canvas files from the frames folder.
+    public var sharedFrames: Bool?
 
     public struct Keyboard: Codable, Sendable, Equatable {
         public var layout: String
@@ -98,11 +100,12 @@ public struct HostHello: Codable, Sendable, Equatable {
         }
     }
 
-    public init(session: String, scale: Double, screen: Size, keyboard: Keyboard) {
+    public init(session: String, scale: Double, screen: Size, keyboard: Keyboard, sharedFrames: Bool? = nil) {
         self.session = session
         self.scale = scale
         self.screen = screen
         self.keyboard = keyboard
+        self.sharedFrames = sharedFrames
     }
 }
 
@@ -111,11 +114,14 @@ public struct GuestHello: Codable, Sendable, Equatable {
     public var session: String
     public var name: String
     public var appId = ""
+    // The guest puts pixels in canvas files: frames come shared.
+    public var sharedFrames: Bool?
 
-    public init(session: String, name: String, appId: String) {
+    public init(session: String, name: String, appId: String, sharedFrames: Bool? = nil) {
         self.session = session
         self.name = name
         self.appId = appId
+        self.sharedFrames = sharedFrames
     }
 }
 
@@ -273,14 +279,20 @@ public struct CursorImage: Sendable, Equatable {
 }
 
 public struct Frame: Sendable, Equatable {
+    public enum Encoding: UInt16, Sendable {
+        case raw, lz4
+        // The pixels are in the surface's canvas file in the frames folder; the frame carries only the damage.
+        case shared
+    }
+
     public var width: Int
     public var height: Int
     public var scale: Double
     public var opaque: Bool
     public var damage: [Rect]
-    public var compressed: Bool
+    public var encoding: Encoding
     public var pixelBytes: Int
-    // As on the wire: an LZ4 block when compressed.
+    // As on the wire: an LZ4 block for lz4, nothing for shared.
     public var pixels: Data
 
     private static let fixedSize = 24
@@ -294,8 +306,24 @@ public struct Frame: Sendable, Equatable {
         self.damage = damage
         pixelBytes = pixels.count
         let packed = compress ? LZ4.compress(pixels) : nil
-        compressed = packed != nil
+        encoding = packed == nil ? .raw : .lz4
         self.pixels = packed ?? pixels
+    }
+
+    public init(sharedWidth width: Int, height: Int, scale: Double, opaque: Bool, damage: [Rect]) {
+        self.width = width
+        self.height = height
+        self.scale = scale
+        self.opaque = opaque
+        self.damage = damage
+        pixelBytes = damage.reduce(0) { $0 + $1.width * $1.height * 4 }
+        encoding = .shared
+        pixels = Data()
+    }
+
+    // The name of the canvas file a shared frame of this surface and size is in: <session>-<surface>-<w>x<h>.
+    public func canvasName(session: String, surface: UInt32) -> String {
+        "\(session)-\(surface)-\(width)x\(height)"
     }
 
     public var coversWholeBuffer: Bool {
@@ -310,7 +338,7 @@ public struct Frame: Sendable, Equatable {
 
     // Calls body with the uncompressed pixel data, decoding into scratch when the frame is compressed.
     public func withPixels<Result>(scratch: inout [UInt8], _ body: (UnsafeRawBufferPointer) -> Result) throws -> Result {
-        guard compressed else { return pixels.withUnsafeBytes(body) }
+        guard encoding == .lz4 else { return pixels.withUnsafeBytes(body) }
         if scratch.count < pixelBytes { scratch = [UInt8](repeating: 0, count: pixelBytes) }
         try scratch.withUnsafeMutableBytes { try decode(into: $0.baseAddress!) }
         return scratch.withUnsafeBytes { body(UnsafeRawBufferPointer(rebasing: $0[..<pixelBytes])) }
@@ -318,7 +346,7 @@ public struct Frame: Sendable, Equatable {
 
     // Writes the uncompressed pixel data, pixelBytes of it.
     public func decode(into destination: UnsafeMutableRawPointer) throws {
-        guard compressed else { return pixels.withUnsafeBytes { destination.copyMemory(from: $0.baseAddress!, byteCount: pixelBytes) } }
+        guard encoding == .lz4 else { return pixels.withUnsafeBytes { destination.copyMemory(from: $0.baseAddress!, byteCount: pixelBytes) } }
         guard LZ4.decompress(pixels, into: destination, expected: pixelBytes) else {
             throw WireError("an LZ4 frame does not decode to \(pixelBytes) bytes")
         }
@@ -329,7 +357,7 @@ public struct Frame: Sendable, Equatable {
         data.append(littleEndian: UInt32(width))
         data.append(littleEndian: UInt32(height))
         data.append(littleEndian: UInt32((scale * 120).rounded()))
-        data.append(littleEndian: UInt16(compressed ? 1 : 0))
+        data.append(littleEndian: encoding.rawValue)
         data.append(littleEndian: UInt16(opaque ? 1 : 0))
         data.append(littleEndian: UInt32(damage.count))
         data.append(littleEndian: UInt32(pixelBytes))
@@ -345,12 +373,12 @@ public struct Frame: Sendable, Equatable {
         width = try reader.int(at: 0)
         height = try reader.int(at: 4)
         scale = Double(try reader.int(at: 8)) / 120
-        let encoding = try reader.uint16(at: 12)
+        let encodingValue = try reader.uint16(at: 12)
         opaque = try reader.uint16(at: 14) & 1 == 1
         let count = try reader.int(at: 16)
         pixelBytes = try reader.int(at: 20)
-        guard encoding <= 1 else { throw WireError("unknown frame encoding \(encoding)") }
-        compressed = encoding == 1
+        guard let encoding = Encoding(rawValue: encodingValue) else { throw WireError("unknown frame encoding \(encodingValue)") }
+        self.encoding = encoding
         guard count >= 1, Self.fixedSize + count * 16 <= payload.count else { throw WireError("a frame with \(count) rectangles") }
         damage = try (0..<count).map { index in
             let offset = Self.fixedSize + index * 16
@@ -361,7 +389,7 @@ public struct Frame: Sendable, Equatable {
         let width = width, height = height
         guard damage.allSatisfy({ $0.width >= 1 && $0.height >= 1 && $0.x + $0.width <= width && $0.y + $0.height <= height }),
               damage.reduce(0, { $0 + $1.width * $1.height * 4 }) == pixelBytes,
-              compressed || pixels.count == pixelBytes
+              encoding == .lz4 || pixels.count == (encoding == .shared ? 0 : pixelBytes)
         else { throw WireError("a frame whose rectangles and pixels disagree") }
     }
 }

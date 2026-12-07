@@ -145,3 +145,46 @@ wprsc warned once that Weston has no primary selection manager, and foot that th
 Memory, resident, with both windows open: `wprsd` 12.0 MB, `xwayland-xdg-shell` 7.3 MB, Xwayland 46.3 MB (much of it shared libraries). A session without X11 clients does not need Xwayland running, so phase 3 starts it on the first X11 connection.
 
 Root filesystem growth for `xwayland` and `xkeyboard-config` with their dependencies, measured in phase 3.
+
+## App window frames: host cost and the shared memory route (Phase 5)
+
+2026-12-08, branch `perf/app-window-frames`, a hand-started tugd with `TUG_HOME=~/.tug-frames` (4 CPUs, 8 GiB). M4 Pro, 120 Hz display, macOS 27. Other jobs ran VMs on the Mac throughout; the load average is given with each number. `tug-gui-bench` at 1200x800 points, scale 2. CPU is % of one core over 20 s after 8 s of warm-up: the host is `tugapp`'s user plus system time from `ps`, the compositor is `utime + stime` from `/proc` in the VM. Raw output and scripts are in `bench/results/app-window-frames/`.
+
+### Step 1: what the host spent its time on, over vsock
+
+Time Profiler (`xctrace`, 8 s, 200x200 square at 120 fps), before the changes: 1,542 samples on a CPU, 13% of a core on the reading thread and 6% on the main thread. LZ4 decoding was 763 of them, half of everything: Compression's `lz4_decode` copies a long repeat of one 4-byte pixel a few bytes at a time, 0.4 to 0.9 ms for a flat 400x400 square. Next came catching up the back buffer (copying the previous frame's square from the other `IOSurface`, then painting the same square over it), a new zero-filled `Data` for every message plus a second copy of the pixels out of it, and on the main thread Core Animation parsing the surface's colour space property list on every commit.
+
+Changes:
+- One reused receive buffer; the frame's pixels are a slice of it, not a copy.
+- An LZ4 block decoder of Tug's own (`TugWire`, 100 lines): on a flat 400x400 square 0.009 ms against Compression's 0.41 ms, on 1200x800 stripes 0.19 against 0.58 ms, on 85 frames captured from `foot` scrolling `find /usr` (5.1 MB a frame, 240 KB packed) 0.38 against 0.33 ms. A test damages blocks at random and checks nothing is written past the frame; clean under the address sanitizer.
+- A frame of whole rows decodes straight into the `IOSurface`.
+- The back buffer catches up only the stale rectangles the new frame does not paint over.
+- The colour space is attached by name; layer properties are set only when they change.
+- Compositor: after a frame that LZ4 does not shrink by an eighth, the next 30 go raw without trying; compression goes into a buffer kept between frames instead of a zero-filled one each time; the alpha byte of an opaque layer is set in the same pass as the copy.
+
+| Case (120 Hz) | Before: fps, host, compositor | After | Load |
+|---|---|---|---|
+| 200x200 square | 119.4, 32.1%, 9.2% | 119.8, 10.2%, 3.1% (another run 9.4%, 5.9%) | 18 to 23 |
+| Full window, compressible | 65.7, 32.9%, 24.2% | 119.7, 22.6%, 21.6% (another run 19.4%, 22.2%) | 10 to 20 |
+| Full window, noise | 40.0, 28.6%, 55.7% | 53.8, 32.2%, 66.1% | 14 to 20 |
+
+The square now costs the host 10% of a core at 120 frames per second, so about 5% at 60, and the compositor 3 to 6%. Noise, which no compression shrinks, is bound by the connection: 15.4 MB a frame, the host's system time alone is 27 to 29% of a core reading it.
+
+### Step 2: the spike, DAX share against host memory
+
+Route A was tried for real: tugd adds a virtio-fs device `frames` with a 1 GiB DAX window (`krun_add_virtiofs2`), the VM mounts it with `dax=always`, and a program in the VM maps a 30.7 MB file there (two 1200x800 at 2x buffers) and fills one buffer with new noise 60 times a second, every 4 KiB page stamped with the frame number. A program on the Mac maps the same file and copies the finished buffer out 60 times a second, checking every page's stamp.
+
+- It works on the pinned libkrun as is: 36,000 frames in 600 s at 60.0 fps, the Mac reader saw no stale page in 35,700 frames, and it cost the Mac reader 2.9 to 3.6% of a core to copy 15.4 MB a frame. The writer in the VM used 29 to 35% of a core, nearly all of it making noise.
+- Disk writes. `fs_usage` needs root, which this job may not use, so writes were measured as the internal disk's `Bytes (Write)` counter (`ioreg`, `IOBlockStorageDriver`) every 10 s, and per page with `mincore()` on the Mac, which tells whether macOS still counts each page of the file as modified, that is, not yet written. Route B's memory was stood in for by the same writer on the VM's `/dev/shm`: guest memory, no file, the same CPU. Three rounds of 180 s each, back to back:
+
+| Round | A, DAX file: median disk writes | B, memory: median | Load |
+|---|---|---|---|
+| 1 | 4.51 MB/s | 4.19 MB/s | 4.7, 4.9 |
+| 2 | 4.66 MB/s | 4.63 MB/s | 4.3, 4.9 |
+| 3 | 5.51 MB/s | 7.25 MB/s | 4.9, 5.1 |
+| 10 min of A alone | 3.55 MB/s (mean 5.5) | | 3.7 to 5.6 |
+
+  The whole disk moves 2 to 65 MB/s in 10 s steps because of the other jobs, and A is not above B in any round (+0.3, +0.04 and -1.7 MB/s). The page probe is sharper: while the writer runs, all 1,875 pages (16 KiB) of the file stay modified in 25 probes over 50 s. A page macOS wrote back would turn clean and stay clean, because the guest writes through the hypervisor's mapping and never faults on the Mac side. So macOS does not write the file while video plays. After the Mac reader unmapped it, 339 pages (5.4 MB) turned clean within about a minute, one more in the next minute: a write when a mapping goes, at most the file's size once, not a stream.
+- Tug's virtio-fs patches: 0010 and 0022 decide whether the guest keeps a file's page cache, which DAX does not use. 0016 to 0019 and 0023 to 0024 change lookups, creates, attributes and owners; a canvas file is created once per window size and then only mapped. 0020 closes released files on another thread, and `setupmapping` opens the inode itself, so a late close does not touch a mapping. None of them reads or writes a DAX range. The frames share is not watched for Mac changes, so no event drops a mapping. One upstream gap was found while reading: `setupmapping` keeps one host mapping per guest address and forgets the old one when the guest maps the same range again without removing it first, which a read-then-write upgrade of a range does; canvases are written first, so this was not seen (checked below).
+
+Choice: **route A**. Its disk writes stay under 1 MB/s by both measures (no difference from memory above the noise, and no page written back while frames stream), it needs no libkrun change to work, and it keeps no Mac process in the middle. Route B would add a libkrun memory window, `IOSurface` handover by Mach port (`bootstrap_check_in` of a per-tugd service works unprivileged, checked) and its own release protocol, for a copy on the Mac that costs 3% of a core at 60 fps. What B would have bought is isolation on the Mac between processes of the same user; see the security check below.

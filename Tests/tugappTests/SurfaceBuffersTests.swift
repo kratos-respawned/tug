@@ -1,3 +1,4 @@
+import Foundation
 import IOSurface
 import Testing
 @testable import tugapp
@@ -7,9 +8,13 @@ struct SurfaceBuffersTests {
     private let width = 64, height = 16
 
     // The screen shows each buffer in turn, so every buffer must hold the whole picture after its frame, not only
-    // the damage that frame carried.
+    // the damage that frame carried, whichever way each frame's pixels came: in the message, or in the canvas file
+    // with the guest falling back to the message when it cannot write one.
     @Test func `every picture shows all the damage sent so far`() throws {
-        let buffers = SurfaceBuffers()
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let buffers = SurfaceBuffers(session: "s1", surface: 7, canvasFolder: folder)
         var expected = [UInt8](repeating: 0, count: width * height * 4)
         var random = SystemRandomNumberGenerator()
         var damages = [[Rect(x: 0, y: 0, width: width, height: height)]]
@@ -34,8 +39,14 @@ struct SurfaceBuffersTests {
                     }
                 }
             }
-            let frame = Frame(width: width, height: height, scale: 2, opaque: true, damage: damage, pixels: Data(pixels),
+            let frame: Frame
+            if Bool.random(using: &random) {
+                frame = Frame(sharedWidth: width, height: height, scale: 2, opaque: true, damage: damage)
+                try Data(expected).write(to: folder.appending(path: frame.canvasName(session: "s1", surface: 7)))
+            } else {
+                frame = Frame(width: width, height: height, scale: 2, opaque: true, damage: damage, pixels: Data(pixels),
                               compress: Bool.random(using: &random))
+            }
             let picture = try #require(try buffers.draw(frame))
             #expect(shown(picture.buffer) == expected, "frame \(index): \(damage)")
         }
