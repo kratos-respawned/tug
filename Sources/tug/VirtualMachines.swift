@@ -125,20 +125,13 @@ enum VirtualMachines {
             return print("\(vm.name) is already running")
         }
         if vm.wasNotShutDown { print("\(vm.name) was not shut down last time, so it starts with a cold boot") }
+        let started = ContinuousClock.now
         try vm.launch(helper: Bundle.main.executableURL!.resolvingSymlinksInPath().deletingLastPathComponent()
             .appending(path: "../Tug VM.app").standardizedFileURL, headless: headless)
-
-        let started = ContinuousClock.now
-        while started.duration(to: .now) < .seconds(120) {
-            if let reply = try? vm.ask(.info) {
-                let took = started.duration(to: .now).formatted(.units(allowed: [.seconds, .milliseconds], width: .narrow))
-                vm.helperMessages.forEach { print($0) }
-                return print("\(vm.name) \(reply.resumed == true ? "resumed" : "started") in \(took), display \(reply.display ?? "none")")
-            }
-            if !vm.isRunning, started.duration(to: .now) > .seconds(2) { break }
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        throw Failure(vm.helperMessages.last ?? "\(vm.name) did not start, see \(vm.helperLog.path)")
+        let reply = try await vm.firstAnswer()
+        let took = started.duration(to: .now).formatted(.units(allowed: [.seconds, .milliseconds], width: .narrow))
+        vm.helperMessages.forEach { print($0) }
+        print("\(vm.name) \(reply.resumed == true ? "resumed" : "started") in \(took), display \(reply.display ?? "none")")
     }
 
     private static func suspend(_ vm: DesktopVM) throws {

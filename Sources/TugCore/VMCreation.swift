@@ -108,6 +108,17 @@ extension DesktopVM {
         guard launch.terminationStatus == 0 else { throw VMError.refused("macOS could not open \(app.path)") }
     }
 
+    // The helper's first answer once it is up, or what it logged if it ended without answering.
+    public func firstAnswer(within limit: Duration = .seconds(120)) async throws -> VMReply {
+        let started = ContinuousClock.now
+        while started.duration(to: .now) < limit {
+            if let reply = try? ask(.info) { return reply }
+            if !isRunning, started.duration(to: .now) > .seconds(2) { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        throw VMError.refused(helperMessages.last ?? "\(name) did not start, see \(helperLog.path)")
+    }
+
     public var helperMessages: [String] {
         let log = (try? String(contentsOf: helperLog, encoding: .utf8)) ?? ""
         return log.split(separator: "\n").filter { $0.hasPrefix("tugvm: ") }.map { String($0.dropFirst("tugvm: ".count)) }
