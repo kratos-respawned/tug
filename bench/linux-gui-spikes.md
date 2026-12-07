@@ -101,3 +101,4 @@ Other findings for phase 2:
 - `runc exec` puts the new process in the cgroup it reads from `/proc/<init>/cgroup`, so whoever calls runc must be in the VM's cgroup namespace (the agent is).
 - `docker export ... | docker run -i ...` from the Mac, a large stream in both directions through tugd at once, stalled every Docker call and held tugd at 200% CPU until the clients were killed. Likely the open stuck-relay issue in `PLAN.md`. Machine creation therefore keeps the export inside the VM.
 - apt inside the machine works over the shared network with the VM's resolver.
+- Phase 2 found that this namespace set is not enough: with CAP_SYS_ADMIN and no user namespace, root in the machine remounts `/proc/sys` read-write and sets `kernel.core_pattern`, which the kernel runs as the VM's root. Machines now also get a user namespace; see `bench/machines.md`.
