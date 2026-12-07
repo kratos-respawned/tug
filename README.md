@@ -171,7 +171,7 @@ tug vm stop <name> [--force]   shut the guest down, or cut it off with --force
 tug vm delete <name>
 ```
 
-Closing the window suspends the VM to disk: its memory is written to `state.vzsave`, the process ends, and the VM holds no memory or CPU until it is opened again. Quitting `Tug VM` or logging out of the Mac does the same. `stop` discards a saved state, so the next open boots fresh. If the `Tug VM` process is killed, the next open boots fresh and says that the VM was not shut down.
+Closing the window suspends the VM to disk: its memory is written to `state.vzsave`, the process ends, and the VM holds no memory or CPU until it is opened again. Quitting `Tug VM` or logging out of the Mac does the same. `stop` discards a saved state, so the next open boots fresh. If the `Tug VM` process is killed, the next open boots fresh and says that the VM was not shut down. A saved state opens only while the Mac is unlocked: an open that cannot restore it keeps the state, does not boot, and says so; open it again once unlocked, or `tug vm stop --force <name>` to discard it.
 
 The guest's resolution follows the window. **View > Sharp**, on by default, draws one guest pixel per screen pixel; turn it off for the point resolution scaled up by the window, which takes about half the CPU. If the guest's text is tiny in Sharp mode, set its display scale to 200% (GNOME: Settings > Displays). **View > Capture System Keys** sends Cmd+Tab and the like to the guest. Copy and paste work both ways through the guest's `spice-vdagent`, which Ubuntu's desktop ships. Each VM lives in `~/.tug/vms/<name>/`: `config.json`, `disk.img`, `efi-vars`, `machine-id`, `state.vzsave` while suspended, and `control.sock` while running.
 
