@@ -62,7 +62,7 @@ final class SessionConnection {
 
     private func read(_ socket: MessageSocket) {
         let session = session
-        let reader = Thread { [weak self] in
+        Thread.detachNewThread { [weak self] in
             var surfaces: [UInt32: SurfaceBuffers] = [:]
             var helloSeen = false
             var buffer = Data()
@@ -105,9 +105,6 @@ final class SessionConnection {
             }
             self?.post(.lost)
         }
-        // Frames are copied on this thread; at a lower class it lands on efficiency cores, which copy at half the speed.
-        reader.qualityOfService = .userInteractive
-        reader.start()
     }
 
     nonisolated private func post(_ event: Event) {

@@ -136,7 +136,7 @@ if __name__ == "__main__":
         host.ask(do="resize", surface=surface, width=800, height=600, seconds=0.2)
         time.sleep(1)
         host.ask(do="reset")
-        host.ask(do="resize", surface=surface, width=1600, height=1000, seconds=2)
+        host.ask(do="resize", surface=surface, width=1400, height=860, seconds=2)
         time.sleep(1.5)
         window = host.windows()[0]
         app = [w for s in sessions() if s["id"] == session for w in s["windows"]][0]
@@ -174,7 +174,7 @@ if __name__ == "__main__":
         host.ask(do="window", surface=host.windows()[0]["surface"], action="key")
         host.ask(do="key", key=0, flags=["shift"])
         time.sleep(1)
-        env = ["env", "XDG_RUNTIME_DIR=/run/tug/gui", "WAYLAND_DISPLAY=" + [e for e in run("docker", *CTX, "exec", container, "env").split("\n") if e.startswith("WAYLAND_DISPLAY=")][0].split("=", 1)[1]]
+        env = ["env", "XDG_RUNTIME_DIR=/run/tug/gui", "WAYLAND_DISPLAY=/run/tug/gui/wayland-0"]
         pasted = subprocess.run(["docker", *CTX, "exec", container, *env, "wl-paste", "-n"], capture_output=True, text=True, timeout=20).stdout
         back = "Ça va, Linux → Mac ✓"
         subprocess.Popen(["docker", *CTX, "exec", container, *env, "wl-copy", back])
