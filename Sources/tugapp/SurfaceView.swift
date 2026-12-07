@@ -134,7 +134,9 @@ final class SurfaceView: NSView {
     }
 
     func surfacePoint(_ event: NSEvent) -> CGPoint {
-        let point = convert(event.locationInWindow, from: nil)
+        // An event made in code has no window, and its location is on the screen.
+        let inWindow = event.window == nil ? window?.convertPoint(fromScreen: event.locationInWindow) ?? .zero : event.locationInWindow
+        let point = convert(inWindow, from: nil)
         return CGPoint(x: point.x + offset.x, y: point.y + offset.y)
     }
 

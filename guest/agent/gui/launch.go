@@ -207,7 +207,8 @@ func runImage(request Request) (Session, error) {
 		"Cmd":        request.Command,
 		"Labels":     labels,
 		"WorkingDir": request.Directory,
-		"HostConfig": map[string]any{"AutoRemove": true, "Binds": []string{"/Users:/Users"}},
+		// Chromium and Electron crash in Docker's 64 MB /dev/shm.
+		"HostConfig": map[string]any{"AutoRemove": true, "Binds": []string{"/Users:/Users"}, "ShmSize": 1 << 30},
 	}
 	var created struct{ Id string }
 	err := postJSON("/containers/create", config, &created)

@@ -22,6 +22,8 @@ func Env(display int, runtimeDir bool) []string {
 		"QT_QUICK_BACKEND=software",
 		"MOZ_ENABLE_WAYLAND=1",
 		"ELECTRON_OZONE_PLATFORM_HINT=auto",
+		// Chromium's auto picks Wayland only in a Wayland session.
+		"XDG_SESSION_TYPE=wayland",
 		fmt.Sprintf("GDK_SCALE=%d", scaleOfMac),
 		fmt.Sprintf("XCURSOR_SIZE=%d", 24*scaleOfMac),
 	}
