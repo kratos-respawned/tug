@@ -48,8 +48,13 @@ final class Helper: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        window?.suspendAndQuit()
-        return .terminateCancel
+        guard let window else { return .terminateNow }
+        Task { NSApp.reply(toApplicationShouldTerminate: await window.suspend()) }
+        return .terminateLater
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        HelperLock.release(vm)
     }
 
     private func menu(for window: VMWindow) -> NSMenu {

@@ -46,7 +46,9 @@ final class VMWindow: NSObject, NSWindowDelegate, NSMenuItemValidation {
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        suspendAndQuit()
+        Task {
+            if await suspend() { lifecycle.end() }
+        }
         return false
     }
 
@@ -55,19 +57,18 @@ final class VMWindow: NSObject, NSWindowDelegate, NSMenuItemValidation {
         try? lifecycle.display?.reconfigure(sizeInPixels: Self.displayPixels(of: window, sharp: false))
     }
 
-    func suspendAndQuit() {
+    func suspend() async -> Bool {
         window.subtitle = "Suspending"
-        Task {
-            do {
-                try await lifecycle.suspend()
-                lifecycle.end()
-            } catch {
-                window.subtitle = ""
-                let alert = NSAlert()
-                alert.messageText = "\(lifecycle.vm.name) could not be suspended"
-                alert.informativeText = "\(error.localizedDescription)\n\nIt keeps running. Stop it from the VM menu to free its memory."
-                alert.beginSheetModal(for: window) { _ in }
-            }
+        do {
+            try await lifecycle.suspend()
+            return true
+        } catch {
+            window.subtitle = ""
+            let alert = NSAlert()
+            alert.messageText = "\(lifecycle.vm.name) could not be suspended"
+            alert.informativeText = "\(error.localizedDescription)\n\nIt keeps running. Shut it down from the VM menu to free its memory."
+            alert.beginSheetModal(for: window) { _ in }
+            return false
         }
     }
 

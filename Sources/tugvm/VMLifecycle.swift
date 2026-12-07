@@ -6,7 +6,7 @@ import Virtualization
 final class VMLifecycle: NSObject, VZVirtualMachineDelegate {
     let vm: DesktopVM
     let machine: VZVirtualMachine
-    private var suspending = false
+    private var suspension: Task<Void, any Error>?
     private(set) var resumed = false
 
     init(vm: DesktopVM, configuration: VZVirtualMachineConfiguration) {
@@ -30,10 +30,21 @@ final class VMLifecycle: NSObject, VZVirtualMachineDelegate {
         }
     }
 
-    // Written beside the real file first, so a crash mid-save never leaves a state that cannot be restored.
+    // Closing the window and tug vm suspend can ask at the same time; both wait for the one save.
     func suspend() async throws {
-        guard !suspending else { return }
-        suspending = true
+        if let suspension { return try await suspension.value }
+        let suspension = Task { try await saveState() }
+        self.suspension = suspension
+        do {
+            try await suspension.value
+        } catch {
+            self.suspension = nil
+            throw error
+        }
+    }
+
+    // Written beside the real file first, so a crash mid-save never leaves a state that cannot be restored.
+    private func saveState() async throws {
         let partial = vm.savedState.appendingPathExtension("partial")
         do {
             if machine.state == .running { try await machine.pause() }
@@ -42,7 +53,6 @@ final class VMLifecycle: NSObject, VZVirtualMachineDelegate {
         } catch {
             try? FileManager.default.removeItem(at: partial)
             try? await machine.resume()
-            suspending = false
             throw error
         }
         try? await machine.stop()
@@ -66,7 +76,7 @@ final class VMLifecycle: NSObject, VZVirtualMachineDelegate {
 
     nonisolated func guestDidStop(_ virtualMachine: VZVirtualMachine) {
         MainActor.assumeIsolated {
-            if !suspending { end() }
+            if suspension == nil { end() }
         }
     }
 
