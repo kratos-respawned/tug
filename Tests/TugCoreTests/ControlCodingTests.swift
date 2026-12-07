@@ -7,6 +7,7 @@ struct ControlCodingTests {
         .status, .stop, .watch, .docker,
         .clock("-30d", of: .container("shop-db-1")),
         .clock("2026-01-01T09:00:00+05:30", of: .project("shop")),
+        .app(.run(AppLaunch(image: "tug-gui-test", command: ["foot", "-e", "date"], clock: "-30d"))), .app(.windows), .app(.stop("s1")),
     ]
 
     @Test(arguments: requests)

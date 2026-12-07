@@ -5,6 +5,7 @@ vendor/libkrun/build.sh
 swift build -c release --product tugd
 swift build -c release --product tug
 swift build -c release --product tugvm
+swift build -c release --product tugapp
 mkdir -p build/tug/bin build/tug/lib build/tug/share/tug
 cp .build/release/tug .build/release/tugd build/tug/bin/
 cp build/libkrun-out/lib/libkrun.dylib build/tug/lib/
@@ -39,4 +40,26 @@ cat > "$vm_app/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 codesign --force --sign - --entitlements tugd.entitlements "$vm_app"
-echo "build/tug/bin/tug, build/tug/bin/tugd, build/tug/Tug VM.app"
+linux_app="build/tug/Tug Linux App.app"
+rm -rf "$linux_app"
+mkdir -p "$linux_app/Contents/MacOS" "$linux_app/Contents/Resources"
+cp .build/release/tugapp "$linux_app/Contents/MacOS/"
+cp "$vm_app/Contents/Resources/Tug VM.icns" "$linux_app/Contents/Resources/Tug Linux App.icns"
+cat > "$linux_app/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>tugapp</string>
+    <key>CFBundleIdentifier</key><string>dev.tug.linux-app</string>
+    <key>CFBundleName</key><string>Tug Linux App</string>
+    <key>CFBundleIconFile</key><string>Tug Linux App</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
+PLIST
+codesign --force --sign - "$linux_app"
+echo "build/tug/bin/tug, build/tug/bin/tugd, build/tug/Tug VM.app, build/tug/Tug Linux App.app"

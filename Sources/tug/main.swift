@@ -10,10 +10,15 @@ let usage = """
            tug clock --machine <machine> <time|reset>
            \(VirtualMachines.usage)
            \(Machines.usage)
+           \(Apps.usage)
 
     <time> is the same as the tug.clock label: -30d, +2h, +90m, +45s,
     2026-01-01T09:00:00 (UTC) or 2026-01-01T09:00:00+05:30. Any running container
     can be moved; reset puts it back on its tug.clock label, or on the Mac's clock.
+
+    tug app run opens a Linux GUI program's windows as Mac windows; run prints the session, which
+    tug app stop takes. --clock is for --image only. In app windows Cmd works as Ctrl, unless
+    "appKeys": "linux" is in ~/.tug/config.json, which makes it Super.
 
     A machine is a Linux distro with systemd that keeps its packages, runs in Tug's VM, has /Users
     at the same path, and puts the ports it listens on at localhost on the Mac. Images: ubuntu,
@@ -42,6 +47,7 @@ do {
     case ("help", 1), ("-h", 1), ("--help", 1): print(usage)
     case ("vm", _) where try await VirtualMachines.run(Array(arguments.dropFirst())): break
     case ("machine", _) where try await Machines.run(Array(arguments.dropFirst())): break
+    case ("app", _) where try await Apps.run(Array(arguments.dropFirst())): break
     default:
         FileHandle.standardError.write(Data("tug: wrong usage \"\(arguments.joined(separator: " "))\", run tug help for the commands\n".utf8))
         exit(ExitCode.wrongUsage)
