@@ -95,6 +95,8 @@ struct StateDot: View {
             }
         }
         .frame(width: 8, height: 8)
+        // A pulsing dot is an AppKit view, whose baseline would otherwise sit at its top.
+        .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
         .accessibilityHidden(true)
     }
 

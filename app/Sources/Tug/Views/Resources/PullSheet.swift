@@ -12,11 +12,7 @@ struct PullSheet: View {
             Caption("Pull an image")
             HStack(spacing: 8) {
                 TextField("postgres:17-alpine", text: $reference)
-                    .textFieldStyle(.plain)
-                    .font(Theme.mono(13))
-                    .padding(.horizontal, 8)
-                    .frame(height: 28)
-                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(fieldFocused ? Theme.accent : Theme.border))
+                    .fieldBox(isFocused: fieldFocused)
                     .focused($fieldFocused)
                     .onSubmit(pull)
                     .disabled(progress != nil)

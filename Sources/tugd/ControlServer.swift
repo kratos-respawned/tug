@@ -88,6 +88,7 @@ final class ControlServer: Sendable {
         }
         let changes = try await daemon.agent.request(request)
         daemon.watchers.send(.clocksChanged)
+        if case .machine = target { await Machines.remember(agent: daemon.agent) }
         var clocks: [ClockReading] = []
         var notes: [String] = []
         for line in changes.split(separator: "\n") {

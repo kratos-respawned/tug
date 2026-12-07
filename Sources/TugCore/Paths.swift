@@ -17,6 +17,7 @@ public enum Paths {
     public static let idleStopMark = home.appending(path: "idle-stopped")
     // Desktop VMs see the Mac's home through their mac share, and install tug-guest from here.
     public static let guestTools = home.appending(path: "guest-tools")
+    public static let knownMachines = home.appending(path: "machines.json")
 
     public static let agentSocket = home.appending(path: "run/agent.sock")
 

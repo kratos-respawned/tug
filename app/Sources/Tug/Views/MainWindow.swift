@@ -31,6 +31,8 @@ struct MainWindow: View {
         case .images: ImagesPane(engine: engine, navigation: navigation)
         case .volumes: VolumesPane(engine: engine)
         case .networks: NetworksPane(engine: engine)
+        case .machines: MachinesPane(engine: engine, navigation: navigation)
+        case .vms: VMsPane(engine: engine, navigation: navigation)
         case .settings: SettingsPane(engine: engine)
         }
     }

@@ -61,6 +61,28 @@ public struct MachineInfo: Codable, Sendable, Equatable {
     public var isRunning: Bool { state == "running" }
 }
 
+// The machines as tugd last saw them, so they can be listed while the VM is down without booting it.
+public enum KnownMachines {
+    public static func save(_ machines: [MachineInfo]) throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try encoder.encode(machines).write(to: Paths.knownMachines, options: .atomic)
+    }
+
+    // With the VM down every machine is stopped, and starts again on the clock it was created with.
+    public static func whileStopped() -> [MachineInfo] {
+        guard let data = try? Data(contentsOf: Paths.knownMachines),
+              let machines = try? JSONDecoder().decode([MachineInfo].self, from: data) else { return [] }
+        return machines.map { machine in
+            var stopped = machine
+            stopped.state = "stopped"
+            stopped.memoryBytes = nil
+            if machine.clock == nil { stopped.offsetSeconds = 0 }
+            return stopped
+        }
+    }
+}
+
 extension MachineRequest: Codable {
     private enum Keys: String, CodingKey {
         case action, name, image, arch, user, clock, shell

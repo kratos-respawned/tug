@@ -49,7 +49,7 @@ enum Machines {
     }
 
     private static func list(json: Bool) async throws {
-        let machines = try await ask(.list).machines ?? []
+        let machines = try await listed()
         if json { return try printJSON(machines) }
         guard !machines.isEmpty else { return print("no machines, create one with: tug machine create <name>") }
         let rows = [["NAME", "STATE", "IMAGE", "ARCH", "CLOCK", "MEMORY"]] + machines.map { machine in
@@ -63,7 +63,16 @@ enum Machines {
     }
 
     private static func info(_ name: String, json: Bool) async throws {
-        guard let machine = try await ask(.info(name)).machine else { throw ControlError.unreadable }
+        let machine: MachineInfo
+        do {
+            guard let answer = try await ControlClient().machines(.info(name)).machine else { throw ControlError.unreadable }
+            machine = answer
+        } catch ControlError.notRunning {
+            guard let known = KnownMachines.whileStopped().first(where: { $0.name == name }) else {
+                throw Failure("no machine named \(name), see tug machine list")
+            }
+            machine = known
+        }
         if json { return try printJSON(machine) }
         print("Name     \(machine.name)")
         print("State    \(machine.state)")
@@ -87,6 +96,15 @@ enum Machines {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         print(String(decoding: try encoder.encode(value), as: UTF8.self))
+    }
+
+    // Listing never boots the VM: while it is down, the machines are the ones tugd last saw, all stopped.
+    private static func listed() async throws -> [MachineInfo] {
+        do {
+            return try await ControlClient().machines(.list).machines ?? []
+        } catch ControlError.notRunning {
+            return KnownMachines.whileStopped()
+        }
     }
 
     // A stopped Tug is started first, as any Docker command would start it.

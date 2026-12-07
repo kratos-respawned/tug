@@ -7,7 +7,7 @@ struct SettingsPane: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 34) {
-                group("Resources", footnote: nil) {
+                SettingGroup("Resources") {
                     SettingRow("CPUs", detail: "Cores the VM may use") {
                         Stepper(value: binding(\.cpus), in: 1...12) {
                             Text("\(engine.settings.cpus)").font(Theme.mono(12)).monospacedDigit().frame(width: 24, alignment: .trailing)
@@ -30,7 +30,7 @@ struct SettingsPane: View {
                         .fixedSize()
                     }
                 }
-                group("x86 images", footnote: "A container can pick its own with the label tug.x86=qemu.") {
+                SettingGroup("x86 images", footnote: "A container can pick its own with the label tug.x86=qemu.") {
                     SettingRow("Translator", detail: "FEX is 2 to 8 times faster; QEMU runs Java 21 and .NET 8 reliably") {
                         Picker("Translator", selection: binding(\.translator)) {
                             ForEach(Translator.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -40,7 +40,7 @@ struct SettingsPane: View {
                         .fixedSize()
                     }
                 }
-                group("Network", footnote: nil) {
+                SettingGroup("Network") {
                     SettingRow("Ports on all addresses", detail: "Off: published ports open on localhost only") {
                         Toggle("Ports on all addresses", isOn: binding(\.portsOnAllAddresses)).labelsHidden().toggleStyle(.switch)
                     }
@@ -79,12 +79,24 @@ struct SettingsPane: View {
     private func binding<Value>(_ key: WritableKeyPath<EngineSettings, Value>) -> Binding<Value> {
         Binding(get: { engine.settings[keyPath: key] }, set: { engine.settings[keyPath: key] = $0 })
     }
+}
 
-    private func group<Content: View>(_ title: String, footnote: String?, @ViewBuilder rows: () -> Content) -> some View {
+struct SettingGroup<Rows: View>: View {
+    let title: String
+    var footnote: String?
+    @ViewBuilder let rows: Rows
+
+    init(_ title: String, footnote: String? = nil, @ViewBuilder rows: () -> Rows) {
+        self.title = title
+        self.footnote = footnote
+        self.rows = rows()
+    }
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Caption(title).padding(.bottom, 8)
             Hairline()
-            rows()
+            rows
             if let footnote {
                 Text(footnote).font(Theme.mono(11)).foregroundStyle(Tone.faint).padding(.top, 10)
             }
@@ -92,7 +104,7 @@ struct SettingsPane: View {
     }
 }
 
-private struct SettingRow<Control: View>: View {
+struct SettingRow<Control: View>: View {
     let title: String
     let detail: String
     @ViewBuilder let control: Control

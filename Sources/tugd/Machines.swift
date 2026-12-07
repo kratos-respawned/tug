@@ -1,30 +1,53 @@
 import Foundation
+import Synchronization
 import TugCore
 
 enum Machines {
+    private static let saved = Mutex<[MachineInfo]?>(nil)
+
     static func answer(_ request: MachineRequest, agent: GuestAgent) async throws -> ControlReply {
         var reply = ControlReply()
         switch request {
         case .create(let name, let image, let arch, let user, let clock):
-            _ = try await agent.request("machine create \(name) \(image) \(arch) \(user) \(clock ?? "-")")
+            try await change("machine create \(name) \(image) \(arch) \(user) \(clock ?? "-")", agent: agent)
         case .list:
             reply.machines = try await list(agent: agent)
         case .info(let name):
             reply.machine = try JSONDecoder().decode(MachineInfo.self, from: Data(try await agent.request("machine info \(name)").utf8))
         case .start(let name):
-            _ = try await agent.request("machine start \(name)")
+            try await change("machine start \(name)", agent: agent)
         case .stop(let name):
-            _ = try await agent.request("machine stop \(name)")
+            try await change("machine stop \(name)", agent: agent)
         case .delete(let name):
-            _ = try await agent.request("machine delete \(name)")
+            try await change("machine delete \(name)", agent: agent)
         case .shell:
             throw AgentError.refused("a shell is relayed, not answered")
         }
         return reply
     }
 
+    private static func change(_ request: String, agent: GuestAgent) async throws {
+        _ = try await agent.request(request)
+        await remember(agent: agent)
+    }
+
     static func list(agent: GuestAgent) async throws -> [MachineInfo] {
         try JSONDecoder().decode([MachineInfo].self, from: Data(try await agent.request("machine list").utf8))
+    }
+
+    // Written only when a machine comes, goes or changes state or clock; memory moves all the time and is left out.
+    static func remember(agent: GuestAgent) async {
+        do {
+            let machines = try await list(agent: agent).map { machine in
+                var kept = machine
+                kept.memoryBytes = nil
+                return kept
+            }
+            guard saved.withLock({ saved in defer { saved = machines }; return saved != machines }) else { return }
+            try KnownMachines.save(machines)
+        } catch {
+            log("machine list not saved: \(error)")
+        }
     }
 
     // tugd hangs up on the guest first, after the client has, because libkrun spins a core when the guest closes first.
@@ -62,6 +85,7 @@ enum Machines {
                     if let count = Int(line.dropFirst("machines ".count)), line.hasPrefix("machines ") {
                         idleStop.machinesRunning(count)
                         homeWatcher.watch(count > 0 ? [NSHomeDirectory()] : [])
+                        await remember(agent: agent)
                     }
                 }
                 close(connection)

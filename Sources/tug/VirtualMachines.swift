@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import TugCore
 
@@ -10,6 +9,7 @@ enum VirtualMachines {
                tug vm start <name> [--headless]
                tug vm suspend <name>
                tug vm stop <name> [--force]
+               tug vm set <name> [--cpus N] [--memory 8G] [--display sharp|smooth] [--discard-state]
                tug vm delete <name>
                tug vm info <name> [--json]
         """
@@ -25,12 +25,13 @@ enum VirtualMachines {
         var notShutDown: Bool
         var display: String?
         var guestTools: String?
+        var sharp: Bool
         var folder: String
     }
 
     private static let options: [String: Set<String>] = [
         "create": ["--iso", "--sha256", "--cpus", "--memory", "--disk"], "list": ["--json"], "info": ["--json"],
-        "start": ["--headless"], "stop": ["--force"],
+        "start": ["--headless"], "stop": ["--force"], "set": ["--cpus", "--memory", "--display", "--discard-state"],
     ]
 
     static func run(_ arguments: [String]) async throws -> Bool {
@@ -47,6 +48,10 @@ enum VirtualMachines {
         case ("start", 1): try await open(VMStore.vm(named: options.names[0]), headless: options.flag("--headless"))
         case ("suspend", 1): try suspend(VMStore.vm(named: options.names[0]))
         case ("stop", 1): try await stop(VMStore.vm(named: options.names[0]), force: options.flag("--force"))
+        case ("set", 1):
+            guard !options.given.subtracting(["--discard-state"]).isEmpty else { return false }
+            try set(VMStore.vm(named: options.names[0]), cpus: options.value("--cpus"), memory: options.value("--memory"),
+                    display: options.value("--display"), discardingSavedState: options.flag("--discard-state"))
         case ("delete", 1):
             try VMStore.delete(VMStore.vm(named: options.names[0]))
             print("deleted \(options.names[0])")
@@ -56,33 +61,36 @@ enum VirtualMachines {
     }
 
     private static func create(_ name: String, iso: String, sha256: String?, cpus: String?, memory: String?, disk: String?) async throws {
-        guard VMStore.isValid(name) else { throw Failure("a VM name is letters, digits, dots, dashes and underscores", exitCode: ExitCode.wrongUsage) }
-        guard (try? VMStore.vm(named: name)) == nil else { throw Failure("a VM named \(name) already exists") }
-        let cpuCount = try cpus.map { try number($0, as: "--cpus") } ?? 4
-        guard (1...ProcessInfo.processInfo.activeProcessorCount).contains(cpuCount) else {
-            throw Failure("--cpus must be between 1 and \(ProcessInfo.processInfo.activeProcessorCount)", exitCode: ExitCode.wrongUsage)
-        }
-        let memoryBytes = try memory.map { try size($0, as: "--memory") } ?? 4 << 30
-        guard memoryBytes >= 2 << 30, memoryBytes <= ProcessInfo.processInfo.physicalMemory / 4 * 3 else {
-            throw Failure("--memory must be between 2G and three quarters of the Mac's memory", exitCode: ExitCode.wrongUsage)
-        }
-        let diskBytes = try disk.map { try size($0, as: "--disk") } ?? 64 << 30
-        guard diskBytes >= 16 << 30 else { throw Failure("--disk must be at least 16G", exitCode: ExitCode.wrongUsage) }
-
-        let vm = VMStore.newVM(named: name)
-        let remote = URL(string: iso).flatMap { ["http", "https"].contains($0.scheme) ? $0 : nil }
-        let installer = remote == nil ? URL(filePath: iso).standardizedFileURL : vm.downloadedInstaller
-        if remote == nil, !FileManager.default.fileExists(atPath: installer.path) { throw Failure("no file at \(installer.path)") }
-        let settings = VMSettings(cpus: cpuCount, memoryMiB: Int(memoryBytes >> 20), installer: installer.path, macAddress: VMStore.randomMACAddress())
-        try vm.create(settings, diskBytes: diskBytes)
-        do {
-            if let remote { try await download(remote, to: installer) }
-            if let sha256 { try check(installer, sha256: sha256) }
-        } catch {
-            try? FileManager.default.removeItem(at: vm.folder)
-            throw error
-        }
+        let limits = VMLimits.mac
+        let recipe = VMRecipe(name: name, installer: VMInstaller(iso), sha256: sha256,
+                              cpus: try cpus.map { try number($0, as: "--cpus") } ?? limits.defaultCPUs,
+                              memoryMiB: try memory.map { Int(try size($0, as: "--memory") >> 20) } ?? limits.defaultMemoryMiB,
+                              diskBytes: try disk.map { try size($0, as: "--disk") } ?? VMLimits.defaultDiskBytes)
+        if let problem = recipe.problem(takenNames: [], limits: limits) { throw Failure(problem, exitCode: ExitCode.wrongUsage) }
+        if case .download(let url) = recipe.installer { print("downloading \(url.absoluteString)") }
+        _ = try await VMStore.create(recipe, limits: limits)
         print("created \(name), open it with tug vm open \(name)")
+    }
+
+    private static func set(_ vm: DesktopVM, cpus: String?, memory: String?, display: String?, discardingSavedState: Bool) throws {
+        let settings = try vm.settings()
+        var change = VMChoices(settings)
+        if let cpus { change.cpus = try number(cpus, as: "--cpus") }
+        if let memory { change.memoryMiB = Int(try size(memory, as: "--memory") >> 20) }
+        if let display {
+            guard let sharp = ["sharp": true, "smooth": false][display] else { throw Failure("--display takes sharp or smooth, not \(display)") }
+            change.sharp = sharp
+        }
+        let verdict = VMChoices(settings).verdict(on: change, of: vm.name, state: vm.state, limits: .mac)
+        switch verdict {
+        case .nothingToChange: return print("\(vm.name) already has these settings")
+        case .refused(let reason): throw Failure(reason)
+        case .discardsSavedState where !discardingSavedState:
+            throw Failure("\(vm.name) is suspended, and new CPUs or memory discard its saved state; add --discard-state to go ahead")
+        case .discardsSavedState, .allowed: try vm.change(to: change, discardingSavedState: discardingSavedState)
+        }
+        print("\(vm.name) has \(change.cpus) CPUs, \(bytes(change.memoryMiB << 20)) of memory and a \(change.sharp ? "sharp" : "smooth") display"
+              + (verdict == .discardsSavedState ? ", and boots fresh next time" : ""))
     }
 
     private static func list(json: Bool) throws {
@@ -105,7 +113,7 @@ enum VirtualMachines {
         if json { return try printJSON(summary) }
         print("Name        \(summary.name)")
         print("State       \(summary.state.rawValue)\(summary.notShutDown ? ", was not shut down, starts with a cold boot" : "")")
-        if let display = summary.display { print("Display     \(display)") }
+        print("Display     \(summary.sharp ? "sharp" : "smooth")\(summary.display.map { ", \($0)" } ?? "")")
         if summary.state == .running { print("Guest tools \(summary.guestTools.map { "connected, version \($0)" } ?? "not connected")") }
         print("CPUs        \(summary.cpus)")
         print("Memory      \(bytes(summary.memoryMiB << 20))")
@@ -120,33 +128,13 @@ enum VirtualMachines {
             return print("\(vm.name) is already running")
         }
         if vm.wasNotShutDown { print("\(vm.name) was not shut down last time, so it starts with a cold boot") }
-        let app = Bundle.main.executableURL!.resolvingSymlinksInPath().deletingLastPathComponent().appending(path: "../Tug VM.app").standardizedFileURL
-        guard FileManager.default.fileExists(atPath: app.path) else { throw Failure("no Tug VM.app at \(app.path), run ./build.sh") }
-        try? FileManager.default.removeItem(at: vm.helperLog)
-        let launch = Process()
-        launch.executableURL = URL(filePath: "/usr/bin/open")
-        launch.arguments = ["-n", app.path, "--env", "TUG_HOME=\(Paths.home.path)", "--stderr", vm.helperLog.path, "--args", vm.name]
-            + (headless ? ["--headless"] : [])
-        try launch.run()
-        launch.waitUntilExit()
-        guard launch.terminationStatus == 0 else { throw Failure("macOS could not open \(app.path)") }
-
         let started = ContinuousClock.now
-        while started.duration(to: .now) < .seconds(120) {
-            if let reply = try? vm.ask(.info) {
-                let took = started.duration(to: .now).formatted(.units(allowed: [.seconds, .milliseconds], width: .narrow))
-                helperMessages(vm).forEach { print($0) }
-                return print("\(vm.name) \(reply.resumed == true ? "resumed" : "started") in \(took), display \(reply.display ?? "none")")
-            }
-            if !vm.isRunning, started.duration(to: .now) > .seconds(2) { break }
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        throw Failure(helperMessages(vm).last ?? "\(vm.name) did not start, see \(vm.helperLog.path)")
-    }
-
-    private static func helperMessages(_ vm: DesktopVM) -> [String] {
-        let log = (try? String(contentsOf: vm.helperLog, encoding: .utf8)) ?? ""
-        return log.split(separator: "\n").filter { $0.hasPrefix("tugvm: ") }.map { String($0.dropFirst("tugvm: ".count)) }
+        try vm.launch(helper: Bundle.main.executableURL!.resolvingSymlinksInPath().deletingLastPathComponent()
+            .appending(path: "../Tug VM.app").standardizedFileURL, headless: headless)
+        let reply = try await vm.firstAnswer()
+        let took = started.duration(to: .now).formatted(.units(allowed: [.seconds, .milliseconds], width: .narrow))
+        vm.helperMessages.forEach { print($0) }
+        print("\(vm.name) \(reply.resumed == true ? "resumed" : "started") in \(took), display \(reply.display ?? "none")")
     }
 
     private static func suspend(_ vm: DesktopVM) throws {
@@ -158,7 +146,7 @@ enum VirtualMachines {
     private static func stop(_ vm: DesktopVM, force: Bool) async throws {
         guard vm.isRunning else {
             guard vm.state == .suspended else { return print("\(vm.name) is stopped") }
-            try FileManager.default.removeItem(at: vm.savedState)
+            try vm.discardSavedState()
             return print("stopped \(vm.name), its saved state is discarded")
         }
         _ = try vm.ask(.stop(force: force))
@@ -177,25 +165,7 @@ enum VirtualMachines {
         return Summary(name: vm.name, state: vm.state, cpus: settings.cpus, memoryMiB: settings.memoryMiB,
                        diskBytes: disk.fileSize ?? 0, diskUsedBytes: disk.totalFileAllocatedSize ?? 0,
                        installer: vm.needsInstaller ? settings.installer : nil, notShutDown: vm.wasNotShutDown,
-                       display: running?.display, guestTools: running?.guestTools, folder: vm.folder.path)
-    }
-
-    private static func download(_ url: URL, to file: URL) async throws {
-        print("downloading \(url.absoluteString)")
-        let (downloaded, response) = try await URLSession.shared.download(from: url)
-        guard let status = (response as? HTTPURLResponse)?.statusCode, status == 200 else {
-            throw Failure("\(url.absoluteString) answered \((response as? HTTPURLResponse)?.statusCode ?? 0)")
-        }
-        try FileManager.default.moveItem(at: downloaded, to: file)
-    }
-
-    private static func check(_ file: URL, sha256 expected: String) throws {
-        let handle = try FileHandle(forReadingFrom: file)
-        defer { try? handle.close() }
-        var hash = SHA256()
-        while let chunk = try handle.read(upToCount: 8 << 20), !chunk.isEmpty { hash.update(data: chunk) }
-        let actual = hash.finalize().map { String(format: "%02x", $0) }.joined()
-        guard actual == expected.lowercased() else { throw Failure("\(file.lastPathComponent) has SHA-256 \(actual), not \(expected)") }
+                       display: running?.display, guestTools: running?.guestTools, sharp: settings.sharp, folder: vm.folder.path)
     }
 
     private static func number(_ text: String, as option: String) throws -> Int {
@@ -229,7 +199,7 @@ private struct Options {
     private var values: [String: String?] = [:]
     var given: Set<String> { Set(values.keys) }
 
-    private static let valued: Set = ["--iso", "--sha256", "--cpus", "--memory", "--disk"]
+    private static let valued: Set = ["--iso", "--sha256", "--cpus", "--memory", "--disk", "--display"]
 
     init(_ arguments: [String]) {
         command = arguments.first

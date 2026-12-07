@@ -12,6 +12,7 @@ nonisolated enum ContainerClock: Hashable, Sendable {
 nonisolated enum ClockTarget: Hashable, Sendable {
     case container(Container.ID)
     case project(String)
+    case machine(Machine.ID)
 }
 
 enum ClockWords {
