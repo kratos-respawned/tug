@@ -29,7 +29,8 @@ pub struct TextInputData(Mutex<TextInputState>);
 struct TextInputState {
     enabled: bool,
     cursor: wire::Rect,
-    /// The client says what surrounds its cursor, so a replaced character can be deleted the protocol's way.
+    /// The client says what surrounds its cursor, so replaced text can be deleted inside the protocol, in order with
+    /// the commit. Others get BackSpace keys, which such clients (foot) handle in order.
     surrounding: bool,
     commits: u32,
     pending: Pending,
@@ -112,14 +113,14 @@ impl Session {
             let state = state(&input);
             (state.surrounding, state.commits)
         };
-        if !commit.replace.is_empty() {
-            if surrounding {
+        if surrounding {
+            if !commit.replace.is_empty() {
                 input.delete_surrounding_text(commit.replace.len() as u32, 0);
-            } else {
-                for _ in commit.replace.chars() {
-                    self.press(KEY_BACKSPACE, true);
-                    self.press(KEY_BACKSPACE, false);
-                }
+            }
+        } else {
+            for _ in commit.replace.chars() {
+                self.press(KEY_BACKSPACE, true);
+                self.press(KEY_BACKSPACE, false);
             }
         }
         if !commit.text.is_empty() {

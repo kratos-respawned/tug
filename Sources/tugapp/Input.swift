@@ -29,10 +29,7 @@ final class Input {
             measurements.keySent(to: surface)
         }
         drops = Drops(send: send)
-        method.pressKey = { [unowned self] event, tap, surface in
-            _ = press(.down(code: event.keyCode, flags: event.modifierFlags), on: surface)
-            if tap { _ = press(.up(code: event.keyCode), on: surface) }
-        }
+        method.pressKey = { [unowned self] event, surface in _ = press(.down(code: event.keyCode, flags: event.modifierFlags), on: surface) }
         NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] event in
             guard let self, let view = NSApp.keyWindow?.contentView as? SurfaceView else { return event }
             return handleKey(event, in: view) ? nil : event

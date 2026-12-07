@@ -2,11 +2,11 @@ import AppKit
 import TugWire
 
 // The Mac's input methods for a Linux text field. While the focused client has a text input enabled, key presses go
-// through the key view's input context: what an input method composes is sent as text, the keys it leaves alone as
-// keys. A character a key types plainly is still sent as that key, so the app sees typing as before.
+// through the key view's input context: the text it gives is sent as text, the keys it leaves alone as keys. Text
+// never goes as keys here, as a toolkit applies text at once but queues keys, which would reorder a replacement.
 @MainActor
 final class InputMethod {
-    var pressKey: (NSEvent, _ tap: Bool, _ surface: UInt32) -> Void = { _, _, _ in }
+    var pressKey: (NSEvent, _ surface: UInt32) -> Void = { _, _ in }
     var view: (UInt32) -> SurfaceView? = { _ in nil }
     private let send: (HostMessage, UInt32) -> Void
     private var textInput = TextInput(enabled: false, cursor: Rect(x: 0, y: 0, width: 0, height: 0))
@@ -36,7 +36,7 @@ final class InputMethod {
         // Only the active app's context reaches the input method; keys made in code for an app in the back go as keys.
         let used = NSTextInputContext.current.map { $0 === view.inputContext && $0.handleEvent(event) } ?? false
         handling = nil
-        if !used { pressKey(event, false, view.surface) }
+        if !used { pressKey(event, view.surface) }
     }
 
     // The pointer moved the cursor, or focus went elsewhere: composing ends with what it has.
@@ -51,12 +51,7 @@ final class InputMethod {
 
     func insert(_ text: String, replacing range: NSRange) {
         let replaced = typedText(from: range)
-        if let (event, view) = handling, marked.isEmpty, replaced.isEmpty, text == event.characters,
-           event.modifierFlags.isDisjoint(with: [.option, .command, .control]) {
-            pressKey(event, true, view.surface)
-        } else {
-            send(.textCommit(text, replace: replaced), textSurface)
-        }
+        send(.textCommit(text, replace: replaced), textSurface)
         typed = String((typed.dropLast(replaced.count) + text).suffix(64))
         marked = ""
     }
@@ -82,7 +77,7 @@ final class InputMethod {
     func command() {
         guard let (event, view) = handling else { return }
         typed = ""
-        pressKey(event, false, view.surface)
+        pressKey(event, view.surface)
     }
 
     var hasMarkedText: Bool { !marked.isEmpty }
@@ -115,7 +110,7 @@ final class InputMethod {
 
     private func typedText(from range: NSRange) -> String {
         let utf16 = typed.utf16
-        guard range.location != NSNotFound, range.location < utf16.count else { return "" }
+        guard range.location != NSNotFound, (0..<utf16.count).contains(range.location) else { return "" }
         return String(typed[utf16.index(utf16.startIndex, offsetBy: range.location)...])
     }
 }
