@@ -43,4 +43,19 @@ struct ControlCodingTests {
         #expect(status.subnet == nil)
         #expect(status.settings == nil)
     }
+
+    @Test func `tug status --json says whether the VM runs and gives readable dates`() throws {
+        #expect(ControlReply(vm: .stopped).readable == #"{"version":1,"vm":"stopped"}"#)
+
+        let status = Status(startedAt: Date(timeIntervalSince1970: 1_796_000_000), cpus: 4, hostMemoryBytes: 1, cpuPercent: 0.5,
+                            guestMemoryTotal: 2, guestMemoryAvailable: 1, translator: "FEX",
+                            containers: [.init(name: "shop-db-1", image: "postgres", label: "-30d", offsetSeconds: -2_592_000, translator: nil)])
+        let running = ControlReply(vm: .running, status: status).readable
+        let fields = try #require(try JSONSerialization.jsonObject(with: Data(running.utf8)) as? [String: Any])
+        #expect(fields["vm"] as? String == "running")
+        #expect((fields["status"] as? [String: Any])?["startedAt"] as? String == "2026-11-30T00:53:20Z")
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        #expect(try decoder.decode(ControlReply.self, from: Data(running.utf8)).status == status)
+    }
 }

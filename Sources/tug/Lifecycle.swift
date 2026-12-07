@@ -4,11 +4,22 @@ import TugCore
 enum Lifecycle {
     static func start() async throws {
         guard FileManager.default.fileExists(atPath: Paths.launchAgent.path) else {
-            throw Failure("Tug is not installed, run tug install first")
+            throw Failure("Tug is not installed, run tug install first", exitCode: ExitCode.unreachable)
         }
+        let took: Duration
+        do {
+            took = try await ping()
+        } catch let failure as Failure where failure.exitCode == ExitCode.unreachable {
+            throw Failure("\(failure), run tug install again", exitCode: ExitCode.unreachable)
+        }
+        print("Docker is ready (\(took.formatted(.units(allowed: [.seconds, .milliseconds]))))")
+    }
+
+    // Wakes the VM through launchd when it is stopped, like any Docker client.
+    static func ping() async throws -> Duration {
         let started = ContinuousClock.now
         guard let connection = try? UnixSocket.connect(to: Paths.dockerSocket.path) else {
-            throw Failure("nothing listens on \(Paths.dockerSocket.path), run tug install again")
+            throw Failure("nothing listens on \(Paths.dockerSocket.path)", exitCode: ExitCode.unreachable)
         }
         defer { close(connection) }
         let ping = Array("GET /_ping HTTP/1.1\r\nHost: docker\r\nConnection: close\r\n\r\n".utf8)
@@ -19,7 +30,7 @@ enum Lifecycle {
             let message = (try? JSONDecoder().decode([String: String].self, from: Data(body.utf8)))?["message"]
             throw Failure(message ?? "Docker did not answer: \(reply.prefix(80))")
         }
-        print("Docker is ready (\(started.duration(to: .now).formatted(.units(allowed: [.seconds, .milliseconds]))))")
+        return started.duration(to: .now)
     }
 
     static func stop() async throws {

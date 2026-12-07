@@ -292,7 +292,7 @@ Every timing is provisional: the Mac was busy (load 2 to 7) during the run. Memo
 
 1. A fix batch for the list above.
 2. A quiet benchmark rerun of the rows above, plus the 3 hour idle run.
-3. A small job so scripts and tools can drive Tug: a short doc of commands and their JSON output, `tug status --json`, exit codes, and `tug doctor`. It is step 2 of "Order of work from here" and has not started.
+3. A small job so scripts and tools can drive Tug: a short doc of commands and their JSON output, `tug status --json`, exit codes, and `tug doctor`. It is step 2 of "Order of work from here". Done on `feat/scriptable-cli`: `tug status --json`, exit codes 0 to 3, `tug doctor [--json]`, `AGENTS.md`, and container creates that bind an existing Mac path outside `/Users` fail with a Docker error.
 4. The GPU experiment, then the Linux plan in `research/linux-gui-plan.md` (see "Parked for last").
 
 ## Order of work from here (set by the user 2026-12-05)

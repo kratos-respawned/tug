@@ -1,0 +1,104 @@
+# Driving Tug from scripts and tools
+
+Tug is a Docker engine for macOS. Talk to Docker as usual; use `tug` only for the VM itself, health and clocks.
+
+## Where things are
+
+- Docker context: `tug`. Use `docker --context tug ...` or `DOCKER_CONTEXT=tug`. Tug never changes the current context.
+- Docker socket: `unix://$HOME/.tug/docker.sock`. Set `DOCKER_HOST` to it for tools that ignore contexts.
+- There is no `/var/run/docker.sock` on the Mac for Tug.
+- Logs: `~/.tug/tugd.log` (daemon), `~/.tug/console.log` (VM console).
+- Settings: `~/.tug/config.json`. Images, containers and volumes: `~/.tug/data.img`.
+- Any Docker command starts the VM; it stops after 60 s with no container and no client.
+
+## Check that Tug is healthy
+
+```
+tug doctor --json
+```
+
+Exits 0 when no check fails, 1 when one does. It starts the VM if it is stopped, to ping Docker. One line of JSON:
+
+```
+{"checks":[{"detail":"...","fix":"...","name":"engine","result":"fail"}, ...],"passed":false}
+```
+
+- `result` is `pass`, `fail` or `skip`. `fix` is present on `fail` and says what to run or change.
+- Checks, in order: `system` (macOS 26+, Apple silicon, hypervisor), `entitlements` (on `tugd`), `launchd agent` (loaded, binary exists), `files` (kernel, root disk, readable `config.json`), `disk space` (5 GB free or more), `docker CLI` (on `PATH`), `docker context` (`tug` points at the socket), `engine` (answers `/_ping`, with the time and whether it was a cold start), `ports` (published ports of stopped containers are free on the Mac).
+- Without `--json` it prints one line per check: `pass|fail|skip  <name>  <detail>[; <fix>]`.
+
+## Commands
+
+| Command | Prints | Starts the VM |
+|---|---|---|
+| `tug status --json` | one JSON object, below | no |
+| `tug status` | the same facts as text | no |
+| `tug doctor [--json]` | checks, above | yes, if stopped |
+| `tug start` | `Docker is ready (<time>)` | yes |
+| `tug stop` | `stopped`, or `Tug is not running` | no |
+| `tug clock <container> <time\|reset>` | `<name>  <time> UTC  (<offset>)` per container | no |
+| `tug clock --project <project> <time\|reset>` | the same, for every running container of a compose project | no |
+| `tug install` / `tug uninstall` | what was added or removed | no |
+| `tug help` | usage | no |
+
+## Exit codes
+
+- `0` done. `tug status` exits 0 when the VM is stopped, and `tug stop` when it is not running.
+- `1` failed: the reason is one line on stderr, starting `tug: `.
+- `2` wrong usage: unknown command or arguments.
+- `3` Tug is not installed, or not running when the command needs it (`tug start`, `tug clock`).
+
+## `tug status --json`
+
+Never starts the VM. Stopped:
+
+```
+{"version":1,"vm":"stopped"}
+```
+
+Running (keys sorted, dates ISO 8601 UTC, sizes in bytes):
+
+```
+{"status":{"containers":[{"image":"busybox","label":"-30d","name":"clocked","offsetSeconds":-2592000}],
+ "cpuPercent":1.01,"cpus":2,"guestMemoryAvailable":1889570816,"guestMemoryTotal":2076139520,"hostMemoryBytes":449562088,
+ "settings":{"cpus":2,"diskFlush":"fsync","idleStopSeconds":900,"memoryMiB":2048,"portsOnAllAddresses":false,"x86":"fex"},
+ "startedAt":"2026-12-07T14:55:46Z","subnet":"192.168.205.0","translator":"FEX-2612"},"version":1,"vm":"running"}
+```
+
+- `containers` lists running containers only. `offsetSeconds` is the container clock minus the Mac clock. `label` is its `tug.clock` label, absent if none. `translator` is present only on a container whose x86 translator differs from the default (top-level `translator`).
+- `hostMemoryBytes` is what the Mac charges the VM; `cpuPercent` is of one core, over the last second.
+- `version` is the version of tugd's control format, whose status reply this is.
+
+## Container clocks
+
+- Move a running container: `tug clock <container> -30d`. Values: `-30d`, `+2h`, `+90m`, `+45s`, `2026-01-01T09:00:00` (UTC), `2026-01-01T09:00:00+05:30`.
+- Move a compose project at once: `tug clock --project <project> +60d`. Back to its label or the Mac clock: `reset`.
+- Start on a moved clock: label `tug.clock=-30d` (`docker run --label tug.clock=-30d ...`, compose `labels: { tug.clock: "-30d" }`).
+- `tug.clock=none` keeps the VM's clock; such a container cannot be moved.
+- Read one container's clock: `docker --context tug exec <container> date -u`, or its entry in `tug status --json`.
+- Only the wall clock moves; monotonic time and uptime do not. `docker restart` returns to the label clock.
+
+## x86 images
+
+- `--platform linux/amd64` runs under FEX by default. Label `tug.x86=qemu` runs one container under QEMU instead.
+- `"x86": "qemu"` in `~/.tug/config.json` makes QEMU the default.
+
+## Shared folders
+
+- The VM sees only `/Users` from the Mac. Mac folders to bind mount must be under `/Users`.
+- Places only a Mac has: `/tmp`, `/private`, `/var/folders`, `/Volumes`, `/Applications`, `/Library`, `/System`, `/cores`, `/opt/homebrew`, `/usr/local`. A container create that binds a source in one of them which exists on the Mac fails with Docker's error `bind source path <path> is on the Mac outside /Users ...`; `docker run` exits 125.
+- Every other source outside `/Users` is the VM's own path, as before: `/`, `/etc/ssl/certs`, `/etc/hosts`, `/usr/share/zoneinfo`, `/var/lib/docker/...`, `/proc`, `/var/run/docker.sock`. Named volumes and tmpfs are unaffected.
+- The check uses the source as written, and a source in a Mac-only place that the Mac does not have passes to the VM.
+
+## Known limits
+
+- Published ports open on 127.0.0.1 and ::1 only, unless the port names an address or `"portsOnAllAddresses": true`.
+- `host.docker.internal` does not reach Mac servers bound to 127.0.0.1 only. No IPv6 to the internet.
+- The first Docker command after the VM stopped takes about 1 s while it boots.
+- A container that restarts in a loop keeps the VM from stopping when idle.
+- x86 under FEX is 7 to 15% slower than Rosetta, and an x86 JVM uses about 1 GiB more memory; give it 2 GiB or more.
+- First reads on bind mounts are 1.5 to 2 times slower than OrbStack. Bind mounts cache names for 0.5 s and attributes for 0.1 s.
+- Memory goes back to the Mac about 4 minutes after load, not at once.
+- Disk flush is a plain `fsync`: a power loss can lose the last commits; a VM crash cannot.
+- Killing `tugd` stops the VM as a power cut would.
+- Only one `tugd` runs at a time.
