@@ -30,7 +30,7 @@ struct GuestAgent: Sendable {
     }
 
     func relayToDocker(_ client: Int32) {
-        relay(client, request: "docker")
+        relay(client, request: "docker", reading: DockerRequests(client: client).read)
     }
 
     func relay(_ client: Int32, to port: PublishedPort) {
@@ -112,7 +112,7 @@ struct GuestAgent: Sendable {
         _ = try await request("time \(clock_gettime_nsec_np(CLOCK_REALTIME))")
     }
 
-    private func relay(_ client: Int32, request: String) {
+    private func relay(_ client: Int32, request: String, reading: Relay.Reader? = nil) {
         let guest: Int32
         do {
             guest = try connections.take()
@@ -124,7 +124,7 @@ struct GuestAgent: Sendable {
         let expected = links.expect()
         defer { links.forget(expected.name) }
         guard (try? send("\(request) \(expected.name)", on: guest)) != nil,
-              Relay.guestStaysUsable(afterRelaying: client, through: guest, link: expected.link)
+              Relay.guestStaysUsable(afterRelaying: client, through: guest, link: expected.link, reading: reading)
         else {
             close(guest)
             return

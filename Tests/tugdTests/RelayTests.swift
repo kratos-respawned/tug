@@ -61,11 +61,30 @@ struct RelayTests {
         #expect(try readAll(client) == "down on the link")
         #expect(reusable.wait())
     }
+
+    @Test func `a create that binds an unshared Mac folder is answered with a Docker error and never reaches the VM`() throws {
+        let (client, clientEnd) = try socketPair()
+        let (guest, guestEnd) = try socketPair()
+        let reusable = startRelay(client: clientEnd, guest: guestEnd, reading: DockerRequests(client: clientEnd).read)
+
+        let ping = "HEAD /_ping HTTP/1.1\r\nHost: api.moby.localhost\r\n\r\n"
+        let body = #"{"Image":"alpine","HostConfig":{"Binds":["/private/tmp:/x"]}}"#
+        let create = "POST /v1.47/containers/create HTTP/1.1\r\nHost: api.moby.localhost\r\nContent-Type: application/json\r\n"
+            + "Content-Length: \(body.utf8.count)\r\n\r\n\(body)"
+        try send(ping + create, on: client)
+        #expect(try readFrames(from: guest) == [ping])
+
+        try send(frame(""), on: guest)
+        let reply = try readAll(client)
+        #expect(reply.hasPrefix("HTTP/1.1 400 Bad Request\r\n"))
+        #expect(reply.contains("bind source path /private/tmp is on the Mac outside /Users"))
+        #expect(reusable.wait())
+    }
 }
 
-private func startRelay(client: Int32, guest: Int32, link: ExpectedLink = ExpectedLink()) -> Outcome {
+private func startRelay(client: Int32, guest: Int32, link: ExpectedLink = ExpectedLink(), reading: Relay.Reader? = nil) -> Outcome {
     let outcome = Outcome()
-    Thread.detachNewThread { outcome.finish(Relay.guestStaysUsable(afterRelaying: client, through: guest, link: link)) }
+    Thread.detachNewThread { outcome.finish(Relay.guestStaysUsable(afterRelaying: client, through: guest, link: link, reading: reading)) }
     return outcome
 }
 

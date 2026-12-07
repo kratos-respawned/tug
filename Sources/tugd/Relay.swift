@@ -7,22 +7,25 @@ enum Relay {
     // In place of a frame length: the rest of this direction travels on the link, where a half close passes as it is.
     private static let onLink = UInt32.max
 
-    static func guestStaysUsable(afterRelaying client: Int32, through guest: Int32, link: ExpectedLink) -> Bool {
+    typealias Reader = (UnsafeMutableRawPointer, Int) -> Int
+
+    static func guestStaysUsable(afterRelaying client: Int32, through guest: Int32, link: ExpectedLink, reading: Reader? = nil) -> Bool {
         let fromGuest = Result()
         Thread.detachNewThread {
             fromGuest.set(copyFromFrames(guest, to: client, link: link))
         }
-        let toGuest = copyToFrames(from: client, to: guest, link: link)
+        let toGuest = copyToFrames(from: client, to: guest, link: link, reading: reading ?? { read(client, $0, $1) })
         let fromGuestEnded = fromGuest.wait()
         close(client)
         return toGuest && fromGuestEnded
     }
 
-    private static func copy(from source: Int32, to destination: Int32) {
+    private static func copy(from source: Int32, to destination: Int32, reading: Reader? = nil) {
         let data = UnsafeMutableRawBufferPointer.allocate(byteCount: bufferSize, alignment: 16)
         defer { data.deallocate() }
+        let reading = reading ?? { read(source, $0, $1) }
         while true {
-            let count = read(source, data.baseAddress!, bufferSize)
+            let count = reading(data.baseAddress!, bufferSize)
             if count < 0 && errno == EINTR { continue }
             guard count > 0, writeAll(destination, UnsafeRawBufferPointer(rebasing: data[..<count])) else {
                 if count == 0 {
@@ -36,18 +39,18 @@ enum Relay {
         }
     }
 
-    private static func copyToFrames(from client: Int32, to guest: Int32, link: ExpectedLink) -> Bool {
+    private static func copyToFrames(from client: Int32, to guest: Int32, link: ExpectedLink, reading: @escaping Reader) -> Bool {
         let frame = UnsafeMutableRawBufferPointer.allocate(byteCount: 4 + bufferSize, alignment: 16)
         defer { frame.deallocate() }
         while true {
-            var count = read(client, frame.baseAddress! + 4, bufferSize)
+            var count = reading(frame.baseAddress! + 4, bufferSize)
             if count < 0 && errno == EINTR { continue }
             count = max(count, 0)
             if count > 0, let link = link.ifArrived {
                 frame.storeBytes(of: onLink.bigEndian, as: UInt32.self)
                 guard writeAll(guest, UnsafeRawBufferPointer(rebasing: frame[..<4])) else { return false }
                 if writeAll(link, UnsafeRawBufferPointer(rebasing: frame[4..<(4 + count)])) {
-                    copy(from: client, to: link)
+                    copy(from: client, to: link, reading: reading)
                 } else {
                     shutdown(client, SHUT_RDWR)
                 }

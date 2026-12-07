@@ -28,7 +28,7 @@ enum Machine {
         for (name, disk) in [("root", Paths.rootDisk), ("data", Paths.dataDisk)] {
             try check(krun_add_disk3(context, name, disk.path, UInt32(KRUN_DISK_FORMAT_RAW), false, false, UInt32(flush)), "\(name) disk")
         }
-        try check(krun_add_virtiofs(context, "users", "/Users"), "/Users share")
+        try check(krun_add_virtiofs(context, "users", SharedFolders.users), "\(SharedFolders.users) share")
         try check(krun_add_net_unixgram(context, nil, network.guestSocket, &mac, networkFeatures, 0), "network")
         try check(krun_disable_implicit_vsock(context), "vsock")
         try check(krun_add_vsock(context, 0), "vsock")
