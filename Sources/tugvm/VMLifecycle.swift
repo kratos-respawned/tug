@@ -7,6 +7,7 @@ final class VMLifecycle: NSObject, VZVirtualMachineDelegate {
     let vm: DesktopVM
     let machine: VZVirtualMachine
     private var suspending = false
+    private(set) var resumed = false
 
     init(vm: DesktopVM, configuration: VZVirtualMachineConfiguration) {
         self.vm = vm
@@ -21,6 +22,7 @@ final class VMLifecycle: NSObject, VZVirtualMachineDelegate {
             try await machine.restoreMachineStateFrom(url: vm.savedState)
             try await machine.resume()
             try? FileManager.default.removeItem(at: vm.savedState)
+            resumed = true
         } catch {
             try? FileManager.default.removeItem(at: vm.savedState)
             log("could not resume from the saved state, starting fresh: \(error.localizedDescription)")

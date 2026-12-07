@@ -111,11 +111,13 @@ public struct VMReply: Codable, Sendable, Equatable {
     public var error: String?
     public var pid: Int32?
     public var display: String?
+    public var resumed: Bool?
 
-    public init(error: String? = nil, pid: Int32? = nil, display: String? = nil) {
+    public init(error: String? = nil, pid: Int32? = nil, display: String? = nil, resumed: Bool? = nil) {
         self.error = error
         self.pid = pid
         self.display = display
+        self.resumed = resumed
     }
 }
 

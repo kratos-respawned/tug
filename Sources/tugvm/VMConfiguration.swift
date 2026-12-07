@@ -21,11 +21,10 @@ enum VMConfiguration {
 
         let disk = try VZDiskImageStorageDeviceAttachment(url: vm.disk, readOnly: false, cachingMode: .automatic, synchronizationMode: .fsync)
         configuration.storageDevices = [VZVirtioBlockDeviceConfiguration(attachment: disk)]
+        // A virtio disk, not USB storage: a VM with a USB disk attached saves its state but fails to restore it.
         if let installer = settings.installer, vm.needsInstaller {
             let image = try VZDiskImageStorageDeviceAttachment(url: URL(filePath: installer), readOnly: true)
-            let controller = VZXHCIControllerConfiguration()
-            controller.usbDevices = [VZUSBMassStorageDeviceConfiguration(attachment: image)]
-            configuration.usbControllers = [controller]
+            configuration.storageDevices.append(VZVirtioBlockDeviceConfiguration(attachment: image))
         }
 
         let graphics = VZVirtioGraphicsDeviceConfiguration()

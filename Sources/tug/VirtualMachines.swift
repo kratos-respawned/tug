@@ -118,7 +118,6 @@ enum VirtualMachines {
             return print("\(vm.name) is already running")
         }
         if vm.wasNotShutDown { print("\(vm.name) was not shut down last time, so it starts with a cold boot") }
-        let resuming = vm.state == .suspended
         let app = Bundle.main.executableURL!.resolvingSymlinksInPath().deletingLastPathComponent().appending(path: "../Tug VM.app").standardizedFileURL
         guard FileManager.default.fileExists(atPath: app.path) else { throw Failure("no Tug VM.app at \(app.path), run ./build.sh") }
         try? FileManager.default.removeItem(at: vm.helperLog)
@@ -135,7 +134,7 @@ enum VirtualMachines {
             if let reply = try? vm.ask(.info) {
                 let took = started.duration(to: .now).formatted(.units(allowed: [.seconds, .milliseconds], width: .narrow))
                 helperMessages(vm).forEach { print($0) }
-                return print("\(vm.name) \(resuming ? "resumed" : "started") in \(took), display \(reply.display ?? "none")")
+                return print("\(vm.name) \(reply.resumed == true ? "resumed" : "started") in \(took), display \(reply.display ?? "none")")
             }
             if !vm.isRunning, started.duration(to: .now) > .seconds(2) { break }
             try await Task.sleep(for: .milliseconds(100))
@@ -215,7 +214,7 @@ enum VirtualMachines {
 
     private static func printJSON(_ value: some Encodable) throws {
         let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         print(String(decoding: try encoder.encode(value), as: UTF8.self))
     }
 }

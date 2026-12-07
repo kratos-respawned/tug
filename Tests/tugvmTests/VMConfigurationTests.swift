@@ -5,13 +5,15 @@ import TugCore
 import Virtualization
 @testable import tugvm
 
+@MainActor
 struct VMConfigurationTests {
     nonisolated static let entitled = SecTaskCreateFromSelf(nil).flatMap {
         SecTaskCopyValueForEntitlement($0, "com.apple.security.virtualization" as CFString, nil)
     } != nil
 
+    // validateSaveRestoreSupport() passes for configurations whose saved state then fails to restore, so the test restores one for real.
     @Test(.enabled(if: entitled, "needs the virtualization entitlement: run Tests/tugvmTests/run.sh"), arguments: [true, false])
-    func `a stored VM becomes a configuration that can be suspended to disk`(installing: Bool) throws {
+    func `a stored VM is suspended to disk and resumed`(installing: Bool) async throws {
         let folder = URL.temporaryDirectory.appending(path: "tugvm-test-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let installer = folder.appending(path: "installer.iso")
@@ -24,10 +26,21 @@ struct VMConfigurationTests {
             try disk.write(contentsOf: Data("EFI PART".utf8))
             try disk.close()
         }
+        let display = CGSize(width: 2880, height: 1800)
 
-        let configuration = try VMConfiguration.make(for: vm, displayPixels: CGSize(width: 2880, height: 1800))
-
-        #expect(configuration.usbControllers.isEmpty == !installing)
+        let configuration = try VMConfiguration.make(for: vm, displayPixels: display)
+        #expect(configuration.storageDevices.count == (installing ? 2 : 1))
         try configuration.validateSaveRestoreSupport()
+        let running = VZVirtualMachine(configuration: configuration)
+        try await running.start()
+        try await running.pause()
+        try await running.saveMachineStateTo(url: vm.savedState)
+        try await running.stop()
+
+        let resumed = VZVirtualMachine(configuration: try VMConfiguration.make(for: vm, displayPixels: display))
+        try await resumed.restoreMachineStateFrom(url: vm.savedState)
+        try await resumed.resume()
+        #expect(resumed.state == .running)
+        try await resumed.stop()
     }
 }

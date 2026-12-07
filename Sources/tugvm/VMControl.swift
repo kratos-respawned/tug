@@ -57,6 +57,7 @@ final class VMControl {
                 return
             }
             reply.pid = getpid()
+            reply.resumed = lifecycle.resumed
             reply.display = lifecycle.display.map { "\(Int($0.sizeInPixels.width))x\(Int($0.sizeInPixels.height))" }
         } catch {
             reply.error = error.localizedDescription
