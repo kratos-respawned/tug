@@ -593,3 +593,51 @@ extension Data {
         Swift.withUnsafeBytes(of: value.littleEndian) { append(contentsOf: $0) }
     }
 }
+
+// Blocking reads and writes of whole messages on a socket.
+public struct MessageSocket: Sendable {
+    public let descriptor: Int32
+
+    public init(_ descriptor: Int32) {
+        self.descriptor = descriptor
+        var noSignal: Int32 = 1
+        setsockopt(descriptor, SOL_SOCKET, SO_NOSIGPIPE, &noSignal, socklen_t(MemoryLayout<Int32>.size))
+    }
+
+    // nil when the other side closed.
+    public func read() throws -> (header: Header, payload: Data)? {
+        var head = Data(count: Wire.headerSize)
+        guard readExactly(into: &head) else { return nil }
+        let header = try head.withUnsafeBytes { try Header($0) }
+        var payload = Data(count: header.length)
+        guard readExactly(into: &payload) else { return nil }
+        return (header, payload)
+    }
+
+    public func write(_ message: Data) -> Bool {
+        message.withUnsafeBytes { bytes in
+            var done = 0
+            while done < bytes.count {
+                let written = Darwin.write(descriptor, bytes.baseAddress! + done, bytes.count - done)
+                if written < 0 && errno == EINTR { continue }
+                guard written > 0 else { return false }
+                done += written
+            }
+            return true
+        }
+    }
+
+    private func readExactly(into data: inout Data) -> Bool {
+        let count = data.count
+        return data.withUnsafeMutableBytes { bytes in
+            var done = 0
+            while done < count {
+                let got = Darwin.read(descriptor, bytes.baseAddress! + done, count - done)
+                if got < 0 && errno == EINTR { continue }
+                guard got > 0 else { return false }
+                done += got
+            }
+            return true
+        }
+    }
+}

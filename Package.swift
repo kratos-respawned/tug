@@ -19,7 +19,7 @@ let package = Package(
         .executableTarget(name: "tugvm", dependencies: ["TugCore"]),
         .target(name: "TugWire"),
         .executableTarget(name: "tugapp", dependencies: ["TugCore", "TugWire"]),
-        .executableTarget(name: "fake-guest", dependencies: ["TugWire"], path: "Tests/FakeGuest"),
+        .executableTarget(name: "fake-guest", dependencies: ["TugCore", "TugWire"], path: "Tests/FakeGuest"),
         .testTarget(
             name: "tugdTests",
             dependencies: ["tugd"],
