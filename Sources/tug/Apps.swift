@@ -4,6 +4,7 @@ import TugCore
 enum Apps {
     static let usage = """
         tug app run [--machine <name> | --container <name> | --image <image>] [--clock <time>] -- <command>...
+               tug app list [--json]
                tug app windows [--json]
                tug app stop <session>
         """
@@ -13,6 +14,8 @@ enum Apps {
         case ("run", 3...):
             guard let launch = launch(Array(arguments.dropFirst())) else { return false }
             print(try await ask(.run(launch)).session?.id ?? "")
+        case ("list", 1): list(json: false)
+        case ("list", 2) where arguments[1] == "--json": list(json: true)
         case ("windows", 1): try await windows(json: false)
         case ("windows", 2) where arguments[1] == "--json": try await windows(json: true)
         case ("stop", 2): _ = try await ask(.stop(arguments[1]))
@@ -38,6 +41,17 @@ enum Apps {
                          clock: options["--clock"], user: options["--machine"] == nil ? nil : NSUserName().lowercased())
     }
 
+    private static func list(json: Bool) {
+        let launchers = AppLauncher.installed()
+        if json {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+            return print(String(decoding: try! encoder.encode(launchers), as: UTF8.self))
+        }
+        guard !launchers.isEmpty else { return print("no apps yet: apps installed in a machine get a launcher in \(Paths.appLaunchers.path)") }
+        printTable([["APP", "MACHINE", "ID", "LAUNCHER"]] + launchers.map { [$0.name, $0.machine, $0.id, $0.path] })
+    }
+
     private static func windows(json: Bool) async throws {
         let sessions = try await ask(.windows).sessions ?? []
         if json {
@@ -55,6 +69,10 @@ enum Apps {
                 rows.append([session.id, session.name, place] + window)
             }
         }
+        printTable(rows)
+    }
+
+    private static func printTable(_ rows: [[String]]) {
         let widths = rows[0].indices.map { column in rows.map { $0[column].count }.max()! + 2 }
         for row in rows {
             print(zip(row, widths).map { $0.padding(toLength: $1, withPad: " ", startingAt: 0) }.joined().trimmingCharacters(in: .whitespaces))

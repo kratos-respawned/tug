@@ -15,22 +15,14 @@ enum Lifecycle {
         print("Docker is ready (\(took.formatted(.units(allowed: [.seconds, .milliseconds]))))")
     }
 
-    // Wakes the VM through launchd when it is stopped, like any Docker client.
     static func ping() async throws -> Duration {
-        let started = ContinuousClock.now
-        guard let connection = try? UnixSocket.connect(to: Paths.dockerSocket.path) else {
+        do {
+            return try await ControlClient.wakeEngine()
+        } catch ControlError.notRunning {
             throw Failure("nothing listens on \(Paths.dockerSocket.path)", exitCode: ExitCode.unreachable)
+        } catch ControlError.refused(let reason) {
+            throw Failure(reason)
         }
-        defer { close(connection) }
-        let ping = Array("GET /_ping HTTP/1.1\r\nHost: docker\r\nConnection: close\r\n\r\n".utf8)
-        _ = write(connection, ping, ping.count)
-        let reply = await SocketReader(connection).all()
-        guard reply.hasPrefix("HTTP/1.1 200") else {
-            let body = reply.components(separatedBy: "\r\n\r\n").dropFirst().joined()
-            let message = (try? JSONDecoder().decode([String: String].self, from: Data(body.utf8)))?["message"]
-            throw Failure(message ?? "Docker did not answer: \(reply.prefix(80))")
-        }
-        return started.duration(to: .now)
     }
 
     static func stop() async throws {

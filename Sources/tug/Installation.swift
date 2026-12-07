@@ -42,6 +42,10 @@ enum Installation {
             print("removed launchd agent \(Paths.launchAgentLabel)")
         }
         unlink(Paths.dockerSocket.path)
+        if FileManager.default.fileExists(atPath: Paths.appLaunchers.path) {
+            try FileManager.default.removeItem(at: Paths.appLaunchers)
+            print("removed the Linux app launchers in \(Paths.appLaunchers.path)")
+        }
         if try run("/usr/bin/env", "docker", "context", "inspect", "tug").status == 0 {
             try check(run("/usr/bin/env", "docker", "context", "rm", "tug"), "docker context rm")
             print("removed docker context tug")

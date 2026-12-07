@@ -5,6 +5,7 @@ actor Daemon {
     let agent = GuestAgent()
     let watchers = Watchers()
     let guiSessions: GuiSessions
+    let appShims: AppShims
     private let settings: Settings
     private let startedAt = Date()
     private var dockerSocket: DockerSocket?
@@ -16,7 +17,8 @@ actor Daemon {
 
     init(settings: Settings) {
         self.settings = settings
-        guiSessions = GuiSessions(agent: agent)
+        appShims = AppShims(agent: agent)
+        guiSessions = GuiSessions(agent: agent, shims: appShims)
     }
 
     func run() async throws {
@@ -65,6 +67,7 @@ actor Daemon {
         self.folderWatcher = folderWatcher
         Machines.countRunning(agent: agent, idleStop: idleStop, homeWatcher: MacFolderWatcher(agent: agent))
         guiSessions.watch(idleStop: idleStop)
+        appShims.watch()
         if settings.appSound { Sound.play() }
         Task { [agent, watchers] in
             do {
