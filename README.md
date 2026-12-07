@@ -168,8 +168,11 @@ tug vm open <name>             start or resume, and show the window
 tug vm start <name> --headless
 tug vm suspend <name>
 tug vm stop <name> [--force]   shut the guest down, or cut it off with --force
+tug vm set <name> [--cpus N] [--memory 8G] [--display sharp|smooth]
 tug vm delete <name>
 ```
+
+`set` changes a VM that is not running. New CPUs or memory on a suspended VM discard its saved state, so `set` asks for `--discard-state` first.
 
 Closing the window suspends the VM to disk: its memory is written to `state.vzsave`, the process ends, and the VM holds no memory or CPU until it is opened again. Quitting `Tug VM` or logging out of the Mac does the same. `stop` discards a saved state, so the next open boots fresh. If the `Tug VM` process is killed, the next open boots fresh and says that the VM was not shut down.
 
