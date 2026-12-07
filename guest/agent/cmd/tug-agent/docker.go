@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"time"
 )
 
 var dockerAPI = &http.Client{Transport: &http.Transport{
@@ -22,9 +23,12 @@ type container struct {
 		Labels map[string]string
 	}
 	State struct {
-		Pid     int
-		Running bool
+		Pid        int
+		Running    bool
+		Restarting bool
+		StartedAt  time.Time
 	}
+	RestartCount int
 	Mounts []struct {
 		Type   string
 		Source string

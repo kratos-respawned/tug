@@ -42,7 +42,7 @@ tug clock --project <compose project> <time|reset>
 { "idleStopSeconds": 60, "cpus": 4, "memoryMiB": 8192, "diskFlush": "fsync", "subnet": "192.168.205.0", "portsOnAllAddresses": false, "x86": "fex" }
 ```
 
-`idleStopSeconds` is how long the VM waits with no running container and no connected Docker client before it stops. `diskFlush` is `fsync` by default: when a program in a container calls fsync, the data reaches the disk image file with an `fsync` on the Mac before the call returns. `none` skips that and is faster, and a crash or power loss of the Mac can then lose recent writes. An fsync on a bind mounted file is always an `fsync` of that file on the Mac before the call returns.
+`idleStopSeconds` is how long the VM waits with no running container and no connected Docker client before it stops. A container that Docker restarted by its restart policy counts as running once it has stayed up 10 s, so one that crashes in a loop does not keep the VM up. `diskFlush` is `fsync` by default: when a program in a container calls fsync, the data reaches the disk image file with an `fsync` on the Mac before the call returns. `none` skips that and is faster, and a crash or power loss of the Mac can then lose recent writes. An fsync on a bind mounted file is always an `fsync` of that file on the Mac before the call returns.
 
 `portsOnAllAddresses` opens published ports that name no address on every address of the Mac, as stock Docker does, instead of on localhost only.
 
