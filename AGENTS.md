@@ -130,6 +130,7 @@ Running (keys sorted, dates ISO 8601 UTC, sizes in bytes):
 - Places only a Mac has: `/tmp`, `/private`, `/var/folders`, `/Volumes`, `/Applications`, `/Library`, `/System`, `/cores`, `/opt/homebrew`, `/usr/local`. A container create that binds a source in one of them which exists on the Mac fails with Docker's error `bind source path <path> is on the Mac outside /Users ...`; `docker run` exits 125.
 - Every other source outside `/Users` is the VM's own path, as before: `/`, `/etc/ssl/certs`, `/etc/hosts`, `/usr/share/zoneinfo`, `/var/lib/docker/...`, `/proc`, `/var/run/docker.sock`. Named volumes and tmpfs are unaffected.
 - The check uses the source as written, and a source in a Mac-only place that the Mac does not have passes to the VM.
+- The VM's `/run/tug` (also `/var/run/tug`) holds Tug's own sockets and every app session's. No container may bind anything in it, by any path, symlink, `/proc/<pid>/root` or local volume (`--opt device=`): `docker run` exits 125 with `bind source ... is in the VM's /run/tug ...`, also for a client on a Docker socket mounted into a container. A recursive bind of a folder above it, such as `-v /:/host`, gets an empty read-only folder in its place.
 
 ## Machines
 

@@ -5,7 +5,7 @@ import Testing
 struct SharedFoldersTests {
     private static func refused(binds: [String] = [], mounts: [[String: String]] = []) throws -> String? {
         let body = try JSONSerialization.data(withJSONObject: ["Image": "alpine", "HostConfig": ["Binds": binds, "Mounts": mounts]])
-        return SharedFolders.unsharedSource(inCreate: body)
+        return SharedFolders.refusal(inCreate: body)
     }
 
     @Test func `sources in places only a Mac has are refused when the Mac has them`() throws {
@@ -16,9 +16,9 @@ struct SharedFoldersTests {
 
         #expect(temporary.hasPrefix("/var/folders/"))
         for source in ["/tmp/\(name)", "/private/tmp/\(name)", temporary, "/Volumes", "/Applications"] {
-            #expect(try Self.refused(binds: ["\(source):/x:ro"]) == source)
+            #expect(try Self.refused(binds: ["\(source):/x:ro"])?.contains("\(source) is on the Mac") == true)
         }
-        #expect(try Self.refused(mounts: [["Type": "bind", "Source": "/tmp/\(name)", "Target": "/x"]]) == "/tmp/\(name)")
+        #expect(try Self.refused(mounts: [["Type": "bind", "Source": "/tmp/\(name)", "Target": "/x"]]) != nil)
         #expect(try Self.refused(binds: ["/tmp/not-on-this-mac-\(name):/x"]) == nil)
     }
 
@@ -31,5 +31,13 @@ struct SharedFoldersTests {
             mounts: [["Type": "volume", "Source": "cache", "Target": "/cache"], ["Type": "tmpfs", "Target": "/tmp"],
                      ["Type": "bind", "Source": home, "Target": "/home"]]
         ) == nil)
+    }
+
+    @Test func `the VM's own Tug sockets are refused, however the bind names them`() throws {
+        for source in ["/run/tug", "/run/tug/gui", "/var/run/tug/gui/machines/dev", "/run/tug/gui.sock"] {
+            #expect(try Self.refused(binds: ["\(source):/x"])?.contains("in the VM's /run/tug") == true)
+            #expect(try Self.refused(mounts: [["Type": "bind", "Source": source, "Target": "/x"]]) != nil)
+        }
+        #expect(try Self.refused(binds: ["/run/tugboat:/x", "/run/docker.sock:/var/run/docker.sock", "/run:/hostrun"]) == nil)
     }
 }
