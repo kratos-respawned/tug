@@ -225,6 +225,13 @@ final class LiveEngine: Engine {
         }
     }
 
+    // Asks only a tugd that is already up, so quitting never boots the VM. The task ends when tugd has exited.
+    func stopForQuit() -> Task<Void, Never>? {
+        guard Self.controlSocketExists else { return nil }
+        state = .stopping
+        return Task { try? await ControlClient().stop() }
+    }
+
     func reload() {
         mirror.reload()
     }
