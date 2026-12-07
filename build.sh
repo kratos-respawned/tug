@@ -5,6 +5,7 @@ vendor/libkrun/build.sh
 swift build -c release --product tugd
 swift build -c release --product tug
 swift build -c release --product tugvm
+swift build -c release --product tugapp
 guest/vmtools/build.sh
 mkdir -p build/tug/bin build/tug/lib build/tug/share/tug
 # A running tugd keeps its files; writing over them in place would kill it.
@@ -45,4 +46,26 @@ cat > "$vm_app/Contents/Info.plist" <<'PLIST'
 PLIST
 # An ad hoc signature names the exact build; naming the bundle instead keeps macOS's folder answers across builds.
 codesign --force --sign - --entitlements tugd.entitlements -r='designated => identifier "dev.tug.vm"' "$vm_app"
-echo "build/tug/bin/tug, build/tug/bin/tugd, build/tug/Tug VM.app"
+linux_app="build/tug/Tug Linux App.app"
+rm -rf "$linux_app"
+mkdir -p "$linux_app/Contents/MacOS" "$linux_app/Contents/Resources"
+cp .build/release/tugapp "$linux_app/Contents/MacOS/"
+cp "$vm_app/Contents/Resources/Tug VM.icns" "$linux_app/Contents/Resources/Tug Linux App.icns"
+cat > "$linux_app/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>tugapp</string>
+    <key>CFBundleIdentifier</key><string>dev.tug.linux-app</string>
+    <key>CFBundleName</key><string>Tug Linux App</string>
+    <key>CFBundleIconFile</key><string>Tug Linux App</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
+PLIST
+codesign --force --sign - -r='designated => identifier "dev.tug.linux-app"' "$linux_app"
+echo "build/tug/bin/tug, build/tug/bin/tugd, build/tug/Tug VM.app, build/tug/Tug Linux App.app"

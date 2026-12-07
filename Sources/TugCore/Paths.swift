@@ -20,6 +20,7 @@ public enum Paths {
     public static let knownMachines = home.appending(path: "machines.json")
 
     public static let agentSocket = home.appending(path: "run/agent.sock")
+    public static let guiSocket = home.appending(path: "run/gui.sock")
 
     public static let launchAgentLabel = "dev.tug.daemon"
     public static let launchAgent = URL.homeDirectory.appending(path: "Library/LaunchAgents/\(launchAgentLabel).plist")

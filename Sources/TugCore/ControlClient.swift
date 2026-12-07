@@ -52,6 +52,10 @@ public struct ControlClient: Sendable {
         try await ask(.machine(request))
     }
 
+    public func apps(_ request: AppRequest) async throws -> ControlReply {
+        try await ask(.app(request))
+    }
+
     public func openShell(_ shell: MachineShell) throws -> Int32 {
         try send(.machine(.shell(shell)))
     }

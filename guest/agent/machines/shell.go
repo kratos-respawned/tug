@@ -16,6 +16,8 @@ import (
 	"syscall"
 
 	"golang.org/x/sys/unix"
+
+	"tug/gui"
 )
 
 // Frames both ways: a 4 byte big-endian length, then a kind byte and the data.
@@ -91,34 +93,18 @@ func runShell(request string, fromHost *bufio.Reader, toHost *frames) (int, <-ch
 	if len(args) == 0 {
 		args = []string{account.shell, "-l"}
 	}
-	directory := account.home
-	if strings.HasPrefix(asked.Directory, "/Users/") {
-		if info, err := os.Stat(asked.Directory); err == nil && info.IsDir() {
-			directory = asked.Directory
-		}
-	}
 	term := asked.Term
 	if term == "" {
 		term = "xterm-256color"
 	}
-	// No effective capabilities: runc would otherwise give the user's shell the machine's whole set.
-	spec := process{
-		Terminal: asked.Terminal,
-		User:     user{UID: account.uid, GID: account.gid, AdditionalGids: account.groups},
-		Args:     args,
-		Env: []string{searchPath, "HOME=" + account.home, "USER=" + machine.User, "LOGNAME=" + machine.User,
-			"SHELL=" + account.shell, "TERM=" + term, "LANG=C.UTF-8"},
-		Cwd:          directory,
-		Capabilities: capabilities{Bounding: machineCapabilities, Effective: []string{}, Permitted: []string{}},
-	}
-	specFile, err := os.CreateTemp(runcRoot, "exec-*.json")
+	spec := account.process(machine, args, asked.Directory, append([]string{"TERM=" + term}, gui.Env(0, false)...))
+	spec.Terminal = asked.Terminal
+	specFile, err := writeProcess(spec)
 	if err != nil {
 		return 0, nil, err
 	}
-	defer os.Remove(specFile.Name())
-	json.NewEncoder(specFile).Encode(spec)
-	specFile.Close()
-	command := exec.Command(runc, "--root", runcRoot, "exec", "--process", specFile.Name(), machine.Name)
+	defer os.Remove(specFile)
+	command := exec.Command(runc, "--root", runcRoot, "exec", "--process", specFile, machine.Name)
 	if asked.Terminal {
 		return runInTerminal(command, asked, fromHost, toHost)
 	}
@@ -254,6 +240,34 @@ func openTerminal() (*os.File, *os.File, error) {
 		return nil, nil, err
 	}
 	return terminal, peer, nil
+}
+
+// process is a program of the user's: in their home, or in the directory asked for when it is under /Users.
+// No effective capabilities: runc would otherwise give it the machine's whole set.
+func (a account) process(machine Machine, args []string, directory string, env []string) process {
+	cwd := a.home
+	if strings.HasPrefix(directory, "/Users/") {
+		if info, err := os.Stat(directory); err == nil && info.IsDir() {
+			cwd = directory
+		}
+	}
+	return process{
+		User: user{UID: a.uid, GID: a.gid, AdditionalGids: a.groups},
+		Args: args,
+		Env: append([]string{searchPath, "HOME=" + a.home, "USER=" + machine.User, "LOGNAME=" + machine.User,
+			"SHELL=" + a.shell, "LANG=C.UTF-8"}, env...),
+		Cwd:          cwd,
+		Capabilities: capabilities{Bounding: machineCapabilities, Effective: []string{}, Permitted: []string{}},
+	}
+}
+
+func writeProcess(spec process) (string, error) {
+	file, err := os.CreateTemp(runcRoot, "exec-*.json")
+	if err != nil {
+		return "", err
+	}
+	defer file.Close()
+	return file.Name(), json.NewEncoder(file).Encode(spec)
 }
 
 type account struct {

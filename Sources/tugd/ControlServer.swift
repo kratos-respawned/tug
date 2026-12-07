@@ -48,6 +48,8 @@ final class ControlServer: Sendable {
                 return Thread.detachNewThread { Machines.relayShell(shell, client: connection) }
             case .machine(let request):
                 reply = try await Machines.answer(request, agent: daemon.agent)
+            case .app(let request):
+                reply = try await daemon.guiSessions.answer(request)
             }
         } catch let error as DecodingError {
             reply = ControlReply(error: Self.describe(error))

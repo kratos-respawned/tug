@@ -4,11 +4,13 @@ import TugCore
 
 enum Machine {
     static let agentPort: UInt32 = 1024
+    static let guiPort: UInt32 = 1025
 
     static func boot(settings: Settings, network: Network, guestFiles: URL) throws {
         try prepareDisks(guestFiles: guestFiles)
         // libkrun refuses to listen on a socket path left over from an earlier run.
         unlink(Paths.agentSocket.path)
+        unlink(Paths.guiSocket.path)
 
         // rcu_expedited takes about 0.1 s off every container start, which waits on network namespace setup.
         // Free memory is reported in 128 KiB blocks, the size libkrun gives back (vendor/libkrun patch 0012).
@@ -38,6 +40,7 @@ enum Machine {
         try check(krun_disable_implicit_vsock(context), "vsock")
         try check(krun_add_vsock(context, 0), "vsock")
         try check(krun_add_vsock_port2(context, agentPort, Paths.agentSocket.path, true), "agent socket")
+        try check(krun_add_vsock_port2(context, guiPort, Paths.guiSocket.path, true), "GUI socket")
         try check(krun_set_balloon_free_page_reporting_mode(context, UInt32(KRUN_FREE_PAGE_REPORTING_MODE_REPLACE)), "free page reporting")
         try check(krun_set_console_output(context, Paths.consoleLog.path), "console")
 

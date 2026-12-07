@@ -102,3 +102,46 @@ Other findings for phase 2:
 - `docker export ... | docker run -i ...` from the Mac, a large stream in both directions through tugd at once, stalled every Docker call and held tugd at 200% CPU until the clients were killed. Likely the open stuck-relay issue in `PLAN.md`. Machine creation therefore keeps the export inside the VM.
 - apt inside the machine works over the shared network with the VM's resolver.
 - Phase 2 found that this namespace set is not enough: with CAP_SYS_ADMIN and no user namespace, root in the machine remounts `/proc/sys` read-write and sets `kernel.core_pattern`, which the kernel runs as the VM's root. Machines now also get a user namespace; see `bench/machines.md`.
+
+## wprs in Tug's guest (Phase 0 item 2)
+
+2026-12-07, branch `feat/app-windows-guest`, a hand-started tugd with `TUG_HOME=~/.tug-app` (4 CPUs, 8 GiB), Mac load average 18. wprs at `12b864d` (2026-08-31 tree plus three later fixes).
+
+Result: pass. wprs builds static for aarch64 musl unchanged, `wprsd` and `xwayland-xdg-shell` run in the VM's own root filesystem, and a Wayland and an X11 window both arrive at a second compositor through `wprsc`. The plan's fallback (smallvil and xwayland-satellite) is not needed.
+
+Build, in a `rust:1.88-alpine` container in the VM, cargo registry and target in volumes:
+
+```
+apk add musl-dev libxkbcommon-dev libxkbcommon-static wayland-dev wayland-static pkgconf
+PKG_CONFIG_ALL_STATIC=1 cargo build --release --target aarch64-unknown-linux-musl --bins
+wprsc:              ELF 64-bit LSB executable, ARM aarch64, statically linked   5.8 MB
+wprsd:              ELF 64-bit LSB executable, ARM aarch64, statically linked   6.6 MB
+xwayland-xdg-shell: ELF 64-bit LSB executable, ARM aarch64, statically linked   7.4 MB
+```
+
+97 s with the crates downloaded. `--target` must be given: with `-C target-feature=+crt-static` in `RUSTFLAGS` and no target, cargo tries to build the proc macros static and stops.
+
+Run: the binaries started from `/Users/...` (virtiofs) in the VM's root namespaces (`nsenter -t 1 -m -u -i -n -p` from a privileged container), with Alpine 3.25's `xwayland` and `xkeyboard-config` added to the live root by `apk --root /proc/1/root`. `wprsd --socket /run/tug-spike/wprs.sock` listens on `/run/tug-spike/wprs-0` and starts `xwayland-xdg-shell`, which starts Xwayland on `:100`.
+
+One fix was needed: Alpine's Xwayland 24.1.15 aborts at start (`Couldn't open libEGL.so.1`, SIGABRT from libepoxy) because the root has no Mesa. `XWAYLAND_NO_GLAMOR=1` does not help; `-shm` does. Smithay's `XWayland::spawn` takes no extra arguments, so the spike put a two-line `Xwayland` wrapper (`exec /usr/bin/Xwayland -shm "$@"`) first in `PATH`. Then `GLX: no usable GL providers` is logged and Xwayland runs. GLX inside X11 apps is therefore off without Mesa in the VM root; X11 apps that want GL bring their own Mesa in their image and draw to shm.
+
+Clients, from ordinary containers of a Debian 13 image with `foot`, `xterm`, `weston`:
+- `foot -T spike-foot` with `/run/tug-spike` mounted and `WAYLAND_DISPLAY=/run/tug-spike/wprs-0`
+- `xterm -T spike-xterm` with `/tmp/.X11-unix` mounted and `DISPLAY=:100`
+- a third container ran `weston --backend=headless --debug` and `wprsc --socket /run/tug-spike/wprs.sock` against it
+
+Weston's scene graph after 4 s (`weston-debug scene-graph`, PID 14 is wprsc):
+
+```
+View 0 (role xdg_toplevel, PID 14, surface ID 39, top-level window 'spike-xterm', ...)
+View 1 (role wl_subsurface, PID 14, surface ID 54, sub-surface, ...)
+...
+View 6 (role xdg_toplevel, PID 14, surface ID 13, top-level window 'spike-foot' of foot, ...)
+View 7 (role wl_subsurface, PID 14, surface ID 34, sub-surface, ...)
+```
+
+wprsc warned once that Weston has no primary selection manager, and foot that the compositor has no server-side cursors, toplevel icons or text input. None stopped a window.
+
+Memory, resident, with both windows open: `wprsd` 12.0 MB, `xwayland-xdg-shell` 7.3 MB, Xwayland 46.3 MB (much of it shared libraries). A session without X11 clients does not need Xwayland running, so phase 3 starts it on the first X11 connection.
+
+Root filesystem growth for `xwayland` and `xkeyboard-config` with their dependencies, measured in phase 3.

@@ -46,6 +46,9 @@ Exits 0 when no check fails, 1 when one does. It starts the VM if it is stopped,
 | `tug clock --machine <name> <time\|reset>` | the same as for containers | no |
 | `tug vm list\|info [<name>] [--json]` | desktop VMs, below | no |
 | `tug vm set <name> [--cpus N] [--memory 8G] [--display sharp\|smooth] [--discard-state]` | the settings it now has | no |
+| `tug app run [--machine <name> \| --container <name> \| --image <image>] [--clock <time>] -- <command>...` | the session id; its windows open as Mac windows | yes, if stopped |
+| `tug app windows [--json]` | one row per window, or a JSON array of sessions | yes, if stopped |
+| `tug app stop <session>` | nothing | yes, if stopped |
 | `tug install` / `tug uninstall` | what was added or removed | no |
 | `tug help` | usage | no |
 
