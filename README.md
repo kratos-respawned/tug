@@ -47,7 +47,7 @@ Bind mounts work for folders under `/Users`, the only folder the VM shares. Crea
 { "idleStopSeconds": 60, "cpus": 4, "memoryMiB": 8192, "diskFlush": "fsync", "subnet": "192.168.205.0", "portsOnAllAddresses": false, "x86": "fex" }
 ```
 
-`idleStopSeconds` is how long the VM waits with no running container and no connected Docker client before it stops. A container that Docker restarted by its restart policy counts as running once it has stayed up 10 s, so one that crashes in a loop does not keep the VM up. `diskFlush` decides what a program's fsync in a container does to the disk image file on the Mac before the call returns:
+`idleStopSeconds` is how long the VM waits with no running container and no connected Docker client before it stops. A container that Docker restarted by its restart policy counts as running once it has stayed up 10 s, so one that crashes in a loop does not keep the VM up. A container you stopped stays stopped when the VM boots again, also one with `restart: always`, until you start it; one that was running when the VM went down (`tug stop`, a Mac restart, a crash) starts again as its restart policy says. `diskFlush` decides what a program's fsync in a container does to the disk image file on the Mac before the call returns:
 
 | Value | On the Mac | Survives |
 |---|---|---|
