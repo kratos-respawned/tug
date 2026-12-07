@@ -252,6 +252,7 @@ final class Toplevel: NSObject, NSWindowDelegate {
     func moveWithPointer() {
         guard input.isLeftButtonHeld, let press = input.lastPress, press.window === window else { return }
         window.performDrag(with: press)
+        releaseButtonTakenByWindow()
     }
 
     func resizeWithPointer(edges: String) {
@@ -270,6 +271,12 @@ final class Toplevel: NSObject, NSWindowDelegate {
         }
         resizingForApp = false
         requestConfigure()
+        releaseButtonTakenByWindow()
+    }
+
+    // The window's own move and resize loops take the mouse-up, which the app still waits for.
+    private func releaseButtonTakenByWindow() {
+        if input.isLeftButtonHeld { input.click(Evdev.leftButton, pressed: false, on: id) }
     }
 
     func apply(state: String) {

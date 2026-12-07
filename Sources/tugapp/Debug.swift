@@ -173,9 +173,12 @@ final class DebugSocket {
         let window = NSApp.windows.first { $0.windowNumber == number && $0.contentView is SurfaceView } ?? target
         let right = request["button"] as? Int == Evdev.rightButton
         func post(_ type: NSEvent.EventType, _ point: CGPoint) {
-            NSApp.postEvent(NSEvent.mouseEvent(with: type, location: window.convertPoint(fromScreen: point), modifierFlags: [],
-                                               timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-                                               eventNumber: 0, clickCount: request["count"] as? Int ?? 1, pressure: 1)!, atStart: false)
+            let event = NSEvent.mouseEvent(with: type, location: window.convertPoint(fromScreen: point), modifierFlags: [],
+                                           timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                                           eventNumber: 0, clickCount: request["count"] as? Int ?? 1, pressure: 1)!.cgEvent!
+            // A made-up event says button 0 whatever its type.
+            event.setIntegerValueField(.mouseEventButtonNumber, value: right ? 1 : 0)
+            NSApp.postEvent(NSEvent(cgEvent: event)!, atStart: false)
         }
         post(right ? .rightMouseDown : .leftMouseDown, start)
         var end = start
