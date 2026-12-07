@@ -127,7 +127,7 @@ final class FakeSession: @unchecked Sendable {
         case .output(let output):
             scale = output.scale
         case .clipboard(.offer(let types)):
-            if types.contains(Clipboard.textType) { send(.clipboard(.request(Clipboard.textType))) }
+            if types.contains(ClipboardMessage.textType) { send(.clipboard(.request(ClipboardMessage.textType))) }
         case .clipboard(.request(let type)):
             send(.clipboard(.data(type: type, bytes: Data(copiedText.utf8))))
         case .clipboard(.data(_, let bytes)):
@@ -151,7 +151,7 @@ final class FakeSession: @unchecked Sendable {
             { self.retitle(1, "Fake app — edited") },
             { self.setCursor("text") },
             { self.openPopup(on: 1) },
-            { self.send(.clipboard(.offer(Clipboard.textTypes))) },
+            { self.send(.clipboard(.offer(ClipboardMessage.textTypes))) },
             { self.addToplevel(title: "Fake header bar", size: Size(width: 300, height: 200), decoration: .client) },
         ]
         let ending: [@Sendable () -> Void] = options.stay ? [] : [
@@ -182,7 +182,7 @@ final class FakeSession: @unchecked Sendable {
         case 62: send(.stateRequest("unfullscreen"), surface: surface)
         case 63: send(.stateRequest("minimized"), surface: surface)
         case 64: openPopup(on: surface)
-        case 65: send(.clipboard(.offer(Clipboard.textTypes)))
+        case 65: send(.clipboard(.offer(ClipboardMessage.textTypes)))
         case 66: retitle(surface, "Fake app — key \(windows[surface]?.marker ?? 0)")
         default: moveMarker(on: surface)
         }

@@ -241,7 +241,7 @@ public struct Output: Codable, Sendable, Equatable {
     }
 }
 
-public enum Clipboard: Sendable, Equatable {
+public enum ClipboardMessage: Sendable, Equatable {
     case offer([String])
     case request(String)
     case data(type: String, bytes: Data)
@@ -385,7 +385,7 @@ public enum GuestMessage: Sendable, Equatable {
     case resizeRequest(edges: String)
     case stateRequest(String)
     case bye(reason: String)
-    case clipboard(Clipboard)
+    case clipboard(ClipboardMessage)
 
     private struct Shape: Codable { var shape: String }
     private struct Edges: Codable { var edges: String }
@@ -414,7 +414,7 @@ public enum GuestMessage: Sendable, Equatable {
     public static func decode(type: UInt16, payload: Data) throws -> GuestMessage? {
         switch MessageType(rawValue: type) {
         case .hello: .hello(try value(payload))
-        case .clipboardOffer, .clipboardRequest, .clipboardData: .clipboard(try Clipboard(type: MessageType(rawValue: type)!, payload: payload))
+        case .clipboardOffer, .clipboardRequest, .clipboardData: .clipboard(try ClipboardMessage(type: MessageType(rawValue: type)!, payload: payload))
         case .toplevel: .toplevel(try value(payload))
         case .popup: .popup(try value(payload))
         case .update: .update(try value(payload))
@@ -445,7 +445,7 @@ public enum HostMessage: Sendable, Equatable {
     case frameDone
     case output(Output)
     case popupDismiss
-    case clipboard(Clipboard)
+    case clipboard(ClipboardMessage)
 
     private struct Focus: Codable { var focused: Bool }
 
@@ -489,7 +489,7 @@ public enum HostMessage: Sendable, Equatable {
     public static func decode(type: UInt16, payload: Data) throws -> HostMessage? {
         switch MessageType(rawValue: type) {
         case .hello: .hello(try value(payload))
-        case .clipboardOffer, .clipboardRequest, .clipboardData: .clipboard(try Clipboard(type: MessageType(rawValue: type)!, payload: payload))
+        case .clipboardOffer, .clipboardRequest, .clipboardData: .clipboard(try ClipboardMessage(type: MessageType(rawValue: type)!, payload: payload))
         case .configure: .configure(try value(payload))
         case .close: .close
         case .focus: .focus(try value(payload, as: Focus.self).focused)
@@ -507,7 +507,7 @@ public enum HostMessage: Sendable, Equatable {
     }
 }
 
-extension Clipboard {
+extension ClipboardMessage {
     private struct Types: Codable { var types: [String] }
     private struct Wanted: Codable { var type: String }
 
