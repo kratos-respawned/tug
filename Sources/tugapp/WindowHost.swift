@@ -223,10 +223,16 @@ final class Toplevel: NSObject, NSWindowDelegate {
     func show(_ picture: Picture, placeNear anchor: Anchor) {
         view.show(picture)
         let firstFrame = !window.isVisible && !window.isMiniaturized
-        if !isUserResizing && !isFullScreen { fitToApp(picture) }
+        let size = appSize(picture)
+        // Frames drawn for an older size can still arrive after a configure; only one at the size asked for answers it.
+        let answersConfigure = sentConfigure.map { size == CGSize(width: $0.width, height: $0.height) } ?? true
+        if waitingForAnswer && answersConfigure { waitingForAnswer = false }
+        if let wantedConfigure, !waitingForAnswer {
+            sendConfigure(wantedConfigure)
+        } else if !waitingForAnswer && !isUserResizing && !isFullScreen {
+            fitToApp(size)
+        }
         if firstFrame { appear(anchor) }
-        waitingForAnswer = false
-        if let wantedConfigure { sendConfigure(wantedConfigure) }
         pacer.framePresented()
     }
 
@@ -291,8 +297,8 @@ final class Toplevel: NSObject, NSWindowDelegate {
         sentConfigure = configure
         waitingForAnswer = true
         send(.configure(configure), id)
-        // An app that does not redraw for a configure must not freeze the sizes that follow.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+        // An app that keeps another size, or does not redraw, must not freeze the sizes that follow.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self, waitingForAnswer, sentConfigure == configure else { return }
             waitingForAnswer = false
             if let wantedConfigure { sendConfigure(wantedConfigure) }
@@ -310,8 +316,11 @@ final class Toplevel: NSObject, NSWindowDelegate {
     private var isFullScreen: Bool { window.styleMask.contains(.fullScreen) }
     private var isUserResizing: Bool { window.inLiveResize || resizingForApp || resizingByScript }
 
-    private func fitToApp(_ picture: Picture) {
-        let size = fields.geometry.map { CGSize(width: $0.width, height: $0.height) } ?? picture.pointSize
+    private func appSize(_ picture: Picture) -> CGSize {
+        fields.geometry.map { CGSize(width: $0.width, height: $0.height) } ?? picture.pointSize
+    }
+
+    private func fitToApp(_ size: CGSize) {
         guard window.contentRect(forFrameRect: window.frame).size != size else { return }
         var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
         frame.origin = CGPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)
