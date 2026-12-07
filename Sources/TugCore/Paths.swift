@@ -15,6 +15,7 @@ public enum Paths {
     public static let daemonLock = home.appending(path: "tugd.pid")
     // Present while tugd is down because nothing used it, absent after tug stop or a crash.
     public static let idleStopMark = home.appending(path: "idle-stopped")
+    public static let knownMachines = home.appending(path: "machines.json")
 
     public static let agentSocket = home.appending(path: "run/agent.sock")
 

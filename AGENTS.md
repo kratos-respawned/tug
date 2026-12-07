@@ -38,8 +38,8 @@ Exits 0 when no check fails, 1 when one does. It starts the VM if it is stopped,
 | `tug stop` | `stopped`, or `Tug is not running` | no |
 | `tug clock <container> <time\|reset>` | `<name>  <time> UTC  (<offset>)` per container | no |
 | `tug clock --project <project> <time\|reset>` | the same, for every running container of a compose project | no |
-| `tug machine list [--json]` | one row per machine, or a JSON array of the objects below | yes, if stopped |
-| `tug machine info <name> [--json]` | one machine as text or one JSON object | yes, if stopped |
+| `tug machine list [--json]` | one row per machine, or a JSON array of the objects below | no |
+| `tug machine info <name> [--json]` | one machine as text or one JSON object | no |
 | `tug machine create <name> [--image ubuntu:24.04] [--arch arm64\|amd64] [--clock <time>]` | progress, then how to open it; leaves it running | yes, if stopped |
 | `tug machine start\|stop\|delete <name>` | nothing | yes, if stopped |
 | `tug machine shell <name> [-- <command>...]` | the command's output; exits with its status | yes, if stopped |
@@ -107,6 +107,7 @@ A machine is a Linux distro with systemd (OpenRC on Alpine) that keeps what you 
 - `/Users` is the Mac's, at the same path. The machine's user is the Mac user's name with uid 1000 and passwordless `sudo`; files it creates are owned by the Mac user.
 - `tug machine shell <name> -- <command>` runs as that user in the current directory when it is under `/Users`, and starts the machine if it is stopped. A machine left running starts again with the VM, and keeps the VM from stopping when idle.
 - JSON fields: `name`, `image`, `arch`, `user`, `state` (`running` or `stopped`), `offsetSeconds`, and `clock` (its `--clock`) and `memoryBytes` (while running) when present. `tug status --json` lists them under `status.machines`.
+- `list` and `info` do not start the VM. While it is stopped they show the machines tugd last saw, from `~/.tug/machines.json`, all `stopped`; tugd rewrites that file whenever a machine is created, deleted, started, stopped or has its clock moved.
 
 ## Desktop VMs
 
