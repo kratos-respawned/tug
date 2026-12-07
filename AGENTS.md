@@ -47,6 +47,7 @@ Exits 0 when no check fails, 1 when one does. It starts the VM if it is stopped,
 | `tug vm list\|info [<name>] [--json]` | desktop VMs, below | no |
 | `tug vm set <name> [--cpus N] [--memory 8G] [--display sharp\|smooth] [--discard-state]` | the settings it now has | no |
 | `tug app run [--machine <name> \| --container <name> \| --image <image>] [--clock <time>] -- <command>...` | the session id; its windows open as Mac windows | yes, if stopped |
+| `tug app list [--json]` | one row per Mac launcher of a machine's app, or a JSON array of `{"id","machine","name","path"}` | no |
 | `tug app windows [--json]` | one row per window, or a JSON array of sessions | yes, if stopped |
 | `tug app stop <session>` | nothing | yes, if stopped |
 | `tug install` / `tug uninstall` | what was added or removed | no |
@@ -150,6 +151,13 @@ A desktop VM is a whole Linux system in its own `Tug VM` process, apart from the
 - New CPUs or memory on a suspended VM discard its saved state, so it boots fresh: without `--discard-state` that exits 1 and changes nothing. The display alone keeps the saved state.
 - On a running VM it exits 1 and says why. The display of a running VM is switched in its window's View menu.
 - The disk cannot grow yet: the guest's partition would need resizing by hand.
+
+## Linux apps on the Mac
+
+- Every app a machine's `.desktop` files show (`/usr/share/applications`, `~/.local/share/applications`, flatpak and snap exports; not hidden, not `Terminal=true`, not `OnlyShowIn`) gets a launcher, `~/Applications/Tug Apps/<Name>.app`, within a second or so of installing it. Spotlight and the Dock find it; starting it wakes Tug and the machine, and the app's windows sit under its Dock icon. A tugd run with `TUG_HOME` writes them to `$TUG_HOME/Applications/Tug Apps` instead.
+- The same app in a second machine is `<Name> (<machine>).app`. A launcher keeps its name while its app keeps its own. Removing the package or deleting the machine removes the launcher; `tug uninstall` removes the folder.
+- A GUI program started from `tug machine shell` opens under its app's launcher when one matches its app id.
+- Sound: GUI containers, machines and their shells have `PULSE_SERVER` set to a PulseAudio in the VM, which plays on the Mac's default output. Output only. `"appSound": false` in `config.json` turns it off. The Mac's audio engine stops 5 s after the last sound.
 
 ## Known limits
 

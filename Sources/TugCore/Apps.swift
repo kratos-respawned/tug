@@ -2,6 +2,8 @@ import Foundation
 
 public enum AppRequest: Sendable, Equatable {
     case run(AppLaunch)
+    // A Mac launcher starts its machine's app and hosts the session itself.
+    case launch(machine: String, desktop: String)
     case windows
     case stop(String)
 }
@@ -53,13 +55,14 @@ public struct AppSession: Codable, Sendable, Equatable {
 
 extension AppRequest: Codable {
     private enum Keys: String, CodingKey {
-        case action, launch, session
+        case action, launch, session, machine, desktop
     }
 
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: Keys.self)
         switch try values.decode(String.self, forKey: .action) {
         case "run": self = .run(try values.decode(AppLaunch.self, forKey: .launch))
+        case "launch": self = .launch(machine: try values.decode(String.self, forKey: .machine), desktop: try values.decode(String.self, forKey: .desktop))
         case "windows": self = .windows
         case "stop": self = .stop(try values.decode(String.self, forKey: .session))
         case let other:
@@ -73,10 +76,36 @@ extension AppRequest: Codable {
         case .run(let launch):
             try values.encode("run", forKey: .action)
             try values.encode(launch, forKey: .launch)
+        case .launch(let machine, let desktop):
+            try values.encode("launch", forKey: .action)
+            try values.encode(machine, forKey: .machine)
+            try values.encode(desktop, forKey: .desktop)
         case .windows: try values.encode("windows", forKey: .action)
         case .stop(let session):
             try values.encode("stop", forKey: .action)
             try values.encode(session, forKey: .session)
         }
+    }
+}
+
+// A Mac launcher of a machine's app, as tug app list shows it.
+public struct AppLauncher: Codable, Sendable, Equatable {
+    public var name: String
+    public var machine: String
+    public var id: String
+    public var path: String
+
+    public static let machineKey = "TugMachine"
+    public static let desktopKey = "TugDesktopID"
+
+    // Read from the launchers themselves, so the list needs no running VM.
+    public static func installed(in folder: URL = Paths.appLaunchers) -> [AppLauncher] {
+        let bundles = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        return bundles.compactMap { bundle in
+            guard bundle.pathExtension == "app", let info = NSDictionary(contentsOf: bundle.appending(path: "Contents/Info.plist")),
+                  let machine = info[machineKey] as? String, let id = info[desktopKey] as? String
+            else { return nil }
+            return AppLauncher(name: bundle.deletingPathExtension().lastPathComponent, machine: machine, id: id, path: bundle.path)
+        }.sorted { ($0.machine, $0.name) < ($1.machine, $1.name) }
     }
 }

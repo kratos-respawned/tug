@@ -127,6 +127,7 @@ func bundle(m Machine, offsetSeconds int64, translator string) spec {
 		{"/tmp", "tmpfs", "tmpfs", []string{"nosuid", "nodev", "mode=1777"}},
 		{gui.Inside, "bind", gui.MachineScope(m.Name), []string{"rbind"}},
 		{gui.InsideX11, "bind", gui.MachineX11(m.Name), []string{"rbind"}},
+		{gui.SoundFolder, "bind", gui.SoundFolder, []string{"rbind"}},
 		{"/Users", "bind", "/Users", []string{"rbind"}},
 		{"/etc/hosts", "bind", filepath.Join(directory(m.Name), "hosts"), []string{"bind"}},
 		{"/etc/resolv.conf", "bind", "/etc/resolv.conf", []string{"bind", "ro"}},

@@ -13,6 +13,15 @@ import (
 func init() {
 	gui.InMachine = runProgram
 	gui.MachineRoot = func(name string) string { return filepath.Join(directory(name), "rootfs") }
+	gui.MachineHomes = func() map[string]string {
+		homes := map[string]string{}
+		for _, machine := range all() {
+			if account, err := lookUp(machine); err == nil {
+				homes[machine.Name] = account.home
+			}
+		}
+		return homes
+	}
 }
 
 // runProgram starts a GUI program as the machine's user, or as the user asked for.

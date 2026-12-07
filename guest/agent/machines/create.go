@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"tug/clock"
+	"tug/gui"
 )
 
 //go:embed images/*.Dockerfile
@@ -79,7 +80,11 @@ func create(name, image, arch, owner, clockSetting string) error {
 		os.RemoveAll(directory(name))
 		return err
 	}
-	return machine.save()
+	if err := machine.save(); err != nil {
+		return err
+	}
+	gui.MachinesChanged()
+	return nil
 }
 
 func buildRootfs(machine Machine, dockerfile []byte) error {

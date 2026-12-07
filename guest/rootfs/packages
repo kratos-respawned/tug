@@ -17,3 +17,5 @@ xwayland
 xkeyboard-config
 libxkbcommon
 xauth
+pulseaudio
+pulseaudio-utils

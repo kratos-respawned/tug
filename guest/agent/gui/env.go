@@ -16,6 +16,7 @@ func Env(display int, runtimeDir bool) []string {
 	env := []string{
 		fmt.Sprintf("WAYLAND_DISPLAY=%s/wayland-%d", Inside, display),
 		fmt.Sprintf("DISPLAY=:%d", display),
+		"PULSE_SERVER=unix:" + SoundFolder + "/native",
 		"GDK_BACKEND=wayland,x11",
 		"QT_QPA_PLATFORM=wayland;xcb",
 		"GSK_RENDERER=cairo",

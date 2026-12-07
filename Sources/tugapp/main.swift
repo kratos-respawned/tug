@@ -2,10 +2,17 @@ import AppKit
 import TugCore
 import TugWire
 
-// One process per Linux GUI session: tugapp --session <id> [--debug-socket <path>]
+// One process per Linux GUI session: tugapp --session <id> [--debug-socket <path>], or a machine app's launcher,
+// whose Info.plist names the app it starts.
 @MainActor
 final class AppHost: NSObject, NSApplicationDelegate {
-    private let session: String
+    enum Start {
+        case session(String)
+        case launch(machine: String, desktop: String)
+    }
+
+    private let start: Start
+    private var session = ""
     private let debugSocketPath: String?
     private let clipboard = Clipboard()
     private let measurements = Measurements()
@@ -16,13 +23,49 @@ final class AppHost: NSObject, NSApplicationDelegate {
     private var sessionOver = false
     private var quitting = false
 
-    init(session: String, debugSocketPath: String?) {
-        self.session = session
+    init(start: Start, debugSocketPath: String?) {
+        self.start = start
         self.debugSocketPath = debugSocketPath
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        AppMenu.install(name: "Linux App")
+        switch start {
+        case .session(let id):
+            AppMenu.install(name: "Linux App")
+            attach(to: id)
+        case .launch(let machine, let desktop):
+            let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? desktop
+            AppMenu.install(name: name)
+            Task {
+                do {
+                    attach(to: try await Self.launch(machine: machine, desktop: desktop))
+                } catch {
+                    let alert = NSAlert()
+                    alert.messageText = "\(name) did not start"
+                    alert.informativeText = "\(error)"
+                    alert.runModal()
+                    NSApp.terminate(nil)
+                }
+            }
+        }
+    }
+
+    // A stopped Tug is woken through its Docker socket, as tug does.
+    private static func launch(machine: String, desktop: String) async throws -> String {
+        let request = AppRequest.launch(machine: machine, desktop: desktop)
+        let reply: ControlReply
+        do {
+            reply = try await ControlClient().apps(request)
+        } catch ControlError.notRunning {
+            _ = try await ControlClient.wakeEngine()
+            reply = try await ControlClient().apps(request)
+        }
+        guard let id = reply.session?.id else { throw ControlError.unreadable }
+        return id
+    }
+
+    private func attach(to id: String) {
+        session = id
         connection = SessionConnection(session: session) { [unowned self] event in handle(event) }
         let send: (HostMessage, UInt32) -> Void = { [unowned self] message, surface in connection.send(message, surface: surface) }
         clipboard.send = { send($0, 0) }
@@ -41,8 +84,8 @@ final class AppHost: NSObject, NSApplicationDelegate {
 
     // Quit asks every window to close, as the app's own Quit would; the app may ask to save first.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard !sessionOver, !windows.toplevels.isEmpty else {
-            connection.close()
+        guard let connection, !sessionOver, !windows.toplevels.isEmpty else {
+            connection?.close()
             return .terminateNow
         }
         quitting = true
@@ -76,11 +119,17 @@ let arguments = Array(CommandLine.arguments.dropFirst())
 func option(_ name: String) -> String? {
     arguments.firstIndex(of: name).flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil }
 }
-guard let session = option("--session") else {
+let start: AppHost.Start
+if let session = option("--session") {
+    start = .session(session)
+} else if let machine = Bundle.main.object(forInfoDictionaryKey: AppLauncher.machineKey) as? String,
+          let desktop = Bundle.main.object(forInfoDictionaryKey: AppLauncher.desktopKey) as? String {
+    start = .launch(machine: machine, desktop: desktop)
+} else {
     FileHandle.standardError.write(Data("usage: tugapp --session <id> [--debug-socket <path>]\n".utf8))
     exit(2)
 }
-let host = AppHost(session: session, debugSocketPath: option("--debug-socket"))
+let host = AppHost(start: start, debugSocketPath: option("--debug-socket"))
 NSApplication.shared.delegate = host
 NSApplication.shared.setActivationPolicy(.regular)
 NSApplication.shared.run()

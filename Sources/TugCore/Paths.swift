@@ -18,9 +18,12 @@ public enum Paths {
     // Desktop VMs see the Mac's home through their mac share, and install tug-guest from here.
     public static let guestTools = home.appending(path: "guest-tools")
     public static let knownMachines = home.appending(path: "machines.json")
+    // A hand-started tugd keeps its launchers out of the Mac's own Applications folder.
+    public static let appLaunchers = (isInstalledHome ? URL.homeDirectory : home).appending(path: "Applications/Tug Apps")
 
     public static let agentSocket = home.appending(path: "run/agent.sock")
     public static let guiSocket = home.appending(path: "run/gui.sock")
+    public static let soundSocket = home.appending(path: "run/sound.sock")
 
     public static let launchAgentLabel = "dev.tug.daemon"
     public static let launchAgent = URL.homeDirectory.appending(path: "Library/LaunchAgents/\(launchAgentLabel).plist")
