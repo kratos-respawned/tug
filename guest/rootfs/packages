@@ -18,3 +18,5 @@ mesa-dri-gallium
 xkeyboard-config
 libxkbcommon
 xauth
+pulseaudio
+pulseaudio-utils

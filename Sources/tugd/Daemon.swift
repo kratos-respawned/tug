@@ -65,6 +65,7 @@ actor Daemon {
         self.folderWatcher = folderWatcher
         Machines.countRunning(agent: agent, idleStop: idleStop, homeWatcher: MacFolderWatcher(agent: agent))
         guiSessions.watch(idleStop: idleStop)
+        if settings.appSound { Sound.play() }
         Task { [agent, watchers] in
             do {
                 for try await report in agent.containerReports() {
