@@ -61,6 +61,7 @@ actor Daemon {
         dockerSocket.startAccepting(agent: agent, idleStop: idleStop)
         let folderWatcher = MacFolderWatcher(agent: agent)
         self.folderWatcher = folderWatcher
+        Machines.countRunning(agent: agent, idleStop: idleStop, homeWatcher: MacFolderWatcher(agent: agent))
         Task { [agent, watchers] in
             do {
                 for try await report in agent.containerReports() {
@@ -80,10 +81,12 @@ actor Daemon {
     func status() async throws -> Status {
         async let cpuPercent = Usage.cpuPercent(over: .seconds(1))
         let guest = try JSONDecoder().decode(GuestStatus.self, from: Data(try await agent.request("status").utf8))
-        return Status(startedAt: startedAt, cpus: settings.cpus, hostMemoryBytes: Usage.memoryFootprint(), cpuPercent: try await cpuPercent,
+        var status = Status(startedAt: startedAt, cpus: settings.cpus, hostMemoryBytes: Usage.memoryFootprint(), cpuPercent: try await cpuPercent,
                       guestMemoryTotal: guest.memoryTotal, guestMemoryAvailable: guest.memoryAvailable,
                       translator: guest.translator, containers: guest.containers,
                       subnet: network.map { $0.gateway.split(separator: ".").dropLast().joined(separator: ".") + ".0" }, settings: settings)
+        status.machines = try await Machines.list(agent: agent)
+        return status
     }
 
     func shutDown() async {

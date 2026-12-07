@@ -2,21 +2,24 @@ package main
 
 import (
 	"log"
-	"time"
 	"os"
 	"strconv"
+	"time"
 
 	"golang.org/x/sys/unix"
+
+	"tug/machines"
 )
 
 // Not busybox init's halt, which waits a fixed time between its kill signals.
 func prepareHalt(services *services) {
 	start := time.Now()
+	machines.StopAll()
 	services.stop()
 	log.Printf("halt: services stopped after %v", time.Since(start))
 	killEverythingElse()
 	unix.Sync()
-	for _, mount := range []string{"/Users", "/var/lib/docker", "/var/lib/containerd", "/data"} {
+	for _, mount := range []string{"/Users", "/var/lib/docker", "/var/lib/containerd", "/var/lib/tug", "/data"} {
 		if unix.Unmount(mount, 0) != nil {
 			unix.Unmount(mount, unix.MNT_DETACH)
 		}

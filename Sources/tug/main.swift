@@ -7,11 +7,17 @@ let usage = """
            tug doctor [--json]
            tug clock <container> <time|reset>
            tug clock --project <compose project> <time|reset>
+           tug clock --machine <machine> <time|reset>
            \(VirtualMachines.usage)
+           \(Machines.usage)
 
     <time> is the same as the tug.clock label: -30d, +2h, +90m, +45s,
     2026-01-01T09:00:00 (UTC) or 2026-01-01T09:00:00+05:30. Any running container
     can be moved; reset puts it back on its tug.clock label, or on the Mac's clock.
+
+    A machine is a Linux distro with systemd that keeps its packages, runs in Tug's VM, has /Users
+    at the same path, and puts the ports it listens on at localhost on the Mac. Images: ubuntu,
+    debian, fedora, alpine, archlinux (amd64 only).
 
     status never starts the VM. doctor checks the Mac, the install and the engine,
     and starts the VM to ping Docker if it is stopped.
@@ -32,8 +38,10 @@ do {
     case ("doctor", 2) where arguments[1] == "--json": try await Doctor.run(json: true)
     case ("clock", 3): try await ClockChange.run(container: arguments[1], time: arguments[2])
     case ("clock", 4) where arguments[1] == "--project": try await ClockChange.run(project: arguments[2], time: arguments[3])
+    case ("clock", 4) where arguments[1] == "--machine": try await ClockChange.run(machine: arguments[2], time: arguments[3])
     case ("help", 1), ("-h", 1), ("--help", 1): print(usage)
     case ("vm", _) where try await VirtualMachines.run(Array(arguments.dropFirst())): break
+    case ("machine", _) where try await Machines.run(Array(arguments.dropFirst())): break
     default:
         FileHandle.standardError.write(Data("tug: wrong usage \"\(arguments.joined(separator: " "))\", run tug help for the commands\n".utf8))
         exit(ExitCode.wrongUsage)

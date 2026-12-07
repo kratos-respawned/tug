@@ -26,6 +26,9 @@ enum StatusReport {
         print("CPU         \(String(format: "%.1f", status.cpuPercent))% of one core")
         print("x86 images  \(status.translator)")
         print("Containers  \(status.containers.count) running")
+        if let machines = status.machines, !machines.isEmpty {
+            print("Machines    \(machines.filter(\.isRunning).count) running of \(machines.count), see tug machine list")
+        }
         guard !status.containers.isEmpty else { return }
 
         let width = max(status.containers.map(\.name.count).max() ?? 0, 4) + 2

@@ -12,3 +12,4 @@ ip6tables
 e2fsprogs
 ca-certificates
 nftables
+tar
