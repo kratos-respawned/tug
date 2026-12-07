@@ -53,7 +53,7 @@ echo "+cpu +io +memory +pids" > /sys/fs/cgroup/cgroup.subtree_control
 blkid /dev/vdb | grep -q ext4 || mkfs.ext4 -q -L tugdata -E nodiscard /dev/vdb
 mkdir -p /data
 mount -t ext4 /dev/vdb /data
-for dir in docker containerd; do
+for dir in docker containerd tug; do
   mkdir -p /data/$dir /var/lib/$dir
   mount --bind /data/$dir /var/lib/$dir
 done

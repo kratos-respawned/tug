@@ -10,6 +10,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"tug/machines"
 	"tug/vsock"
 )
 
@@ -22,6 +23,7 @@ func main() {
 	published := newPorts()
 	go published.listenForProxies()
 	go keepHandingBack()
+	machines.Begin(machinePorts{published})
 	listener, err := vsock.Listen(port)
 	if err != nil {
 		log.Fatal(err)
@@ -65,6 +67,12 @@ func serve(conn vsock.Conn, services *services, published *ports) {
 		case words[0] == "changes":
 			applyMacChanges(input)
 			return
+		case words[0] == "machine" && len(words) > 2 && words[1] == "shell":
+			machines.Shell(strings.TrimSpace(strings.TrimPrefix(line, "machine shell")), input, conn)
+			return
+		case words[0] == "machine" && len(words) == 2 && words[1] == "watch":
+			machines.Watch(conn)
+			return
 		default:
 			answer(conn, words, services)
 			// libkrun spins a core for 5 s on a connection the guest closed first, so the host hangs up.
@@ -92,6 +100,9 @@ func answer(conn vsock.Conn, words []string, services *services) {
 		reply(conn, nil)
 	case words[0] == "watch":
 		watchRunning(conn)
+	case words[0] == "machine" && len(words) > 1:
+		text, err := machines.Answer(words[1:])
+		replyWith(conn, text, err)
 	case words[0] == "halt":
 		prepareHalt(services)
 		reply(conn, nil)
