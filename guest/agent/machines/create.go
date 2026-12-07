@@ -107,7 +107,23 @@ func buildRootfs(machine Machine, dockerfile []byte) error {
 	}
 	id := make([]byte, 16)
 	rand.Read(id)
-	return os.WriteFile(filepath.Join(rootfs, "etc/machine-id"), []byte(hex.EncodeToString(id)+"\n"), 0o444)
+	if err := os.WriteFile(filepath.Join(rootfs, "etc/machine-id"), []byte(hex.EncodeToString(id)+"\n"), 0o444); err != nil {
+		return err
+	}
+	if machine.Arch == "amd64" {
+		return allowTranslatedCode(rootfs)
+	}
+	return nil
+}
+
+// systemd keeps many services from making memory writable and executable with PR_SET_MDWE, which holds for
+// the x86 translator's own generated code too, so under FEX or QEMU those services crash at their first block.
+func allowTranslatedCode(rootfs string) error {
+	dropIns := filepath.Join(rootfs, "etc/systemd/system/service.d")
+	if err := os.MkdirAll(dropIns, 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dropIns, "tug-x86.conf"), []byte("[Service]\nMemoryDenyWriteExecute=no\n"), 0o644)
 }
 
 func build(dockerfile []byte, tag, platform string, arguments map[string]string) error {
