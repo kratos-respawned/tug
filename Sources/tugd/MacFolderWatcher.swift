@@ -84,6 +84,8 @@ final class MacFolderWatcher: @unchecked Sendable {
     // guest has already read again look unchanged to it, so every file gets an event, changed or not.
     private static func everything(in folder: String, budget: inout Int) -> [MacChange] {
         let root = MacChange(path: folder, flags: UInt32(kFSEventStreamEventFlagItemIsDir), fileID: 0)
+        // A home folder is too big to offer again in full; a machine still reads the new contents, without their events.
+        guard folder != NSHomeDirectory() else { return [root] }
         log("rescanning \(root.path)")
         var found = [root]
         root.path.withCString { start in
