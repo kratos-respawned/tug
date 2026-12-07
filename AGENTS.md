@@ -47,6 +47,9 @@ Exits 0 when no check fails, 1 when one does. It starts the VM if it is stopped,
 | `tug install` / `tug uninstall` | what was added or removed | no |
 | `tug help` | usage | no |
 
+- The VM stops after `idleStopSeconds` with no running container or machine and no Docker client, and boots on the next Docker command.
+- When it boots, a container stopped by hand stays stopped, whatever its restart policy, until it is started again. One that was running when the VM went down starts again as its restart policy says. Restart policies are never changed.
+
 ## Desktop VMs
 
 Full Linux VMs in their own `Tug VM` process, apart from Docker; tugd does not need to run. Each lives in `~/.tug/vms/<name>/`.

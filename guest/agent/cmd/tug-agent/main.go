@@ -19,6 +19,7 @@ const port = 1024
 func main() {
 	log.SetFlags(0)
 	log.SetPrefix("tug-agent: ")
+	keepStoppedContainersDown("/var/lib/docker/containers")
 	services := startServices()
 	published := newPorts()
 	go published.listenForProxies()
