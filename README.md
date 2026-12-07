@@ -171,7 +171,7 @@ tug vm stop <name> [--force]   shut the guest down, or cut it off with --force
 tug vm delete <name>
 ```
 
-Closing the window suspends the VM to disk: its memory is written to `state.vzsave`, the process ends, and the VM holds no memory or CPU until it is opened again. Quitting `Tug VM` or logging out of the Mac does the same. `stop` discards a saved state, so the next open boots fresh. If the `Tug VM` process is killed, the next open boots fresh and says that the VM was not shut down.
+Closing the window suspends the VM to disk: its memory is written to `state.vzsave`, the process ends, and the VM holds no memory or CPU until it is opened again. Quitting `Tug VM` or logging out of the Mac does the same. `stop` discards a saved state, so the next open boots fresh. If the `Tug VM` process is killed, the next open boots fresh and says that the VM was not shut down. A saved state opens only while the Mac is unlocked: an open that cannot restore it keeps the state, does not boot, and says so; open it again once unlocked, or `tug vm stop --force <name>` to discard it.
 
 The guest's resolution follows the window. **View > Sharp**, on by default, draws one guest pixel per screen pixel; turn it off for the point resolution scaled up by the window, which takes about half the CPU. If the guest's text is tiny in Sharp mode, set its display scale to 200% (GNOME: Settings > Displays). **View > Capture System Keys** sends Cmd+Tab and the like to the guest. Copy and paste work both ways through the guest's `spice-vdagent`, which Ubuntu's desktop ships. Each VM lives in `~/.tug/vms/<name>/`: `config.json`, `disk.img`, `efi-vars`, `machine-id`, `state.vzsave` while suspended, and `control.sock` while running.
 
@@ -188,7 +188,7 @@ sudo /mnt/mac/.tug/guest-tools/install.sh
 
 `Tug VM` puts the install folder in `~/.tug/guest-tools` each time it starts a VM, so running the install script again updates the tools (mount first if the guest has restarted). `tug vm info <name>` shows `Guest tools connected, version 1` once they talk to the Mac. Without them the VM works as before, and the home folder mounts by hand with the first command.
 
-`host.docker.internal` reaches Mac servers that listen on every address, not ones on 127.0.0.1 only. Files the guest writes in the Mac's folders belong to you on the Mac. The first time the guest opens a folder macOS protects, such as Desktop or Documents, macOS asks whether `Tug VM` may; until that is answered every access to the share waits, also while the Mac is locked.
+`host.docker.internal` reaches Mac servers that listen on every address, not ones on 127.0.0.1 only. Files the guest writes in the Mac's folders belong to you on the Mac. macOS asks once whether `Tug VM` may open Desktop, Documents and Downloads; `Tug VM` asks when its window first shows, so answer then. While a question is unanswered, the guest's first look into that folder makes every access to the share wait until someone answers, also while the Mac is locked; the clock, clipboard and the rest of the guest tools keep working.
 
 ## Known limits
 

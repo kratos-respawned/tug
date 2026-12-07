@@ -21,13 +21,11 @@ final class VMLifecycle: NSObject, VZVirtualMachineDelegate {
         do {
             try await machine.restoreMachineStateFrom(url: vm.savedState)
             try await machine.resume()
-            try? FileManager.default.removeItem(at: vm.savedState)
-            resumed = true
         } catch {
-            try? FileManager.default.removeItem(at: vm.savedState)
-            log("could not resume from the saved state, starting fresh: \(error.localizedDescription)")
-            try await machine.start()
+            throw RestoreFailure(name: vm.name, reason: error.localizedDescription)
         }
+        try? FileManager.default.removeItem(at: vm.savedState)
+        resumed = true
     }
 
     // Closing the window and tug vm suspend can ask at the same time; both wait for the one save.
@@ -90,6 +88,16 @@ final class VMLifecycle: NSObject, VZVirtualMachineDelegate {
     func end() -> Never {
         HelperLock.release(vm)
         exit(0)
+    }
+}
+
+// The framework's key for a saved state opens only while the Mac is unlocked, so a failed restore keeps the state for a later try.
+struct RestoreFailure: LocalizedError {
+    let name: String
+    let reason: String
+
+    var errorDescription: String? {
+        "its saved state did not restore (\(reason)). The state is kept: run tug vm open \(name) again once the Mac is unlocked, or tug vm stop --force \(name) to discard it"
     }
 }
 

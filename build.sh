@@ -43,5 +43,6 @@ cat > "$vm_app/Contents/Info.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
-codesign --force --sign - --entitlements tugd.entitlements "$vm_app"
+# An ad hoc signature names the exact build; naming the bundle instead keeps macOS's folder answers across builds.
+codesign --force --sign - --entitlements tugd.entitlements -r='designated => identifier "dev.tug.vm"' "$vm_app"
 echo "build/tug/bin/tug, build/tug/bin/tugd, build/tug/Tug VM.app"
