@@ -48,12 +48,20 @@ type mount struct {
 }
 
 type linux struct {
+	UIDMappings   []idMapping           `json:"uidMappings"`
+	GIDMappings   []idMapping           `json:"gidMappings"`
 	CgroupsPath   string                `json:"cgroupsPath"`
 	Namespaces    []namespace           `json:"namespaces"`
 	TimeOffsets   map[string]timeOffset `json:"timeOffsets,omitempty"`
 	Resources     resources             `json:"resources"`
 	MaskedPaths   []string              `json:"maskedPaths"`
 	ReadonlyPaths []string              `json:"readonlyPaths"`
+}
+
+type idMapping struct {
+	ContainerID int `json:"containerID"`
+	HostID      int `json:"hostID"`
+	Size        int `json:"size"`
 }
 
 type namespace struct {
@@ -83,6 +91,13 @@ var machineCapabilities = []string{
 	"CAP_SYS_TTY_CONFIG",
 }
 
+// Root in a machine is this unprivileged id in the VM, so files that act on the whole VM, such as
+// kernel.core_pattern in /proc/sys, stay out of its reach even when it mounts its own proc.
+const (
+	firstID = 1 << 20
+	idCount = 1 << 16
+)
+
 const searchPath = "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
 // No network namespace: the machine is on the VM's network, like a WSL distro.
@@ -103,7 +118,8 @@ func bundle(m Machine, offsetSeconds int64, translator string) spec {
 		{"/dev/pts", "devpts", "devpts", []string{"nosuid", "noexec", "newinstance", "ptmxmode=0666", "mode=0620", "gid=5"}},
 		{"/dev/shm", "tmpfs", "shm", []string{"nosuid", "noexec", "nodev", "mode=1777"}},
 		{"/dev/mqueue", "mqueue", "mqueue", []string{"nosuid", "noexec", "nodev"}},
-		{"/sys", "sysfs", "sysfs", []string{"nosuid", "noexec", "nodev", "ro"}},
+		// The VM's, since only a user namespace that owns the network may mount sysfs.
+		{"/sys", "bind", "/sys", []string{"rbind", "rro", "nosuid", "noexec", "nodev"}},
 		{"/sys/fs/cgroup", "cgroup", "cgroup", []string{"nosuid", "noexec", "nodev", "relatime", "rw"}},
 		{"/run", "tmpfs", "tmpfs", []string{"nosuid", "nodev", "mode=755"}},
 		{"/Users", "bind", "/Users", []string{"rbind"}},
@@ -114,9 +130,12 @@ func bundle(m Machine, offsetSeconds int64, translator string) spec {
 	if m.Arch == "amd64" && translator == x86.QEMU && x86.FEXWorks() {
 		s.Mounts = append(s.Mounts, mount{x86.QEMUInContainer, "bind", x86.QEMUInVM, []string{"bind", "ro", "nosuid"}})
 	}
+	ids := []idMapping{{ContainerID: 0, HostID: firstID, Size: idCount}}
 	s.Linux = linux{
+		UIDMappings: ids,
+		GIDMappings: ids,
 		CgroupsPath: "/machines/" + m.Name,
-		Namespaces:  []namespace{{"pid"}, {"ipc"}, {"uts"}, {"mount"}, {"cgroup"}, {"time"}},
+		Namespaces:  []namespace{{"user"}, {"pid"}, {"ipc"}, {"uts"}, {"mount"}, {"cgroup"}, {"time"}},
 		// runc adds /dev/null, /dev/zero, the ttys and the like after this; no disk of the VM is reachable.
 		Resources: resources{Devices: []deviceRule{{Allow: false, Access: "rwm"}}},
 		MaskedPaths: []string{"/proc/acpi", "/proc/asound", "/proc/kcore", "/proc/keys", "/proc/latency_stats", "/proc/timer_list",

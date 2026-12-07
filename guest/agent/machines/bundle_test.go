@@ -19,6 +19,8 @@ type runcConfig struct {
 		Options                   []string
 	}
 	Linux struct {
+		UIDMappings []struct{ ContainerID, HostID, Size int }
+		GIDMappings []struct{ ContainerID, HostID, Size int }
 		CgroupsPath string
 		Namespaces  []struct{ Type, Path string }
 		TimeOffsets map[string]struct{ Secs int64 }
@@ -63,8 +65,13 @@ func TestBundle(t *testing.T) {
 				namespaces = append(namespaces, namespace.Type)
 			}
 			slices.Sort(namespaces)
-			if want := []string{"cgroup", "ipc", "mount", "pid", "time", "uts"}; !slices.Equal(namespaces, want) {
+			if want := []string{"cgroup", "ipc", "mount", "pid", "time", "user", "uts"}; !slices.Equal(namespaces, want) {
 				t.Errorf("namespaces %v, want %v: the VM's network and nothing else shared", namespaces, want)
+			}
+			for _, mappings := range [][]struct{ ContainerID, HostID, Size int }{config.Linux.UIDMappings, config.Linux.GIDMappings} {
+				if len(mappings) != 1 || mappings[0].ContainerID != 0 || mappings[0].HostID == 0 || mappings[0].Size != 65536 {
+					t.Errorf("id mappings %v: machine root must be an unprivileged id in the VM", mappings)
+				}
 			}
 			if config.Linux.CgroupsPath != "/machines/"+c.machine.Name {
 				t.Errorf("cgroup %s", config.Linux.CgroupsPath)
@@ -96,7 +103,7 @@ func TestBundle(t *testing.T) {
 				"/Users":           "bind /Users rbind",
 				"/etc/resolv.conf": "bind /etc/resolv.conf bind,ro",
 				"/etc/hosts":       "bind " + home + "/" + c.machine.Name + "/hosts bind",
-				"/sys":             "sysfs sysfs nosuid,noexec,nodev,ro",
+				"/sys":             "bind /sys rbind,rro,nosuid,noexec,nodev",
 				"/sys/fs/cgroup":   "cgroup cgroup nosuid,noexec,nodev,relatime,rw",
 			}
 			for destination, mount := range want {

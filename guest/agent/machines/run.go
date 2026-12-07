@@ -73,6 +73,9 @@ func start(name string) error {
 		return err
 	}
 	exec.Command(runc, "--root", runcRoot, "delete", "--force", name).Run()
+	if err := delegateCgroup(name); err != nil {
+		return err
+	}
 	console, err := os.Create(filepath.Join(dir, "console.log"))
 	if err != nil {
 		return err
@@ -92,6 +95,20 @@ func start(name string) error {
 	}
 	machine.Running = true
 	return machine.save()
+}
+
+// systemd in the machine runs its own cgroup tree, so the machine's root owns the cgroup it starts in.
+func delegateCgroup(name string) error {
+	dir := cgroupOf(name)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	for _, path := range []string{dir, dir + "/cgroup.procs", dir + "/cgroup.threads", dir + "/cgroup.subtree_control"} {
+		if err := os.Chown(path, firstID, firstID); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // The user's systemctl fails until systemd listens on the D-Bus socket, a few tens of milliseconds after start.

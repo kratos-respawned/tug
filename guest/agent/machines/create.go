@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"io/fs"
 	"net"
 	"net/http"
 	"net/url"
@@ -19,6 +20,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"syscall"
 	"time"
 
 	"tug/clock"
@@ -63,10 +65,11 @@ func create(name, image, arch, owner, clockSetting string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(home, 0o700); err != nil {
+	// Searchable, so that a machine's root, an unprivileged id in the VM, can reach its root filesystem.
+	if err := os.MkdirAll(home, 0o711); err != nil {
 		return err
 	}
-	if err := os.Mkdir(directory(name), 0o700); os.IsExist(err) {
+	if err := os.Mkdir(directory(name), 0o711); os.IsExist(err) {
 		return fmt.Errorf("a machine named %s exists", name)
 	} else if err != nil {
 		return err
@@ -114,9 +117,32 @@ func buildRootfs(machine Machine, dockerfile []byte) error {
 		return err
 	}
 	if machine.Arch == "amd64" {
-		return allowTranslatedCode(rootfs)
+		if err := allowTranslatedCode(rootfs); err != nil {
+			return err
+		}
 	}
-	return nil
+	return shiftOwners(rootfs)
+}
+
+func shiftOwners(rootfs string) error {
+	return filepath.WalkDir(rootfs, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		owner := info.Sys().(*syscall.Stat_t)
+		if err := os.Lchown(path, int(owner.Uid)+firstID, int(owner.Gid)+firstID); err != nil {
+			return err
+		}
+		// chown clears the setuid and setgid bits, which sudo needs.
+		if info.Mode()&(fs.ModeSetuid|fs.ModeSetgid) != 0 && info.Mode()&fs.ModeSymlink == 0 {
+			return os.Chmod(path, info.Mode())
+		}
+		return nil
+	})
 }
 
 // systemd's MemoryDenyWriteExecute also forbids the x86 translator's generated code, so those services crash.

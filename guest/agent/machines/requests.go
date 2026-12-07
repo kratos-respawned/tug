@@ -9,6 +9,9 @@ import (
 
 func Begin(forwards Forwards) {
 	os.MkdirAll(runcRoot, 0o700)
+	// Machines share the VM's network without privileges in it, so low ports and ping are opened to everyone.
+	os.WriteFile("/proc/sys/net/ipv4/ip_unprivileged_port_start", []byte("0"), 0)
+	os.WriteFile("/proc/sys/net/ipv4/ping_group_range", []byte("0 2147483647"), 0)
 	go startMarked()
 	go forwardPorts(forwards)
 }
