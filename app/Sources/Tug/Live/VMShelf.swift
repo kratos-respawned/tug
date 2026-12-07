@@ -10,7 +10,7 @@ final class VMShelf {
 
     @ObservationIgnored private var busy: [String: Busy] = [:]
     @ObservationIgnored private var creations: [String: Creation] = [:]
-    @ObservationIgnored private var watches: [any DispatchSourceProtocol] = []
+    @ObservationIgnored private lazy var watches = VMWatches { [weak self] in self?.changed() }
     @ObservationIgnored private let later = Later()
     @ObservationIgnored private let fail: (any Error) -> Void
 
@@ -167,24 +167,11 @@ final class VMShelf {
 
     // A VM window that is killed leaves its files as they were, so its process is watched as well as its folder.
     private func watch(_ vms: [DesktopVM]) {
-        watches.forEach { $0.cancel() }
-        watches = ([VMStore.folder] + vms.map(\.folder)).compactMap(Self.folderWatch)
-        for vm in vms where vm.isRunning {
-            guard let text = try? String(contentsOf: vm.helperLock, encoding: .utf8), let pid = Int32(text) else { continue }
-            watches.append(DispatchSource.makeProcessSource(identifier: pid, eventMask: .exit, queue: .main))
+        let running = vms.filter(\.isRunning).compactMap { vm -> pid_t? in
+            guard let text = try? String(contentsOf: vm.helperLock, encoding: .utf8), let pid = pid_t(text), pid > 0 else { return nil }
+            return pid
         }
-        for source in watches {
-            source.setEventHandler { [weak self] in MainActor.assumeIsolated { self?.changed() } }
-            source.resume()
-        }
-    }
-
-    private static func folderWatch(_ folder: URL) -> (any DispatchSourceProtocol)? {
-        let descriptor = open(folder.path, O_EVTONLY)
-        guard descriptor >= 0 else { return nil }
-        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: descriptor, eventMask: [.write, .delete, .rename], queue: .main)
-        source.setCancelHandler { close(descriptor) }
-        return source
+        watches.watch(folders: [VMStore.folder] + vms.map(\.folder), processes: running)
     }
 
     private func changed() {
