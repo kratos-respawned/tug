@@ -407,7 +407,7 @@ Requests:
 - `gui stop <id>`: closes the session's windows, stops its programs and ends the session (`bye` with reason `stopped`). Reply `ok`.
 - `gui watch`: no single reply; the connection stays open and the agent writes `gui <json array of sessions>` once at once and again after every change of a session's existence, `host` or window list. `tugd` uses it to open a host for each session whose `host` is `waiting`, and to count sessions for idle stop.
 
-A container labelled `tug.gui=true`, or a program in a machine that connects to the default session socket, creates a session in state `waiting` that `gui watch` reports, and `tugd` opens a host for it. A session started by a connection is reported once it has a window, so a program that draws nothing opens no Mac app.
+A container labelled `tug.gui=true`, or a program in a machine that connects to the default session socket, creates a session in state `waiting` that `gui watch` reports, and `tugd` opens a host for it. A session started by a connection is reported once it has a window, so a program that draws nothing opens no Mac app. Such a container also gets a 1 GiB `/dev/shm` in place of Docker's 64 MiB, which Firefox and Electron apps outgrow; a size given with `--shm-size` is kept, except exactly 64 MiB, which looks the same as Docker's default.
 
 ## Fixtures
 
