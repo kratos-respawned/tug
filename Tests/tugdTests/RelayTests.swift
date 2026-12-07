@@ -65,7 +65,7 @@ struct RelayTests {
     @Test func `a create that binds an unshared Mac folder is answered with a Docker error and never reaches the VM`() throws {
         let (client, clientEnd) = try socketPair()
         let (guest, guestEnd) = try socketPair()
-        let reusable = startRelay(client: clientEnd, guest: guestEnd, reading: DockerRequests(client: clientEnd).read)
+        let reusable = startRelay(client: clientEnd, guest: guestEnd, readingDockerRequests: true)
 
         let ping = "HEAD /_ping HTTP/1.1\r\nHost: api.moby.localhost\r\n\r\n"
         let body = #"{"Image":"alpine","HostConfig":{"Binds":["/private/tmp:/x"]}}"#
@@ -82,9 +82,12 @@ struct RelayTests {
     }
 }
 
-private func startRelay(client: Int32, guest: Int32, link: ExpectedLink = ExpectedLink(), reading: Relay.Reader? = nil) -> Outcome {
+private func startRelay(client: Int32, guest: Int32, link: ExpectedLink = ExpectedLink(), readingDockerRequests: Bool = false) -> Outcome {
     let outcome = Outcome()
-    Thread.detachNewThread { outcome.finish(Relay.guestStaysUsable(afterRelaying: client, through: guest, link: link, reading: reading)) }
+    Thread.detachNewThread {
+        let reading = readingDockerRequests ? DockerRequests(client: client).read : nil
+        outcome.finish(Relay.guestStaysUsable(afterRelaying: client, through: guest, link: link, reading: reading))
+    }
     return outcome
 }
 
