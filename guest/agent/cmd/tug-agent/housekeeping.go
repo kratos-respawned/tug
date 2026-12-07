@@ -12,9 +12,10 @@ import (
 // stack moved 24 MiB a minute while idle, and hundreds while working.
 const quietDiskBytes = 64 << 20
 
-// Bind mounts are quiet below this many requests a minute. A find over a node_modules of 44,000 files
-// sends 25,000 and a tar of it 250,000; an idle VM sends none.
-const quietBindRequests = 1000
+// Bind mounts are quiet below this many requests a minute. Over a node_modules of 44,000 files a find sends
+// 63,000, a tar 150,000 even from the cache and npm ci 320,000. The trial stack sends up to 11,000 in the
+// minute after a load, Postgres reading its bind mounted data after pgbench, and 100 to 450 when idle.
+const quietBindRequests = 20000
 
 // Once a minute, give the Mac back what work left behind: memory always, disk space only in a quiet
 // minute, so trimming never competes with a container's writes.
