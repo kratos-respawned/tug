@@ -4,7 +4,7 @@ import TugCore
 @MainActor
 final class Helper: NSObject, NSApplicationDelegate {
     private let vm: DesktopVM
-    private var headless: Bool
+    private let headless: Bool
     private var lifecycle: VMLifecycle?
     private var control: VMControl?
     private var window: VMWindow?
@@ -28,11 +28,11 @@ final class Helper: NSObject, NSApplicationDelegate {
 
     private func start() async throws {
         let sharp = try vm.settings().sharp
-        let nativeWindow = VMWindow.create(for: vm, sharp: sharp)
+        let nativeWindow = VMWindow.create(for: vm)
         let display = headless ? CGSize(width: 1920, height: 1200) : VMWindow.displayPixels(of: nativeWindow, sharp: sharp)
         let lifecycle = VMLifecycle(vm: vm, configuration: try VMConfiguration.make(for: vm, displayPixels: display))
         let window = VMWindow(window: nativeWindow, lifecycle: lifecycle, sharp: sharp)
-        let control = VMControl(lifecycle: lifecycle) { [weak self] in self?.show() }
+        let control = VMControl(lifecycle: lifecycle) { window.show() }
         self.lifecycle = lifecycle
         self.window = window
         self.control = control
@@ -40,11 +40,6 @@ final class Helper: NSObject, NSApplicationDelegate {
         try await lifecycle.begin()
         try control.listen()
         if !headless { window.show() }
-    }
-
-    private func show() {
-        headless = false
-        window?.show()
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
