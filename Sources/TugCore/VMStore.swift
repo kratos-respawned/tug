@@ -112,12 +112,15 @@ public struct VMReply: Codable, Sendable, Equatable {
     public var pid: Int32?
     public var display: String?
     public var resumed: Bool?
+    // The version of tug-guest while it is connected.
+    public var guestTools: String?
 
-    public init(error: String? = nil, pid: Int32? = nil, display: String? = nil, resumed: Bool? = nil) {
+    public init(error: String? = nil, pid: Int32? = nil, display: String? = nil, resumed: Bool? = nil, guestTools: String? = nil) {
         self.error = error
         self.pid = pid
         self.display = display
         self.resumed = resumed
+        self.guestTools = guestTools
     }
 }
 

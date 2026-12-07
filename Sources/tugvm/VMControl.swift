@@ -22,11 +22,13 @@ enum HelperLock {
 @MainActor
 final class VMControl {
     private let lifecycle: VMLifecycle
+    private let guestTools: GuestTools
     private let show: @MainActor () -> Void
     private var source: (any DispatchSourceRead)?
 
-    init(lifecycle: VMLifecycle, show: @escaping @MainActor () -> Void) {
+    init(lifecycle: VMLifecycle, guestTools: GuestTools, show: @escaping @MainActor () -> Void) {
         self.lifecycle = lifecycle
+        self.guestTools = guestTools
         self.show = show
     }
 
@@ -58,6 +60,7 @@ final class VMControl {
             }
             reply.pid = getpid()
             reply.resumed = lifecycle.resumed
+            reply.guestTools = guestTools.version
             reply.display = lifecycle.display.map { "\(Int($0.sizeInPixels.width))x\(Int($0.sizeInPixels.height))" }
         } catch {
             reply.error = error.localizedDescription
