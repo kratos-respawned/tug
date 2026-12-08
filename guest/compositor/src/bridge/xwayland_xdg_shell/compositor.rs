@@ -78,6 +78,7 @@ use smithay_client_toolkit::reexports::csd_frame::DecorationsFrame;
 use smithay_client_toolkit::reexports::protocols::xdg::shell::client::xdg_surface;
 use smithay_client_toolkit::shell::WaylandSurface;
 use smithay_client_toolkit::shell::xdg::XdgSurface;
+use smithay_client_toolkit::shell::xdg::window::Window;
 
 use crate::compositor_utils;
 use crate::constants::X11_SCALE;
@@ -375,6 +376,7 @@ pub(crate) struct X11ParentForSubsurface {
 #[derive(Debug, Clone)]
 pub(crate) struct X11Parent {
     pub(crate) surface_id: ObjectId,
+    pub(crate) window: Option<Window>,
     pub(crate) for_popup: Option<X11ParentForPopup>,
     pub(crate) for_subsurface: X11ParentForSubsurface,
 }
@@ -400,6 +402,7 @@ pub(crate) fn find_x11_parent(state: &WprsState, x11_surface: Option<X11Surface>
             match &parent.role {
                 Some(Role::XdgToplevel(toplevel)) => Some(X11Parent {
                     surface_id: parent_id.clone(),
+                    window: Some(toplevel.local_window.clone()),
                     for_popup: Some(X11ParentForPopup {
                         xdg_surface: toplevel.xdg_surface().clone(),
                         x11_offset: (
@@ -420,6 +423,7 @@ pub(crate) fn find_x11_parent(state: &WprsState, x11_surface: Option<X11Surface>
                 }),
                 Some(Role::XdgPopup(popup)) => Some(X11Parent {
                     surface_id: parent_id.clone(),
+                    window: None,
                     for_popup: Some(X11ParentForPopup {
                         xdg_surface: popup.xdg_surface().clone(),
                         x11_offset: (-parent_geo.loc.x, -parent_geo.loc.y).into(),
@@ -432,6 +436,7 @@ pub(crate) fn find_x11_parent(state: &WprsState, x11_surface: Option<X11Surface>
                 }),
                 Some(Role::SubSurface(subsurface)) => Some(X11Parent {
                     surface_id: parent_id.clone(),
+                    window: None,
                     for_popup: None, // subsurface cannot be parent to popup
                     for_subsurface: X11ParentForSubsurface {
                         surface: subsurface.wl_surface().clone(),

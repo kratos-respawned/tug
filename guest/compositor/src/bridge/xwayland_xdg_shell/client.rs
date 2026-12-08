@@ -690,6 +690,7 @@ impl PointerHandler for WprsState {
                         let parent_id = self.surface_bimap.get_by_right(&event.surface.id()).unwrap();
                         self.client_state.last_focused_window = Some(X11Parent {
                             surface_id: parent_id.clone(),
+                            window: Some(toplevel.local_window.clone()),
                             for_popup: Some(X11ParentForPopup {
                                 xdg_surface: toplevel.xdg_surface().clone(),
                                 x11_offset: (
@@ -1069,6 +1070,7 @@ impl XWaylandXdgToplevel {
     pub fn set_role(
         surface: &mut XWaylandSurface,
         x11_offset: Point<i32>,
+        parent: Option<&Window>,
         xdg_shell_state: &XdgShell,
         shm_state: &Shm,
         subcompositor_state: Arc<SubcompositorState>,
@@ -1076,6 +1078,7 @@ impl XWaylandXdgToplevel {
     ) -> Result<()> {
         let local_surface = surface.local_surface.take().location(loc!())?;
         let local_window = xdg_shell_state.create_window(local_surface, WindowDecorations::ServerDefault, qh);
+        local_window.set_parent(parent);
 
         let x11_surface = surface.get_x11_surface().location(loc!())?;
         local_window.set_title(x11_surface.title());
