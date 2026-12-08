@@ -30,7 +30,7 @@ final class SessionConnection {
             self.socket = socket
             lostAt = nil
             send(.hello(HostHello(session: session, scale: Double(NSScreen.main?.backingScaleFactor ?? 2), screen: Self.screenSize,
-                                  keyboard: KeyboardLayout.current)))
+                                  keyboard: KeyboardLayout.current, sharedFrames: Self.canMapCanvases ? true : nil)))
             read(socket)
         } catch {
             retry()
@@ -61,13 +61,15 @@ final class SessionConnection {
     }
 
     private func read(_ socket: MessageSocket) {
+        let session = session
         Thread.detachNewThread { [weak self] in
             var surfaces: [UInt32: SurfaceBuffers] = [:]
             var helloSeen = false
+            var buffer = Data()
             var timeout = timeval(tv_sec: 5, tv_usec: 0)
             setsockopt(socket.descriptor, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
             do {
-                while let (header, payload) = try socket.read() {
+                while let (header, payload) = try socket.read(into: &buffer) {
                     guard let message = try GuestMessage.decode(type: header.type, payload: payload) else { continue }
                     let surface = header.surface
                     switch message {
@@ -86,7 +88,7 @@ final class SessionConnection {
                         let inFlight = buffers.inFlight
                         self?.post(.picture(picture, surface: surface, shown: { inFlight.signal() }))
                     case .toplevel, .popup:
-                        if surfaces[surface] == nil { surfaces[surface] = SurfaceBuffers() }
+                        if surfaces[surface] == nil { surfaces[surface] = SurfaceBuffers(session: session, surface: surface) }
                         self?.post(.message(message, surface: surface))
                     case .remove:
                         surfaces[surface] = nil
@@ -116,6 +118,12 @@ final class SessionConnection {
             retry()
         }
         onEvent(event)
+    }
+
+    // tugd makes the frames folder when it shares it with the VM.
+    private static var canMapCanvases: Bool {
+        var isFolder: ObjCBool = false
+        return FileManager.default.fileExists(atPath: Paths.frames.path, isDirectory: &isFolder) && isFolder.boolValue
     }
 
     private static var screenSize: Size {

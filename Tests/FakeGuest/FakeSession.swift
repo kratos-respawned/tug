@@ -57,7 +57,8 @@ final class FakeSession: @unchecked Sendable {
         socket = connection
         hostLostAt = nil
         Thread.detachNewThread { [self] in
-            while let message = try? connection.read() {
+            var buffer = Data()
+            while let message = try? connection.read(into: &buffer) {
                 queue.async { self.handle(message.header, message.payload, from: connection) }
             }
             queue.async { self.lost(connection) }

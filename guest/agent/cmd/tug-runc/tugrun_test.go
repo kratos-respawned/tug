@@ -8,20 +8,23 @@ import (
 )
 
 const (
-	tugDevice  = 40
-	runDevice  = 27
-	diskDevice = 254
-	procDevice = 4
+	tugDevice    = 40
+	framesDevice = 41
+	runDevice    = 27
+	diskDevice   = 254
+	procDevice   = 4
 )
 
-// A VM like Tug's: /run/tug on its own tmpfs inside /run, a GUI container's session, a local volume that binds
+// A VM like Tug's: /run/tug on its own tmpfs inside /run with the frames share inside it, a GUI container's session, a local volume that binds
 // /run/tug/gui, and one that binds all of /run recursively.
 var testVM = vmFolders{
-	tugDevice: tugDevice,
-	tugMounts: []string{"/run/tug", "/var/lib/docker/volumes/sessions/_data", "/var/lib/docker/volumes/run/_data/tug"},
+	tugDevices: []uint64{tugDevice, framesDevice},
+	tugMounts:  []string{"/run/tug", "/var/lib/docker/volumes/sessions/_data", "/var/lib/docker/volumes/run/_data/tug"},
 	device: func(path string) (uint64, error) {
 		path = strings.Replace(path, "/var/run/", "/run/", 1)
 		switch {
+		case path == "/run/tug/frames" || strings.HasPrefix(path, "/run/tug/frames/"):
+			return framesDevice, nil
 		case path == "/run/tug" || strings.HasPrefix(path, "/run/tug/"),
 			strings.HasPrefix(path, "/var/lib/docker/volumes/sessions/_data"),
 			strings.HasPrefix(path, "/proc/812/root/tmp/.X11-unix"),
@@ -70,6 +73,8 @@ func TestBindsIntoTugRunAreRefused(t *testing.T) {
 		dashV("/run/tug", "/x"),
 		dashV("/run/tug/gui.sock", "/gui.sock"),
 		dashV("/run/tug/machines", "/x"),
+		dashV("/run/tug/frames", "/x"),
+		notRecursive("/var/run/tug/frames/s1-3-800x600", "/canvas"),
 		notRecursive("/run/tug/gui/containers/s3/wayland-0", "/tmp/wayland-0"),
 		dashV("/var/run/tug/gui/machines/dev", "/x"),
 		dashV("/var/lib/docker/volumes/sessions/_data", "/x"),

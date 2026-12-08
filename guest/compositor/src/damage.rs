@@ -129,19 +129,40 @@ pub fn paint(layers: &[Layer], rects: &[Rect], out: &mut Vec<u8>) {
     for &rect in rects {
         let start = out.len();
         out.resize(start + (rect.width * rect.height * 4) as usize, 0);
-        let target = &mut out[start..];
-        for (index, layer) in layers.iter().enumerate() {
-            let replace = index == 0 || layer.opaque;
-            paint_layer(layer, rect, target, replace, layer.opaque);
-        }
+        paint_rect(layers, rect, &mut out[start..], rect.width as usize * 4);
     }
 }
 
-fn paint_layer(layer: &Layer, rect: Rect, target: &mut [u8], replace: bool, force_alpha: bool) {
+/// The canvas pixels of `rects` written into the whole canvas `canvas`, rows `width` pixels long. Pixels no layer
+/// covers become transparent, as in `paint`.
+pub fn paint_canvas(layers: &[Layer], rects: &[Rect], canvas: &mut [u8], width: i32) {
+    let stride = width as usize * 4;
+    for &rect in rects {
+        let target = &mut canvas[rect.y as usize * stride + rect.x as usize * 4..];
+        let covered = layers
+            .first()
+            .is_some_and(|layer| layer.unscaled() && contains(layer.place_rect(), rect));
+        if !covered {
+            for row in 0..rect.height as usize {
+                target[row * stride..row * stride + rect.width as usize * 4].fill(0);
+            }
+        }
+        paint_rect(layers, rect, target, stride);
+    }
+}
+
+/// One rectangle into `target`, which starts at the rectangle's top-left pixel and has rows `stride` bytes apart.
+fn paint_rect(layers: &[Layer], rect: Rect, target: &mut [u8], stride: usize) {
+    for (index, layer) in layers.iter().enumerate() {
+        let replace = index == 0 || layer.opaque;
+        paint_layer(layer, rect, target, stride, replace, layer.opaque);
+    }
+}
+
+fn paint_layer(layer: &Layer, rect: Rect, target: &mut [u8], stride: usize, replace: bool, force_alpha: bool) {
     let Some(covered) = clip_to(rect, layer.place.covering()) else {
         return;
     };
-    let row_bytes = rect.width as usize * 4;
     let across = layer.source.width / layer.place.width;
     let down = layer.source.height / layer.place.height;
     let source_column = |x: i32| -> Option<usize> {
@@ -156,16 +177,18 @@ fn paint_layer(layer: &Layer, rect: Rect, target: &mut [u8], replace: bool, forc
     for y in covered.y..covered.y + covered.height {
         let Some(row) = source_row(y) else { continue };
         let line = &layer.pixels[row * layer.stride..];
-        let at = (y - rect.y) as usize * row_bytes + (covered.x - rect.x) as usize * 4;
+        let at = (y - rect.y) as usize * stride + (covered.x - rect.x) as usize * 4;
         let out = &mut target[at..at + covered.width as usize * 4];
         if unscaled {
             let first = source_column(covered.x).unwrap_or(0) * 4;
             let input = &line[first..first + out.len()];
-            if replace {
-                out.copy_from_slice(input);
-                if force_alpha {
-                    out.chunks_exact_mut(4).for_each(|pixel| pixel[3] = 255);
+            if replace && force_alpha {
+                for (pixel, source) in out.chunks_exact_mut(4).zip(input.chunks_exact(4)) {
+                    let value = u32::from_le_bytes(source.try_into().unwrap()) | 0xff00_0000;
+                    pixel.copy_from_slice(&value.to_le_bytes());
                 }
+            } else if replace {
+                out.copy_from_slice(input);
             } else {
                 for (pixel, source) in out.chunks_exact_mut(4).zip(input.chunks_exact(4)) {
                     put(pixel, source, replace, force_alpha);
@@ -235,6 +258,69 @@ mod tests {
         }
         assert_eq!(damage.take(), vec![Rect::new(0, 0, 490, 330)]);
         assert!(damage.take().is_empty());
+    }
+
+    #[test]
+    fn a_canvas_gets_the_pixels_of_a_frame_at_their_place_and_keeps_the_rest() {
+        let parent: Vec<u8> = (0..16 * 8).flat_map(|i| [i as u8, 0, 200, 255]).collect();
+        let child = solid(2, 2, [0, 100, 0, 128]);
+        let zoomed = solid(2, 2, [9, 9, 9, 255]);
+        let layers = [
+            Layer {
+                pixels: &parent,
+                stride: 64,
+                source: Area::new(0.0, 0.0, 16.0, 8.0),
+                place: Area::new(0.0, 0.0, 16.0, 8.0),
+                opaque: false,
+            },
+            Layer {
+                pixels: &child,
+                stride: 8,
+                source: Area::new(0.0, 0.0, 2.0, 2.0),
+                place: Area::new(4.0, 2.0, 2.0, 2.0),
+                opaque: false,
+            },
+            Layer {
+                pixels: &zoomed,
+                stride: 8,
+                source: Area::new(0.0, 0.0, 2.0, 2.0),
+                place: Area::new(12.0, 4.0, 4.0, 4.0),
+                opaque: true,
+            },
+        ];
+        let rects = [Rect::new(3, 1, 4, 4), Rect::new(0, 7, 16, 1), Rect::new(11, 3, 5, 5)];
+        let mut packed = Vec::new();
+        paint(&layers, &rects, &mut packed);
+        let untouched = [7, 7, 7, 7];
+        let mut canvas = untouched.repeat(16 * 8);
+        paint_canvas(&layers, &rects, &mut canvas, 16);
+
+        let mut offset = 0;
+        for rect in rects {
+            for y in rect.y..rect.y + rect.height {
+                let at = ((y * 16 + rect.x) * 4) as usize;
+                let row = (rect.width * 4) as usize;
+                assert_eq!(
+                    canvas[at..at + row],
+                    packed[offset..offset + row],
+                    "row {y} of {rect:?}"
+                );
+                offset += row;
+            }
+        }
+        let damaged = |x: i32, y: i32| {
+            rects
+                .iter()
+                .any(|r| x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height)
+        };
+        for y in 0..8 {
+            for x in 0..16 {
+                let at = ((y * 16 + x) * 4) as usize;
+                if !damaged(x, y) {
+                    assert_eq!(canvas[at..at + 4], untouched, "({x}, {y}) is outside the damage");
+                }
+            }
+        }
     }
 
     #[test]

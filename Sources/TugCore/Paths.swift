@@ -24,6 +24,10 @@ public enum Paths {
     public static let agentSocket = home.appending(path: "run/agent.sock")
     public static let guiSocket = home.appending(path: "run/gui.sock")
     public static let soundSocket = home.appending(path: "run/sound.sock")
+    // App windows' pixels: the guest maps these files through the frames share, the window host maps them too. In
+    // the user's private temporary folder, because containers can mount anything under /Users.
+    public static let frames = FileManager.default.temporaryDirectory
+        .appending(path: isInstalledHome ? "tug-frames" : "tug-frames-\(home.lastPathComponent.trimmingPrefix("."))")
 
     // A hand-started home installs as its own agent and context, named after its folder, beside the installed ones.
     public static let dockerContext = isInstalledHome ? "tug" : String(home.lastPathComponent.trimmingPrefix("."))

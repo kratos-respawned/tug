@@ -1,6 +1,7 @@
 // tug-gui-bench: animates a window and prints the frames per second it gets.
-// tug-gui-bench [--square] [seconds]: the whole 1200x800 point window changes every frame, or with --square
-// only a 200x200 point square does. At scale 2, like a Retina Mac.
+// tug-gui-bench [--square | --noise] [--size WxH] [seconds]: the whole 1200x800 point window changes every frame, or
+// with --square only a 200x200 point square does. --noise fills the window with new random pixels every frame, which
+// no compression shrinks, as video does. At scale 2, like a Retina Mac.
 #define _GNU_SOURCE
 #include <stdint.h>
 #include <stdio.h>
@@ -12,7 +13,9 @@
 #include <wayland-client.h>
 #include "xdg-shell-client-protocol.h"
 
-enum { WIDTH = 1200, HEIGHT = 800, SCALE = 2, SQUARE = 200 };
+enum { SCALE = 2, SQUARE = 200 };
+
+static int width_points = 1200, height_points = 800;
 
 static struct wl_compositor *compositor;
 static struct wl_shm *shm;
@@ -20,7 +23,7 @@ static struct xdg_wm_base *wm_base;
 static struct wl_surface *surface;
 static struct wl_buffer *buffer;
 static uint32_t *pixels;
-static int square_only, configured, frames, total_frames;
+static int square_only, noise, configured, frames, total_frames;
 static double started, last_report, seconds = 30;
 
 static double now(void) {
@@ -30,12 +33,24 @@ static double now(void) {
 }
 
 static void paint(int frame) {
-    int width = WIDTH * SCALE, height = HEIGHT * SCALE;
+    int width = width_points * SCALE, height = height_points * SCALE;
     if (square_only) {
         uint32_t color = 0xff000000 | (frame * 7 % 256) << 16 | 0x4080;
         for (int y = 0; y < SQUARE * SCALE; y++)
             for (int x = 0; x < SQUARE * SCALE; x++) pixels[(y + 100) * width + x + 100] = color;
         wl_surface_damage_buffer(surface, 100, 100, SQUARE * SCALE, SQUARE * SCALE);
+        return;
+    }
+    if (noise) {
+        static uint64_t state = 0x9e3779b97f4a7c15;
+        uint64_t *words = (uint64_t *)pixels;
+        for (size_t i = 0; i < (size_t)width * height / 2; i++) {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            words[i] = state | 0xff000000ff000000;
+        }
+        wl_surface_damage_buffer(surface, 0, 0, width, height);
         return;
     }
     for (int y = 0; y < height; y++) {
@@ -105,6 +120,8 @@ static const struct wl_registry_listener registry_listener = {global, global_rem
 int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--square")) square_only = 1;
+        else if (!strcmp(argv[i], "--noise")) noise = 1;
+        else if (!strcmp(argv[i], "--size") && i + 1 < argc) sscanf(argv[++i], "%dx%d", &width_points, &height_points);
         else seconds = atof(argv[i]);
     }
     struct wl_display *display = wl_display_connect(NULL);
@@ -121,7 +138,7 @@ int main(int argc, char **argv) {
     }
     xdg_wm_base_add_listener(wm_base, &wm_base_listener, NULL);
 
-    int width = WIDTH * SCALE, height = HEIGHT * SCALE, stride = width * 4, size = stride * height;
+    int width = width_points * SCALE, height = height_points * SCALE, stride = width * 4, size = stride * height;
     int fd = memfd_create("tug-gui-bench", MFD_CLOEXEC);
     if (fd < 0 || ftruncate(fd, size) < 0) return 1;
     pixels = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);

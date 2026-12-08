@@ -1,0 +1,13 @@
+round 1 [--noise] {"fps": 119.3, "host": 11.6, "compositor": 6.3, "load": 3.1865234375, "stats": {"framesPerSecond": 116, "framesPresented": 2390, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+round 1 [--noise --size 1440x900] {"fps": 71.2, "host": 8.2, "compositor": 5.4, "load": 3.25390625, "stats": {"framesPerSecond": 72, "framesPresented": 1427, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+round 1 [--square] {"fps": 120.2, "host": 14.1, "compositor": 6.6, "load": 3.28564453125, "stats": {"framesPerSecond": 120, "framesPresented": 2411, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+round 1 [] {"fps": 88.7, "host": 11.6, "compositor": 19.1, "load": 4.79833984375, "stats": {"framesPerSecond": 81, "framesPresented": 1781, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+round 2 [--noise] {"fps": 87.8, "host": 10.4, "compositor": 5.9, "load": 4.72119140625, "stats": {"framesPerSecond": 106, "framesPresented": 1760, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+round 2 [--noise --size 1440x900] {"fps": 87.4, "host": 9.5, "compositor": 5.4, "load": 4.81298828125, "stats": {"framesPerSecond": 69, "framesPresented": 1752, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+round 2 [--square] {"fps": 120.1, "host": 14.0, "compositor": 6.5, "load": 4.23388671875, "stats": {"framesPerSecond": 120, "framesPresented": 2409, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+round 2 [] {"fps": 103.3, "host": 12.7, "compositor": 19.5, "load": 3.92626953125, "stats": {"framesPerSecond": 107, "framesPresented": 2073, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+round 3 [--noise] {"fps": 116.1, "host": 12.1, "compositor": 5.8, "load": 3.80224609375, "stats": {"framesPerSecond": 115, "framesPresented": 2326, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+round 3 [--noise --size 1440x900] {"fps": 114.4, "host": 11.7, "compositor": 6.0, "load": 4.08740234375, "stats": {"framesPerSecond": 118, "framesPresented": 2293, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+round 3 [--square] {"fps": 120.4, "host": 13.9, "compositor": 6.6, "load": 4.26806640625, "stats": {"framesPerSecond": 120, "framesPresented": 2414, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+round 3 [] {"fps": 110.4, "host": 13.4, "compositor": 20.4, "load": 4.01171875, "stats": {"framesPerSecond": 116, "framesPresented": 2214, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}
+finished

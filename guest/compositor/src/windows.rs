@@ -9,6 +9,7 @@ use smithay::wayland::shell::xdg::PositionerState;
 use smithay::wayland::shell::xdg::ToplevelSurface;
 
 use crate::damage::Damage;
+use crate::transport::Canvas;
 use crate::wire;
 
 pub enum Role {
@@ -34,6 +35,13 @@ pub struct Window {
     pub output: Option<wire::Output>,
     /// A popup's buffer relative to its parent's buffer, in points.
     pub position: Point<i32, Logical>,
+    /// Frames to send without trying LZ4, after one that did not compress (video, noise).
+    pub raw_frames: u32,
+    /// The window's pixels in the frames share, when the host maps it.
+    pub canvas: Option<Canvas>,
+    /// The host has not yet answered the last shared frame with `frame_done`, so it may still be copying from
+    /// the canvas, which must not change until then.
+    pub waiting_for_host: bool,
 }
 
 pub struct Shown {
@@ -52,6 +60,9 @@ impl Window {
             committed: false,
             output: None,
             position: Point::default(),
+            raw_frames: 0,
+            canvas: None,
+            waiting_for_host: false,
         }
     }
 
