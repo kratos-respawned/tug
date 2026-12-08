@@ -1,0 +1,7 @@
+# steamac host/libkrun/patches at 671c66b0, applied after Tug's in this order
+0001-rutabaga_gfx-back-2D-resources-with-Rutabaga2D-when-.patch
+0002-virtio-gpu-macos-map-Venus-blobs-through-virglrender.patch
+0003-virtio-gpu-implement-SET_SCANOUT_BLOB-and-drain-the-.patch
+0004-virtio-gpu-macos-signal-Venus-fences-from-virglrende.patch
+0005-rutabaga_gfx-route-virglrenderer-s-log-into-the-VMM-.patch
+# 0020 is applied from 0020-virtio-gpu-make-the-unit-tests-build-without-0007.patch in this folder
