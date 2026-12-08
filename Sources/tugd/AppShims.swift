@@ -106,6 +106,10 @@ final class AppShims: Sendable {
             ExistingLauncher.hostKey: Self.hostVersion,
         ]
         if !Paths.isInstalledHome { info["LSEnvironment"] = ["TUG_HOME": Paths.home.path] }
+        if let replacing = placement.replacing,
+           let x11Scale = NSDictionary(contentsOf: replacing.appending(path: "Contents/Info.plist"))?[AppLauncher.x11ScaleKey] {
+            info[AppLauncher.x11ScaleKey] = x11Scale
+        }
         try save(try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0), to: contents.appending(path: "Info.plist"))
         // Naming the bundle id keeps macOS's answers for the app, such as notifications, across rewrites.
         try await sign(bundle, as: String(identifier))

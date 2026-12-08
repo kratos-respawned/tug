@@ -3,7 +3,7 @@ import TugCore
 
 enum Apps {
     static let usage = """
-        tug app run [--machine <name> | --container <name> | --image <image>] [--clock <time>] -- <command>...
+        tug app run [--machine <name> | --container <name> | --image <image>] [--clock <time>] [--x11-scale mac|native] -- <command>...
                tug app list [--json]
                tug app windows [--json]
                tug app stop <session>
@@ -29,16 +29,18 @@ enum Apps {
         var options: [String: String] = [:]
         var rest = arguments[..<dash]
         while let option = rest.popFirst() {
-            guard ["--machine", "--container", "--image", "--clock"].contains(option), options[option] == nil, let value = rest.popFirst()
+            guard ["--machine", "--container", "--image", "--clock", "--x11-scale"].contains(option), options[option] == nil, let value = rest.popFirst()
             else { return nil }
             options[option] = value
         }
         let targets = ["--machine", "--container", "--image"].filter { options[$0] != nil }
-        guard targets.count == 1, options["--clock"] == nil || targets == ["--image"] else { return nil }
+        guard targets.count == 1, options["--clock"] == nil || targets == ["--image"],
+              options["--x11-scale"].map({ ["mac", "native"].contains($0) && targets == ["--machine"] }) ?? true
+        else { return nil }
         let here = FileManager.default.currentDirectoryPath
         return AppLaunch(machine: options["--machine"], container: options["--container"], image: options["--image"],
                          command: Array(arguments[(dash + 1)...]), directory: here.hasPrefix("/Users/") ? here : nil,
-                         clock: options["--clock"], user: options["--machine"] == nil ? nil : machineUserName)
+                         clock: options["--clock"], user: options["--machine"] == nil ? nil : machineUserName, x11Scale: options["--x11-scale"])
     }
 
     private static func list(json: Bool) {
