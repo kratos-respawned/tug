@@ -412,7 +412,7 @@ final class LiveEngine: Engine {
         newMachines[recipe.name] = Machine(name: recipe.name, image: recipe.image.rawValue, arch: recipe.arch, state: .creating,
                                            clock: .followsMac, memory: nil)
         change(recipe.name, to: .creating, asking: .create(name: recipe.name, image: recipe.image.rawValue, arch: recipe.arch,
-                                                           user: NSUserName().lowercased(), clock: nil))
+                                                           user: machineUserName, clock: nil))
     }
 
     private func change(_ name: Machine.ID, to status: MachineStatus, asking request: MachineRequest) {

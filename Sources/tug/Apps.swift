@@ -38,7 +38,7 @@ enum Apps {
         let here = FileManager.default.currentDirectoryPath
         return AppLaunch(machine: options["--machine"], container: options["--container"], image: options["--image"],
                          command: Array(arguments[(dash + 1)...]), directory: here.hasPrefix("/Users/") ? here : nil,
-                         clock: options["--clock"], user: options["--machine"] == nil ? nil : NSUserName().lowercased())
+                         clock: options["--clock"], user: options["--machine"] == nil ? nil : machineUserName)
     }
 
     private static func list(json: Bool) {

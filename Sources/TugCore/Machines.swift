@@ -1,5 +1,8 @@
 import Foundation
 
+// Mac names like first.last have a dot, which the machine images' user check rejects.
+public let machineUserName = String(NSUserName().lowercased().prefix { $0 != "." })
+
 public enum MachineRequest: Sendable, Equatable {
     case create(name: String, image: String, arch: String, user: String, clock: String?)
     case list
