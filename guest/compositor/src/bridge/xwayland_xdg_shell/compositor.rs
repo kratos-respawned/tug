@@ -16,9 +16,12 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use std::collections::hash_map::Entry;
 use std::mem;
+use std::os::fd::AsRawFd;
 use std::os::fd::OwnedFd;
+use std::os::linux::net::SocketAddrExt;
+use std::os::unix::net::SocketAddr;
+use std::os::unix::net::UnixListener;
 use std::os::unix::net::UnixStream;
-use std::path::PathBuf;
 use std::process::Stdio;
 use std::time::Duration;
 use std::time::Instant;
@@ -154,35 +157,37 @@ impl WprsCompositorState {
         let mut seat_state = SeatState::new();
         let seat = seat_state.new_wl_seat(&dh, "wprs");
 
-        let socket_path = xwayland_options
-            .listener
-            .local_addr()
-            .ok()
-            .and_then(|address| address.as_pathname().map(PathBuf::from));
+        // Xwayland serves the session's socket only once the window manager has started, so writing the root
+        // window's resources through -initfd before that means the first X11 program already finds them.
+        let init_address = SocketAddr::from_abstract_name(format!("tug-x11-init-{}", std::process::id()))
+            .expect("the init socket name is valid");
+        let init_listener = UnixListener::bind_addr(&init_address).expect("failed to make the X11 init socket.");
+        rustix::io::fcntl_setfd(&init_listener, rustix::io::FdFlags::empty())
+            .expect("failed to pass the X11 init socket.");
+        let init_fd = init_listener.as_raw_fd().to_string();
         // -shm: the VM has no Mesa, and glamor would abort Xwayland. -nolock: the socket is the session's own.
         let (xwayland, client) = XWayland::spawn_on_socket(
             &dh,
             xwayland_options.display,
             xwayland_options.listener,
             // Only the session's own machine or container can reach the socket, whatever user it runs as.
-            &["-shm", "-nolock", "-ac"],
+            &["-shm", "-nolock", "-ac", "-initfd", &init_fd],
             std::iter::empty::<(&str, &str)>(),
             Stdio::inherit(),
             Stdio::inherit(),
             |_| {},
         )
         .expect("failed to start xwayland.");
+        drop(init_listener);
         let xwayland_client = client.clone();
 
         let ret = event_loop_handle.insert_source(xwayland, move |event, _, data| match event {
             XWaylandEvent::Ready { x11_socket, .. } => {
+                // Oh Java... Held until the window manager is in, as -terminate ends Xwayland when its last client leaves.
+                let root = wmname::set_up_root(&init_address, "LG3D").expect("Failed to set up the root window.");
                 let wm = X11Wm::start_wm(data.event_loop_handle.clone(), x11_socket, client.clone())
                     .expect("Failed to attach X11 Window Manager.");
-
-                // Oh Java...
-                if let Some(path) = &socket_path {
-                    wmname::set_up_root(path, "LG3D").expect("Failed to set up the root window.");
-                }
+                drop(root);
 
                 data.compositor_state.xwm = Some(wm);
             },
