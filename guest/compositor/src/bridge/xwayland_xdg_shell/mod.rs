@@ -381,6 +381,16 @@ impl WprsState {
             self.remove_surface(&child);
         }
 
+        // Its clone of the window would keep a hidden dialog on the Mac until the pointer entered another window.
+        if self
+            .client_state
+            .last_focused_window
+            .as_ref()
+            .is_some_and(|window| window.surface_id == *surface_id)
+        {
+            self.client_state.last_focused_window = None;
+        }
+
         if let Some(xwayland_surface) = self.surfaces.remove(surface_id)
             && let Some(parent) = xwayland_surface.parent
         {
