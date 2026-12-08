@@ -12,12 +12,15 @@ final class Cursors {
     }
 
     func use(_ image: CursorImage) {
-        let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: image.width, pixelsHigh: image.height, bitsPerSample: 8,
-                                      samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-                                      bitmapFormat: [.thirtyTwoBitLittleEndian, .alphaFirst], bytesPerRow: image.width * 4, bitsPerPixel: 32)!
-        image.pixels.copyBytes(to: bitmap.bitmapData!, count: image.pixels.count)
-        let picture = NSImage(size: NSSize(width: Double(image.width) / image.scale, height: Double(image.height) / image.scale))
-        picture.addRepresentation(bitmap)
+        // NSBitmapImageRep ignores .thirtyTwoBitLittleEndian and reads Wayland's ARGB8888 bytes as ARGB, so Core Graphics reads them.
+        guard let provider = CGDataProvider(data: image.pixels as CFData),
+              let bitmap = CGImage(width: image.width, height: image.height, bitsPerComponent: 8, bitsPerPixel: 32,
+                                   bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                   bitmapInfo: CGBitmapInfo(rawValue: CGBitmapInfo.byteOrder32Little.rawValue
+                                       | CGImageAlphaInfo.premultipliedFirst.rawValue),
+                                   provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+        else { return }
+        let picture = NSImage(cgImage: bitmap, size: NSSize(width: Double(image.width) / image.scale, height: Double(image.height) / image.scale))
         current = NSCursor(image: picture, hotSpot: NSPoint(x: Double(image.hotX) / image.scale, y: Double(image.hotY) / image.scale))
         showIfInside()
     }
