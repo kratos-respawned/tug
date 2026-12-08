@@ -46,7 +46,7 @@ Exits 0 when no check fails, 1 when one does. It starts the VM if it is stopped,
 | `tug clock --machine <name> <time\|reset>` | the same as for containers | no |
 | `tug vm list\|info [<name>] [--json]` | desktop VMs, below | no |
 | `tug vm set <name> [--cpus N] [--memory 8G] [--display sharp\|smooth] [--discard-state]` | the settings it now has | no |
-| `tug app run [--machine <name> \| --container <name> \| --image <image>] [--clock <time>] -- <command>...` | the session id; its windows open as Mac windows | yes, if stopped |
+| `tug app run [--machine <name> \| --container <name> \| --image <image>] [--clock <time>] -- <command>...` | the session id once a window shows, or after 10 s; its windows open as Mac windows | yes, if stopped |
 | `tug app list [--json]` | one row per Mac launcher of a machine's app, or a JSON array of `{"id","machine","name","path"}` | no |
 | `tug app windows [--json]` | one row per window, or a JSON array of sessions | yes, if stopped |
 | `tug app stop <session>` | nothing | yes, if stopped |
@@ -131,6 +131,14 @@ Running (keys sorted, dates ISO 8601 UTC, sizes in bytes):
 - Places only a Mac has: `/tmp`, `/private`, `/var/folders`, `/Volumes`, `/Applications`, `/Library`, `/System`, `/cores`, `/opt/homebrew`, `/usr/local`. A container create that binds a source in one of them which exists on the Mac fails with Docker's error `bind source path <path> is on the Mac outside /Users ...`; `docker run` exits 125.
 - Every other source outside `/Users` is the VM's own path, as before: `/`, `/etc/ssl/certs`, `/etc/hosts`, `/usr/share/zoneinfo`, `/var/lib/docker/...`, `/proc`, `/var/run/docker.sock`. Named volumes and tmpfs are unaffected.
 - The check uses the source as written, and a source in a Mac-only place that the Mac does not have passes to the VM.
+- The VM's `/run/tug` (also `/var/run/tug`) holds Tug's own sockets and every app session's. No container may bind anything in it, by any path, symlink, `/proc/<pid>/root` or local volume (`--opt device=`): `docker run` exits 125 with `bind source ... is in the VM's /run/tug ...`, also for a client on a Docker socket mounted into a container. A recursive bind of a folder above it, such as `-v /:/host`, gets an empty read-only folder in its place.
+
+## App windows
+
+- Each session's Wayland and X11 sockets are mounted only into its own machine or container (label `tug.gui=true`, or `tug app run`). Its compositor also refuses a Wayland program from any other cgroup.
+- `tug app run` waits up to 10 s for the first window. A session that ends before one shows exits 1 with `tug: <app> ended before it showed a window (exit status N)`, followed, for a machine, by the last 10 lines the program wrote. A launcher in `Tug Apps` shows the same text in its `<Name> did not start` alert.
+- Not covered: a `--privileged` container is root in the VM and reaches every session. A container with `--pid host`, or a bind of `/proc`, reaches a session's X11 socket through `/proc/<pid>/root` of one of its programs whenever it holds that program's capabilities, as a default root container does for GUI containers and machines; the session's Wayland socket refuses it.
+- Sound is one PulseAudio for every session. A session sees only its socket, not the pipe to the Mac, but any session can list, record (`parec -d mac.monitor`), mute or move what another plays.
 
 ## Machines
 

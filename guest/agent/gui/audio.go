@@ -14,10 +14,13 @@ import (
 
 // One PulseAudio for every session. Its pipe sink writes 48 kHz 16 bit stereo while something plays and nothing
 // once it suspends; the Mac reads that raw stream on soundPort (docs/window-protocol.md, "Changes").
+// Sessions get SoundSockets, which holds the server's socket alone, at SoundFolder: the pipe stays out of their
+// reach, or one could read what every other session plays.
 const (
-	SoundFolder = "/run/tug/pulse"
-	soundPipe   = SoundFolder + "/mac"
-	soundPort   = 1026
+	SoundFolder  = "/run/tug/pulse"
+	SoundSockets = SoundFolder + "/clients"
+	soundPipe    = SoundFolder + "/mac"
+	soundPort    = 1026
 )
 
 var (
@@ -26,7 +29,7 @@ var (
 )
 
 func relaySound() {
-	if err := os.MkdirAll(SoundFolder, 0o755); err != nil {
+	if err := os.MkdirAll(SoundSockets, 0o755); err != nil {
 		log.Print(err)
 		return
 	}

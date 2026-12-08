@@ -65,6 +65,8 @@ func MachineScope(machine string) string { return filepath.Join(root, "machines"
 
 func MachineX11(machine string) string { return filepath.Join(MachineScope(machine), x11Folder) }
 
+func MachineCgroup(machine string) string { return "/machines/" + machine }
+
 // Run starts a session for tugd and returns it, still waiting for its host.
 func Run(request Request) (Session, error) {
 	name := ""
@@ -101,14 +103,15 @@ func runInMachine(request Request, name string) (Session, error) {
 		name = desktopName(rootfs, "", request.Command[0])
 	}
 	session := &Session{ID: newID(), Name: name, Machine: request.Machine,
-		Command: request.Command, scope: scope, rootfs: rootfs, display: display}
+		Command: request.Command, scope: scope, rootfs: rootfs, cgroup: MachineCgroup(request.Machine), display: display}
 	err = start(session, wayland, x11)
 	wayland.Close()
 	x11.Close()
 	if err != nil {
 		return Session{}, err
 	}
-	output, _ := os.Create(filepath.Join(root, session.ID+".log"))
+	logPath := filepath.Join(root, session.ID+".log")
+	output, _ := os.Create(logPath)
 	command, err := InMachine(request.Machine, request.User, request.Command, request.Directory, Env(display, false), output)
 	if output != nil {
 		output.Close()
@@ -120,15 +123,35 @@ func runInMachine(request Request, name string) (Session, error) {
 	mutex.Lock()
 	session.stopProgram = func() {
 		command.Process.Signal(syscall.SIGTERM)
-		os.Remove(filepath.Join(root, session.ID+".log"))
+		os.Remove(logPath)
 	}
 	copied := *session
 	mutex.Unlock()
 	go func() {
 		command.Wait()
-		programsEnded(session)
+		programsEnded(session, fmt.Sprintf(" (%s)", command.ProcessState)+lastLines(logPath))
 	}()
 	return copied, nil
+}
+
+// lastLines is the end of what a program wrote, each line on its own after a newline.
+func lastLines(path string) string {
+	const most, lines = 4096, 10
+	file, err := os.Open(path)
+	if err != nil {
+		return ""
+	}
+	defer file.Close()
+	end, _ := file.Seek(0, io.SeekEnd)
+	start := max(end-most, 0)
+	tail := make([]byte, end-start)
+	file.ReadAt(tail, start)
+	text := strings.TrimRight(string(tail), "\n")
+	if text == "" {
+		return ""
+	}
+	kept := strings.Split(text, "\n")
+	return "\n" + strings.Join(kept[max(len(kept)-lines, 0):], "\n")
 }
 
 // The lowest display above 0 that no session of the machine uses; 0 is the machine's default session.
@@ -173,7 +196,7 @@ func activate(machine string, wayland, x11 *os.File) {
 		return
 	}
 	session := &Session{ID: newID(), Name: machine, Machine: machine, Command: []string{}, scope: MachineScope(machine),
-		rootfs: MachineRoot(machine), hidden: true, programsLeft: true, rearm: func() { go activate(machine, wayland, x11) }}
+		rootfs: MachineRoot(machine), cgroup: MachineCgroup(machine), hidden: true, programsLeft: true, rearm: func() { go activate(machine, wayland, x11) }}
 	if err := start(session, wayland, x11); err != nil {
 		time.Sleep(time.Second)
 		go activate(machine, wayland, x11)
@@ -257,7 +280,7 @@ func runImage(request Request) (Session, error) {
 
 // ForContainer starts the session of a container labelled tug.gui=true as runc creates it, and says what to add
 // to its bundle: the session's folder, its X11 sockets, and the environment.
-func ForContainer(id, rootfs string, command []string) (mounts [][2]string, env []string, err error) {
+func ForContainer(id, rootfs, cgroup string, command []string) (mounts [][2]string, env []string, err error) {
 	sessionID := newID()
 	scope := filepath.Join(root, "containers", sessionID)
 	wayland, x11, err := sockets(scope, 0)
@@ -269,7 +292,7 @@ func ForContainer(id, rootfs string, command []string) (mounts [][2]string, env 
 		name = desktopName(rootfs, "", command[0])
 	}
 	session := &Session{ID: sessionID, Name: name, Container: containerName(id), Command: command, scope: scope,
-		rootfs: rootfs, containerID: id, stopProgram: func() { go postJSON("/containers/"+id+"/stop", nil, nil) }}
+		rootfs: rootfs, cgroup: cgroup, containerID: id, stopProgram: func() { go postJSON("/containers/"+id+"/stop", nil, nil) }}
 	err = start(session, wayland, x11)
 	wayland.Close()
 	x11.Close()
@@ -284,7 +307,7 @@ func ForContainer(id, rootfs string, command []string) (mounts [][2]string, env 
 	mutex.Unlock()
 	// Appended after the image's own environment, so an image's LANG wins.
 	env = append(Env(0, true), "LANG=C.UTF-8")
-	return [][2]string{{scope, Inside}, {filepath.Join(scope, x11Folder), InsideX11}, {SoundFolder, SoundFolder}}, env, nil
+	return [][2]string{{scope, Inside}, {filepath.Join(scope, x11Folder), InsideX11}, {SoundSockets, SoundFolder}}, env, nil
 }
 
 // ContainerGone ends the session of a container runc deleted.
@@ -312,8 +335,8 @@ func containerName(id string) string {
 	return strings.TrimPrefix(record.Name, "/")
 }
 
-// serveRunc answers tug-runc: `container <id> <rootfs> <command as JSON>` as runc creates a labelled container, replied to
-// with the mounts and environment as JSON, and `gone <id>` as runc deletes one.
+// serveRunc answers tug-runc: `container <id> <rootfs> <cgroup> <command as JSON>` as runc creates a labelled
+// container, replied to with the mounts and environment as JSON, and `gone <id>` as runc deletes one.
 func serveRunc() {
 	os.Remove(runcSocket)
 	listener, err := net.Listen("unix", runcSocket)
@@ -333,10 +356,11 @@ func serveRunc() {
 			switch word {
 			case "container":
 				id, rest, _ := strings.Cut(rest, " ")
-				rootfs, commandJSON, _ := strings.Cut(rest, " ")
+				rootfs, rest, _ := strings.Cut(rest, " ")
+				cgroup, commandJSON, _ := strings.Cut(rest, " ")
 				var command []string
 				json.Unmarshal([]byte(commandJSON), &command)
-				mounts, env, err := ForContainer(id, rootfs, command)
+				mounts, env, err := ForContainer(id, rootfs, cgroup, command)
 				if err != nil {
 					fmt.Fprintf(conn, "error: %s\n", err)
 					return

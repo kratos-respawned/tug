@@ -33,6 +33,8 @@ const (
 	compositor = "/usr/bin/tug-compositor"
 	// A session whose programs are gone ends after this, so a program that restarts itself keeps its windows.
 	idleGrace = 3 * time.Second
+	// How long tug app run waits for a first window before it leaves the session to start in its own time.
+	windowPatience = 10 * time.Second
 )
 
 type Window struct {
@@ -56,6 +58,7 @@ type Session struct {
 
 	scope   string
 	rootfs  string
+	cgroup  string
 	display int
 	// A session a program started by connecting stays out of the list until it has a window, so the Mac
 	// opens no app for a program that draws nothing.
@@ -65,6 +68,7 @@ type Session struct {
 	process      *os.Process
 	clients      int
 	programsLeft bool
+	programExit  string
 	idleSince    time.Time
 	stopProgram  func()
 	ended        chan struct{}
@@ -144,7 +148,7 @@ func start(session *Session, wayland, x11 *os.File) error {
 	}
 	ours, theirs := os.NewFile(uintptr(pair[0]), "gui session"), os.NewFile(uintptr(pair[1]), "gui agent")
 	defer theirs.Close()
-	command := exec.Command(compositor, session.ID, session.Name, fmt.Sprint(session.display))
+	command := exec.Command(compositor, session.ID, session.Name, fmt.Sprint(session.display), session.cgroup)
 	command.ExtraFiles = []*os.File{theirs, wayland, x11}
 	command.Stderr = os.Stderr
 	if err := command.Start(); err != nil {
@@ -254,11 +258,48 @@ func finish(session *Session) {
 	close(session.ended)
 }
 
+// WaitForWindow waits until the session shows a window, or windowPatience at most, and fails if the session
+// ends first, saying how its program ended.
+func WaitForWindow(id string) error {
+	changed := make(chan struct{}, 1)
+	mutex.Lock()
+	session := sessions[id]
+	watchers[changed] = true
+	mutex.Unlock()
+	defer func() {
+		mutex.Lock()
+		delete(watchers, changed)
+		mutex.Unlock()
+	}()
+	if session == nil {
+		return fmt.Errorf("no session %s", id)
+	}
+	patience := time.After(windowPatience)
+	for {
+		mutex.Lock()
+		shown := len(session.Windows) > 0
+		mutex.Unlock()
+		if shown {
+			return nil
+		}
+		select {
+		case <-session.ended:
+			mutex.Lock()
+			defer mutex.Unlock()
+			return fmt.Errorf("%s ended before it showed a window%s", session.Name, session.programExit)
+		case <-changed:
+		case <-patience:
+			return nil
+		}
+	}
+}
+
 // programsEnded marks that what the session was started for has exited; the session ends once its windows
 // and connections are gone too.
-func programsEnded(session *Session) {
+func programsEnded(session *Session, exit string) {
 	mutex.Lock()
 	session.programsLeft = true
+	session.programExit = exit
 	mutex.Unlock()
 }
 

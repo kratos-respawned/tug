@@ -25,6 +25,8 @@ public enum Paths {
     public static let guiSocket = home.appending(path: "run/gui.sock")
     public static let soundSocket = home.appending(path: "run/sound.sock")
 
-    public static let launchAgentLabel = "dev.tug.daemon"
+    // A hand-started home installs as its own agent and context, named after its folder, beside the installed ones.
+    public static let dockerContext = isInstalledHome ? "tug" : String(home.lastPathComponent.trimmingPrefix("."))
+    public static let launchAgentLabel = isInstalledHome ? "dev.tug.daemon" : "dev.tug.daemon.\(dockerContext)"
     public static let launchAgent = URL.homeDirectory.appending(path: "Library/LaunchAgents/\(launchAgentLabel).plist")
 }

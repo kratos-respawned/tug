@@ -127,7 +127,7 @@ func bundle(m Machine, offsetSeconds int64, translator string) spec {
 		{"/tmp", "tmpfs", "tmpfs", []string{"nosuid", "nodev", "mode=1777"}},
 		{gui.Inside, "bind", gui.MachineScope(m.Name), []string{"rbind"}},
 		{gui.InsideX11, "bind", gui.MachineX11(m.Name), []string{"rbind"}},
-		{gui.SoundFolder, "bind", gui.SoundFolder, []string{"rbind"}},
+		{gui.SoundFolder, "bind", gui.SoundSockets, []string{"rbind"}},
 		{"/Users", "bind", "/Users", []string{"rbind"}},
 		{"/etc/hosts", "bind", filepath.Join(directory(m.Name), "hosts"), []string{"bind"}},
 		{"/etc/resolv.conf", "bind", "/etc/resolv.conf", []string{"bind", "ro"}},
@@ -140,7 +140,7 @@ func bundle(m Machine, offsetSeconds int64, translator string) spec {
 	s.Linux = linux{
 		UIDMappings: ids,
 		GIDMappings: ids,
-		CgroupsPath: "/machines/" + m.Name,
+		CgroupsPath: gui.MachineCgroup(m.Name),
 		Namespaces:  []namespace{{"user"}, {"pid"}, {"ipc"}, {"uts"}, {"mount"}, {"cgroup"}, {"time"}},
 		// runc adds /dev/null, /dev/zero, the ttys and the like after this; no disk of the VM is reachable.
 		Resources: resources{Devices: []deviceRule{{Allow: false, Access: "rwm"}}},

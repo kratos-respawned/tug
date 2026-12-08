@@ -23,6 +23,7 @@ func main() {
 		refreshBoundFolders(bundle)
 		if err := prepare(bundle); err != nil {
 			fmt.Fprintln(os.Stderr, "tug-runc:", err)
+			logFailure(os.Args[1:], err)
 			os.Exit(1)
 		}
 	}
@@ -35,6 +36,16 @@ func main() {
 	err := syscall.Exec(runc, append([]string{runc}, os.Args[1:]...), os.Environ())
 	fmt.Fprintln(os.Stderr, "tug-runc:", err)
 	os.Exit(1)
+}
+
+// containerd shows Docker the last error in runc's log, so a refusal is written there as runc would.
+func logFailure(args []string, err error) {
+	for i, arg := range args {
+		if arg == "--log" && i+1 < len(args) {
+			line, _ := json.Marshal(map[string]string{"level": "error", "msg": "tug-runc: " + err.Error(), "time": time.Now().Format(time.RFC3339)})
+			os.WriteFile(args[i+1], append(line, '\n'), 0o644)
+		}
+	}
 }
 
 func bundleToCreate(args []string) (string, bool) {
@@ -70,7 +81,9 @@ func refreshBoundFolders(bundle string) {
 	if err != nil {
 		return
 	}
-	var config struct{ Mounts []struct{ Type, Source string } }
+	var config struct {
+		Mounts []struct{ Type, Source string }
+	}
 	if json.Unmarshal(data, &config) != nil {
 		return
 	}
@@ -109,6 +122,13 @@ func prepare(bundle string) error {
 	linux, _ := config["linux"].(map[string]any)
 	if linux == nil {
 		return fmt.Errorf("%s has no linux section", path)
+	}
+	vm, err := theVM()
+	if err != nil {
+		return err
+	}
+	if err := keepOutOfTugRun(config, vm); err != nil {
+		return err
 	}
 	if err := addClock(linux, found[clock.Label]); err != nil {
 		return err

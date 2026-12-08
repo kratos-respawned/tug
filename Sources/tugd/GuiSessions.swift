@@ -26,16 +26,12 @@ final class GuiSessions: Sendable {
         case .run(let launch):
             let session = try decode(AppSession.self, try await agent.request("gui run \(String(decoding: try JSONEncoder().encode(launch), as: UTF8.self))"))
             if state.withLock({ $0.hosted.insert(session.id).inserted }) { openHost(for: session) }
+            _ = try await agent.request("gui wait \(session.id)")
             reply.session = session
         case .launch(let machine, let desktop):
-            state.withLock { $0.launching += 1 }
-            defer {
-                state.withLock { $0.launching -= 1 }
-                openWaitingHosts()
-            }
-            let request = String(decoding: try JSONEncoder().encode(["machine": machine, "desktop": desktop]), as: UTF8.self)
-            let session = try decode(AppSession.self, try await agent.request("gui run \(request)"))
-            state.withLock { _ = $0.hosted.insert(session.id) }
+            let session = try await launch(machine: machine, desktop: desktop)
+            // The launcher is the window host, and shows a failure to start in its alert.
+            _ = try await agent.request("gui wait \(session.id)")
             reply.session = session
         case .windows:
             reply.sessions = try decode([AppSession].self, try await agent.request("gui list"))
@@ -43,6 +39,18 @@ final class GuiSessions: Sendable {
             _ = try await agent.request("gui stop \(id)")
         }
         return reply
+    }
+
+    private func launch(machine: String, desktop: String) async throws -> AppSession {
+        state.withLock { $0.launching += 1 }
+        defer {
+            state.withLock { $0.launching -= 1 }
+            openWaitingHosts()
+        }
+        let request = String(decoding: try JSONEncoder().encode(["machine": machine, "desktop": desktop]), as: UTF8.self)
+        let session = try decode(AppSession.self, try await agent.request("gui run \(request)"))
+        state.withLock { _ = $0.hosted.insert(session.id) }
+        return session
     }
 
     // A session started from a machine shell or a labelled container has no host until it is reported here.
