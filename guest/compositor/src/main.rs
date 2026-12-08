@@ -51,10 +51,15 @@ const BRIDGE_X11_FD: i32 = 3;
 
 fn main() {
     let mut args = std::env::args().skip(1);
-    let (Some(id), Some(name), Some(display_number), Some(owner)) =
-        (args.next(), args.next(), args.next().and_then(|n| n.parse().ok()), args.next())
-    else {
-        eprintln!("usage: tug-compositor <session> <name> <display number> <cgroup>, with descriptors 3 to 5 from the agent");
+    let (Some(id), Some(name), Some(display_number), Some(owner)) = (
+        args.next(),
+        args.next(),
+        args.next().and_then(|n| n.parse().ok()),
+        args.next(),
+    ) else {
+        eprintln!(
+            "usage: tug-compositor <session> <name> <display number> <cgroup>, with descriptors 3 to 5 from the agent"
+        );
         std::process::exit(2);
     };
     // The agent passes these three as descriptors 3, 4 and 5, and nothing else in this process owns them.

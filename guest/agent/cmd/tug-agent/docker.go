@@ -29,7 +29,7 @@ type container struct {
 		StartedAt  time.Time
 	}
 	RestartCount int
-	Mounts []struct {
+	Mounts       []struct {
 		Type   string
 		Source string
 	}
