@@ -28,8 +28,8 @@ final class GuiSessions: Sendable {
             if state.withLock({ $0.hosted.insert(session.id).inserted }) { openHost(for: session) }
             _ = try await agent.request("gui wait \(session.id)")
             reply.session = session
-        case .launch(let machine, let desktop):
-            let session = try await launch(machine: machine, desktop: desktop)
+        case .launch(let machine, let desktop, let x11Scale):
+            let session = try await launch(machine: machine, desktop: desktop, x11Scale: x11Scale)
             // The launcher is the window host, and shows a failure to start in its alert.
             _ = try await agent.request("gui wait \(session.id)")
             reply.session = session
@@ -41,13 +41,13 @@ final class GuiSessions: Sendable {
         return reply
     }
 
-    private func launch(machine: String, desktop: String) async throws -> AppSession {
+    private func launch(machine: String, desktop: String, x11Scale: String?) async throws -> AppSession {
         state.withLock { $0.launching += 1 }
         defer {
             state.withLock { $0.launching -= 1 }
             openWaitingHosts()
         }
-        let request = String(decoding: try JSONEncoder().encode(["machine": machine, "desktop": desktop]), as: UTF8.self)
+        let request = String(decoding: try JSONEncoder().encode(["machine": machine, "desktop": desktop, "x11Scale": x11Scale]), as: UTF8.self)
         let session = try decode(AppSession.self, try await agent.request("gui run \(request)"))
         state.withLock { _ = $0.hosted.insert(session.id) }
         return session

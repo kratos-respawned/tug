@@ -53,7 +53,8 @@ final class AppHost: NSObject, NSApplicationDelegate {
 
     // A stopped Tug is woken through its Docker socket, as tug does.
     private static func launch(machine: String, desktop: String) async throws -> String {
-        let request = AppRequest.launch(machine: machine, desktop: desktop)
+        let request = AppRequest.launch(machine: machine, desktop: desktop,
+                                        x11Scale: Bundle.main.object(forInfoDictionaryKey: AppLauncher.x11ScaleKey) as? String)
         let reply: ControlReply
         do {
             reply = try await ControlClient().apps(request)

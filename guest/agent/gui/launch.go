@@ -31,6 +31,8 @@ type Request struct {
 	Directory string   `json:"directory"`
 	Clock     string   `json:"clock"`
 	User      string   `json:"user"`
+	// "native" lets a machine's X11 programs draw at the Mac's 2x themselves instead of at 1x.
+	X11Scale string `json:"x11Scale"`
 }
 
 // The machines package sets these: InMachine runs a command in a machine, starting the machine if it is
@@ -80,6 +82,9 @@ func Run(request Request) (Session, error) {
 	if len(request.Command) == 0 {
 		return Session{}, fmt.Errorf("no command to run")
 	}
+	if request.X11Scale != "" && request.X11Scale != "mac" && (request.X11Scale != "native" || request.Machine == "") {
+		return Session{}, fmt.Errorf("x11 scale %q: give mac, or native with a machine", request.X11Scale)
+	}
 	switch {
 	case request.Machine != "":
 		return runInMachine(request, name)
@@ -102,8 +107,12 @@ func runInMachine(request Request, name string) (Session, error) {
 	if name == "" {
 		name = desktopName(rootfs, "", request.Command[0])
 	}
-	session := &Session{ID: newID(), Name: name, Machine: request.Machine,
-		Command: request.Command, scope: scope, rootfs: rootfs, cgroup: MachineCgroup(request.Machine), display: display}
+	x11Scale := 1
+	if request.X11Scale == "native" {
+		x11Scale = 2
+	}
+	session := &Session{ID: newID(), Name: name, Machine: request.Machine, Command: request.Command, scope: scope,
+		rootfs: rootfs, cgroup: MachineCgroup(request.Machine), display: display, x11Scale: x11Scale}
 	err = start(session, wayland, x11)
 	wayland.Close()
 	x11.Close()
@@ -112,7 +121,7 @@ func runInMachine(request Request, name string) (Session, error) {
 	}
 	logPath := filepath.Join(root, session.ID+".log")
 	output, _ := os.Create(logPath)
-	command, err := InMachine(request.Machine, request.User, request.Command, request.Directory, Env(display, false), output)
+	command, err := InMachine(request.Machine, request.User, request.Command, request.Directory, Env(display, false, x11Scale), output)
 	if output != nil {
 		output.Close()
 	}
@@ -196,7 +205,7 @@ func activate(machine string, wayland, x11 *os.File) {
 		return
 	}
 	session := &Session{ID: newID(), Name: machine, Machine: machine, Command: []string{}, scope: MachineScope(machine),
-		rootfs: MachineRoot(machine), cgroup: MachineCgroup(machine), hidden: true, programsLeft: true, rearm: func() { go activate(machine, wayland, x11) }}
+		rootfs: MachineRoot(machine), cgroup: MachineCgroup(machine), x11Scale: 1, hidden: true, programsLeft: true, rearm: func() { go activate(machine, wayland, x11) }}
 	if err := start(session, wayland, x11); err != nil {
 		time.Sleep(time.Second)
 		go activate(machine, wayland, x11)
@@ -219,7 +228,7 @@ func runInContainer(request Request) (Session, error) {
 	if session == nil {
 		return Session{}, fmt.Errorf("%s was not started with --label %s=true", request.Container, labelGUI)
 	}
-	exec := map[string]any{"Cmd": request.Command, "Env": Env(session.display, true), "WorkingDir": request.Directory}
+	exec := map[string]any{"Cmd": request.Command, "Env": Env(session.display, true, session.x11Scale), "WorkingDir": request.Directory}
 	var created struct{ Id string }
 	if err := postJSON("/containers/"+found.ID+"/exec", exec, &created); err != nil {
 		return Session{}, err
@@ -292,7 +301,7 @@ func ForContainer(id, rootfs, cgroup string, command []string) (mounts [][2]stri
 		name = desktopName(rootfs, "", command[0])
 	}
 	session := &Session{ID: sessionID, Name: name, Container: containerName(id), Command: command, scope: scope,
-		rootfs: rootfs, cgroup: cgroup, containerID: id, stopProgram: func() { go postJSON("/containers/"+id+"/stop", nil, nil) }}
+		rootfs: rootfs, cgroup: cgroup, x11Scale: 1, containerID: id, stopProgram: func() { go postJSON("/containers/"+id+"/stop", nil, nil) }}
 	err = start(session, wayland, x11)
 	wayland.Close()
 	x11.Close()
@@ -306,7 +315,7 @@ func ForContainer(id, rootfs, cgroup string, command []string) (mounts [][2]stri
 	}
 	mutex.Unlock()
 	// Appended after the image's own environment, so an image's LANG wins.
-	env = append(Env(0, true), "LANG=C.UTF-8")
+	env = append(Env(0, true, 1), "LANG=C.UTF-8")
 	return [][2]string{{scope, Inside}, {filepath.Join(scope, x11Folder), InsideX11}, {SoundSockets, SoundFolder}}, env, nil
 }
 

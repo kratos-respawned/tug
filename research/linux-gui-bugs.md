@@ -9,7 +9,7 @@ Each item says what the user saw, what is known for certain, what is only a gues
 | # | Item | Status |
 |---|---|---|
 | 1 | VM stalls (RCU) and tugd at 100 to 200% CPU with a Postgres container | Not reproduced on a second Mac, see below |
-| 2 | xterm and other X11 apps draw at half size | Fixed |
+| 2 | xterm and other X11 apps draw at half size | Fixed; third pass: every X11 program at 1x, scaled up by the Mac |
 | 3 | GIMP can't be closed with ⌘Q or the close button | Fixed (likely cause), and a second ⌘Q ends an app that ignores the first |
 | 4 | GIMP splash window is cut off | Not reproduced on a second Mac |
 | 5 | Dragging or resizing a GIMP dialog leaves trails of old frames | Fixed |
@@ -91,6 +91,17 @@ Useful handles:
 **Fix.** `bridge/xwayland_xdg_shell/compositor.rs` passes Xwayland an `-initfd` socket, writes the root properties through it before `start_wm`, and holds that connection until the window manager is in (with `-terminate`, Xwayland would quit when its only client left). The first xterm of a session is now 522x314 points instead of 242x158; GIMP's menus and dialogs are at the Mac's scale too.
 
 **Left.** A GTK3 program forced onto X11 (`GDK_BACKEND=x11`) now draws its text at double size, as it already did whenever it was not the first X11 program: it takes both `GDK_SCALE=2` and `Xft.dpi: 192`. GTK3 programs use Wayland in Tug, so this only shows when one is forced onto X11. Tk draws at 1x (it reads the screen's 96 DPI, not `Xft.dpi`).
+
+**Third pass, one scale for every X11 program** (branch `fix/x11-uniform-scale`, Ubuntu 24.04 machine, 2x Mac). With `Xft.dpi: 192` and `GDK_SCALE=2` each toolkit scaled differently: GTK 2 and Tk scaled only their text, so GIMP's icons, brushes and spin boxes were half size and its first window 512x384 points, and GTK 3 on X11 doubled twice. Now X11 programs draw at 1x, as on a desktop that does not opt into client scaling, and the Mac scales the picture up with linear filtering:
+
+- The bridge reads `TUG_X11_SCALE` (1, or 2 for `native`) from the agent (`bridge/constants.rs`). At 1 its buffers have scale 1, its X11 screen is the Mac's in points (tiled 3x3 as before, for the pointer outside a window), and the root resources say `Xft.dpi: 96`, `Xcursor.size: 24`. The session sets `XCURSOR_SIZE=24` and no `GDK_SCALE` (`guest/agent/gui/env.go`).
+- `tug app run --machine <name> --x11-scale native` gives the old 2x for that session; a launcher carries it as `TugX11Scale` in its `Info.plist`.
+- Found on the way: GTK 3 needs `XDG_RUNTIME_DIR` to use Wayland, and machines had none, so every GTK 3 program in a machine ran on X11 (`xlsclients` listed `gtk3-demo` without `GDK_BACKEND=x11`). The agent now makes `/run/user/<uid>` for app sessions and machine shells.
+- Found on the way: a dialog GIMP hid (File > Open, Cancel) stayed on the Mac with its last frame until the pointer entered another window, because the bridge's last pointer window held a clone of its toplevel. Fixed in `remove_surface`.
+
+Checked, mac scale: GIMP's first window 1024x738 points, the same as its X11 window in pixels (770 with the title bar), icons, brushes and text at a 1x desktop's size; File > Open a window of its own, 948x586 points, and clicks on the Places entry, Show All Files and Cancel each did that; the File menu opens under File; xterm 484x316, Tk 192x92 and `gtk3-demo` on X11 810x656 points, the last the same size as on Wayland (800x647, rows 23 points apart in both). Painting strokes with the brush: 53 to 57 frames a second over each second, 54 over 4.1 s including the pauses between strokes. foot and `gtk3-demo` on Wayland: a 600x400 pixel crop is the same to the pixel in a mac and a native session. Native: GIMP 512x384 points, xterm 522x314, Tk 184x61, `gtk3-demo` on X11 with doubled text, as before.
+
+Looks: X11 text at 1x scaled up is soft at the edges next to Wayland's 2x, as on other desktops, never blocky. Menus are still drawn inside their parent's window (subsurfaces), as before.
 
 ## 3. GIMP can't be closed
 

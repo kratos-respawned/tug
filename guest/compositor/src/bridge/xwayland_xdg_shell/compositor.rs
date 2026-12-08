@@ -81,7 +81,7 @@ use smithay_client_toolkit::shell::xdg::XdgSurface;
 use smithay_client_toolkit::shell::xdg::window::Window;
 
 use crate::compositor_utils;
-use crate::constants::X11_SCALE;
+use crate::constants::x11_scale;
 use crate::fallible_entry::FallibleEntryExt;
 use crate::prelude::*;
 use crate::serialization::geometry::Point;
@@ -135,7 +135,11 @@ pub struct WprsCompositorState {
 // even if an app's window size doesn't change. So we want to choose the minimal size possible.
 fn expand_output(local_output: &mut Output, output: &OutputInfo) -> Option<Point<i32>> {
     let mode = output.modes.iter().rfind(|mode| mode.current)?;
-    let (width, height) = mode.dimensions;
+    let mac_scale = output.scale_factor.max(1);
+    let (width, height) = (
+        mode.dimensions.0 / mac_scale * x11_scale(),
+        mode.dimensions.1 / mac_scale * x11_scale(),
+    );
     compositor_utils::update_output(
         local_output,
         (width * 3, height * 3),
@@ -659,8 +663,8 @@ impl SeatHandler for WprsState {
                 pointer.set_cursor(
                     self.client_state.last_enter_serial,
                     Some(xwayland_surface.wl_surface()),
-                    hotspot.x / X11_SCALE,
-                    hotspot.y / X11_SCALE,
+                    hotspot.x / x11_scale(),
+                    hotspot.y / x11_scale(),
                 );
             },
             CursorImageStatus::Named(name) => {

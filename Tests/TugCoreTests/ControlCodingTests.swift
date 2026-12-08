@@ -8,7 +8,7 @@ struct ControlCodingTests {
         .clock("-30d", of: .container("shop-db-1")),
         .clock("2026-01-01T09:00:00+05:30", of: .project("shop")),
         .app(.run(AppLaunch(image: "tug-gui-test", command: ["foot", "-e", "date"], clock: "-30d"))), .app(.windows), .app(.stop("s1")),
-        .app(.launch(machine: "dev", desktop: "org.gimp.GIMP")),
+        .app(.launch(machine: "dev", desktop: "org.gimp.GIMP")), .app(.launch(machine: "dev", desktop: "com.jetbrains.goland", x11Scale: "native")),
     ]
 
     @Test(arguments: requests)

@@ -151,7 +151,7 @@ impl XWaylandSurface {
             // The only possible error here is AlreadyActive, which we can
             // ignore.
             _ = buffer.active_buffer.attach_to(&surface);
-            surface.set_buffer_scale(constants::X11_SCALE);
+            surface.set_buffer_scale(constants::x11_scale());
             if let Some(damage_rects) = &self.damage.take() {
                 // avoid overwhelming wayland connection
                 if damage_rects.len() < constants::SENT_DAMAGE_LIMIT {
@@ -379,6 +379,16 @@ impl WprsState {
 
         for child in children {
             self.remove_surface(&child);
+        }
+
+        // Its clone of the window would keep a hidden dialog on the Mac until the pointer entered another window.
+        if self
+            .client_state
+            .last_focused_window
+            .as_ref()
+            .is_some_and(|window| window.surface_id == *surface_id)
+        {
+            self.client_state.last_focused_window = None;
         }
 
         if let Some(xwayland_surface) = self.surfaces.remove(surface_id)

@@ -46,7 +46,7 @@ Exits 0 when no check fails, 1 when one does. It starts the VM if it is stopped,
 | `tug clock --machine <name> <time\|reset>` | the same as for containers | no |
 | `tug vm list\|info [<name>] [--json]` | desktop VMs, below | no |
 | `tug vm set <name> [--cpus N] [--memory 8G] [--display sharp\|smooth] [--discard-state]` | the settings it now has | no |
-| `tug app run [--machine <name> \| --container <name> \| --image <image>] [--clock <time>] -- <command>...` | the session id once a window shows, or after 10 s; its windows open as Mac windows | yes, if stopped |
+| `tug app run [--machine <name> \| --container <name> \| --image <image>] [--clock <time>] [--x11-scale mac\|native] -- <command>...` | the session id once a window shows, or after 10 s; its windows open as Mac windows | yes, if stopped |
 | `tug app list [--json]` | one row per Mac launcher of a machine's app, or a JSON array of `{"id","machine","name","path"}` | no |
 | `tug app windows [--json]` | one row per window, or a JSON array of sessions | yes, if stopped |
 | `tug app stop <session>` | nothing | yes, if stopped |
@@ -137,6 +137,8 @@ Running (keys sorted, dates ISO 8601 UTC, sizes in bytes):
 
 - Each session's Wayland and X11 sockets are mounted only into its own machine or container (label `tug.gui=true`, or `tug app run`). Its compositor also refuses a Wayland program from any other cgroup.
 - `tug app run` waits up to 10 s for the first window. A session that ends before one shows exits 1 with `tug: <app> ended before it showed a window (exit status N)`, followed, for a machine, by the last 10 lines the program wrote. A launcher in `Tug Apps` shows the same text in its `<Name> did not start` alert.
+- X11 programs draw at 1x and the Mac scales them up smoothly, so every X11 toolkit comes out at the size a 1x Linux desktop gives it and a 1024x768 X11 window is 1024x768 points: Xwayland's screen is the Mac's in points, `Xft.dpi` is 96, `XCURSOR_SIZE` is 24 and there is no `GDK_SCALE`. Wayland programs still draw sharp at the Mac's 2x. `--x11-scale native` (machines only) lets a session's X11 programs draw at 2x themselves, for those that scale well on their own (Qt 5, Electron and JetBrains IDEs on X11): `Xft.dpi` 192, `GDK_SCALE=2`, `XCURSOR_SIZE=48`. A launcher does the same with the key `TugX11Scale` set to `native` in its `Info.plist` (`plutil -replace TugX11Scale -string native <launcher>/Contents/Info.plist`, then `codesign --force --sign - <launcher>`); tugd keeps the key when it writes the launcher again.
+- Programs in a machine get `XDG_RUNTIME_DIR=/run/user/<uid>`, which the agent makes; without it GTK programs fall back to X11.
 - Not covered: a `--privileged` container is root in the VM and reaches every session. A container with `--pid host`, or a bind of `/proc`, reaches a session's X11 socket through `/proc/<pid>/root` of one of its programs whenever it holds that program's capabilities, as a default root container does for GUI containers and machines; the session's Wayland socket refuses it.
 - Sound is one PulseAudio for every session. A session sees only its socket, not the pipe to the Mac, but any session can list, record (`parec -d mac.monitor`), mute or move what another plays.
 

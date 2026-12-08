@@ -43,7 +43,7 @@ func runProgram(name, userName string, args []string, directory string, env []st
 	if err != nil {
 		return nil, err
 	}
-	spec, err := json.Marshal(account.process(machine, args, directory, env))
+	spec, err := json.Marshal(account.process(machine, args, directory, append(account.runtimeDir(name), env...)))
 	if err != nil {
 		return nil, err
 	}
