@@ -43,7 +43,7 @@ enum Machines {
     private static func create(_ name: String, options: [String: String]) async throws {
         let image = options["--image"]!
         print("creating \(name) from \(image) for \(options["--arch"]!), which installs its init system and takes a minute or two")
-        _ = try await ask(.create(name: name, image: image, arch: options["--arch"]!, user: NSUserName().lowercased(),
+        _ = try await ask(.create(name: name, image: image, arch: options["--arch"]!, user: machineUserName,
                                   clock: options["--clock"]))
         print("\(name) is running, open it with: tug machine shell \(name)")
     }
