@@ -26,7 +26,7 @@ Shorthand: `S=/Users/kratos/hehe/tug-gpu-spike`, `O=$S/out`, `T=$S/tug` (this wo
    with output to `share/results/kmscube.log`. Before it, write `ls -l /dev/dri` and `modetest -c` to the results folder.
 4. **The window program** (`spike/gpu/window/`, one Swift package, AppKit, no storyboard):
    - Same VM setup as `launcher.c` (kernel, two disks, share, console log, `krun_set_gpu_options2` with Venus and no virgl, 8 GiB window).
-   - `krun_add_display(ctx, 2880, 1800)` and a display back end set with `krun_set_display_backend`. The struct is in `$O/include/libkrun_display.h`. Model: `$R/steamac/host/launcher/Sources/steamac-vm/DisplayBackend.swift` and `Renderer.swift`. Read them for the design and write Tug's own, shorter.
+   - `krun_add_display(ctx, 2880, 1800)` and a display back end set with `krun_set_display_backend`. The struct is in `$S/libkrun/include/libkrun_display.h` (not copied to `$O/include`; add it to the header search path). Model: `$R/steamac/host/launcher/Sources/steamac-vm/DisplayBackend.swift` and `Renderer.swift`. Read them for the design and write Tug's own, shorter.
    - The back end gives frames in CPU memory. Copy each into an `MTLTexture` and draw it to a `CAMetalLayer` in an `NSWindow` of 1440x900 points with `contentsScale` 2.
    - `krun_start_enter` never returns, so call it on its own thread and keep AppKit on the main thread.
    - Wrap it in a small `.app` bundle, signed ad hoc with the hypervisor entitlement (`tugd.entitlements`), bundle id `dev.tug.gpu-spike`.
@@ -47,7 +47,7 @@ If the window stays black:
 
 ## Milestone B: keyboard and pointer
 
-1. Add one virtio keyboard and one absolute pointer with `krun_add_input_device`. The structs are in `$O/include/libkrun_input.h`. Model: `$R/steamac/host/launcher/Sources/steamac-vm/InputDevice.swift`, `LinuxInput.swift`, `Keymap.swift`, `PointerMap.swift`.
+1. Add one virtio keyboard and one absolute pointer with `krun_add_input_device`. The structs are in `$S/libkrun/include/libkrun_input.h`. Model: `$R/steamac/host/launcher/Sources/steamac-vm/InputDevice.swift`, `LinuxInput.swift`, `Keymap.swift`, `PointerMap.swift`.
 2. The view takes `keyDown`, `keyUp`, `flagsChanged`, mouse moves, the three buttons and scroll, and writes Linux input events. A US key map for letters, digits, Return, Escape, arrows and modifiers is enough.
 3. Add guest mode `input`: `evtest` on each `/dev/input/event*` for 20 s, to `share/results/evtest-*.log`.
 
