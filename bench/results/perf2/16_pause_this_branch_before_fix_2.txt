@@ -1,0 +1,7 @@
+captured /private/tmp/claude-501/s/364238928368/scratchpad/p4/stall-6949-225632
+22:56:48 transfer 6950: connect 0.00 send 0.01 first byte back after 0.00 total 17.35 got 8388608 gaps [(17.33, 6430919)]
+captured /private/tmp/claude-501/s/364238928368/scratchpad/p4/stall-8886-225818
+22:58:33 transfer 8887: connect 0.00 send 0.00 first byte back after 0.00 total 16.53 got 8388608 gaps [(16.52, 7206368)]
+captured /private/tmp/claude-501/s/364238928368/scratchpad/p4/stall-11267-230024
+23:00:48 transfer 11268: connect 0.00 send 0.00 first byte back after 0.00 total 25.49 got 8388608 gaps [(25.47, 7240)]
+captured /private/tmp/claude-501/s/364238928368/scratchpad/p4/stall-12710-230155

@@ -3,6 +3,9 @@ import TugCore
 
 actor Daemon {
     let agent = GuestAgent()
+    let watchers = Watchers()
+    let guiSessions: GuiSessions
+    let appShims: AppShims
     private let settings: Settings
     private let startedAt = Date()
     private var dockerSocket: DockerSocket?
@@ -14,6 +17,8 @@ actor Daemon {
 
     init(settings: Settings) {
         self.settings = settings
+        appShims = AppShims(agent: agent)
+        guiSessions = GuiSessions(agent: agent, shims: appShims)
     }
 
     func run() async throws {
@@ -23,6 +28,7 @@ actor Daemon {
             exit(0)
         }
         self.dockerSocket = dockerSocket
+        unlink(Paths.idleStopMark.path)
         let network: Network
         do {
             try FileManager.default.createDirectory(at: Paths.agentSocket.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -30,6 +36,7 @@ actor Daemon {
             self.network = network
             try Machine.boot(settings: settings, network: network, guestFiles: Self.guestFiles)
             try await agent.waitUntilReady(timeout: .seconds(30))
+            await agent.openLinks(on: network.gateway)
             try PortRequests.serve(agent: agent, forwards: PortForwards(agent: agent))
         } catch {
             await self.network?.stop()
@@ -51,17 +58,24 @@ actor Daemon {
         }
         let idleStop = IdleStop(timeout: .seconds(settings.idleStopSeconds)) { [weak self] in
             log("idle, stopping")
+            FileManager.default.createFile(atPath: Paths.idleStopMark.path, contents: nil)
             await self?.shutDown()
         }
         controlServer = try ControlServer(daemon: self)
         dockerSocket.startAccepting(agent: agent, idleStop: idleStop)
         let folderWatcher = MacFolderWatcher(agent: agent)
         self.folderWatcher = folderWatcher
-        Task { [agent] in
+        Machines.countRunning(agent: agent, idleStop: idleStop, homeWatcher: MacFolderWatcher(agent: agent))
+        guiSessions.watch(idleStop: idleStop)
+        appShims.watch()
+        if settings.appSound { Sound.play() }
+        Task { [agent, watchers] in
             do {
                 for try await report in agent.containerReports() {
                     switch report {
-                    case .running(let count): idleStop.containersRunning(count)
+                    case .running(let count):
+                        idleStop.containersRunning(count)
+                        watchers.send(.running(count))
                     case .boundFolders(let folders): folderWatcher.watch(folders)
                     }
                 }
@@ -74,9 +88,12 @@ actor Daemon {
     func status() async throws -> Status {
         async let cpuPercent = Usage.cpuPercent(over: .seconds(1))
         let guest = try JSONDecoder().decode(GuestStatus.self, from: Data(try await agent.request("status").utf8))
-        return Status(startedAt: startedAt, cpus: settings.cpus, hostMemoryBytes: Usage.memoryFootprint(), cpuPercent: try await cpuPercent,
+        var status = Status(startedAt: startedAt, cpus: settings.cpus, hostMemoryBytes: Usage.memoryFootprint(), cpuPercent: try await cpuPercent,
                       guestMemoryTotal: guest.memoryTotal, guestMemoryAvailable: guest.memoryAvailable,
-                      translator: guest.translator, containers: guest.containers)
+                      translator: guest.translator, containers: guest.containers,
+                      subnet: network.map { $0.gateway.split(separator: ".").dropLast().joined(separator: ".") + ".0" }, settings: settings)
+        status.machines = try await Machines.list(agent: agent)
+        return status
     }
 
     func shutDown() async {
@@ -90,11 +107,11 @@ actor Daemon {
             exit(1)
         }
         do {
-            _ = try await agent.request("halt")
+            try await agent.halt { [network] in await network?.stop() }
         } catch {
             log("halt failed: \(error)")
+            await network?.stop()
         }
-        await network?.stop()
         exit(0)
     }
 

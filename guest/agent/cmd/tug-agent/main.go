@@ -2,6 +2,8 @@ package main
 
 import (
 	"bufio"
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log"
@@ -10,6 +12,8 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"tug/gui"
+	"tug/machines"
 	"tug/vsock"
 )
 
@@ -18,10 +22,13 @@ const port = 1024
 func main() {
 	log.SetFlags(0)
 	log.SetPrefix("tug-agent: ")
+	keepStoppedContainersDown("/var/lib/docker/containers")
 	services := startServices()
 	published := newPorts()
 	go published.listenForProxies()
-	go returnColdCache()
+	go keepHandingBack()
+	machines.Begin(machinePorts{published})
+	gui.Begin()
 	listener, err := vsock.Listen(port)
 	if err != nil {
 		log.Fatal(err)
@@ -46,14 +53,14 @@ func serve(conn vsock.Conn, services *services, published *ports) {
 			return
 		}
 		switch {
-		case words[0] == "docker":
+		case words[0] == "docker" && len(words) == 2:
 			target, err := dialDockerSession()
-			if !session(input, conn, target, err) {
+			if !session(input, conn, target, err, words[1]) {
 				return
 			}
-		case words[0] == "connect" && len(words) == 4 && words[1] == "tcp":
+		case words[0] == "connect" && len(words) == 5 && words[1] == "tcp":
 			target, err := dialPortSession(words[2], words[3])
-			if !session(input, conn, target, err) {
+			if !session(input, conn, target, err, words[4]) {
 				return
 			}
 		case words[0] == "connect" && len(words) == 4 && words[1] == "udp":
@@ -64,6 +71,23 @@ func serve(conn vsock.Conn, services *services, published *ports) {
 			return
 		case words[0] == "changes":
 			applyMacChanges(input)
+			return
+		case words[0] == "machine" && len(words) > 2 && words[1] == "shell":
+			machines.Shell(strings.TrimSpace(strings.TrimPrefix(line, "machine shell")), input, conn)
+			return
+		case words[0] == "machine" && len(words) == 2 && words[1] == "watch":
+			machines.Watch(conn)
+			return
+		case words[0] == "gui" && len(words) == 2 && words[1] == "watch":
+			gui.Watch(conn)
+			return
+		case words[0] == "gui" && len(words) == 2 && words[1] == "apps":
+			gui.WatchApps(conn)
+			return
+		case words[0] == "gui" && len(words) > 2 && words[1] == "run":
+			text, err := runGUI(strings.TrimSpace(strings.TrimPrefix(line, "gui run")))
+			replyWith(conn, text, err)
+			io.Copy(io.Discard, input)
 			return
 		default:
 			answer(conn, words, services)
@@ -87,14 +111,43 @@ func answer(conn vsock.Conn, words []string, services *services) {
 	case words[0] == "status":
 		report, err := status()
 		replyWith(conn, report, err)
+	case words[0] == "links" && len(words) == 3:
+		linksTo(words[1], words[2])
+		reply(conn, nil)
 	case words[0] == "watch":
 		watchRunning(conn)
+	case words[0] == "machine" && len(words) > 1:
+		text, err := machines.Answer(words[1:])
+		replyWith(conn, text, err)
+	case words[0] == "gui" && len(words) == 2 && words[1] == "list":
+		text, err := json.Marshal(gui.List())
+		replyWith(conn, string(text), err)
+	case words[0] == "gui" && len(words) == 3 && words[1] == "wait":
+		reply(conn, gui.WaitForWindow(words[2]))
+	case words[0] == "gui" && len(words) == 3 && words[1] == "stop":
+		reply(conn, gui.Stop(words[2], "stopped"))
+	case words[0] == "gui" && len(words) == 4 && words[1] == "icon":
+		kind, data, err := gui.Icon(words[2], words[3])
+		replyWith(conn, kind+" "+base64.StdEncoding.EncodeToString(data), err)
 	case words[0] == "halt":
 		prepareHalt(services)
 		reply(conn, nil)
 	default:
 		replyWith(conn, "", fmt.Errorf("unknown request %q", strings.Join(words, " ")))
 	}
+}
+
+func runGUI(request string) (string, error) {
+	var asked gui.Request
+	if err := json.Unmarshal([]byte(request), &asked); err != nil {
+		return "", err
+	}
+	session, err := gui.Run(asked)
+	if err != nil {
+		return "", err
+	}
+	text, err := json.Marshal(session)
+	return string(text), err
 }
 
 func reply(conn vsock.Conn, err error) {

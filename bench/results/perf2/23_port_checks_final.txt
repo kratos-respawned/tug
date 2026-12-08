@@ -1,0 +1,13 @@
+PASS content both ways with a half close, 64 MiB
+PASS the container speaks first and closes, 8 MiB
+PASS a port nobody listens on closes at once
+PASS 300 connections held open at once all answer
+PASS after 50 aborted clients the port still answers
+PASS UDP answers
+PASS churn, 20,000 requests at 64 at once, failed
+PASS churn, 20,000 requests at 16 at once, failed
+PASS after the churn, 200 ports the VM itself dials from can be published
+PASS a port with no address listens on loopback only
+PASS a port given 0.0.0.0 listens on every address
+PASS tugd holds no more sockets than before
+0 failures

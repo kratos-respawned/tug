@@ -1,0 +1,6 @@
+#!/bin/sh
+# Containers inherit these from dockerd: Docker's open files limit, and a cgroup of its own, where
+# dockerd looks for memory.swap.max to decide whether memory limits can cover swap.
+ulimit -n 1048576
+echo $$ > /sys/fs/cgroup/tug/cgroup.procs
+exec /usr/bin/tug-agent

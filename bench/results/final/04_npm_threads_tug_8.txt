@@ -1,0 +1,7 @@
+# 04_npm_threads_tug_8 01:18:40 start: quiet load=2.65 | top: COMMAND %CPU; WindowServer 45.1; ghostty 11.6; Burrow 9.6; kernel_task 8.6;  | loadavg { 2.65 3.76 4.23 } | memfree=81% swap_used=0.00M
+bind npm ci 6.92543 s
+  SignalInspector  cpu   0.00 s  waiting for a cpu   0.00 s  slices 2
+  npm              cpu   4.03 s  waiting for a cpu   0.01 s  slices 132339
+  all threads      cpu   4.03 s  waiting for a cpu   0.01 s
+  load { 3.27 3.85 4.25 }
+# 04_npm_threads_tug_8 end loadavg { 3.27 3.85 4.25 } | memfree=81% swap_used=0.00M

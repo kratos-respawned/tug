@@ -1,0 +1,109 @@
+--- a/src/xwayland/xserver.rs	2026-12-08 00:06:02
++++ b/src/xwayland/xserver.rs	2026-12-08 00:06:21
+@@ -124,12 +124,55 @@
+         V: AsRef<OsStr>,
+         F: FnOnce(&UserDataMap),
+     {
+-        let (x_wm_x11, x_wm_me) = UnixStream::pair()?;
+-        let (wl_x11, wl_me) = UnixStream::pair()?;
+-
+         let (lock, listen_sockets) = prepare_x11_sockets(display.into(), open_abstract_socket)?;
+         let display_number = lock.display_number();
++        Self::start(dh, display_number, Some(lock), listen_sockets, &[], envs, stdout, stderr, user_data)
++    }
+ 
++    /// Spawns an XWayland server on a listening socket the caller already
++    /// made, with extra arguments for `Xwayland`. No lock file is taken and no
++    /// socket is created or removed: the caller owns the display.
++    #[allow(clippy::too_many_arguments)]
++    pub fn spawn_on_socket<K, V, I, F>(
++        dh: &DisplayHandle,
++        display_number: u32,
++        listener: UnixStream,
++        args: &[&str],
++        envs: I,
++        stdout: impl Into<std::process::Stdio>,
++        stderr: impl Into<std::process::Stdio>,
++        user_data: F,
++    ) -> std::io::Result<(Self, Client)>
++    where
++        I: IntoIterator<Item = (K, V)>,
++        K: AsRef<OsStr>,
++        V: AsRef<OsStr>,
++        F: FnOnce(&UserDataMap),
++    {
++        Self::start(dh, display_number, None, vec![listener], args, envs, stdout, stderr, user_data)
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    fn start<K, V, I, F>(
++        dh: &DisplayHandle,
++        display_number: u32,
++        lock: Option<X11Lock>,
++        listen_sockets: Vec<UnixStream>,
++        args: &[&str],
++        envs: I,
++        stdout: impl Into<std::process::Stdio>,
++        stderr: impl Into<std::process::Stdio>,
++        user_data: F,
++    ) -> std::io::Result<(Self, Client)>
++    where
++        I: IntoIterator<Item = (K, V)>,
++        K: AsRef<OsStr>,
++        V: AsRef<OsStr>,
++        F: FnOnce(&UserDataMap),
++    {
++        let (x_wm_x11, x_wm_me) = UnixStream::pair()?;
++        let (wl_x11, wl_me) = UnixStream::pair()?;
++
+         // XWayland writes the the display number and a newline to this pipe when it's ready.
+         let (displayfd_recv, displayfd_send) =
+             rustix::pipe::pipe_with(rustix::pipe::PipeFlags::NONBLOCK | rustix::pipe::PipeFlags::CLOEXEC)?;
+@@ -146,7 +189,8 @@
+             .arg("-wm")
+             .arg(x_wm_x11.as_raw_fd().to_string())
+             .arg("-displayfd")
+-            .arg(displayfd_send.as_raw_fd().to_string());
++            .arg(displayfd_send.as_raw_fd().to_string())
++            .args(args);
+ 
+         for socket in &listen_sockets {
+             command.arg("-listenfd").arg(socket.as_raw_fd().to_string());
+@@ -192,7 +236,8 @@
+         let wrapper = unsafe { calloop::generic::FdWrapper::new(displayfd_recv.as_raw_fd()) };
+         let source = calloop::generic::Generic::new(wrapper, calloop::Interest::READ, calloop::Mode::Level);
+         let inner = Instance {
+-            display_lock: lock,
++            display_number,
++            _display_lock: lock,
+             display_fd: displayfd_recv,
+             x11_socket: Some(x_wm_me),
+         };
+@@ -229,7 +274,7 @@
+     /// Returns the X11 display used by the instance, suitable for setting the
+     /// `DISPLAY` environment variable.
+     pub fn display_number(&self) -> u32 {
+-        self.inner.lock().unwrap().display_lock.display_number()
++        self.inner.lock().unwrap().display_number
+     }
+ 
+     /// Returns a file descriptor which can be polled for readiness. When the fd
+@@ -261,7 +306,8 @@
+ 
+ #[derive(Debug)]
+ struct Instance {
+-    display_lock: X11Lock,
++    display_number: u32,
++    _display_lock: Option<X11Lock>,
+     x11_socket: Option<UnixStream>,
+     display_fd: OwnedFd,
+ }
+@@ -297,7 +343,7 @@
+             callback(
+                 XWaylandEvent::Ready {
+                     x11_socket,
+-                    display_number: guard.display_lock.display_number(),
++                    display_number: guard.display_number,
+                 },
+                 &mut (),
+             );

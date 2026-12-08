@@ -1,0 +1,5 @@
+# 02_cold_start_split_tug 19:46:56 start: quiet load=2.64 | loadavg { 2.64 3.79 4.98 } | memfree=88% swap_used=0.00M
+docker ps 1.147 s | VM ready 0.31 s | guest kernel start 0.146 | dockerd start 0.561 | restore 0.156 s | buildkit 0.356 s | api 1.112
+docker ps 1.083 s | VM ready 0.30 s | guest kernel start -0.137 | dockerd start 0.458 | restore 0.152 s | buildkit 0.395 s | api 1.049
+docker ps 1.087 s | VM ready 0.30 s | guest kernel start -0.281 | dockerd start 0.432 | restore 0.142 s | buildkit 0.436 s | api 1.048
+# 02_cold_start_split_tug end loadavg { 3.34 3.80 4.92 } | memfree=88% swap_used=0.00M

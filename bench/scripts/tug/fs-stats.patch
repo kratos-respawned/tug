@@ -11,32 +11,34 @@ index f8ef6329..8051bf47 100644
  mod worker;
  
 diff --git a/src/devices/src/virtio/fs/server.rs b/src/devices/src/virtio/fs/server.rs
-index 5b37c0bb..b1d1b9fb 100644
+index 325c598c..a4b5c8a6 100644
 --- a/src/devices/src/virtio/fs/server.rs
 +++ b/src/devices/src/virtio/fs/server.rs
-@@ -98,7 +98,9 @@ impl<F: FileSystem + Sync> Server<F> {
+@@ -102,7 +102,10 @@ impl<F: FileSystem + Sync> Server<F> {
              );
          }
          debug!("opcode: {}", in_header.opcode);
 -        match in_header.opcode {
-+        let started = std::time::Instant::now();
 +        let opcode = in_header.opcode;
++        super::stats::scope(opcode as i32);
++        let started = std::time::Instant::now();
 +        let result = match in_header.opcode {
              x if x == Opcode::Lookup as u32 => self.lookup(in_header, r, w),
              x if x == Opcode::Forget as u32 => self.forget(in_header, r), // No reply.
              x if x == Opcode::Getattr as u32 => self.getattr(in_header, r, w),
-@@ -181,7 +183,9 @@ impl<F: FileSystem + Sync> Server<F> {
+@@ -185,7 +188,10 @@ impl<F: FileSystem + Sync> Server<F> {
                  in_header.unique,
                  w,
              ),
 -        }
 +        };
 +        super::stats::record(opcode, started.elapsed());
++        super::stats::scope(-1);
 +        result
      }
  
      fn lookup(&self, in_header: InHeader, mut r: Reader, w: Writer) -> Result<usize> {
-@@ -1477,6 +1481,7 @@ fn reply_ok<T: ByteValued>(
+@@ -1488,6 +1494,7 @@ fn reply_ok<T: ByteValued>(
  }
  
  fn reply_error(e: io::Error, unique: u64, mut w: Writer) -> Result<usize> {
@@ -46,10 +48,10 @@ index 5b37c0bb..b1d1b9fb 100644
          error: -e.raw_os_error().unwrap_or(libc::EIO),
 diff --git a/src/devices/src/virtio/fs/stats.rs b/src/devices/src/virtio/fs/stats.rs
 new file mode 100644
-index 00000000..3fb3d662
+index 00000000..73e1388a
 --- /dev/null
 +++ b/src/devices/src/virtio/fs/stats.rs
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,71 @@
 +use std::cell::Cell;
 +use std::io::Write;
 +use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
@@ -69,6 +71,18 @@ index 00000000..3fb3d662
 +    FAILED.with(|f| f.set(true));
 +}
 +
++// bench/scripts/tug/syscount, when inserted into tugd, files each host call under the opcode.
++pub fn scope(opcode: i32) {
++    static HOOK: std::sync::OnceLock<Option<extern "C" fn(i32)>> = std::sync::OnceLock::new();
++    let hook = HOOK.get_or_init(|| unsafe {
++        let found = libc::dlsym(libc::RTLD_DEFAULT, c"syscount_scope".as_ptr());
++        (!found.is_null()).then(|| std::mem::transmute::<*mut libc::c_void, extern "C" fn(i32)>(found))
++    });
++    if let Some(hook) = hook {
++        hook(opcode);
++    }
++}
++
 +pub fn record(opcode: u32, took: Duration) {
 +    START.call_once(|| {
 +        std::thread::spawn(dump);
@@ -85,7 +99,9 @@ index 00000000..3fb3d662
 +}
 +
 +fn dump() {
-+    let path = format!("{}/.tug/fs-stats.txt", std::env::var("HOME").unwrap_or_default());
++    let home = std::env::var("TUG_HOME")
++        .unwrap_or_else(|_| format!("{}/.tug", std::env::var("HOME").unwrap_or_default()));
++    let path = format!("{home}/fs-stats.txt");
 +    loop {
 +        std::thread::sleep(Duration::from_secs(1));
 +        let mut text = String::new();

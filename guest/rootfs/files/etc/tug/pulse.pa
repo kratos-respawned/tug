@@ -1,0 +1,5 @@
+# One server for every app session; the agent relays the pipe to the Mac on vsock port 1026, and an idle sink writes nothing.
+load-module module-pipe-sink file=/run/tug/pulse/mac sink_name=mac format=s16le rate=48000 channels=2 use_system_clock_for_timing=yes
+load-module module-native-protocol-unix socket=/run/tug/pulse/clients/native auth-anonymous=1
+load-module module-suspend-on-idle timeout=1
+set-default-sink mac

@@ -1,0 +1,10 @@
+# 13_x86_lang_tug 00:39:13 start: quiet load=2.72 | top: COMMAND %CPU; runningboardd 8.3; ghostty 7.1; mds_stores 6.8; top 6.6;  | loadavg { 2.72 3.67 3.64 } | memfree=84% swap_used=0.00M
+== build
+sha256:9e787d60a0c4e1a994c6a2e78175b36891138cbcb55efe8700fa1a2c9f62cda0
+sha256:b9ef9319edb15a77ecd53cadac50be4fcfb5257d6e65c06479e68cbdd0887170
+sha256:527b08b425b24dbcdc6bd753f851447a12081c117c07cd2d3cc78335ff79cac8
+== round 1 load { 2.92 3.68 3.64 }
+java   --platform linux/amd64  crud_ok=3/3 stress=200 state=running exit=0 seconds=12
+dotnet --platform linux/amd64  crud_ok=3/3 stress=200 state=running exit=0 seconds=10
+go     --platform linux/amd64  crud_ok=3/3 stress=200 state=running exit=0 seconds=3
+# 13_x86_lang_tug end loadavg { 3.59 3.78 3.68 } | memfree=81% swap_used=0.00M

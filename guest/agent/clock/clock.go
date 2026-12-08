@@ -2,8 +2,6 @@ package clock
 
 import (
 	"bufio"
-	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -11,7 +9,11 @@ import (
 	"time"
 )
 
-const Label = "tug.clock"
+const (
+	Label = "tug.clock"
+	// A container with this label shares the VM's clock and cannot be moved, for programs that must.
+	None = "none"
+)
 
 var units = map[byte]int64{'s': 1, 'm': 60, 'h': 3600, 'd': 86400}
 
@@ -48,26 +50,16 @@ func relative(value string) (int64, error) {
 }
 
 // From dockerd's own file, because dockerd does not pass labels to the OCI runtime.
-func ContainerLabel(id string) (string, error) {
-	data, err := os.ReadFile("/var/lib/docker/containers/" + id + "/config.v2.json")
-	if errors.Is(err, os.ErrNotExist) {
-		return "", nil
-	}
-	if err != nil {
-		return "", err
-	}
-	var container struct {
-		Config struct{ Labels map[string]string }
-	}
-	if err := json.Unmarshal(data, &container); err != nil {
-		return "", err
-	}
-	return container.Config.Labels[Label], nil
-}
-
 func Set(pid int, seconds int64) error {
 	line := fmt.Sprintf("realtime %d 0\n", seconds)
 	return os.WriteFile(fmt.Sprintf("/proc/%d/timens_offsets", pid), []byte(line), 0)
+}
+
+// Own reports whether a process has a time namespace of its own rather than the VM's.
+func Own(pid int) bool {
+	mine, err := os.Readlink(fmt.Sprintf("/proc/%d/ns/time", pid))
+	vm, _ := os.Readlink("/proc/1/ns/time")
+	return err == nil && mine != vm
 }
 
 func Current(pid int) (int64, error) {

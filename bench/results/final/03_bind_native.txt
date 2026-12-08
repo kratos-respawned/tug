@@ -1,0 +1,15 @@
+# 03_bind_native 20:33:56 start: NOT QUIET after 15 min load=3.34 top: 13.1 runningboardd; 10.5 searchpartyd; 9.5 ghostty;  | loadavg { 3.34 4.99 6.17 } | memfree=89% swap_used=0.00M
+native npm 95.86 rc=0 load { 4.83 5.27 6.26 }
+native npm 4.05 rc=0 load { 5.46 5.40 6.29 }
+native npm 4.10 rc=0 load { 6.86 5.69 6.39 }
+# 03_bind_native end loadavg { 6.95 5.73 6.40 } | memfree=87% swap_used=0.00M
+# 03_bind_native 20:43:47 start: NOT QUIET after 2 min load=4.22 top: 47.4 WindowServer; 21.4 ghostty; 17.8 mds_stores;  | loadavg { 4.22 4.74 5.55 } | memfree=86% swap_used=0.00M
+native npm 4.38 rc=0 load { 6.69 5.25 5.72 }
+native npm 4.24 rc=0 load { 6.87 5.31 5.74 }
+native npm 4.03 rc=0 load { 7.34 5.46 5.79 }
+# 03_bind_native end loadavg { 7.34 5.46 5.79 } | memfree=86% swap_used=0.00M
+# 03_bind_native 20:52:13 start: NOT QUIET after 2 min load=3.25 top: 15.6 mds_stores; 12.3 runningboardd; 9.4 mdworker_shared;  | loadavg { 3.25 5.28 5.72 } | memfree=88% swap_used=0.00M
+native npm 4.30 rc=0 load { 3.25 5.28 5.72 }
+native npm 4.15 rc=0 load { 5.24 5.63 5.84 }
+native npm 4.04 rc=0 load { 5.22 5.62 5.83 }
+# 03_bind_native end loadavg { 5.29 5.63 5.83 } | memfree=86% swap_used=0.00M

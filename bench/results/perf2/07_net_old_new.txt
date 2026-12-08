@@ -1,0 +1,66 @@
+== A1 integration build, load { 10.42 16.70 19.04 }
+== tug-perf2, 4 GiB, load { 10.42 16.70 19.04 }
+into nc, Mac to container 1 stream: 1.42 s, 22.57 Gbit/s
+Mac to container 1 stream: 1.03 s, 31.19 Gbit/s
+container to Mac 1 stream: 0.97 s, 33.06 Gbit/s
+Mac to container 4 streams: 1.21 s, 26.41 Gbit/s
+container to Mac 4 streams: 1.48 s, 21.56 Gbit/s
+== tug-perf2, load { 10.36 16.48 18.94 }
+c=1 1.111 ms   failed 0c=16 9642.81 req/s 
+c=1 0.266 ms   failed 0c=16 9748.37 req/s 
+c=1 0.292 ms   failed 0c=16 9478.33 req/s 
+== B1 this branch, load { 10.93 16.41 18.88 }
+== tug-perf2, 4 GiB, load { 10.93 16.41 18.88 }
+into nc, Mac to container 1 stream: 1.44 s, 22.23 Gbit/s
+Mac to container 1 stream: 1.41 s, 22.74 Gbit/s
+container to Mac 1 stream: 1.20 s, 26.65 Gbit/s
+Mac to container 4 streams: 1.28 s, 25.10 Gbit/s
+container to Mac 4 streams: 1.17 s, 27.31 Gbit/s
+== tug-perf2, load { 11.71 16.40 18.85 }
+c=1 0.517 ms   failed 0c=16 6681.38 req/s 
+c=1 0.380 ms   failed 0c=16 8159.40 req/s 
+c=1 0.353 ms   failed 0c=16 8796.11 req/s 
+== A2 integration build, load { 12.08 16.32 18.79 }
+== tug-perf2, 4 GiB, load { 12.08 16.32 18.79 }
+into nc, Mac to container 1 stream: 1.45 s, 22.13 Gbit/s
+Mac to container 1 stream: 1.21 s, 26.42 Gbit/s
+container to Mac 1 stream: 1.01 s, 31.82 Gbit/s
+Mac to container 4 streams: 1.46 s, 21.92 Gbit/s
+container to Mac 4 streams: 1.04 s, 30.83 Gbit/s
+== tug-perf2, load { 12.63 16.36 18.79 }
+c=1 0.384 ms   failed 0c=16 8287.89 req/s 
+c=1 0.305 ms   failed 0c=16 9401.49 req/s 
+c=1 0.288 ms   failed 0c=16 6983.05 req/s 
+== B2 this branch, load { 12.83 16.29 18.74 }
+== tug-perf2, 4 GiB, load { 12.83 16.29 18.74 }
+into nc, Mac to container 1 stream: 1.42 s, 22.48 Gbit/s
+Mac to container 1 stream: 1.18 s, 27.17 Gbit/s
+container to Mac 1 stream: 1.05 s, 30.51 Gbit/s
+Mac to container 4 streams: 1.38 s, 23.17 Gbit/s
+container to Mac 4 streams: 1.10 s, 29.16 Gbit/s
+== tug-perf2, load { 12.90 16.18 18.67 }
+c=1 0.473 ms   failed 0c=16 7144.91 req/s 
+c=1 0.387 ms   failed 0c=16 7409.81 req/s 
+c=1 0.386 ms   failed 0c=16 7075.62 req/s 
+== A3 integration build, load { 13.66 16.24 18.66 }
+== tug-perf2, 4 GiB, load { 13.66 16.24 18.66 }
+into nc, Mac to container 1 stream: 1.99 s, 16.05 Gbit/s
+Mac to container 1 stream: 1.04 s, 30.67 Gbit/s
+container to Mac 1 stream: 1.02 s, 31.46 Gbit/s
+Mac to container 4 streams: 1.30 s, 24.64 Gbit/s
+container to Mac 4 streams: 1.10 s, 29.16 Gbit/s
+== tug-perf2, load { 15.13 16.47 18.72 }
+c=1 0.350 ms   failed 0c=16 9078.67 req/s 
+c=1 0.287 ms   failed 0c=16 9411.87 req/s 
+c=1 0.302 ms   failed 0c=16 6702.67 req/s 
+== B3 this branch, load { 15.35 16.48 18.69 }
+== tug-perf2, 4 GiB, load { 15.35 16.48 18.69 }
+into nc, Mac to container 1 stream: 1.48 s, 21.66 Gbit/s
+Mac to container 1 stream: 1.03 s, 31.02 Gbit/s
+container to Mac 1 stream: 1.00 s, 32.04 Gbit/s
+Mac to container 4 streams: 1.82 s, 17.56 Gbit/s
+container to Mac 4 streams: 1.36 s, 23.61 Gbit/s
+== tug-perf2, load { 15.09 16.40 18.65 }
+c=1 0.388 ms   failed 0c=16 9544.99 req/s 
+c=1 0.273 ms   failed 0c=16 9787.26 req/s 
+c=1 0.282 ms   failed 0c=16 9226.20 req/s 

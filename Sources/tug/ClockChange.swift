@@ -1,24 +1,26 @@
 import Foundation
+import TugCore
 
 enum ClockChange {
     static func run(container: String, time: String) async throws {
-        try await change(time: time, target: "container \(container)")
+        try await change(time: time, target: .container(container))
     }
 
     static func run(project: String, time: String) async throws {
-        try await change(time: time, target: "project \(project)")
+        try await change(time: time, target: .project(project))
     }
 
-    private static func change(time: String, target: String) async throws {
-        guard let reply = try await Daemon.ask("clock \(time) \(target)") else {
-            throw Failure("Tug is not running")
-        }
+    static func run(machine: String, time: String) async throws {
+        try await change(time: time, target: .machine(machine))
+    }
+
+    private static func change(time: String, target: ClockTarget) async throws {
+        let changes = try await ControlClient().setClock(time, of: target)
         let now = Date()
-        for line in reply.split(separator: "\n") {
-            let parts = line.split(separator: " ")
-            guard parts.count == 2, let offset = Int64(parts[1]) else { continue }
-            print("\(parts[0])  \(ClockText.time(now, offset: offset))  (\(ClockText.offset(offset)))")
+        for clock in changes.clocks {
+            print("\(clock.name)  \(ClockText.time(now, offset: clock.offsetSeconds))  (\(ClockText.offset(clock.offsetSeconds)))")
         }
+        changes.notes.forEach { print($0) }
     }
 }
 

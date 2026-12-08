@@ -1,0 +1,10 @@
+== orbstack, load { 12.80 6.57 6.65 }
+c=1 0.216 ms   failed 0c=16 16132.51 req/s 
+c=1 0.205 ms   failed 0c=16 15911.89 req/s 
+c=1 0.218 ms   failed 0c=16 11678.71 req/s 
+== tug-perf, load { 12.98 6.71 6.70 }
+c=1 0.289 ms   failed 0c=16 9769.63 req/s 
+c=1 0.265 ms   failed 0c=16 9888.29 req/s 
+c=1 0.255 ms   failed 0c=16 9688.91 req/s 
+orbstack, one request every 15 ms: median 1.696  p90 3.058  p99 4.563  worst 5.738 ms
+tug-perf, one request every 15 ms: median 2.020  p90 3.421  p99 6.543  worst 7.967 ms

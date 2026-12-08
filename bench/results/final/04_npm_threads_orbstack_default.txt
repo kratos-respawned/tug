@@ -1,0 +1,48 @@
+# 04_npm_threads_orbstack_default 20:57:07 start: NOT QUIET after 2 min load=4.72 top: 51.0 WindowServer; 34.3 mds_stores; 21.7 ghostty;  | loadavg { 4.72 5.66 5.84 } | memfree=86% swap_used=0.00M
+bind npm ci 6.36426 s
+  DelayedTaskSche  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  V8Worker         cpu   0.26 s  waiting for a cpu   0.08 s  slices 666
+  V8Worker         cpu   0.25 s  waiting for a cpu   0.09 s  slices 659
+  V8Worker         cpu   0.28 s  waiting for a cpu   0.09 s  slices 674
+  V8Worker         cpu   0.27 s  waiting for a cpu   0.08 s  slices 680
+  SignalInspector  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  libuv-worker     cpu   2.50 s  waiting for a cpu   0.65 s  slices 46960
+  libuv-worker     cpu   2.46 s  waiting for a cpu   0.63 s  slices 47719
+  libuv-worker     cpu   2.50 s  waiting for a cpu   0.61 s  slices 47927
+  libuv-worker     cpu   2.48 s  waiting for a cpu   0.59 s  slices 47809
+  npm              cpu   3.40 s  waiting for a cpu   1.07 s  slices 125806
+  all threads      cpu  14.41 s  waiting for a cpu   3.87 s
+  load { 6.91 6.10 5.99 }
+# 04_npm_threads_orbstack_default end loadavg { 6.91 6.10 5.99 } | memfree=86% swap_used=0.00M
+# 04_npm_threads_orbstack_default 21:01:39 start: NOT QUIET after 2 min load=3.42 top: 103.3 mds_stores; 25.3 WindowServer; 17.1 mds;  | loadavg { 3.42 5.04 5.57 } | memfree=86% swap_used=0.00M
+bind npm ci 6.25769 s
+  DelayedTaskSche  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  V8Worker         cpu   0.26 s  waiting for a cpu   0.08 s  slices 696
+  V8Worker         cpu   0.26 s  waiting for a cpu   0.08 s  slices 707
+  V8Worker         cpu   0.25 s  waiting for a cpu   0.11 s  slices 729
+  V8Worker         cpu   0.26 s  waiting for a cpu   0.11 s  slices 706
+  SignalInspector  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  libuv-worker     cpu   2.54 s  waiting for a cpu   0.61 s  slices 47934
+  libuv-worker     cpu   2.53 s  waiting for a cpu   0.60 s  slices 48043
+  libuv-worker     cpu   2.53 s  waiting for a cpu   0.62 s  slices 47621
+  libuv-worker     cpu   2.52 s  waiting for a cpu   0.62 s  slices 48791
+  npm              cpu   3.29 s  waiting for a cpu   1.14 s  slices 127963
+  all threads      cpu  14.44 s  waiting for a cpu   3.98 s
+  load { 4.13 5.14 5.60 }
+# 04_npm_threads_orbstack_default end loadavg { 4.13 5.14 5.60 } | memfree=86% swap_used=0.00M
+# 04_npm_threads_orbstack_default 21:06:20 start: NOT QUIET after 2 min load=3.70 top: 35.3 WindowServer; 31.5 mds_stores; 16.8 ghostty;  | loadavg { 3.70 4.40 5.13 } | memfree=86% swap_used=0.00M
+bind npm ci 6.45923 s
+  DelayedTaskSche  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  V8Worker         cpu   0.25 s  waiting for a cpu   0.10 s  slices 701
+  V8Worker         cpu   0.28 s  waiting for a cpu   0.06 s  slices 671
+  V8Worker         cpu   0.23 s  waiting for a cpu   0.12 s  slices 689
+  V8Worker         cpu   0.28 s  waiting for a cpu   0.08 s  slices 697
+  SignalInspector  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  libuv-worker     cpu   2.46 s  waiting for a cpu   0.60 s  slices 48470
+  libuv-worker     cpu   2.53 s  waiting for a cpu   0.60 s  slices 46386
+  libuv-worker     cpu   2.52 s  waiting for a cpu   0.56 s  slices 47649
+  libuv-worker     cpu   2.48 s  waiting for a cpu   0.59 s  slices 47112
+  npm              cpu   3.32 s  waiting for a cpu   1.06 s  slices 124513
+  all threads      cpu  14.35 s  waiting for a cpu   3.78 s
+  load { 4.46 4.54 5.17 }
+# 04_npm_threads_orbstack_default end loadavg { 4.46 4.54 5.17 } | memfree=86% swap_used=0.00M

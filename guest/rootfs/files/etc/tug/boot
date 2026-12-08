@@ -10,11 +10,21 @@ mount -t tmpfs run /run
 mount -t tmpfs tmp /tmp
 mount -t binfmt_misc binfmt_misc /proc/sys/fs/binfmt_misc
 mkdir -p /run/tug
-# FEX needs 4 KiB pages and a host CPU it was built for; QEMU runs anywhere.
+# A file system of its own, so tug-runc knows any path into it, or a copy of it bound elsewhere, by its device.
+mount -t tmpfs -o mode=755 tug /run/tug
+for word in $(cat /proc/cmdline); do
+  case $word in
+    tug.address=*) address=${word#*=} ;;
+    tug.gateway=*) gateway=${word#*=} ;;
+    tug.x86=*) x86=${word#*=} ;;
+  esac
+done
+# FEX needs 4 KiB pages and a host CPU it was built for; QEMU runs anywhere. FEX stays registered when QEMU
+# is the default: it hands each program to the QEMU that tug-runc puts in a container set to QEMU.
 if /usr/bin/fex /usr/lib/tug/x86-exit-42 2>/dev/null; [ $? -eq 42 ]; then
   echo ':FEX-x86_64:M::\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x3e\x00:\xff\xff\xff\xff\xff\xfe\xfe\x00\x00\x00\x00\xff\xff\xff\xff\xff\xfe\xff\xff\xff:/usr/bin/fex:POCF' > /proc/sys/fs/binfmt_misc/register
   echo ':FEX-x86:M::\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x03\x00:\xff\xff\xff\xff\xff\xfe\xfe\x00\x00\x00\x00\xff\xff\xff\xff\xff\xfe\xff\xff\xff:/usr/bin/fex:POCF' > /proc/sys/fs/binfmt_misc/register
-  cp /usr/lib/tug/fex.version /run/tug/translator
+  if [ "${x86:-}" = qemu ]; then echo QEMU > /run/tug/translator; else cp /usr/lib/tug/fex.version /run/tug/translator; fi
 else
   echo ':qemu-x86_64:M::\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x3e\x00:\xff\xff\xff\xff\xff\xfe\xfe\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff:/usr/bin/qemu-x86_64:FCP' > /proc/sys/fs/binfmt_misc/register
   echo "QEMU, FEX did not start" > /run/tug/translator
@@ -22,26 +32,36 @@ fi
 ln -sf /run /var/run
 hostname tug
 
-for word in $(cat /proc/cmdline); do
-  case $word in
-    tug.address=*) address=${word#*=} ;;
-    tug.gateway=*) gateway=${word#*=} ;;
-  esac
-done
 ip link set lo up
 ip link set eth0 up
 ip addr add "$address" dev eth0
 ip route add default via "$gateway"
 echo "nameserver $gateway" > /etc/resolv.conf
-sysctl -qw net.ipv4.ip_forward=1
+sysctl -qw net.ipv4.ip_forward=1 net.ipv6.conf.all.forwarding=1 net.ipv6.conf.default.forwarding=1
+# Docker Desktop and OrbStack ship 262144 maps; Fedora and Arch ship 1048576, which Cassandra asks for.
+sysctl -qw vm.max_map_count=1048576
+# What OrbStack ships: Redis asks for overcommit, and dev servers each take inotify instances.
+sysctl -qw vm.overcommit_memory=1 fs.inotify.max_user_instances=1048576 fs.inotify.max_user_watches=1048576
+# Sequential 4 KiB reads were as fast at 1024 KiB of read-ahead as at the virtio default of 8192, and 1.6
+# times slower at 128 (bench/fix-batch-a.md).
+for queue in /sys/block/vd*/queue; do
+  echo 0 > "$queue/rotational"
+  echo 1024 > "$queue/read_ahead_kb"
+done
+
+mkdir -p /sys/fs/cgroup/tug
+echo "+cpu +io +memory +pids" > /sys/fs/cgroup/cgroup.subtree_control
 
 blkid /dev/vdb | grep -q ext4 || mkfs.ext4 -q -L tugdata -E nodiscard /dev/vdb
 mkdir -p /data
 mount -t ext4 /dev/vdb /data
-for dir in docker containerd; do
+for dir in docker containerd tug; do
   mkdir -p /data/$dir /var/lib/$dir
   mount --bind /data/$dir /var/lib/$dir
 done
 
 mkdir -p /Users
 mount -t virtiofs users /Users || echo "tug: no /Users share"
+# App windows' pixels, mapped by the compositor and the Mac alike (docs/window-protocol.md, shared frames).
+mkdir -p /run/tug/frames
+mount -t virtiofs -o dax=always frames /run/tug/frames && chmod 700 /run/tug/frames || rmdir /run/tug/frames

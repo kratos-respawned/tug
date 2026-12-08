@@ -1,0 +1,18 @@
+# 09_idle_footprint_tug 21:23:56 start: NOT QUIET (waited 2 min) load=5.63 | top: COMMAND %CPU; WindowServer 45.9; mds 16.0; mds_stores 15.3; ghostty 12.7;  | loadavg { 5.63 6.60 6.33 } | memfree=86% swap_used=0.00M
+containers running: 0
+procmem (footprint MB, resident MB, cpu s): 461 616 3.06
+pid=28931 name="tugd" rss_kb=630784 footprint_tool="461 MB" vmmap_phys="461.5M peak 506.5M " top_mem=461M
+MemTotal: 8198924 kB;MemFree: 7919224 kB;MemAvailable: 7921248 kB;Cached: 139476 kB;Shmem: 28 kB;Slab: 20456 kB;
+# 09_idle_footprint_tug end loadavg { 5.10 6.08 6.16 } | memfree=86% swap_used=0.00M
+# 09_idle_footprint_tug 21:30:34 start: NOT QUIET (waited 2 min) load=5.08 | top: COMMAND %CPU; mds_stores 114.1; WindowServer 48.4; mds 12.8; mdworker_shared 12.7;  | loadavg { 5.08 5.53 5.89 } | memfree=86% swap_used=0.00M
+containers running: 0
+procmem (footprint MB, resident MB, cpu s): 459 615 3.10
+pid=31258 name="tugd" rss_kb=629600 footprint_tool="459 MB" vmmap_phys="458.5M peak 505.4M " top_mem=459M
+MemTotal: 8198924 kB;MemFree: 7930920 kB;MemAvailable: 7933792 kB;Cached: 140328 kB;Shmem: 28 kB;Slab: 20392 kB;
+# 09_idle_footprint_tug end loadavg { 2.43 4.53 5.45 } | memfree=86% swap_used=0.00M
+# 09_idle_footprint_tug 21:33:01 start: quiet load=2.82 | top: COMMAND %CPU; WindowServer 48.9; mediaanalysisd 35.1; kernel_task 13.7; ghostty 10.3;  | loadavg { 2.82 4.50 5.42 } | memfree=86% swap_used=0.00M
+containers running: 0
+procmem (footprint MB, resident MB, cpu s): 460 616 3.10
+pid=32135 name="tugd" rss_kb=630432 footprint_tool="460 MB" vmmap_phys="459.8M peak 506.6M " top_mem=460M
+MemTotal: 8198924 kB;MemFree: 7932988 kB;MemAvailable: 7934524 kB;Cached: 138980 kB;Shmem: 28 kB;Slab: 20564 kB;
+# 09_idle_footprint_tug end loadavg { 2.01 3.72 4.98 } | memfree=86% swap_used=0.00M

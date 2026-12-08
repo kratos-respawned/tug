@@ -9,7 +9,7 @@ final class DockerSocket {
     init() throws {
         let launchdSockets = try Self.launchdSockets()
         fromLaunchd = launchdSockets != nil
-        if !fromLaunchd && FileManager.default.fileExists(atPath: Paths.launchAgent.path) {
+        if !fromLaunchd && Paths.isInstalledHome && FileManager.default.fileExists(atPath: Paths.launchAgent.path) {
             throw DockerSocketError.ownedByLaunchd
         }
         listeners = try launchdSockets ?? [UnixSocket.listen(at: Paths.dockerSocket.path)]

@@ -12,3 +12,10 @@ ip6tables
 e2fsprogs
 ca-certificates
 nftables
+tar
+xwayland
+xkeyboard-config
+libxkbcommon
+xauth
+pulseaudio
+pulseaudio-utils

@@ -1,0 +1,19 @@
+B1 10s disk 3841 KB/s load 5.26
+B1 20s disk 4375 KB/s load 5.39
+B1 30s disk 18949 KB/s load 5.18
+B1 40s disk 3024 KB/s load 5.17
+B1 50s disk 2438 KB/s load 4.84
+B1 60s disk 3270 KB/s load 5.03
+B1 70s disk 3540 KB/s load 4.88
+B1 80s disk 7585 KB/s load 4.82
+B1 90s disk 4922 KB/s load 5.01
+B1 100s disk 3374 KB/s load 5.00
+B1 110s disk 7620 KB/s load 5.25
+B1 120s disk 17854 KB/s load 5.12
+B1 130s disk 6134 KB/s load 5.02
+B1 140s disk 6910 KB/s load 4.85
+B1 150s disk 6948 KB/s load 4.63
+B1 160s disk 4188 KB/s load 4.39
+B1 170s disk 3743 KB/s load 4.34
+B1 180s disk 2996 KB/s load 4.37
+B1 total disk 6206 KB/s, tugd wrote 0 KB/s

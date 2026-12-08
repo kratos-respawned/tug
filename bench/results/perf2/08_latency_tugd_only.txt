@@ -1,0 +1,6 @@
+new tugd round 1: c=1 0.386 ms   failed 0c=16 7859.25 req/s  c=1 0.593 ms   failed 0c=16 6319.13 req/s  c=1 0.407 ms   failed 0c=16 7614.38 req/s  
+old tugd round 1: c=1 0.411 ms   failed 0c=16 8291.73 req/s  c=1 0.394 ms   failed 0c=16 7189.81 req/s  c=1 0.381 ms   failed 0c=16 8134.82 req/s  
+new tugd round 2: c=1 0.323 ms   failed 0c=16 5766.29 req/s  c=1 0.385 ms   failed 0c=16 7598.87 req/s  c=1 0.410 ms   failed 0c=16 8095.50 req/s  
+old tugd round 2: c=1 0.389 ms   failed 0c=16 8761.12 req/s  c=1 0.349 ms   failed 0c=16 8955.25 req/s  c=1 0.314 ms   failed 0c=16 8363.98 req/s  
+new tugd round 3: c=1 0.390 ms   failed 0c=16 9594.87 req/s  c=1 0.282 ms   failed 0c=16 9666.40 req/s  c=1 0.299 ms   failed 0c=16 9916.85 req/s  
+old tugd round 3: c=1 0.363 ms   failed 0c=16 9385.54 req/s  c=1 0.296 ms   failed 0c=16 9771.04 req/s  c=1 0.306 ms   failed 0c=16 8959.86 req/s  

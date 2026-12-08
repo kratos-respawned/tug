@@ -1,0 +1,6 @@
+== tug-perf, 4 GiB, load { 8.29 14.01 11.99 }
+into nc, Mac to container 1 stream: 1.36 s, 23.54 Gbit/s
+Mac to container 1 stream: 0.96 s, 33.35 Gbit/s
+container to Mac 1 stream: 1.01 s, 31.65 Gbit/s
+Mac to container 4 streams: 1.29 s, 24.82 Gbit/s
+container to Mac 4 streams: 1.30 s, 24.69 Gbit/s

@@ -1,0 +1,6 @@
+round 1 without share tugd footprint 492M, VM used 256 MiB of 8006 MiB, frames mount: 0
+round 1 with share tugd footprint 508M, VM used 271 MiB of 8006 MiB, frames mount: 1
+round 2 without share tugd footprint 488M, VM used 259 MiB of 8006 MiB, frames mount: 0
+round 2 with share tugd footprint 505M, VM used 279 MiB of 8006 MiB, frames mount: 1
+round 3 without share tugd footprint 488M, VM used 262 MiB of 8006 MiB, frames mount: 0
+round 3 with share tugd footprint 506M, VM used 271 MiB of 8006 MiB, frames mount: 1

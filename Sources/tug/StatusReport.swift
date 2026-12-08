@@ -2,12 +2,22 @@ import Foundation
 import TugCore
 
 enum StatusReport {
+    static func showJSON() async throws {
+        do {
+            print(ControlReply(vm: .running, status: try await ControlClient().status()).readable)
+        } catch ControlError.notRunning {
+            print(ControlReply(vm: .stopped).readable)
+        }
+    }
+
     static func show() async throws {
-        guard let reply = try await Daemon.ask("status") else {
+        let status: Status
+        do {
+            status = try await ControlClient().status()
+        } catch ControlError.notRunning {
             print("VM          stopped")
             return
         }
-        let status = try JSONDecoder().decode(Status.self, from: Data(reply.utf8))
         let now = Date()
         let uptime = Duration.seconds(now.timeIntervalSince(status.startedAt)).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow))
         let guestUsed = status.guestMemoryTotal - status.guestMemoryAvailable
@@ -16,15 +26,20 @@ enum StatusReport {
         print("CPU         \(String(format: "%.1f", status.cpuPercent))% of one core")
         print("x86 images  \(status.translator)")
         print("Containers  \(status.containers.count) running")
+        if let machines = status.machines, !machines.isEmpty {
+            print("Machines    \(machines.filter(\.isRunning).count) running of \(machines.count), see tug machine list")
+        }
         guard !status.containers.isEmpty else { return }
 
         let width = max(status.containers.map(\.name.count).max() ?? 0, 4) + 2
         print("\n" + "NAME".padding(toLength: width, withPad: " ", startingAt: 0) + "CLOCK")
         for container in status.containers.sorted(by: { $0.name < $1.name }) {
-            let clock = container.label.map { label in
-                "\(ClockText.time(now, offset: container.offsetSeconds))  (now \(ClockText.offset(container.offsetSeconds)), label tug.clock=\(label))"
-            } ?? "follows the Mac"
-            print(container.name.padding(toLength: width, withPad: " ", startingAt: 0) + clock)
+            let label = container.label.map { ", label tug.clock=\($0)" } ?? ""
+            let clock = container.offsetSeconds == 0 && container.label == nil
+                ? "follows the Mac"
+                : "\(ClockText.time(now, offset: container.offsetSeconds))  (now \(ClockText.offset(container.offsetSeconds))\(label))"
+            let x86 = container.translator.map { "  x86 under \($0 == "qemu" ? "QEMU" : "FEX")" } ?? ""
+            print(container.name.padding(toLength: width, withPad: " ", startingAt: 0) + clock + x86)
         }
     }
 

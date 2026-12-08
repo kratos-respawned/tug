@@ -1,0 +1,7 @@
+# 02_cold_start_tug 19:55:01 start: quiet load=2.98 | loadavg { 2.98 3.40 4.24 } | memfree=89% swap_used=0.00M
+cold_ps 0.940 cold_run 1.125 load { 2.67 3.32 4.20 }
+cold_ps 0.957 cold_run 1.077 load { 2.57 3.28 4.17 }
+cold_ps 0.903 cold_run 1.011 load { 2.68 3.29 4.17 }
+cold_ps 0.995 cold_run 1.153 load { 2.50 3.23 4.14 }
+cold_ps 0.963 cold_run 1.073 load { 2.35 3.17 4.11 }
+# 02_cold_start_tug end loadavg { 2.35 3.17 4.11 } | memfree=89% swap_used=0.00M

@@ -115,7 +115,7 @@ Full numbers are in `bench/phase5.md`.
 
 Open:
 1. Hardware TSO for FEX (ACTLR_EL1 through `hv_vcpu_set_sys_reg`, plus a guest `PR_SET_MEM_MODEL` patch).
-2. Go programs under FEX need asynchronous preemption off; the FEX bug behind it is not found.
+2. Done on `fix/x86-jit`: Go programs under FEX needed asynchronous preemption off. The cause was FEX delivering signals in the middle of an instruction; fixed in `guest/fex/patches`, see `bench/x86-jit.md`.
 3. Items 2 and 4 of phase 4 are unchanged.
 
 ## Where the overhead comes from, and what Tug does about each
@@ -218,6 +218,94 @@ Evidence it works, checked on this Mac 2026-12-04: OrbStack 2.2.5 runs Rosetta w
 
 Licence note for the user to decide: Apple licenses Rosetta for Linux for use through its own framework. Using it on your own Mac is one thing, shipping Tug to others with it is another.
 
+## Daily-use trial result (2026-12-05)
+
+The user's real compose file (`~/Desktop/PB/backend-core/docker/dev-setup.docker-compose.yaml`) ran on Tug against a clone of their Postgres data in `trial/pgdata`. Their real data folder is a bind mount on the Mac and was never touched. Verdict: usable, with caveats. All 81 table counts across 10 databases matched OrbStack exactly, `pg_amcheck` was clean, and after `kill -9` of `tugd` mid-write the stack was back in about 8 s with data intact. Cold start of the stopped stack: Postgres accepting connections in 1.18 s.
+
+To fix, most severe first:
+1. **Memory not handed back, idle CPU high.** With the stack idle after real load, `tugd` held 4.3 to 4.5 GB for 10 minutes (guest used 1.07 GB) and 8 to 21% of a core. Benchmarks had shown 2.6 GB and 5 to 7%. Reproduce with `trial/dc.sh up -d`, then pg_dump, pgbench, Kafka load and a build, then idle.
+2. **`tug clock` needs a label on every container.** The user's compose file has none, so `tug clock --project core_dev_setup -30d` fails on day one. Fix: put every container in a time namespace by default (phase 2 measured no cost for that), keep a label only to opt out or to set a start offset.
+3. **`tug install` fails when `tug` is run by name from PATH.** It looks for `tugd` next to the current directory, not next to the binary.
+4. vmnet interfaces outlived `tugd` by about 3 s once (README says 1 s). Harmless.
+5. `docker buildx ls` under the `tug` context errors about `/var/run/docker.sock`, because the `default` context points at a socket that does not exist.
+
+Pointing Tug at the real pgdata would add the ownership xattr to all of its roughly 14,000 files. Not done. See `trial/HOW_TO_SWITCH.md`.
+
+## Stack test results (2026-12-06)
+
+Details and reproductions: `trial/stacks/data/findings.md` and `trial/stacks/lang/findings.md`.
+
+Passing: ten languages on arm64 (Java, Python, Go, Node, C, C++, Rust, PHP, Ruby, .NET) with CRUD and stress; Postgres, MySQL, MariaDB, MongoDB, Redis, Valkey, Kafka, RabbitMQ, Elasticsearch (single node), ClickHouse, Cassandra, NATS, etcd, MinIO, Memcached on volume and bind mount, with no acknowledged write lost in any kill test; resource limits, Docker-in-Docker, buildx multi-platform, compose features, Testcontainers from the Mac.
+
+Fix batch A (stability and defaults, branch `fix/trial-stability`): memory and idle CPU after real load, open file limit 1024, `vm.max_map_count`, IPv6 forwarding, disk image never trims, read-ahead, the `fuse_ilookup` kernel warning in our patch, ports bound to 127.0.0.1 inside the VM too, `host.docker.internal`, `tug clock` on unlabelled containers, `tug install` from PATH, whether fsync on a bind mount reaches the Mac disk.
+
+Done and merged (`bench/fix-batch-a.md`), with two exceptions: the memory target was only partly met, and `host.docker.internal` does not reach Mac servers bound to 127.0.0.1 only. IPv6 works between containers, not to the internet. An fsync on a bind mount does reach the Mac disk, so nothing was changed there.
+
+Fix batch B (after A):
+1. Done. ScyllaDB segfaults when its commitlog is on a bind mount (works on a volume). Cause: `statfs` reported 1 MiB blocks. Now 4 KiB.
+2. Done. Non-root image users cannot write a normal Mac folder on a bind mount (Kafka, Elasticsearch, Cassandra, MinIO, RabbitMQ need `chmod 777`). Files now belong to whoever looks, as on OrbStack.
+3. Done, one item open. x86 under FEX: Java 21 crashes intermittently, hangs after a crash and grows memory until OOM (stable with `-XX:TieredStopAtLevel=1`); .NET 8 is unusable; Python hung once. Node is fine. Needs QEMU measured on the same tests, a per-container way to choose the translator, and a decision on the default. Root causes found and fixed on `fix/x86-jit` (`bench/x86-jit.md`): FEX missed writes to code it had translated and delivered signals mid-instruction. Java and .NET pass their 10 minute soaks without a crash. Open: FEX's own memory for a JVM still rises slowly. A container picks its translator with the `tug.x86` label, and FEX stays the default.
+4. Done. Document: clock jumps expire Redis TTL keys and trigger Kafka retention, Postgres timed checkpoints stall after a reset from a forward jump, SQLite WAL shared between a Mac process and a container corrupts, MySQL on a bind mount does not see the Mac's case-insensitive filesystem.
+
+## Status 2026-12-07
+
+Full numbers are in `bench/final-benchmarks.md`. Written on an M4 Pro, 24 GB, macOS 27.0.1.
+
+### Merged into integration/stable and installed
+
+The branches `fix/trial-stability` (batches A and B), `fix/x86-jit`, `fix/memory-return`, `perf/bind-and-net`, `feat/gui-prototype` and `feat/gui-engine` are all in `integration/stable`. The final benchmarks ran on the installed build at 5328c30. Every later commit touches only the app and the docs.
+
+- **Stability and defaults** (`bench/fix-batch-a.md`, `bench/fix-batch-b.md`). Memory and disk space come back after load, Docker's usual limits ship in the guest, ports are published as in stock Docker, `tug clock` moves any container, `tug install` works from PATH, and the `fuse_ilookup` kernel warning is gone. Bind mounted Mac files belong to whoever looks, so non-root images need no `chmod 777`. `statfs` reports 4 KiB blocks, which fixed ScyllaDB.
+- **x86 under FEX** (`bench/x86-jit.md`). Four defects in FEX 2612, patched in `guest/fex/patches` 0004 to 0007: code decoded before its page was protected, writable mappings made late, signals delivered in the middle of an instruction, and replaced code buffers never freed. The Go workaround is gone. 10 minute soaks: Java 114 cycles with no crash (before: 1 fatal start in 8), .NET 137 cycles with no crash (before: 59 crashes in 102 cycles), Go 67 cycles with async preemption on. 12 of 12 reproducers pass. The cost is 3.5% on the node benchmark and 4.5% on a shell loop. FEX stays the default and `tug.x86=qemu` is the per-container way out.
+- **Memory hand-back** (`bench/memory-return.md`). The Mac charged `tugd` twice for pages libkrun had touched, so `tugd` now reports each page once. The guest hands back blocks of 128 KiB, compacts sooner and no longer boots a 64 MiB bounce buffer. A write to `memory.reclaim` that returned EAGAIN used to park the hand-back loop for good, and now it does not. Busy bind mounts count as work, so a running `tar` keeps its file cache. Footprint sits 0.33 to 0.39 GB above what the guest uses and does not drift over 160 minutes.
+- **Bind mount and network speed** (`bench/perf-bind-net.md`). Mac calls in one `npm ci` fell from 18.3 to 8.9 per file. A relayed connection that has moved 1 MiB goes to a TCP link: Mac to container into `nc` went from 5.6 to 21 to 24 Gbit/s. libkrun patch 0021 delivers vsock packets to the guest in order.
+- **App with a real engine connection.** The app talks to `tugd` and Docker through a versioned JSON control format, and the Demo menu switches between the live engine and the demo one. It shows connecting, a failed start and an older `tugd`, reads Docker's streamed replies, and has a new sidebar and screenshots against a real engine.
+
+### Against OrbStack
+
+Tug at 4 CPUs and 8 GiB, OrbStack 2.2.5 at 12 CPUs and 12 GiB.
+
+- **Ahead.** Container start 0.117 s against 0.242 s. Idle footprint 460 MB against 1243 MB. Loaded stack after 5, 10 and 25 minutes idle, 28 to 30% lower. Memory left after a 4 GiB allocation about 0.5 GB against 1.0 GB. VM CPU with the stack idle 7.4% against 9.45%. `find` on a bind mount 23% faster. Volume `pgbench` 18,794 tps against 5,463, fio 4k random write 237k against 90k IOPS. Container to container 1 stream 26% faster. The project clock passes.
+- **Level.** Memory hand-back speed after a 4 GiB allocation. Container to container with 4 streams. `npm ci` on a bind mount after idle.
+- **Behind.** `npm ci` on a bind mount 6.74 s against 6.13 s (10%). First `tar` 3.65 s against 1.79 s, warm `tar` 31%. Footprint 2 minutes after load, 3398 MB against 2412 MB (41%). First `pg_dumpall` after 25 idle minutes 87%. Mac to container and container to Mac, 1 stream, 15 to 31%. `ab -c 1` 0.371 ms against 0.257 ms, `ab -c 16` 32%. `docker ps` 29.0 ms against 16.3 ms. Cold start about 0.96 s for a first command after idle, against 0.24 s warm. `dd` direct write 71% and reads 26 to 41%. x86 under FEX 7 to 15% slower than Rosetta.
+
+Every timing is provisional: the Mac was busy (load 2 to 7) during the run. Memory footprints hardly depend on load and stand as they are. The rows that need a quiet rerun, as the report names them:
+1. `npm ci`, `find`, `tar`, and the 8 and 12 vCPU runs (one run each).
+2. Disk and `pgbench`, network throughput and latency, `ab -c 1` most of all.
+3. The 12 CPU and 12 GiB loaded stack, 25 minutes and 3 rounds, with a third OrbStack round (two so far).
+4. Container start, pooled medians.
+5. Idle CPU.
+
+### Open issues
+
+- [ ] Memory hand-back is late: the footprint is still 3.4 GB 2 minutes after the load and drops to 1.8 GB by minute 4. The cache rule for busy bind mounts holds the cache until the first quiet minute.
+- [ ] First read on bind mounts is 1.5 to 2 times slower than OrbStack, warm `tar` about 30% and `npm ci` about 10%. More vCPUs do not help `npm ci` (4 to 6% slower at 8 and 12).
+- [ ] Disk flush is a plain `fsync` (`KRUN_SYNC_RELAXED`). It is safe when the VM crashes and can lose the last commits on power loss. Plan: measure `F_BARRIERFSYNC` and make it the default if the cost is small, and add a `full` setting mapped to `KRUN_SYNC_FULL`.
+- [ ] A container that restarts in a loop blocks idle stop. `guest/agent/cmd/tug-agent/watch.go` should watch stop events as well as start and die.
+- [ ] Relays get stuck after aborted clients (libkrun vsock credit). Patch 0021 cut it from 17 to 31 stuck relays per round to 5 to 8. Not closed.
+- [ ] Mac to container single stream throughput and published port latency are behind OrbStack.
+- [ ] FEX memory creeps under a JVM, and x86 is 7 to 15% slower than Rosetta.
+- [ ] `host.docker.internal` does not reach servers bound to 127.0.0.1 only. No IPv6 to the internet. Cold `docker ps` takes about 1 s.
+- [ ] Untested: a real Mac clock change, Start Engine from the app, the Terminal and Open in Browser buttons, and a 3 hour idle run on the installed build.
+
+### Next, in order
+
+1. A fix batch for the list above.
+2. A quiet benchmark rerun of the rows above, plus the 3 hour idle run.
+3. A small job so scripts and tools can drive Tug: a short doc of commands and their JSON output, `tug status --json`, exit codes, and `tug doctor`. It is step 2 of "Order of work from here". Done on `feat/scriptable-cli`: `tug status --json`, exit codes 0 to 3, `tug doctor [--json]`, `AGENTS.md`, and container creates that bind an existing Mac path outside `/Users` fail with a Docker error.
+4. The GPU experiment, then the Linux plan in `research/linux-gui-plan.md` (see "Parked for last").
+
+## Order of work from here (set by the user 2026-12-05)
+
+1. **Stable and usable first.** Fix what the daily-use trial finds (`trial/REPORT.md`). Nothing else starts until the user's real stack runs on Tug without workarounds.
+2. **Agent friendliness, before any GUI work.**
+   - `--json` on `tug status` and `tug clock`, and a way to read one container's clock.
+   - Non-zero exit codes on wrong usage and on errors (today `tug clock` with no arguments prints help and exits 0), with error messages that say what to run next.
+   - Help per command, and `tug logs` or `tug doctor` so nobody has to know about `~/.tug/tugd.log`.
+   - A short `AGENTS.md` or README section: commands, their JSON output, the `tug.clock` label, where logs are.
+   - An MCP server only if the user asks. Docker is the interface, and a CLI with JSON covers the rest.
+3. **Then the parked items below.**
+
 ## Parked for last
 
 Asked for by the user on 2026-12-04, not to be started until the Docker side is stable:
@@ -226,6 +314,17 @@ Asked for by the user on 2026-12-04, not to be started until the Docker side is 
 - A GUI for Tug.
 
 Nothing in earlier phases should block these. libkrun already has a virtio-gpu device, which is the likely base for both display items.
+
+### Plan for Linux machines, desktop VMs and app windows (2026-12-06)
+
+Full plan: `research/linux-gui-plan.md`. Facts and sources: `research/linux-gui.md`. Not started. It runs after the GUI app.
+
+- Desktop VMs (`tug vm`): Apple's Virtualization.framework, one helper app per VM, software rendering. Closing the window suspends the VM to disk.
+- Machines (`tug machine`): system containers with systemd inside the shared VM, headless.
+- App windows (`tug app run`, label `tug.gui`): a headless Wayland compositor in the guest, a Swift window host on the Mac, own protocol over vsock.
+- A shifted clock for VMs is optional and left out of the first version. A VM must not break when the Mac's clock changes.
+- Phases: 0 spikes (8 agent-hours), 1 desktop VMs (20), 2 machines (30), 3 app windows (85), 4 launchers, sound, clipboard, input (40), 5 shared-memory pixels (24), 6 GPU spike then build (12, then 40 to 80), 7 Machines section in the app (12).
+- Open with the user: the two names, software rendering first, the order, Cmd as Ctrl, Rosetta in VMs, a temporary Cocoa-Way install for the reference session.
 
 ## Sources
 

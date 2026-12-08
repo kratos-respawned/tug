@@ -1,0 +1,167 @@
+fuse: let a host user's files belong to whoever accesses them
+
+Tug shares the Mac user's folders into the guest over virtio-fs, which
+mounts with default_permissions, so the guest checks access against the
+owner the server reports. The Mac user's files then belong to one uid, and
+a container running as any other user (Kafka 1001, Elasticsearch 1000,
+Cassandra, MinIO, RabbitMQ, ScyllaDB) cannot write a normal 755 folder.
+
+The server now reports the owner FUSE_ACCESSOR_ID for files the Mac user
+owns. For such an inode the owner class of the mode applies to every
+caller, stat shows the caller's fsuid and fsgid as owner and group, and
+setattr skips the owner checks (ATTR_FORCE), so chmod, utimes and a chown,
+which the server accepts without keeping, work for every caller. The inode
+also gets the new flag S_ANY_OWNER, which inode_owner_or_capable() and the
+sticky directory check honour, so O_NOATIME opens (MinIO), touch and
+deletes in a sticky folder work for the caller as for an owner. Root keeps
+its capabilities, and other files are checked as before.
+
+Measured: Kafka, Elasticsearch, Cassandra, MinIO, RabbitMQ and ScyllaDB
+start on a fresh 755 bind mount; see bench/fix-batch-b.md, task 2.
+
+--- a/fs/fuse/dir.c
++++ b/fs/fuse/dir.c
+@@ -1551,6 +1551,17 @@
+ 	return fuse_do_getattr(&nop_mnt_idmap, inode, NULL, NULL);
+ }
+ 
++static int fuse_generic_permission(struct mnt_idmap *idmap,
++				   struct inode *inode, int mask)
++{
++	int owner = (inode->i_mode >> 6) & (MAY_READ | MAY_WRITE | MAY_EXEC);
++
++	if (fuse_owned_by_accessor(inode) &&
++	    !(mask & (MAY_READ | MAY_WRITE | MAY_EXEC) & ~owner))
++		return 0;
++	return generic_permission(idmap, inode, mask);
++}
++
+ /*
+  * Check permission.  The two basic access models of FUSE are:
+  *
+@@ -1596,7 +1607,7 @@
+ 	}
+ 
+ 	if (fc->default_permissions) {
+-		err = generic_permission(idmap, inode, mask);
++		err = fuse_generic_permission(idmap, inode, mask);
+ 
+ 		/* If permission is denied, try to refresh file
+ 		   attributes.  This is also needed, because the root
+@@ -1604,8 +1615,8 @@
+ 		if (err == -EACCES && !refreshed) {
+ 			err = fuse_perm_getattr(inode, mask);
+ 			if (!err)
+-				err = generic_permission(idmap,
+-							 inode, mask);
++				err = fuse_generic_permission(idmap,
++							      inode, mask);
+ 		}
+ 
+ 		/* Note: the opposite of the above test does not
+@@ -2222,7 +2233,8 @@
+ 	bool fault_blocked = false;
+ 	u64 attr_version;
+ 
+-	if (!fc->default_permissions)
++	/* The caller owns a file owned by its accessor: no owner checks apply. */
++	if (!fc->default_permissions || fuse_owned_by_accessor(inode))
+ 		attr->ia_valid |= ATTR_FORCE;
+ 
+ 	err = setattr_prepare(idmap, dentry, attr);
+@@ -2453,6 +2465,7 @@
+ {
+ 	struct inode *inode = d_inode(path->dentry);
+ 	struct fuse_conn *fc = get_fuse_conn(inode);
++	int err;
+ 
+ 	if (fuse_is_bad(inode))
+ 		return -EIO;
+@@ -2470,7 +2483,14 @@
+ 		return -EACCES;
+ 	}
+ 
+-	return fuse_update_get_attr(idmap, inode, NULL, stat, request_mask, flags);
++	err = fuse_update_get_attr(idmap, inode, NULL, stat, request_mask, flags);
++	if (err)
++		return err;
++	if (__kuid_val(stat->uid) == FUSE_ACCESSOR_ID)
++		stat->uid = current_fsuid();
++	if (__kgid_val(stat->gid) == FUSE_ACCESSOR_ID)
++		stat->gid = current_fsgid();
++	return 0;
+ }
+ 
+ static const struct inode_operations fuse_dir_inode_operations = {
+--- a/fs/fuse/fuse_i.h
++++ b/fs/fuse/fuse_i.h
+@@ -1038,6 +1038,17 @@
+ 	return unlikely(test_bit(FUSE_I_BAD, &get_fuse_inode(inode)->state));
+ }
+ 
++/*
++ * Owner the server reports for a file that whoever accesses it may treat as
++ * its own: a host user's file shared into the guest.
++ */
++#define FUSE_ACCESSOR_ID ((u32)-2)
++
++static inline bool fuse_owned_by_accessor(const struct inode *inode)
++{
++	return __kuid_val(inode->i_uid) == FUSE_ACCESSOR_ID;
++}
++
+ static inline struct folio **fuse_folios_alloc(unsigned int nfolios, gfp_t flags,
+ 					       struct fuse_folio_desc **desc)
+ {
+--- a/fs/fuse/inode.c
++++ b/fs/fuse/inode.c
+@@ -253,6 +253,8 @@
+ 	set_nlink(inode, attr->nlink);
+ 	inode->i_uid     = make_kuid(fc->user_ns, attr->uid);
+ 	inode->i_gid     = make_kgid(fc->user_ns, attr->gid);
++	inode_set_flags(inode, attr->uid == FUSE_ACCESSOR_ID ? S_ANY_OWNER : 0,
++			S_ANY_OWNER);
+ 	inode->i_blocks  = attr->blocks;
+ 
+ 	/* Sanitize nsecs */
+--- a/fs/inode.c
++++ b/fs/inode.c
+@@ -2645,6 +2645,9 @@
+ 	vfsuid_t vfsuid;
+ 	struct user_namespace *ns;
+ 
++	if (IS_ANY_OWNER(inode))
++		return true;
++
+ 	vfsuid = i_uid_into_vfsuid(idmap, inode);
+ 	if (vfsuid_eq_kuid(vfsuid, current_fsuid()))
+ 		return true;
+--- a/fs/namei.c
++++ b/fs/namei.c
+@@ -3224,6 +3224,8 @@
+ {
+ 	kuid_t fsuid = current_fsuid();
+ 
++	if (IS_ANY_OWNER(inode))
++		return 0;
+ 	if (vfsuid_eq_kuid(i_uid_into_vfsuid(idmap, inode), fsuid))
+ 		return 0;
+ 	if (vfsuid_eq_kuid(i_uid_into_vfsuid(idmap, dir), fsuid))
+--- a/include/linux/fs.h
++++ b/include/linux/fs.h
+@@ -2609,6 +2609,7 @@
+ #define S_CASEFOLD	(1 << 15) /* Casefolded file */
+ #define S_VERITY	(1 << 16) /* Verity file (using fs/verity/) */
+ #define S_KERNEL_FILE	(1 << 17) /* File is in use by the kernel (eg. fs/cachefiles) */
++#define S_ANY_OWNER	(1 << 18) /* Owned by whoever accesses it */
+ #define S_ANON_INODE	(1 << 19) /* Inode is an anonymous inode */
+ 
+ /*
+@@ -2667,6 +2668,7 @@
+ #define IS_WHITEOUT(inode)	(S_ISCHR(inode->i_mode) && \
+ 				 (inode)->i_rdev == WHITEOUT_DEV)
+ #define IS_ANON_FILE(inode)	((inode)->i_flags & S_ANON_INODE)
++#define IS_ANY_OWNER(inode)	((inode)->i_flags & S_ANY_OWNER)
+ 
+ static inline bool HAS_UNMAPPED_ID(struct mnt_idmap *idmap,
+ 				   struct inode *inode)

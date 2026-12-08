@@ -4,6 +4,7 @@ import TugCore
 // tugd hangs up first on one-shot requests, because libkrun spins a core for 5 s on a connection the guest closed first.
 struct GuestAgent: Sendable {
     private let connections = AgentConnections()
+    private let links = GuestLinks()
 
     func request(_ line: String) async throws -> String {
         let connection = try AgentConnections.open()
@@ -16,12 +17,33 @@ struct GuestAgent: Sendable {
         return reply.trimmingCharacters(in: .newlines)
     }
 
+    // The guest powers off when tugd hangs up, and libkrun then ends this process at once.
+    func halt(beforePowerOff: @Sendable () async -> Void) async throws {
+        let connection = try AgentConnections.open()
+        defer { close(connection) }
+        try send("halt", on: connection)
+        guard let reply = await SocketReader(connection).frame() else { throw AgentError.notReady }
+        if reply.hasPrefix("error: ") {
+            throw AgentError.refused(String(reply.dropFirst(7)).trimmingCharacters(in: .newlines))
+        }
+        await beforePowerOff()
+    }
+
     func relayToDocker(_ client: Int32) {
-        relay(client, request: "docker")
+        relay(client, request: "docker", reading: DockerRequests(client: client).read)
     }
 
     func relay(_ client: Int32, to port: PublishedPort) {
         relay(client, request: "connect tcp \(port.address) \(port.port)")
+    }
+
+    // Everything works without links, only slower, so a Mac that refuses them is not an error.
+    func openLinks(on gateway: String) async {
+        do {
+            _ = try await request("links \(try links.listen(on: gateway))")
+        } catch {
+            log("large transfers stay on vsock: \(error)")
+        }
     }
 
     func datagrams(to port: PublishedPort) throws -> Int32 {
@@ -90,7 +112,7 @@ struct GuestAgent: Sendable {
         _ = try await request("time \(clock_gettime_nsec_np(CLOCK_REALTIME))")
     }
 
-    private func relay(_ client: Int32, request: String) {
+    private func relay(_ client: Int32, request: String, reading: Relay.Reader? = nil) {
         let guest: Int32
         do {
             guest = try connections.take()
@@ -99,7 +121,11 @@ struct GuestAgent: Sendable {
             close(client)
             return
         }
-        guard (try? send(request, on: guest)) != nil, Relay.guestStaysUsable(afterRelaying: client, through: guest) else {
+        let expected = links.expect()
+        defer { links.forget(expected.name) }
+        guard (try? send("\(request) \(expected.name)", on: guest)) != nil,
+              Relay.guestStaysUsable(afterRelaying: client, through: guest, link: expected.link, reading: reading)
+        else {
             close(guest)
             return
         }

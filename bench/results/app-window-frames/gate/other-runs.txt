@@ -1,0 +1,20 @@
+# gate.py output from the same VM and build, in order (fps, host % of a core, compositor %, 1-minute load)
+first runs after the GPU copy, noise 1200x800:   94.0 7.7 5.0 load 4.6 | 118.8 8.9 5.6 load 4.2
+first runs, noise 1440x900 (2880x1800 px):       115.1 8.5 6.0 load 3.1
+first runs, square 200x200:                       120.1 11.2 6.2 load 3.2
+first runs, compressible 1200x800:                108.5 9.8 11.1 load 3.4
+later noise 1200x800 / compressible, 3 pairs:     116.5 12.5 6.4 (4.2) / 114.8 14.0 20.9 (4.4)
+                                                  115.3 12.1 6.2 (5.0) / 115.1 13.7 19.2 (4.5)
+                                                  114.7 12.3 6.4 (4.6) / 116.2 14.0 19.6 (4.5)
+fallback, Mac frames folder renamed, compressible: 120.4 20.5 21.5 load 4.8 (no canvas file made)
+fallback, guest share unmounted, compressible:     120.3 20.4 21.1 load 4.8 (no canvas file made)
+mpv, generated 60 fps video with grain, 1200x800 points (video.py), 3 runs:
+                                                  60.2 6.3 3.9 (15.3) | 60.1 7.0 4.1 (12.2) | 60.2 6.0 3.6 (10.9)
+idle foot:                                        0.0 0.0 0.0 load 4.4
+typing, 200 keys:                                 all 200 typed, key to frame median 3.05 ms, p95 4.01 ms (earlier run 2.81, 4.87)
+resize to 1400x860 by the Mac window:             app 1398x858 = window, 28 frames during the 2 s drag
+popup (gtk4-demo menu):                           menu popup shown at x 1288, 227x120 points, screen 1512 points wide; no popup left after a click outside
+clipboard:                                        Mac to Linux and back, non-ASCII text, both equal
+host crash (kill -9) and reattach:                same window 696x494 after reattach, 6 frames, session attached
+app list:                                         tug app windows lists sessions, windows, sizes
+resize leak check (lsof on tugd, 5 resizes):      one canvas file mapped per live session after every resize, none left after stop

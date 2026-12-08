@@ -54,6 +54,16 @@ struct MacChangesTests {
         ]) == ["24 /Users/me/app/d", "0 /Users/me/app/d/f.txt"])
     }
 
+    // The guest reported an append to a file it had never looked up as IN_CREATE.
+    @Test func `only an edit of a file that was there before is flagged as existing`() throws {
+        let modified = UInt32(kFSEventStreamEventFlagItemModified | kFSEventStreamEventFlagItemIsFile)
+        #expect(try entries([
+            MacChange(path: "/Users/me/app/old.txt", flags: modified, fileID: 3),
+            MacChange(path: "/Users/me/app/new.txt", flags: Self.created, fileID: 4),
+            MacChange(path: "/Users/me/app/moved-in.txt", flags: Self.renamed, fileID: 5),
+        ]) == ["32 /Users/me/app/old.txt", "0 /Users/me/app/new.txt", "0 /Users/me/app/moved-in.txt"])
+    }
+
     @Test func `changes outside the mounted folders send nothing`() {
         #expect(MacChanges.batch([MacChange(path: "/Users/me/other/x", flags: Self.created, fileID: 1)], within: folders) == nil)
     }

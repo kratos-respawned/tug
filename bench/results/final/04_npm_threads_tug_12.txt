@@ -1,0 +1,16 @@
+# 04_npm_threads_tug_12 01:19:33 start: NOT QUIET (waited 0.5 min) load=4.15 | top: COMMAND %CPU; WindowServer 49.9; mds_stores 23.3; mds 13.9; ghostty 10.8;  | loadavg { 4.70 4.15 4.34 } | memfree=81% swap_used=0.00M
+bind npm ci 7.07756 s
+  DelayedTaskSche  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  V8Worker         cpu   0.28 s  waiting for a cpu   0.00 s  slices 734
+  V8Worker         cpu   0.29 s  waiting for a cpu   0.00 s  slices 756
+  V8Worker         cpu   0.30 s  waiting for a cpu   0.00 s  slices 804
+  V8Worker         cpu   0.29 s  waiting for a cpu   0.00 s  slices 808
+  SignalInspector  cpu   0.00 s  waiting for a cpu   0.00 s  slices 1
+  libuv-worker     cpu   2.99 s  waiting for a cpu   0.00 s  slices 67334
+  libuv-worker     cpu   2.96 s  waiting for a cpu   0.00 s  slices 67369
+  libuv-worker     cpu   2.97 s  waiting for a cpu   0.00 s  slices 67423
+  libuv-worker     cpu   2.97 s  waiting for a cpu   0.00 s  slices 67469
+  npm              cpu   4.06 s  waiting for a cpu   0.00 s  slices 135248
+  all threads      cpu  17.11 s  waiting for a cpu   0.02 s
+  load { 5.61 4.35 4.41 }
+# 04_npm_threads_tug_12 end loadavg { 5.61 4.35 4.41 } | memfree=81% swap_used=0.00M

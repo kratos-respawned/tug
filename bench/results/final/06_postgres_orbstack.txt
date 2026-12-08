@@ -1,0 +1,15 @@
+# 06_postgres_orbstack 00:53:55 start: NOT QUIET (waited 0.5 min) load=4.45 | top: COMMAND %CPU; mds_stores 24.9; mds 10.0; runningboardd 9.0; ghostty 7.8;  | loadavg { 4.45 4.31 4.12 } | memfree=83% swap_used=0.00M
+done in 0.46 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 0.32 s, vacuum 0.04 s, primary keys 0.10 s).
+latency average = 1.464 ms tps = 5463.203606 (without initial connection time) 
+host pgbench not installed, skipped
+# 06_postgres_orbstack end loadavg { 5.07 4.47 4.18 } | memfree=83% swap_used=0.00M
+# 06_postgres_orbstack 00:56:27 start: NOT QUIET (waited 0.5 min) load=4.13 | top: COMMAND %CPU; mds_stores 42.3; mds 12.5; runningboardd 9.1; ghostty 8.8;  | loadavg { 4.13 4.25 4.12 } | memfree=83% swap_used=0.00M
+done in 0.47 s (drop tables 0.00 s, create tables 0.02 s, client-side generate 0.32 s, vacuum 0.04 s, primary keys 0.10 s).
+latency average = 1.843 ms tps = 4339.988309 (without initial connection time) 
+host pgbench not installed, skipped
+# 06_postgres_orbstack end loadavg { 4.77 4.37 4.17 } | memfree=83% swap_used=0.00M
+# 06_postgres_orbstack 00:58:59 start: NOT QUIET (waited 0.5 min) load=3.87 | top: COMMAND %CPU; mds_stores 23.9; runningboardd 9.5; mds 8.9; ghostty 8.2;  | loadavg { 3.87 4.22 4.13 } | memfree=83% swap_used=0.00M
+done in 0.50 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 0.35 s, vacuum 0.04 s, primary keys 0.10 s).
+latency average = 1.448 ms tps = 5524.055687 (without initial connection time) 
+host pgbench not installed, skipped
+# 06_postgres_orbstack end loadavg { 3.86 4.19 4.12 } | memfree=84% swap_used=0.00M

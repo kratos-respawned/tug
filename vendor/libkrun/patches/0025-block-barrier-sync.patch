@@ -1,0 +1,210 @@
+Add a barrier sync mode: F_BARRIERFSYNC on macOS
+
+KRUN_SYNC_RELAXED answers a guest flush with fsync(2), which on macOS moves
+the data to the drive but lets the drive write its cache in any order, so a
+power loss can leave later blocks on disk without earlier ones: a file
+system journal commit without the data it covers. KRUN_SYNC_FULL uses
+F_FULLFSYNC, which empties the drive's cache on every flush and costs much
+more.
+
+KRUN_SYNC_BARRIER (3) answers a flush with fcntl(F_BARRIERFSYNC): an fsync
+that also keeps the drive from writing anything issued after it ahead of
+what came before. A power loss can still lose the last flushed writes, but
+not reorder them, which is what journaling file systems and databases in the
+guest rely on. imago knows only fsync and F_FULLFSYNC, so the block device
+keeps its own descriptor of the image for this mode and, on a flush, writes
+out the format's buffers and then calls F_BARRIERFSYNC on it. On Linux the
+mode is the same as KRUN_SYNC_FULL.
+
+Measured: see bench/fix-batch-c.md, task 3.
+
+diff --git a/include/libkrun.h b/include/libkrun.h
+index e6d44baf..f576b94d 100644
+--- a/include/libkrun.h
++++ b/include/libkrun.h
+@@ -250,6 +250,13 @@ int32_t krun_add_disk2(uint32_t ctx_id,
+  * Honor VIRTIO_BLK_F_FLUSH, strictly flushing buffers to physical disk.
+  */
+ #define KRUN_SYNC_FULL 2
++/**
++ * Honor VIRTIO_BLK_F_FLUSH with F_BARRIERFSYNC on macOS: the OS buffers are
++ * flushed and the drive may not write anything that follows ahead of them, so
++ * a power loss can lose the last writes but not reorder them.
++ * On Linux this is the same as full sync.
++ */
++#define KRUN_SYNC_BARRIER 3
+ 
+ /**
+  * Adds a disk image to be used as a general partition for the microVM.
+diff --git a/src/devices/src/virtio/block/device.rs b/src/devices/src/virtio/block/device.rs
+index 9e83a776..5b459bca 100644
+--- a/src/devices/src/virtio/block/device.rs
++++ b/src/devices/src/virtio/block/device.rs
+@@ -13,6 +13,8 @@ use std::io::{self, Write};
+ use std::os::linux::fs::MetadataExt;
+ #[cfg(target_os = "macos")]
+ use std::os::macos::fs::MetadataExt;
++#[cfg(target_os = "macos")]
++use std::os::unix::io::AsRawFd;
+ use std::path::PathBuf;
+ use std::result;
+ use std::sync::{Arc, Mutex};
+@@ -71,6 +73,8 @@ pub(crate) struct DiskProperties {
+     pub(crate) file: Arc<Mutex<SyncFormatAccess<Box<dyn DynStorage>>>>,
+     nsectors: u64,
+     image_id: Vec<u8>,
++    /// The image file, when flushes end in F_BARRIERFSYNC instead of the format's sync.
++    barrier_file: Option<Arc<File>>,
+ }
+ 
+ impl DiskProperties {
+@@ -78,6 +82,7 @@ impl DiskProperties {
+         disk_image: Arc<Mutex<SyncFormatAccess<Box<dyn DynStorage>>>>,
+         disk_image_id: Vec<u8>,
+         cache_type: CacheType,
++        barrier_file: Option<Arc<File>>,
+     ) -> io::Result<Self> {
+         let disk_size = disk_image.lock().unwrap().size();
+ 
+@@ -95,9 +100,21 @@ impl DiskProperties {
+             nsectors: disk_size >> SECTOR_SHIFT,
+             image_id: disk_image_id,
+             file: disk_image,
++            barrier_file,
+         })
+     }
+ 
++    /// Writes out the format's buffers, then makes everything written so far durable.
++    pub fn sync(&self) -> io::Result<()> {
++        let file = self.file.lock().unwrap();
++        file.flush()?;
++        match &self.barrier_file {
++            #[cfg(target_os = "macos")]
++            Some(image) => barrier_fsync(image),
++            _ => file.sync(),
++        }
++    }
++
+     pub fn nsectors(&self) -> u64 {
+         self.nsectors
+     }
+@@ -154,12 +171,7 @@ impl Drop for DiskProperties {
+     fn drop(&mut self) {
+         match self.cache_type {
+             CacheType::Writeback => {
+-                // flush() first to force any cached data out.
+-                if self.file.lock().unwrap().flush().is_err() {
+-                    error!("Failed to flush block data on drop.");
+-                }
+-                // Sync data out to physical media on host.
+-                if self.file.lock().unwrap().sync().is_err() {
++                if self.sync().is_err() {
+                     error!("Failed to sync block data on drop.")
+                 }
+             }
+@@ -170,6 +182,22 @@ impl Drop for DiskProperties {
+     }
+ }
+ 
++/// fsync() that also keeps the drive from writing anything that follows ahead of what came before,
++/// without the drive cache flush of F_FULLFSYNC.
++#[cfg(target_os = "macos")]
++fn barrier_fsync(file: &File) -> io::Result<()> {
++    loop {
++        // SAFETY: the descriptor stays open for as long as `file` lives.
++        if unsafe { libc::fcntl(file.as_raw_fd(), libc::F_BARRIERFSYNC) } != -1 {
++            return Ok(());
++        }
++        let error = io::Error::last_os_error();
++        if error.kind() != io::ErrorKind::Interrupted {
++            return Err(error);
++        }
++    }
++}
++
+ #[derive(Copy, Clone, Debug, Default)]
+ #[repr(C, packed)]
+ struct VirtioBlkGeometry {
+@@ -217,6 +245,7 @@ pub struct Block {
+     cache_type: CacheType,
+     disk_image: Arc<Mutex<SyncFormatAccess<Box<dyn DynStorage>>>>,
+     disk_image_id: Vec<u8>,
++    barrier_file: Option<Arc<File>>,
+     worker_thread: Option<JoinHandle<()>>,
+     worker_stopfd: EventFd,
+ 
+@@ -254,6 +283,8 @@ impl Block {
+             .open(PathBuf::from(&disk_image_path))?;
+ 
+         let disk_image_id = DiskProperties::build_disk_image_id(&disk_image, &id);
++        let barrier_file = (cfg!(target_os = "macos") && sync_mode == SyncMode::Barrier)
++            .then(|| Arc::new(disk_image));
+ 
+         let file_opts = StorageOpenOptions::new()
+             .write(!is_disk_read_only)
+@@ -293,8 +324,12 @@ impl Block {
+ 
+         let disk_image = Arc::new(Mutex::new(disk_image));
+ 
+-        let disk_properties =
+-            DiskProperties::new(disk_image.clone(), disk_image_id.clone(), cache_type)?;
++        let disk_properties = DiskProperties::new(
++            disk_image.clone(),
++            disk_image_id.clone(),
++            cache_type,
++            barrier_file.clone(),
++        )?;
+ 
+         let mut avail_features = (1u64 << VIRTIO_F_VERSION_1)
+             | (1u64 << VIRTIO_BLK_F_SEG_MAX)
+@@ -332,6 +367,7 @@ impl Block {
+             cache_type,
+             disk_image,
+             disk_image_id,
++            barrier_file,
+             avail_features,
+             acked_features: 0u64,
+             device_state: DeviceState::Inactive,
+@@ -424,6 +460,7 @@ impl VirtioDevice for Block {
+                 Arc::clone(&self.disk_image),
+                 self.disk_image_id.clone(),
+                 self.cache_type,
++                self.barrier_file.clone(),
+             )
+             .map_err(|_| ActivateError::BadActivate)?,
+         };
+diff --git a/src/devices/src/virtio/block/mod.rs b/src/devices/src/virtio/block/mod.rs
+index c842bf27..59e36f43 100644
+--- a/src/devices/src/virtio/block/mod.rs
++++ b/src/devices/src/virtio/block/mod.rs
+@@ -65,6 +65,7 @@ pub enum SyncMode {
+     Relaxed,
+     #[default]
+     Full,
++    Barrier,
+ }
+ 
+ impl TryFrom<u32> for SyncMode {
+@@ -75,6 +76,7 @@ impl TryFrom<u32> for SyncMode {
+             0 => Ok(SyncMode::None),
+             1 => Ok(SyncMode::Relaxed),
+             2 => Ok(SyncMode::Full),
++            3 => Ok(SyncMode::Barrier),
+             _ => {
+                 // Do not continue if the user cannot specify a valid sync mode
+                 Err(())
+diff --git a/src/devices/src/virtio/block/worker.rs b/src/devices/src/virtio/block/worker.rs
+index ad91fc91..4d3f8e25 100644
+--- a/src/devices/src/virtio/block/worker.rs
++++ b/src/devices/src/virtio/block/worker.rs
+@@ -240,9 +240,7 @@ impl BlockWorker {
+             }
+             VIRTIO_BLK_T_FLUSH => match self.disk.cache_type() {
+                 CacheType::Writeback => {
+-                    let diskfile = self.disk.file.lock().unwrap();
+-                    diskfile.flush().map_err(RequestError::FlushingToDisk)?;
+-                    diskfile.sync().map_err(RequestError::FlushingToDisk)?;
++                    self.disk.sync().map_err(RequestError::FlushingToDisk)?;
+                     Ok(0)
+                 }
+                 CacheType::Unsafe => Ok(0),

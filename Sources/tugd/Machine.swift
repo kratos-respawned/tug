@@ -4,16 +4,30 @@ import TugCore
 
 enum Machine {
     static let agentPort: UInt32 = 1024
+    static let guiPort: UInt32 = 1025
+    static let soundPort: UInt32 = 1026
 
     static func boot(settings: Settings, network: Network, guestFiles: URL) throws {
         try prepareDisks(guestFiles: guestFiles)
         // libkrun refuses to listen on a socket path left over from an earlier run.
         unlink(Paths.agentSocket.path)
+        unlink(Paths.guiSocket.path)
+        unlink(Paths.soundSocket.path)
 
         // rcu_expedited takes about 0.1 s off every container start, which waits on network namespace setup.
+        // Free memory is reported in 128 KiB blocks, the size libkrun gives back (vendor/libkrun patch 0012).
+        // virtio devices need no bounce buffer, and the kernel would zero 64 MiB for one at boot.
         let commandLine = "console=hvc0 root=/dev/vda rw rootfstype=ext4 loglevel=4 rcupdate.rcu_expedited=1 "
+            + "page_reporting.page_reporting_order=5 swiotlb=noforce "
             + "tug.address=\(network.guestAddress)/\(network.prefixLength) tug.gateway=\(network.gateway)"
-        let flush = settings.diskFlush == .fsync ? KRUN_SYNC_RELAXED : KRUN_SYNC_NONE
+            + (settings.portsOnAllAddresses ? " tug.ports=all" : "")
+            + " tug.x86=\(settings.x86.rawValue)"
+        let flush = switch settings.diskFlush {
+        case .none: KRUN_SYNC_NONE
+        case .fsync: KRUN_SYNC_RELAXED
+        case .barrier: KRUN_SYNC_BARRIER
+        case .full: KRUN_SYNC_FULL
+        }
         var mac: [UInt8] = [0x5a, 0x94, 0xef, 0x75, 0x67, 0x01]
         let networkFeatures = UInt32(NET_FEATURE_CSUM | NET_FEATURE_GUEST_CSUM | NET_FEATURE_GUEST_TSO4 | NET_FEATURE_HOST_TSO4)
 
@@ -23,11 +37,15 @@ enum Machine {
         for (name, disk) in [("root", Paths.rootDisk), ("data", Paths.dataDisk)] {
             try check(krun_add_disk3(context, name, disk.path, UInt32(KRUN_DISK_FORMAT_RAW), false, false, UInt32(flush)), "\(name) disk")
         }
-        try check(krun_add_virtiofs(context, "users", "/Users"), "/Users share")
+        try check(krun_add_virtiofs(context, "users", SharedFolders.users), "\(SharedFolders.users) share")
+        try prepareFrames()
+        try check(krun_add_virtiofs2(context, "frames", Paths.frames.path, 1 << 30), "frames share")
         try check(krun_add_net_unixgram(context, nil, network.guestSocket, &mac, networkFeatures, 0), "network")
         try check(krun_disable_implicit_vsock(context), "vsock")
         try check(krun_add_vsock(context, 0), "vsock")
         try check(krun_add_vsock_port2(context, agentPort, Paths.agentSocket.path, true), "agent socket")
+        try check(krun_add_vsock_port2(context, guiPort, Paths.guiSocket.path, true), "GUI socket")
+        try check(krun_add_vsock_port2(context, soundPort, Paths.soundSocket.path, true), "sound socket")
         try check(krun_set_balloon_free_page_reporting_mode(context, UInt32(KRUN_FREE_PAGE_REPORTING_MODE_REPLACE)), "free page reporting")
         try check(krun_set_console_output(context, Paths.consoleLog.path), "console")
 
@@ -36,6 +54,12 @@ enum Machine {
             log("VM did not start: \(String(cString: strerror(-result)))")
             exit(1)
         }
+    }
+
+    // Sessions do not outlive the VM, so neither do their pixels.
+    private static func prepareFrames() throws {
+        try? FileManager.default.removeItem(at: Paths.frames)
+        try FileManager.default.createDirectory(at: Paths.frames, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
     }
 
     // A fresh copy of the root disk each boot, so a crash never leaves it half written.

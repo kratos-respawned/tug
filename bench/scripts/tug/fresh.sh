@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Usage: ./fresh.sh   Bind mount correctness on Tug: changes on either side seen within 1 s, git, npm,
-# links, modes and owners, locks, file events, and fsynced data after kill -9 of tugd.
+# links, modes, owners as the viewer, locks, file events, and fsynced data after kill -9 of tugd.
 # Every "seen" line gives the seconds until a check first held, counted from the change (docker exec
 # start-up included), and passes under 1 s. Needs Tug installed and the tugbench-npmcache volume, which
 # bind_bench.sh creates.
@@ -128,7 +128,7 @@ verdict "git status shows a same-size Mac edit made in the same second as the co
 
 echo "== npm ci on the bind mount, then require('express')"
 mkdir -p $work/npm && cp $tug_root/bench/tmp/proj-large/package*.json $work/npm/
-out=$(docker run --rm -v tugbench-npmcache:/root/.npm -v $work/npm:/app -w /app $img sh -c \
+out=$(docker run --rm -e NPM_CONFIG_UPDATE_NOTIFIER=false -v tugbench-npmcache:/root/.npm -v $work/npm:/app -w /app $img sh -c \
   'npm ci --prefer-offline --no-audit --no-fund --loglevel=error >/dev/null && node -e "require(\"express\"); require(\"next\"); console.log(\"ok\")"' 2>&1)
 verdict "npm ci then require('express') in the container" $([[ $out == ok ]] && echo 1 || echo 0) "$out"
 out=$(cd $work/npm && node -e 'require("express"); console.log(require("express/package.json").version)' 2>&1)
@@ -172,11 +172,15 @@ for where in /w/own /v; do
   docker run --rm -v $work:/w -v tugbench-own:/v $img sh -c "$listing" _ $where > $work/tools/list_${where:t}.txt
 done
 docker volume rm tugbench-own >/dev/null
-if diff $work/tools/list_v.txt $work/tools/list_own.txt >/dev/null && diff $work/tools/user_v.txt $work/tools/user_own.txt >/dev/null; then
-  verdict "modes and owners match a named volume, root and uid 1000" 1 "$(wc -l < $work/tools/list_own.txt | tr -d ' ') entries"
+# A bind mount shows the Mac user's files as owned by whoever looks, here root: only modes are compared.
+modes() { awk '{ $2 = ""; print }' $1; }
+if diff <(modes $work/tools/list_v.txt) <(modes $work/tools/list_own.txt) >/dev/null && diff $work/tools/user_v.txt $work/tools/user_own.txt >/dev/null; then
+  verdict "modes match a named volume, root and uid 1000" 1 "$(wc -l < $work/tools/list_own.txt | tr -d ' ') entries"
 else
-  verdict "modes and owners match a named volume, root and uid 1000" 0 "$(diff $work/tools/list_v.txt $work/tools/list_own.txt | tr '\n' ' ') $(diff $work/tools/user_v.txt $work/tools/user_own.txt | tr '\n' ' ')"
+  verdict "modes match a named volume, root and uid 1000" 0 "$(diff <(modes $work/tools/list_v.txt) <(modes $work/tools/list_own.txt) | tr '\n' ' ') $(diff $work/tools/user_v.txt $work/tools/user_own.txt | tr '\n' ' ')"
 fi
+owners=$(awk '{ print $2 }' $work/tools/list_own.txt | sort -u | tr '\n' ' ')
+verdict "bind mount owners are the viewer, root" $([[ $owners == "0:0 " ]] && echo 1 || echo 0) "$owners"
 sed 's/^/      /' $work/tools/list_own.txt; sed 's/^/      /' $work/tools/user_own.txt
 echo "      on the Mac: $(cd $work/own/t && stat -f '%N %Su:%Sg %Sp' a s d nd | tr '\n' ';')"
 print -n mac > $work/own/macfile && chmod 644 $work/own/macfile
@@ -241,8 +245,9 @@ with open("/k/unsynced", "wb") as f:
     open("/k/ready", "w").close()
     time.sleep(1000)' >/dev/null
 until [[ -e $work/k/ready ]]; do sleep 0.1; done
-pid=$(pgrep -f $PROC_PATTERN); kill -9 $pid
+pid=$([[ -n $TUG_HOME ]] && cat $TUG_HOME/started.pid || pgrep -f $PROC_PATTERN); kill -9 $pid
 sleep 1
+[[ -n $TUG_HOME ]] && ${0:A:h}/perf_vm.sh start >/dev/null
 verdict "bind mount: fsynced 32 MiB on the Mac after kill -9" $([[ $(shasum -a 256 $work/k/data | cut -d' ' -f1) == $(cat $work/k/data.sha) ]] && echo 1 || echo 0) "sha256 matches, tugd $pid killed"
 verdict "bind mount: written but not fsynced data on the Mac too" $([[ $(cat $work/k/unsynced) == "written, never fsynced" ]] && echo 1 || echo 0) ""
 docker rm -f tugbench-k >/dev/null 2>&1

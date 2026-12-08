@@ -1,0 +1,91 @@
+[upstream bug] Write-protect a code page before decoding from it
+
+Bug: with SMCChecks=mtrack, CompileBlock decodes and translates a block and
+only afterwards write-protects the guest pages it came from
+(MarkGuestExecutableRange). A write from another thread in between takes no
+fault and invalidates nothing, so the translation of the old bytes, or of a
+mix of old and new bytes because the decoder reads byte by byte, stays in
+the lookup cache.
+
+Seen as: HotSpot makes a compiled method "not entrant" with one 8 byte
+store over its entry while other threads call it. JDK 21 died about once in
+five starts under load with SIGILL at entry+2 or entry+3, which is where the
+old first byte (89, mov) decoded with the new bytes of the jmp ends
+(trial/stacks/lang/results/jloop-default-run6-hs_err.log,
+java-amd64-crashA-SIGILL-hs_err.log), or jumped to a garbage address.
+.NET with W^X off patches its call stubs in place the same way.
+
+Reproduction: bench/scripts/tug/x86/smc.c, mode patch. One thread swaps a
+function's first 8 bytes between two valid instructions with one atomic
+store, three threads call it. Expected (QEMU user mode, and x86 semantics):
+every call returns 1 or 2, matching the last finished write. FEX: within a
+second "ran code that was never written" (SIGTRAP or SIGILL).
+
+Seen on FEX-2612 (76adaa0f69d5534cd4d6978983d3a165ae39242c), arm64 Linux
+6.18.66 with 4K pages. It does not depend on the kernel or the CPU. No upstream issue matches it; #5874 is a
+different gap in mtrack (writes by the kernel).
+
+Fix: the decoder write-protects each page when it first enters it, before
+it reads a byte from it. A write after that faults, waits for the compile
+to finish and then invalidates the block.
+
+Effect: smc.c patch passes with 0 stale and 0 torn results in 300000
+writes. With the three patches after this one the Java 21 test server ran
+a 10 minute soak (114 cycles) with 0 crashes, from 4 crashes in 20 starts.
+Details: bench/x86-jit.md.
+
+--- a/FEXCore/Source/Interface/Core/Frontend.cpp
++++ b/FEXCore/Source/Interface/Core/Frontend.cpp
+@@ -131,6 +131,14 @@ int32_t Decoder::CheckRangeExecutable(uint64_t Address, uint64_t Size) {
+   return Size;
+ }
+ 
++void Decoder::AddCodePage(uint64_t Page) {
++  CurrentCodePage = Page;
++  if (BlockInfo.CodePages.insert(Page).second) {
++    // Protected before its first byte is read: a write between the read and the protection would go unseen
++    CTX->SyscallHandler->MarkGuestExecutableRange(Thread, Page, FEXCore::Utils::FEX_PAGE_SIZE);
++  }
++}
++
+ uint8_t Decoder::ReadByte() {
+   std::optional<uint8_t> Byte = PeekByte(0);
+   if (!Byte || InstructionSize == MAX_INST_SIZE) {
+@@ -1633,13 +1641,11 @@ void Decoder::DecodeLoop(const uint8_t* _InstStream, uint64_t GuestSizePause) {
+       }
+ 
+       if (OpMinPage != CurrentCodePage) {
+-        CurrentCodePage = OpMinPage;
+-        BlockInfo.CodePages.insert(CurrentCodePage);
++        AddCodePage(OpMinPage);
+       }
+ 
+       if (OpMaxPage != CurrentCodePage) {
+-        CurrentCodePage = OpMaxPage;
+-        BlockInfo.CodePages.insert(CurrentCodePage);
++        AddCodePage(OpMaxPage);
+       }
+ 
+       LastFieldReadSize = 0;
+@@ -1825,9 +1831,8 @@ void Decoder::SetupDecodeInstructionsAtEntry(FEXCore::Core::InternalThreadState*
+   // Entry is a jump target
+   BlocksToDecode = {PC};
+ 
+-  CurrentCodePage = PC & FEXCore::Utils::FEX_PAGE_MASK;
+-
+-  BlockInfo.CodePages = {CurrentCodePage};
++  BlockInfo.CodePages.clear();
++  AddCodePage(PC & FEXCore::Utils::FEX_PAGE_MASK);
+ 
+   EntryBlock = true;
+   FinalInstruction = false;
+--- a/FEXCore/Source/Interface/Core/Frontend.h
++++ b/FEXCore/Source/Interface/Core/Frontend.h
+@@ -124,6 +124,7 @@ private:
+   // Negative: Number of bytes that failed to decode.
+   int32_t CheckRangeExecutable(uint64_t Address, uint64_t Size);
+ 
++  void AddCodePage(uint64_t Page);
+   uint8_t ReadByte();
+   std::optional<uint8_t> PeekByte(uint8_t Offset);
+   std::pair<uint64_t, bool> ReadData(uint8_t Size);
