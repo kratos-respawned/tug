@@ -188,3 +188,37 @@ Route A was tried for real: tugd adds a virtio-fs device `frames` with a 1 GiB D
 - Tug's virtio-fs patches: 0010 and 0022 decide whether the guest keeps a file's page cache, which DAX does not use. 0016 to 0019 and 0023 to 0024 change lookups, creates, attributes and owners; a canvas file is created once per window size and then only mapped. 0020 closes released files on another thread, and `setupmapping` opens the inode itself, so a late close does not touch a mapping. None of them reads or writes a DAX range. The frames share is not watched for Mac changes, so no event drops a mapping. One upstream gap was found while reading: `setupmapping` keeps one host mapping per guest address and forgets the old one when the guest maps the same range again without removing it first, which a read-then-write upgrade of a range does; canvases are written first, and the check below found no leftover mapping.
 
 Choice: **route A**. Frames add no disk writes that either measure can see: the whole disk moved no more with the file than with memory, tugd's own write counter stayed at 0, and no page of the file was written back while frames streamed. The whole-disk counter itself never fell under 1 MB/s because of the other jobs, so the 1 MB/s bound rests on the page probe and tugd's counter. Route A needs no libkrun change to work, and it keeps no Mac process in the middle. Route B would add a libkrun memory window, `IOSurface` handover by Mach port (`bootstrap_check_in` of a per-tugd service works unprivileged, checked) and its own release protocol, for a copy on the Mac that costs 3% of a core at 60 fps. What B would have bought is isolation on the Mac between processes of the same user; see the security check below.
+
+### Step 3: what was built
+
+- tugd makes the frames folder (`tug-frames` in the user's temporary folder, `tug-frames-<name>` for a `TUG_HOME` tugd) and adds it to the VM as the virtio-fs device `frames` with a 1 GiB DAX window. Boot mounts it at `/run/tug/frames` with `dax=always` and mode 700, after the `/run/tug` tmpfs; when the mount fails the folder is removed and nothing else changes.
+- `hello` carries `sharedFrames` both ways (docs/window-protocol.md). With both sides agreeing, the compositor paints each window into a canvas file `<session>-<surface>-<width>x<height>` there and sends `frame` with encoding 2: rectangles and no pixels. It makes a new file per size, removes it when the window goes, and leaves a canvas alone between a shared frame and the host's `frame_done`.
+- The window host maps the canvas and copies a frame's rectangles from it into its `IOSurface` on the GPU before it counts the frame as shown. A guest that cannot write a canvas, or a host without the folder, sends and takes pixels in the message as before.
+- Drawing got cheaper on both sides regardless of the route (step 1). The reading thread keeps its default class: raising it bought nothing in the rounds below.
+
+### Gate
+
+Same VM and build as above, `gate.py` and `gate_rounds.sh` in `bench/results/app-window-frames/scripts/`, raw output in `gate/`. fps, host % of a core, compositor %, 1-minute load.
+
+| Case (120 Hz) | Over vsock, step 1 | Shared frames, 3 rounds | Load |
+|---|---|---|---|
+| Full window, noise 1200x800 | 53.8, 32.2%, 66.1% | 119.3 / 87.8 / 116.1, host 10.4 to 12.1%, compositor 5.8 to 6.3% | 3.2 to 4.7 |
+| Noise 1440x900 (2880x1800 px) | | 71.2 / 87.4 / 114.4, host 8.2 to 11.7%, compositor 5.4 to 6.0% | 3.3 to 4.8 |
+| 200x200 square | 119.8, 10.2%, 3.1% | 120.2 / 120.1 / 120.4, host 13.9 to 14.1%, compositor 6.5 to 6.6% | 3.3 to 4.3 |
+| Full window, compressible | 119.7, 22.6%, 21.6% | 88.7 / 103.3 / 110.4, host 11.6 to 13.4%, compositor 19.1 to 20.4% | 3.9 to 4.8 |
+
+- Noise, which was bound by the connection at 15.4 MB a frame, now runs at 115 to 119 fps in the later runs for 12% of a host core and 6% in the compositor, against 54 fps for 32% and 66%.
+- Fallback: with the Mac folder renamed or the guest share unmounted, compressible frames ran at 120.4 fps, host 20.5%, compositor 21.5%, and no canvas file was made.
+- Video: mpv playing a generated 60 fps video with grain at 1200x800 points, 60.1 to 60.2 fps for 6 to 7% of a host core and 3.6 to 4.1% in the compositor.
+- Idle `foot`: 0 fps, 0.0% on both sides. Typing 200 keys: all arrived in order, key to frame median 3.05 ms, p95 4.01 ms.
+- Resize, popups, clipboard both ways, a `kill -9` of the window host and reattach, and five resizes under `lsof`: all as before, one canvas file mapped per live session, none left after stop.
+- Memory, three rounds each: tugd's footprint 488 to 492 MB without the share, 505 to 508 MB with it; the VM used 256 to 262 MiB without and 271 to 279 MiB with.
+
+After merging `integration/stable` (text input, drag and drop, the clipboard's other types, the session cgroup check, `/run/tug` on its own tmpfs), one `foot` window each way: 50 keys typed in order and the frames counter at 11, 49, 50 through the shared path with canvas `s1-1-1392x988`, the same through the fallback with no canvas file; with no session open the VM idle-stopped after 60 s with no canvas file and no window host left. `swift test`, the compositor's tests, clippy and the agent's tests pass, and `fresh.sh` gave 68 passes and 0 failures.
+
+### Security check
+
+The canvases are every window's pixels, so nothing but tugd, the window host and the compositor may reach them.
+
+- On the Mac the folder is in the user's private temporary folder (mode 700), outside `/Users`, the only folder Tug shares with the VM, so no container or machine can mount it: `-v /var/folders:/x` is refused by tugd. Any process of the same Mac user can read it, as it can read that user's other files; keeping canvases from those processes would have needed route B.
+- In the VM the share is mounted at `/run/tug/frames`, mode 700, root's. tugd refuses `-v /run/tug/frames:/x`, labelled `tug.gui=true` or not. The share is its own file system, so `tug-runc` now counts its device with the `/run/tug` tmpfs: a local volume bound to `/run/tug/frames` was let through before and is refused now, labelled or not. A container binding `/` recursively finds `/run/tug` masked and no `frames` below it, and a plain container has no `/run/tug/frames` and no frames mount.
