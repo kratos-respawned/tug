@@ -151,7 +151,7 @@ impl XWaylandSurface {
             // The only possible error here is AlreadyActive, which we can
             // ignore.
             _ = buffer.active_buffer.attach_to(&surface);
-            surface.set_buffer_scale(constants::X11_SCALE);
+            surface.set_buffer_scale(constants::x11_scale());
             if let Some(damage_rects) = &self.damage.take() {
                 // avoid overwhelming wayland connection
                 if damage_rects.len() < constants::SENT_DAMAGE_LIMIT {

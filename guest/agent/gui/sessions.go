@@ -56,10 +56,11 @@ type Session struct {
 	StartedAt time.Time `json:"startedAt"`
 	Windows   []Window  `json:"windows"`
 
-	scope   string
-	rootfs  string
-	cgroup  string
-	display int
+	scope    string
+	rootfs   string
+	cgroup   string
+	display  int
+	x11Scale int
 	// A session a program started by connecting stays out of the list until it has a window, so the Mac
 	// opens no app for a program that draws nothing.
 	hidden       bool
@@ -149,6 +150,7 @@ func start(session *Session, wayland, x11 *os.File) error {
 	ours, theirs := os.NewFile(uintptr(pair[0]), "gui session"), os.NewFile(uintptr(pair[1]), "gui agent")
 	defer theirs.Close()
 	command := exec.Command(compositor, session.ID, session.Name, fmt.Sprint(session.display), session.cgroup)
+	command.Env = append(os.Environ(), fmt.Sprintf("TUG_X11_SCALE=%d", session.x11Scale))
 	command.ExtraFiles = []*os.File{theirs, wayland, x11}
 	command.Stderr = os.Stderr
 	if err := command.Start(); err != nil {

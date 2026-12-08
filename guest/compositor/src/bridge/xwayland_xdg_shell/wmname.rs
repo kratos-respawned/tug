@@ -13,7 +13,7 @@
 // limitations under the License.
 
 /// Implementation of https://git.suckless.org/wmname/file/wmname.c.html to
-/// avoid depending on external packages, and the X resources that make X11 programs draw at the Mac's scale.
+/// avoid depending on external packages, and the X resources that give X11 programs the session's X11 scale.
 use std::os::unix::net::SocketAddr;
 use std::os::unix::net::UnixStream;
 
@@ -24,7 +24,7 @@ use x11rb::rust_connection::DefaultStream;
 use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt;
 
-use crate::constants::X11_SCALE;
+use crate::constants::x11_scale;
 use crate::prelude::*;
 
 x11rb::atom_manager! {
@@ -62,11 +62,11 @@ pub fn set_up_root(address: &SocketAddr, name: &str) -> Result<RustConnection> {
         name.as_bytes(),
     )?;
 
-    // xterm's own default is a bitmap font, which is unreadable at 2x.
+    // xterm's own default is a bitmap font, which ignores Xft.dpi.
     let resources = format!(
         "Xft.dpi:\t{}\nXcursor.size:\t{}\nXTerm*faceName:\tMonospace\n",
-        96 * X11_SCALE,
-        24 * X11_SCALE
+        96 * x11_scale(),
+        24 * x11_scale()
     );
     conn.change_property8(
         PropMode::REPLACE,

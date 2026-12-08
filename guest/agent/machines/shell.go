@@ -97,7 +97,7 @@ func runShell(request string, fromHost *bufio.Reader, toHost *frames) (int, <-ch
 	if term == "" {
 		term = "xterm-256color"
 	}
-	spec := account.process(machine, args, asked.Directory, append([]string{"TERM=" + term}, gui.Env(0, false)...))
+	spec := account.process(machine, args, asked.Directory, append([]string{"TERM=" + term}, gui.Env(0, false, 1)...))
 	spec.Terminal = asked.Terminal
 	specFile, err := writeProcess(spec)
 	if err != nil {
