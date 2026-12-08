@@ -17,7 +17,8 @@ const tugRun = "/run/tug"
 
 // The VM's file systems as tug-runc sees them, to tell whether a bind mount reaches Tug's run folder.
 type vmFolders struct {
-	tugDevice uint64
+	// The run folder's tmpfs and the app window frames share mounted inside it.
+	tugDevices []uint64
 	// Every place the run folder is mounted: tugRun, and any copy of it bound elsewhere, such as a volume.
 	tugMounts []string
 	device    func(path string) (uint64, error)
@@ -34,21 +35,28 @@ func theVM() (vmFolders, error) {
 	if err != nil {
 		return vmFolders{}, err
 	}
-	tugMounts, err := mountsOf(tugDevice)
-	return vmFolders{tugDevice, tugMounts, device, filepath.EvalSymlinks}, err
+	tugDevices := []uint64{tugDevice}
+	if framesDevice, err := device(filepath.Join(tugRun, "frames")); err == nil && framesDevice != tugDevice {
+		tugDevices = append(tugDevices, framesDevice)
+	}
+	tugMounts, err := mountsOf(tugDevices)
+	return vmFolders{tugDevices, tugMounts, device, filepath.EvalSymlinks}, err
 }
 
-func mountsOf(device uint64) ([]string, error) {
+func mountsOf(devices []uint64) ([]string, error) {
 	file, err := os.Open("/proc/self/mountinfo")
 	if err != nil {
 		return nil, err
 	}
 	defer file.Close()
-	wanted := fmt.Sprintf("%d:%d", unix.Major(device), unix.Minor(device))
+	var wanted []string
+	for _, device := range devices {
+		wanted = append(wanted, fmt.Sprintf("%d:%d", unix.Major(device), unix.Minor(device)))
+	}
 	var found []string
 	lines := bufio.NewScanner(file)
 	for lines.Scan() {
-		if fields := strings.Fields(lines.Text()); len(fields) > 4 && fields[2] == wanted {
+		if fields := strings.Fields(lines.Text()); len(fields) > 4 && slices.Contains(wanted, fields[2]) {
 			found = append(found, unescapeMountPath(fields[4]))
 		}
 	}
@@ -74,7 +82,7 @@ func keepOutOfTugRun(config map[string]any, vm vmFolders) error {
 			continue
 		}
 		// The kernel follows /proc/<pid>/root into another container's files, so the device is asked of the path itself.
-		if device, err := vm.device(source); err == nil && device == vm.tugDevice {
+		if device, err := vm.device(source); err == nil && slices.Contains(vm.tugDevices, device) {
 			return fmt.Errorf("bind source %s is in the VM's %s, which holds Tug's own sockets; a container cannot mount it", source, tugRun)
 		}
 		real, err := vm.realPath(source)
