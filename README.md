@@ -14,13 +14,15 @@ guest/build.sh      # guest kernel, FEX, root disk and guest programs, built in 
 build/tug/bin/tug install
 ```
 
-`guest/build.sh` runs four steps, which can also run on their own: `guest/kernel/build.sh`, `guest/agent/build.sh`, `guest/fex/build.sh` and `guest/rootfs/build.sh`. The last one packs what the others built, so run it after any of them. `BUILD_CONTEXT` picks the Docker engine they build in, `orbstack` by default. To build two checkouts side by side, give each its own `BUILD_NAME` (the build containers' name, and FEX's build folder) and `KERNEL_TREE` (the kernel source folder in the `tugbuild-cache` volume).
+`guest/build.sh` runs six steps, which can also run on their own: `guest/kernel/build.sh`, `guest/agent/build.sh`, `guest/fex/build.sh`, `guest/compositor/build.sh`, `guest/mesa/build.sh` and `guest/rootfs/build.sh`. The last one packs what the others built, so run it after any of them. `BUILD_CONTEXT` picks the Docker engine they build in, `orbstack` by default; it must be running, and `guest/build.sh` stops at once when it is not. `./build.sh` needs the guest's kernel and root disk, so on a new Mac run `guest/build.sh` first. To build two checkouts side by side, give each its own `BUILD_NAME` (the build containers' name, and FEX's build folder) and `KERNEL_TREE` (the kernel source folder in the `tugbuild-cache` volume).
 
 `./build.sh` first runs `vendor/libkrun/build.sh`. It clones libkrun at the commit pinned in that script into `build/libkrun`, applies `vendor/libkrun/patches/*.patch` in order, and builds it with cargo. The library goes to `build/tug/lib`, next to `tugd`. Each patch starts with what it changes, why, and what it gained. The guest kernel's patches are in `guest/kernel/patches`.
 
 `tug install` adds a launchd agent that owns `~/.tug/docker.sock` and starts `tugd` on the first connection, and a docker context called `tug`. It does not change your current docker context. Use Tug with `docker --context tug`, `DOCKER_CONTEXT=tug`, or `docker context use tug`.
 
 Tools that do not read docker contexts, such as Testcontainers, find Tug through `DOCKER_HOST=unix://$HOME/.tug/docker.sock`; Testcontainers also reads `docker.host=unix:///Users/<you>/.tug/docker.sock` from `~/.testcontainers.properties`. Tug does not create `/var/run/docker.sock`, which needs root, so `docker buildx ls` lists the `default` context with an error; the `tug` builder is the one in use.
+
+To update a copy installed from `~/tug` after a build: `tug stop`, stop `tugd`, `ditto build/tug ~/tug`, then `tug install` again. The Tug app with the VM screen and app launchers is built apart, with `app/run.sh build`; its lists stay empty until a machine or VM exists.
 
 `tug uninstall` removes the agent and the context. It keeps `~/.tug`, which holds your images, containers and volumes on `data.img`.
 

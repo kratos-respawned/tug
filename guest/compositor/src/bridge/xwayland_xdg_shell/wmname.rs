@@ -14,8 +14,8 @@
 
 /// Implementation of https://git.suckless.org/wmname/file/wmname.c.html to
 /// avoid depending on external packages, and the X resources that make X11 programs draw at the Mac's scale.
+use std::os::unix::net::SocketAddr;
 use std::os::unix::net::UnixStream;
-use std::path::Path;
 
 use x11rb::connection::Connection;
 use x11rb::protocol::xproto::AtomEnum;
@@ -35,8 +35,8 @@ x11rb::atom_manager! {
     }
 }
 
-pub fn set_up_root(socket: &Path, name: &str) -> Result<()> {
-    let stream = DefaultStream::from_unix_stream(UnixStream::connect(socket).location(loc!())?)
+pub fn set_up_root(address: &SocketAddr, name: &str) -> Result<RustConnection> {
+    let stream = DefaultStream::from_unix_stream(UnixStream::connect_addr(address).location(loc!())?)
         .location(loc!())?
         .0;
     let screen_num = 0;
@@ -76,6 +76,6 @@ pub fn set_up_root(socket: &Path, name: &str) -> Result<()> {
         resources.as_bytes(),
     )?;
 
-    conn.flush().location(loc!())?;
-    Ok(())
+    conn.sync().location(loc!())?;
+    Ok(conn)
 }

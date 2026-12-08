@@ -148,8 +148,14 @@ struct NewVMSheet: View {
     private var problem: String? {
         let checked = recipe ?? recipe(installing: .file(URL(filePath: "/")))
         if let problem = checked.problem(takenNames: Set(engine.virtualMachines.map(\.name)), limits: engine.vmLimits) { return problem }
+        if isForX86 { return "this ISO is for x86 PCs: VMs run arm64 only, and machines run x86 programs through FEX" }
         guard recipe == nil else { return nil }
         return source == .file ? "choose the distribution's ISO file" : "paste a web address that starts with https://"
+    }
+
+    private var isForX86: Bool {
+        let installer = (source == .file ? iso?.lastPathComponent ?? "" : address).lowercased()
+        return ["amd64", "x86_64", "x86-64", "i386", "i686", "steamos"].contains { installer.contains($0) }
     }
 
     private func recipe(installing installer: VMInstaller) -> VMRecipe {
