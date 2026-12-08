@@ -7,16 +7,21 @@ enum SharedFolders {
     private static let macOnly = ["/tmp", "/private", "/var/folders", "/Volumes", "/Applications", "/Library", "/System", "/cores",
                                   "/opt/homebrew", "/usr/local"]
 
-    static func unsharedSource(inCreate body: Data) -> String? {
+    // The VM's folder of Tug's own sockets and app sessions; tug-runc refuses it in the VM too, whoever asks.
+    private static let tugRun = ["/run/tug", "/var/run/tug"]
+
+    static func refusal(inCreate body: Data) -> String? {
         guard let host = (try? JSONDecoder().decode(CreateRequest.self, from: body))?.hostConfig else { return nil }
         let binds = (host.binds ?? []).compactMap { $0.split(separator: ":", maxSplits: 1).first.map(String.init) }
-        let mounts = (host.mounts ?? []).filter { $0.type == "bind" }.compactMap(\.source)
-        return (binds + mounts).first(where: isOnMacOnly)
-    }
-
-    static func refusal(for source: String) -> String {
-        "bind source path \(source) is on the Mac outside \(users), the only folder Tug shares with its VM, "
-            + "so the container would see an empty folder; move it under \(users) or use a volume"
+        let sources = binds + (host.mounts ?? []).filter { $0.type == "bind" }.compactMap(\.source)
+        if let source = sources.first(where: isOnMacOnly) {
+            return "bind source path \(source) is on the Mac outside \(users), the only folder Tug shares with its VM, "
+                + "so the container would see an empty folder; move it under \(users) or use a volume"
+        }
+        if let source = sources.first(where: { source in tugRun.contains { source == $0 || source.hasPrefix($0 + "/") } }) {
+            return "bind source path \(source) is in the VM's /run/tug, which holds Tug's own sockets; a container cannot mount it"
+        }
+        return nil
     }
 
     private static func isOnMacOnly(_ source: String) -> Bool {

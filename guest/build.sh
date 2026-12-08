@@ -5,4 +5,5 @@ here=$(cd "$(dirname "$0")" && pwd)
 "$here/agent/build.sh"
 "$here/fex/build.sh"
 "$here/compositor/build.sh"
+"$here/mesa/build.sh"
 "$here/rootfs/build.sh"

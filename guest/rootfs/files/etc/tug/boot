@@ -10,6 +10,8 @@ mount -t tmpfs run /run
 mount -t tmpfs tmp /tmp
 mount -t binfmt_misc binfmt_misc /proc/sys/fs/binfmt_misc
 mkdir -p /run/tug
+# A file system of its own, so tug-runc knows any path into it, or a copy of it bound elsewhere, by its device.
+mount -t tmpfs -o mode=755 tug /run/tug
 for word in $(cat /proc/cmdline); do
   case $word in
     tug.address=*) address=${word#*=} ;;

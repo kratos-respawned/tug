@@ -228,7 +228,9 @@ func remove(name string) error {
 	}
 	halt(machine)
 	os.RemoveAll(gui.MachineScope(name))
-	return os.RemoveAll(directory(name))
+	err = os.RemoveAll(directory(name))
+	gui.MachinesChanged()
+	return err
 }
 
 func changeClock(name, when string) (string, error) {

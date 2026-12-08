@@ -45,8 +45,9 @@ public struct WireError: Error, CustomStringConvertible {
 
 enum MessageType: UInt16 {
     case hello = 1, clipboardOffer, clipboardRequest, clipboardData
-    case toplevel = 16, popup, update, remove, frame, cursor, cursorImage, moveRequest, resizeRequest, stateRequest, bye
+    case toplevel = 16, popup, update, remove, frame, cursor, cursorImage, moveRequest, resizeRequest, stateRequest, bye, textInput, dragStatus
     case configure = 48, close, focus, pointerMotion, pointerButton, pointerAxis, pointerLeave, key, modifiers, frameDone, output, popupDismiss
+    case textCommit = 60, textPreedit, dragEnter, dragMotion, dragLeave, drop
 }
 
 public struct Rect: Codable, Sendable, Equatable {
@@ -251,6 +252,30 @@ public struct Output: Codable, Sendable, Equatable {
     }
 }
 
+// Where the focused client edits text. Without an enabled text input the host sends keys, never text.
+public struct TextInput: Codable, Sendable, Equatable {
+    public var enabled: Bool
+    public var cursor: Rect
+
+    public init(enabled: Bool, cursor: Rect) {
+        self.enabled = enabled
+        self.cursor = cursor
+    }
+}
+
+public struct Preedit: Codable, Sendable, Equatable {
+    public var text: String
+    // UTF-8 byte offsets into text, -1 for no cursor.
+    public var cursorBegin: Int
+    public var cursorEnd: Int
+
+    public init(text: String, cursorBegin: Int, cursorEnd: Int) {
+        self.text = text
+        self.cursorBegin = cursorBegin
+        self.cursorEnd = cursorEnd
+    }
+}
+
 public enum ClipboardMessage: Sendable, Equatable {
     case offer([String])
     case request(String)
@@ -258,6 +283,9 @@ public enum ClipboardMessage: Sendable, Equatable {
 
     public static let textType = "text/plain;charset=utf-8"
     public static let textTypes = [textType, "text/plain", "UTF8_STRING", "TEXT", "STRING"]
+    public static let htmlType = "text/html"
+    public static let pngType = "image/png"
+    public static let filesType = "text/uri-list"
 }
 
 public struct CursorImage: Sendable, Equatable {
@@ -517,11 +545,14 @@ public enum GuestMessage: Sendable, Equatable {
     case stateRequest(String)
     case bye(reason: String)
     case clipboard(ClipboardMessage)
+    case textInput(TextInput)
+    case dragStatus(accepted: Bool)
 
     private struct Shape: Codable { var shape: String }
     private struct Edges: Codable { var edges: String }
     private struct StateChange: Codable { var state: String }
     private struct Goodbye: Codable { var reason: String }
+    private struct DragAnswer: Codable { var accepted: Bool }
 
     public func encoded(surface: UInt32 = 0) -> Data {
         switch self {
@@ -538,6 +569,8 @@ public enum GuestMessage: Sendable, Equatable {
         case .stateRequest(let state): message(.stateRequest, surface, json(StateChange(state: state)))
         case .bye(let reason): message(.bye, surface, json(Goodbye(reason: reason)))
         case .clipboard(let clipboard): clipboard.encoded()
+        case .textInput(let textInput): message(.textInput, surface, json(textInput))
+        case .dragStatus(let accepted): message(.dragStatus, surface, json(DragAnswer(accepted: accepted)))
         }
     }
 
@@ -557,6 +590,8 @@ public enum GuestMessage: Sendable, Equatable {
         case .resizeRequest: .resizeRequest(edges: try value(payload, as: Edges.self).edges)
         case .stateRequest: .stateRequest(try value(payload, as: StateChange.self).state)
         case .bye: .bye(reason: try value(payload, as: Goodbye.self).reason)
+        case .textInput: .textInput(try value(payload))
+        case .dragStatus: .dragStatus(accepted: try value(payload, as: DragAnswer.self).accepted)
         default: nil
         }
     }
@@ -577,6 +612,14 @@ public enum HostMessage: Sendable, Equatable {
     case output(Output)
     case popupDismiss
     case clipboard(ClipboardMessage)
+    // replace: the text just before the cursor that the commit takes the place of.
+    case textCommit(String, replace: String)
+    case textPreedit(Preedit)
+    // data: each offered MIME type with its data.
+    case dragEnter(x: Double, y: Double, data: [String: String])
+    case dragMotion(x: Double, y: Double)
+    case dragLeave
+    case drop
 
     private struct Focus: Codable { var focused: Bool }
 
@@ -584,6 +627,7 @@ public enum HostMessage: Sendable, Equatable {
         var x: Double
         var y: Double
         var message: HostMessage { .pointerMotion(x: x, y: y) }
+        var dragMotion: HostMessage { .dragMotion(x: x, y: y) }
     }
 
     private struct Button: Codable {
@@ -596,6 +640,19 @@ public enum HostMessage: Sendable, Equatable {
         var key: Int
         var pressed: Bool
         var message: HostMessage { .key(code: key, pressed: pressed) }
+    }
+
+    private struct Commit: Codable {
+        var text: String
+        var replace: String
+        var message: HostMessage { .textCommit(text, replace: replace) }
+    }
+
+    private struct DragEntry: Codable {
+        var x: Double
+        var y: Double
+        var data: [String: String]
+        var message: HostMessage { .dragEnter(x: x, y: y, data: data) }
     }
 
     public func encoded(surface: UInt32 = 0) -> Data {
@@ -614,6 +671,12 @@ public enum HostMessage: Sendable, Equatable {
         case .output(let output): message(.output, surface, json(output))
         case .popupDismiss: message(.popupDismiss, surface, emptyObject)
         case .clipboard(let clipboard): clipboard.encoded()
+        case .textCommit(let text, let replace): message(.textCommit, surface, json(Commit(text: text, replace: replace)))
+        case .textPreedit(let preedit): message(.textPreedit, surface, json(preedit))
+        case .dragEnter(let x, let y, let data): message(.dragEnter, surface, json(DragEntry(x: x, y: y, data: data)))
+        case .dragMotion(let x, let y): message(.dragMotion, surface, json(Position(x: x, y: y)))
+        case .dragLeave: message(.dragLeave, surface, Data())
+        case .drop: message(.drop, surface, Data())
         }
     }
 
@@ -633,6 +696,12 @@ public enum HostMessage: Sendable, Equatable {
         case .frameDone: .frameDone
         case .output: .output(try value(payload))
         case .popupDismiss: .popupDismiss
+        case .textCommit: try value(payload, as: Commit.self).message
+        case .textPreedit: .textPreedit(try value(payload))
+        case .dragEnter: try value(payload, as: DragEntry.self).message
+        case .dragMotion: try value(payload, as: Position.self).dragMotion
+        case .dragLeave: .dragLeave
+        case .drop: .drop
         default: nil
         }
     }

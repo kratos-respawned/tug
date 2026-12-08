@@ -40,6 +40,7 @@ use smithay::output::Subpixel;
 use smithay::reexports::calloop::LoopHandle;
 use smithay::reexports::calloop::LoopSignal;
 use smithay::reexports::calloop::RegistrationToken;
+use smithay::reexports::wayland_protocols::wp::text_input::zv3::server::zwp_text_input_v3::ZwpTextInputV3;
 use smithay::reexports::wayland_protocols::xdg::decoration::zv1::server::zxdg_toplevel_decoration_v1::Mode as DecorationMode;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::reexports::wayland_server::Client;
@@ -77,7 +78,6 @@ use smithay::wayland::selection::SelectionTarget;
 use smithay::wayland::selection::data_device::ClientDndGrabHandler;
 use smithay::wayland::selection::data_device::DataDeviceHandler;
 use smithay::wayland::selection::data_device::DataDeviceState;
-use smithay::wayland::selection::data_device::ServerDndGrabHandler;
 use smithay::wayland::selection::data_device::clear_data_device_selection;
 use smithay::wayland::selection::data_device::request_data_device_client_selection;
 use smithay::wayland::selection::data_device::set_data_device_selection;
@@ -104,6 +104,7 @@ use crate::damage::Area;
 use crate::damage::Layer;
 use crate::damage::paint;
 use crate::damage::paint_canvas;
+use crate::drag::Drag;
 use crate::transport;
 use crate::transport::BACKLOG_LIMIT;
 use crate::transport::Canvas;
@@ -170,6 +171,11 @@ pub struct Session {
     pub x11: Option<RegistrationToken>,
     pub x11_listener: OwnedFd,
     pub display_number: u32,
+    pub text_inputs: Vec<ZwpTextInputV3>,
+    pub text_focus: Option<WlSurface>,
+    /// The window and text input the host was last told about.
+    pub text_shown: Option<(u32, wire::TextInput)>,
+    pub drag: Drag,
 }
 
 #[derive(Default)]
@@ -244,6 +250,7 @@ impl Session {
             },
         );
         output.create_global::<Session>(&dh);
+        Session::create_text_input_global(&dh);
         let mut session = Self {
             id,
             name,
@@ -286,6 +293,10 @@ impl Session {
             x11: None,
             x11_listener,
             display_number,
+            text_inputs: Vec::new(),
+            text_focus: None,
+            text_shown: None,
+            drag: Drag::default(),
             dh,
             handle,
             agent,
@@ -372,7 +383,7 @@ impl Session {
     }
 
     /// The window a surface belongs to: its own, or that of the surface its subsurface tree hangs from.
-    fn window_of(&self, surface: &WlSurface) -> Option<u32> {
+    pub fn window_of(&self, surface: &WlSurface) -> Option<u32> {
         let mut root = surface.clone();
         while let Some(parent) = compositor::get_parent(&root) {
             root = parent;
@@ -809,6 +820,8 @@ impl Session {
         }
         let cursor = self.cursor.clone();
         self.send_cursor(&cursor);
+        self.text_shown = None;
+        self.tell_host_text_input();
         if let Some(host) = &mut self.host {
             host.flush();
         }
@@ -1389,6 +1402,7 @@ impl SeatHandler for Session {
     fn focus_changed(&mut self, _seat: &Seat<Self>, focused: Option<&WlSurface>) {
         let client = focused.and_then(|surface| self.dh.get_client(surface.id()).ok());
         smithay::wayland::selection::data_device::set_data_device_focus(&self.dh, &self.seat, client);
+        self.move_text_focus(focused);
     }
 }
 
@@ -1422,7 +1436,6 @@ impl DataDeviceHandler for Session {
 }
 
 impl ClientDndGrabHandler for Session {}
-impl ServerDndGrabHandler for Session {}
 impl OutputHandler for Session {}
 impl smithay::wayland::tablet_manager::TabletSeatHandler for Session {}
 impl FractionalScaleHandler for Session {

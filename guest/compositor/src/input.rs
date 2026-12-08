@@ -114,7 +114,7 @@ impl Session {
         self.press(code, pressed);
     }
 
-    fn press(&mut self, code: u32, pressed: bool) {
+    pub fn press(&mut self, code: u32, pressed: bool) {
         let keyboard = self.seat.get_keyboard().unwrap();
         let state = if pressed { KeyState::Pressed } else { KeyState::Released };
         let time = self.time();

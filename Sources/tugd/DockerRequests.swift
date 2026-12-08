@@ -63,8 +63,8 @@ final class DockerRequests {
 
         while unread.count < length && fill() {}
         let body = Array(unread.prefix(length))
-        if let source = SharedFolders.unsharedSource(inCreate: Data(body)) {
-            refuse(SharedFolders.refusal(for: source))
+        if let refusal = SharedFolders.refusal(inCreate: Data(body)) {
+            refuse(refusal)
             return false
         }
         unread.removeFirst(body.count)

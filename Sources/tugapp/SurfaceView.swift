@@ -215,6 +215,7 @@ final class SurfaceView: NSView {
         layer!.addSublayer(picture)
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .cursorUpdate, .activeAlways, .inVisibleRect],
                                        owner: self))
+        registerForDraggedTypes(Drops.types)
     }
 
     @available(*, unavailable)
@@ -246,8 +247,11 @@ final class SurfaceView: NSView {
 
     func surfacePoint(_ event: NSEvent) -> CGPoint {
         // An event made in code has no window, and its location is on the screen.
-        let inWindow = event.window == nil ? window?.convertPoint(fromScreen: event.locationInWindow) ?? .zero : event.locationInWindow
-        let point = convert(inWindow, from: nil)
+        surfacePoint(inWindow: event.window == nil ? window?.convertPoint(fromScreen: event.locationInWindow) ?? .zero : event.locationInWindow)
+    }
+
+    func surfacePoint(inWindow location: CGPoint) -> CGPoint {
+        let point = convert(location, from: nil)
         return CGPoint(x: point.x + offset.x, y: point.y + offset.y)
     }
 
@@ -265,6 +269,11 @@ final class SurfaceView: NSView {
     override func otherMouseUp(with event: NSEvent) { input.button(in: self, event, pressed: false) }
     override func scrollWheel(with event: NSEvent) { input.scroll(in: self, event) }
     override func cursorUpdate(with event: NSEvent) { input.cursors.current.set() }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { input.drops.entered(sender, in: self) }
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation { input.drops.moved(sender, in: self) }
+    override func draggingExited(_ sender: NSDraggingInfo?) { input.drops.left(self) }
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool { input.drops.dropped(on: self) }
 
     @objc func undo(_ sender: Any?) { input.sendChord([Evdev.leftControl, Evdev.z], to: surface) }
     @objc func redo(_ sender: Any?) { input.sendChord([Evdev.leftControl, Evdev.leftShift, Evdev.z], to: surface) }

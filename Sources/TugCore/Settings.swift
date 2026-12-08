@@ -9,6 +9,7 @@ public struct Settings: Codable, Sendable, Equatable {
     public var portsOnAllAddresses = false
     public var x86 = Translator.fex
     public var appKeys = AppKeys.mac
+    public var appSound = true
 
     public enum DiskFlush: String, Codable, Sendable, CaseIterable {
         case none, fsync, barrier, full
@@ -36,6 +37,7 @@ public struct Settings: Codable, Sendable, Equatable {
         portsOnAllAddresses = try values.decodeIfPresent(Bool.self, forKey: .portsOnAllAddresses) ?? defaults.portsOnAllAddresses
         x86 = try values.decodeIfPresent(Translator.self, forKey: .x86) ?? defaults.x86
         appKeys = try values.decodeIfPresent(AppKeys.self, forKey: .appKeys) ?? defaults.appKeys
+        appSound = try values.decodeIfPresent(Bool.self, forKey: .appSound) ?? defaults.appSound
     }
 
     public static func load() throws -> Settings {

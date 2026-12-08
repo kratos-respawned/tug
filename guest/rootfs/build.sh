@@ -26,6 +26,10 @@ docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-rootfs}" \
     apk add -q e2fsprogs
     apk add -q --root /rootfs --initdb --keys-dir /etc/apk/keys --repositories-file /etc/apk/repositories \
       $(grep -v "^#" /in/packages)
+    [ -e /rootfs/usr/lib/libgallium-$(cat /out/mesa.version).so ] || { echo "rootfs: rebuild guest/mesa for this Alpine mesa"; exit 1; }
+    cp -a /out/mesa/. /rootfs/
+    rm /rootfs/usr/lib/libLLVM.so.* /rootfs/usr/lib/libSPIRV-Tools*.so
+    chroot /rootfs Xwayland -version >/dev/null 2>&1 || { echo "rootfs: Xwayland does not load"; chroot /rootfs Xwayland -version; exit 1; }
     cp -a /in/files/. /rootfs/
     install -m 755 /out/tug-agent /out/tug-runc /out/tug-proxy /out/qemu-x86_64 /rootfs/usr/bin/
     install -m 755 /out/fex /rootfs/usr/bin/fex
