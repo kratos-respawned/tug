@@ -5,8 +5,12 @@
 // "move" and "tap" move to, or click at, x, y with no push into the corner first (the window's following mode),
 // "nudge" moves by dx, dy in n steps (captured mode), "hold" keeps a key down for some seconds, "chord" presses
 // Control+Option, and "strand" presses a key and leaves it down, for a focus-loss test.
+// "super" taps the guest's Super key (left Command).
+// "drag" holds the button down from x1, y1 to x2, y2 and back, n rounds over s seconds, at about 120 moves a second.
+// "type" types text on a US layout, a literal \n for Return.
 // Usage: post-input <pid> <window number> [resize <dx> <dy> | keys <code,code,...> | click <x> <y> | move <x> <y> |
-//        tap <x> <y> | nudge <dx> <dy> <n> | hold <code> <seconds> | chord | strand <code>]
+//        tap <x> <y> | nudge <dx> <dy> <n> | hold <code> <seconds> | chord | strand <code> | type <text> |
+//        drag <x1> <y1> <x2> <y2> <n> <s> | super]
 import CoreGraphics
 import Foundation
 
@@ -28,8 +32,10 @@ func post(_ event: CGEvent) {
     // AppKit takes the target window of a posted mouse event from this private field.
     event.setIntegerValueField(CGEventField(rawValue: 51)!, value: windowNumber)
     event.postToPid(pid)
-    usleep(20_000)
+    usleep(postGap)
 }
+
+var postGap: UInt32 = 20_000
 
 var lastPoint: CGPoint?
 
@@ -109,6 +115,66 @@ case "hold", "strand":
     usleep(UInt32(number(5) * 1_000_000))
     post(CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: false)!)
     print("held key \(key) for \(number(5)) s in \(pid)")
+    exit(0)
+case "super":
+    // Left Command, which the window sends as the guest's Super key: down (device bit 0x8) and up.
+    for flags in [0x100108, 0x100] as [UInt64] {
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: 55, keyDown: flags != 0x100)!
+        event.type = .flagsChanged
+        event.flags = CGEventFlags(rawValue: flags)
+        post(event)
+        usleep(50_000)
+    }
+    print("tapped Super in \(pid)")
+    exit(0)
+case "drag":
+    // Presses at x1, y1, moves to x2, y2 and back n times over the given seconds, then releases.
+    let from = inContent(number(4), number(5)), to = inContent(number(6), number(7))
+    let rounds = Int(CommandLine.arguments[8])!, seconds = number(9)
+    // About 120 moves a second, so the drag is not limited by the input rate on a 120 Hz output.
+    postGap = 8_000
+    let steps = Int(seconds * 120) / max(rounds * 2, 1)
+    lastPoint = from
+    mouse(.mouseMoved, from)
+    mouse(.leftMouseDown, from)
+    for round in 0..<(rounds * 2) {
+        let (a, b) = round % 2 == 0 ? (from, to) : (to, from)
+        for step in 1...steps {
+            let t = CGFloat(step) / CGFloat(steps)
+            mouse(.leftMouseDragged, CGPoint(x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y)))
+        }
+    }
+    mouse(.leftMouseUp, from)
+    print("dragged from \(from) to \(to) \(rounds) times in \(pid)")
+    exit(0)
+case "type":
+    // US layout: each character as its Mac key code, with left Shift held for capitals and shifted symbols.
+    let plain = Array("asdfhgzxcv bqweryt123465=97-80]ou[ip lj'k;\\,/nm.") + [" ", "`"]
+    let shifted = Array("ASDFHGZXCV BQWERYT!@#$^%+(&_*)}OU{IP LJ\"K:|<?NM>") + [" ", "~"]
+    func code(_ index: Int) -> CGKeyCode { index < 48 ? CGKeyCode(index) : (index == 48 ? 49 : 50) }
+    func shift(_ down: Bool) {
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: 56, keyDown: down)!
+        event.type = .flagsChanged
+        event.flags = CGEventFlags(rawValue: down ? 0x20102 : 0x100)
+        post(event)
+    }
+    let text = CommandLine.arguments[4...].joined(separator: " ").replacingOccurrences(of: "\\n", with: "\n")
+    for character in text {
+        if character == "\n" {
+            post(CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: true)!)
+            post(CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: false)!)
+            continue
+        }
+        let lower = character == " " ? 48 : plain.firstIndex(of: character)
+        let upper = character == " " ? nil : shifted.firstIndex(of: character)
+        guard let index = lower ?? upper else { continue }
+        if lower == nil { shift(true) }
+        post(CGEvent(keyboardEventSource: nil, virtualKey: code(index), keyDown: true)!)
+        post(CGEvent(keyboardEventSource: nil, virtualKey: code(index), keyDown: false)!)
+        if lower == nil { shift(false) }
+        usleep(40_000)
+    }
+    print("typed \(text.count) characters in \(pid)")
     exit(0)
 case "chord":
     // Left Control (device bit 0x1), then left Option (0x20), then both up.
