@@ -1,0 +1,46 @@
+From 6bd7e82e26531541a6023f060ba749547b9868ac Mon Sep 17 00:00:00 2001
+From: Sergio Lopez <slp@redhat.com>
+Date: Tue, 28 Apr 2026 21:44:50 +0200
+Subject: [PATCH] drm/virtio: add VIRTGPU_PARAM_BLOB_ALIGNMENT to params
+
+Add VIRTGPU_PARAM_BLOB_ALIGNMENT as a param that can be read with
+VIRTGPU_GETPARAM by userspace applications running in the guest to
+obtain the host's page size and find out the right alignment to be used
+in shared memory allocations.
+
+Signed-off-by: Sergio Lopez <slp@redhat.com>
+Signed-off-by: Dmitry Osipenko <dmitry.osipenko@collabora.com>
+Link: https://patch.msgid.link/20260428194450.518296-4-slp@redhat.com
+---
+ drivers/gpu/drm/virtio/virtgpu_ioctl.c | 5 +++++
+ include/uapi/drm/virtgpu_drm.h         | 1 +
+ 2 files changed, 6 insertions(+)
+
+diff --git a/drivers/gpu/drm/virtio/virtgpu_ioctl.c b/drivers/gpu/drm/virtio/virtgpu_ioctl.c
+index 85e2fafe4152be..3d8e4ccdb7c1f8 100644
+--- a/drivers/gpu/drm/virtio/virtgpu_ioctl.c
++++ b/drivers/gpu/drm/virtio/virtgpu_ioctl.c
+@@ -117,6 +117,11 @@ static int virtio_gpu_getparam_ioctl(struct drm_device *dev, void *data,
+ 	case VIRTGPU_PARAM_EXPLICIT_DEBUG_NAME:
+ 		value = vgdev->has_context_init ? 1 : 0;
+ 		break;
++	case VIRTGPU_PARAM_BLOB_ALIGNMENT:
++		if (!vgdev->has_blob_alignment)
++			return -ENOENT;
++		value = vgdev->blob_alignment;
++		break;
+ 	default:
+ 		return -EINVAL;
+ 	}
+diff --git a/include/uapi/drm/virtgpu_drm.h b/include/uapi/drm/virtgpu_drm.h
+index ba09a4ee3e77a7..95587e12aed575 100644
+--- a/include/uapi/drm/virtgpu_drm.h
++++ b/include/uapi/drm/virtgpu_drm.h
+@@ -98,6 +98,7 @@ struct drm_virtgpu_execbuffer {
+ #define VIRTGPU_PARAM_CONTEXT_INIT 6 /* DRM_VIRTGPU_CONTEXT_INIT */
+ #define VIRTGPU_PARAM_SUPPORTED_CAPSET_IDs 7 /* Bitmask of supported capability set ids */
+ #define VIRTGPU_PARAM_EXPLICIT_DEBUG_NAME 8 /* Ability to set debug name from userspace */
++#define VIRTGPU_PARAM_BLOB_ALIGNMENT 9 /* Device alignment requirements for blobs */
+ 
+ struct drm_virtgpu_getparam {
+ 	__u64 param;

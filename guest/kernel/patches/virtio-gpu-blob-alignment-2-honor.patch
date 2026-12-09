@@ -1,0 +1,31 @@
+From 47248e0d8264452762bd47a8b3c89665b8235e93 Mon Sep 17 00:00:00 2001
+From: Sergio Lopez <slp@redhat.com>
+Date: Tue, 28 Apr 2026 21:44:49 +0200
+Subject: [PATCH] drm/virtio: honor blob_alignment requirements
+
+If VIRTIO_GPU_F_BLOB_ALIGNMENT has been negotiated, blob size must be
+aligned to blob_alignment. Validate this in verify_blob() so that
+invalid requests are rejected early.
+
+Signed-off-by: Sergio Lopez <slp@redhat.com>
+Signed-off-by: Dmitry Osipenko <dmitry.osipenko@collabora.com>
+Link: https://patch.msgid.link/20260428194450.518296-3-slp@redhat.com
+---
+ drivers/gpu/drm/virtio/virtgpu_ioctl.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/drivers/gpu/drm/virtio/virtgpu_ioctl.c b/drivers/gpu/drm/virtio/virtgpu_ioctl.c
+index 01daa72b1310e0..85e2fafe4152be 100644
+--- a/drivers/gpu/drm/virtio/virtgpu_ioctl.c
++++ b/drivers/gpu/drm/virtio/virtgpu_ioctl.c
+@@ -531,5 +531,10 @@ static int verify_blob(struct virtio_gpu_device *vgdev,
+ 	params->blob = true;
+ 	params->blob_flags = rc_blob->blob_flags;
++
++	if (vgdev->has_blob_alignment &&
++	    !IS_ALIGNED(params->size, vgdev->blob_alignment))
++		return -EINVAL;
++
+ 	return 0;
+ }
+ 

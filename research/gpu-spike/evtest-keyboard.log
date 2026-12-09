@@ -1,0 +1,74 @@
+Input driver version is 1.0.1
+Input device ID: bus 0x6 vendor 0x1af4 product 0x1 version 0x1
+Input device name: "Tug keyboard"
+Supported events:
+  Event type 0 (EV_SYN)
+  Event type 1 (EV_KEY)
+    Event code 1 (KEY_ESC)
+    Event code 2 (KEY_1)
+    Event code 3 (KEY_2)
+    Event code 4 (KEY_3)
+    Event code 5 (KEY_4)
+    Event code 6 (KEY_5)
+    Event code 7 (KEY_6)
+    Event code 8 (KEY_7)
+    Event code 9 (KEY_8)
+    Event code 10 (KEY_9)
+    Event code 11 (KEY_0)
+    Event code 14 (KEY_BACKSPACE)
+    Event code 15 (KEY_TAB)
+    Event code 16 (KEY_Q)
+    Event code 17 (KEY_W)
+    Event code 18 (KEY_E)
+    Event code 19 (KEY_R)
+    Event code 20 (KEY_T)
+    Event code 21 (KEY_Y)
+    Event code 22 (KEY_U)
+    Event code 23 (KEY_I)
+    Event code 24 (KEY_O)
+    Event code 25 (KEY_P)
+    Event code 28 (KEY_ENTER)
+    Event code 29 (KEY_LEFTCTRL)
+    Event code 30 (KEY_A)
+    Event code 31 (KEY_S)
+    Event code 32 (KEY_D)
+    Event code 33 (KEY_F)
+    Event code 34 (KEY_G)
+    Event code 35 (KEY_H)
+    Event code 36 (KEY_J)
+    Event code 37 (KEY_K)
+    Event code 38 (KEY_L)
+    Event code 42 (KEY_LEFTSHIFT)
+    Event code 44 (KEY_Z)
+    Event code 45 (KEY_X)
+    Event code 46 (KEY_C)
+    Event code 47 (KEY_V)
+    Event code 48 (KEY_B)
+    Event code 49 (KEY_N)
+    Event code 50 (KEY_M)
+    Event code 54 (KEY_RIGHTSHIFT)
+    Event code 56 (KEY_LEFTALT)
+    Event code 57 (KEY_SPACE)
+    Event code 58 (KEY_CAPSLOCK)
+    Event code 97 (KEY_RIGHTCTRL)
+    Event code 100 (KEY_RIGHTALT)
+    Event code 103 (KEY_UP)
+    Event code 105 (KEY_LEFT)
+    Event code 106 (KEY_RIGHT)
+    Event code 108 (KEY_DOWN)
+    Event code 125 (KEY_LEFTMETA)
+    Event code 126 (KEY_RIGHTMETA)
+Properties:
+Testing ... (interrupt to exit)
+Event: time 1796833353.480743, type 1 (EV_KEY), code 20 (KEY_T), value 1
+Event: time 1796833353.480743, -------------- SYN_REPORT ------------
+Event: time 1796833353.489924, type 1 (EV_KEY), code 20 (KEY_T), value 0
+Event: time 1796833353.489924, -------------- SYN_REPORT ------------
+Event: time 1796833353.506542, type 1 (EV_KEY), code 22 (KEY_U), value 1
+Event: time 1796833353.506542, -------------- SYN_REPORT ------------
+Event: time 1796833353.523045, type 1 (EV_KEY), code 22 (KEY_U), value 0
+Event: time 1796833353.523045, -------------- SYN_REPORT ------------
+Event: time 1796833353.548145, type 1 (EV_KEY), code 34 (KEY_G), value 1
+Event: time 1796833353.548145, -------------- SYN_REPORT ------------
+Event: time 1796833353.573034, type 1 (EV_KEY), code 34 (KEY_G), value 0
+Event: time 1796833353.573034, -------------- SYN_REPORT ------------

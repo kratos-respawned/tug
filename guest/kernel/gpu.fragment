@@ -1,0 +1,9 @@
+# virtio-gpu with Venus blobs and a KMS scanout, plus virtio sound, for GPU guests.
+CONFIG_DRM=y
+CONFIG_DRM_VIRTIO_GPU=y
+CONFIG_DRM_VIRTIO_GPU_KMS=y
+CONFIG_UDMABUF=y
+CONFIG_SYNC_FILE=y
+CONFIG_SOUND=y
+CONFIG_SND=y
+CONFIG_SND_VIRTIO=y

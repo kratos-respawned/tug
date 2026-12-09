@@ -1,0 +1,4 @@
+race-vk-1920: avg 119.168823 fps, 1% low 148.1 fps, longest frame 8 ms at race time 19.1 s, window 119.5 frames/s over 65 s (min 99, 1% low 62.1), copy+upload 1.27 ms (max 1.39), app CPU 129% (max 241%), footprint max 6307.0 MB
+race-vk-2880: avg 119.077911 fps, 1% low 158.4 fps, longest frame 10 ms at race time 20.4 s, window 119.1 frames/s over 68 s (min 63, 1% low 66.3), copy+upload 1.36 ms (max 1.39), app CPU 137% (max 323%), footprint max 6448.0 MB
+race-vk-2880-maxfps-only: avg 119.045555 fps, 1% low 159.4 fps, longest frame 8 ms at race time 43.6 s, window 119.3 frames/s over 69 s (min 77, 1% low 65.7), copy+upload 1.36 ms (max 1.38), app CPU 131% (max 254%), footprint max 6582.0 MB
+race-vk-2880-uncapped: avg 119.092484 fps, 1% low 151.5 fps, longest frame 12 ms at race time 0.3 s, window 118.1 frames/s over 69 s (min 42, 1% low 46.6), copy+upload 1.37 ms (max 1.66), app CPU 136% (max 387%), footprint max 6622.0 MB
