@@ -424,3 +424,52 @@ Only touched pages count, so the size mostly caps the worst case; the menu settl
 - **The game's Metal memory (270 to 540 MB) and the Metal caches (190 MB):** what STK and gamescope ask for; it falls back to 270 MB when the race ends.
 - **The 50 MB outside any region:** not named; constant during play.
 - Tug itself already has all three changes for its Docker VM (balloon mode, 0015, the agent's reclaim); a product GPU guest needs the same three, plus images kept on the data disk.
+
+## Step 4: a stock desktop
+
+Run on 2026-12-10 on the stack G3 ended with (steamac's virglrenderer fork, patched KosmicKrisp, libkrun with the G1 set). **Stopped part way through: the owner closed the Mac.** Done: EFI boot, network, first-boot setup, cursor, renderer, overview and drag at 2880x1800, glmark2 and vkmark, memory checks. Not done: sound and video, the 1920x1200 window numbers, live resize at three sizes, the 15 minute session, the idle page-cache setting.
+
+### What was built
+
+- Image: Fedora-Workstation-Disk-44-1.7.aarch64.raw.xz from dl.fedoraproject.org, SHA-256 `0361c131...05da18`, equal to Fedora's CHECKSUM file (its PGP signature was not checked: no gpg on this Mac). 13.7 GB raw, in `$S/fedora-desktop/download/`. Working copy `$S/fedora-desktop/disk.raw`: an APFS clone grown to 32 GB sparse; root partition 3 extended to the end in a Tug container (`sfdisk -N 3`; the image uses an MBR label, not GPT). btrfs grown in the guest.
+- Window app: `SPIKE_DISK` with `SPIKE_FIRMWARE` boots a disk through `krun_set_firmware` (or `SPIKE_CMDLINE` with the spike kernel), disk with full sync. `SPIKE_NETWORK` starts a vmnet shared network (`Network.swift`, tugd's own cut down, its own subnet 192.168.245.0/24, so Tug's 192.168.205.0 is untouched) on `krun_add_net_unixgram`. No brew install: gvproxy and passt are not on this Mac, and TSI needs libkrun's own kernel.
+- `run-window.sh desktop`: 4 CPUs, 6 GiB, display, keyboard, absolute pointer, sound, free page reporting (replace mode), share, network. `DESKTOP_KERNEL=1` would boot the disk's root with `Image-gpu` instead (not needed). Game modes unchanged.
+- `post-input`: `type`, `drag` (120 moves a second), `super`.
+- Guest scripts in `spike/gpu/`: `desktop-setup.sh` (ssh key, NOPASSWD sudo for tug, `console=hvc0 page_reporting.page_reporting_order=5`, `dnf upgrade`, glmark2, vkmark, mesa-demos, vulkan-tools), `desktop-gpu.sh` (cursor and autologin, section 4.5's file, the two fallbacks), `desktop-bench.sh`, `desktop-measure.sh` with `desktop-frames.py`, `desktop-memory.sh`, `desktop-reclaim.sh` (written, not yet run).
+
+### Results
+
+| Item | Result |
+|---|---|
+| EFI boot | **Pass.** `KRUN_EFI.silent.fd` boots the image's grub and its kernel 6.19.10 from virtio-blk on the first try (`desktop-efi-boot.png`); after the upgrade, kernel 7.3.8. A guest reboot ends the VM (libkrun has no reset), so every reboot is a power-off and a new start. |
+| Network | **Pass.** vmnet shared, DHCP 192.168.245.2, `dnf upgrade` of 899 packages (2 GB), ssh from the Mac |
+| First boot, no settings | **Pass.** GNOME's first-boot setup on software rendering at 2880x1800. The owner went through it by hand (user tug, password tugvm). |
+| Cursor | GNOME's hardware cursor is invisible (the host drops the cursor plane; `desktop-first-boot.png`). Fixed with `MUTTER_DEBUG_DISABLE_HW_CURSORS=1` in `/etc/environment.d/40-tug-cursor.conf`: mutter draws it into the picture, all shapes (`desktop-cursor.png`). The Mac arrow stays hidden over the picture. |
+| Blob alignment | Kernel 6.19.10 logs `blob ... is not aligned to the 0x4000 host page (guest ignores VIRTIO_GPU_F_BLOB_ALIGNMENT)` when a Venus client starts. 7.3.8 has no such line. A Fedora 44 image needs its updates before Venus works. |
+| Renderer | **Pass for gnome-shell, with a gap.** With `MESA_LOADER_DRIVER_OVERRIDE=zink`: `eglinfo -B`: `zink Vulkan 1.4(Virtio-GPU Venus (Apple M4 Pro) (MESA_KOSMICKRISP))`; gnome-shell maps `libvulkan_virtio.so` and `libgallium` and holds `renderD128`. But Zink offers only **OpenGL 2.1 and ES 2.0** on this KosmicKrisp (no core profile; Zink warns `have_EXT_custom_border_color`). GTK 4 needs GL 3: `Unable to create a GL context`, so GNOME's About says **"Software Rendering"** (its probe asks GTK for GL) and WebKit disables acceleration. fastfetch names the GPU `Virtio-GPU Venus (Apple M4 Pro)` (`desktop-fastfetch.png`). The fallbacks were not tried: the shell is not on llvmpipe, and `GSK_RENDERER=ngl` needs GL 3 too. |
+| Overview at 2880x1800 | **Pass: 92 frames a second while moving**, 1 % low 40 (25 ms frames, 2.4 % of them), 30 Super taps over 14 s; window CPU 69 %, copy plus upload 2.36 ms |
+| Window drag at 2880x1800 | **Pass: 101 frames a second**, 1 % low 60, slowest 33 ms; 5 rounds over 10 s; app CPU 56 %, copy plus upload 1.65 ms. A first run posting 50 moves a second showed 51: input-limited. |
+
+Benchmarks in the session, off-screen (`glmark2-wayland --off-screen -s`, `vkmark --winsys headless -s`), one run each:
+
+| Size | glmark2 Zink on Venus | glmark2 `LIBGL_ALWAYS_SOFTWARE=1` | Ratio | vkmark Venus | vkmark lavapipe |
+|---|---|---|---|---|---|
+| 2880x1800 | 4095 | 152 | **27x (pass, 3x needed)** | 4202 | 136 (31x) |
+| 1920x1200 | 1564 | 52 | 30x | 2125 | stopped |
+
+Caveat on the software column: the session environment keeps `MESA_LOADER_DRIVER_OVERRIDE=zink`, so `LIBGL_ALWAYS_SOFTWARE=1` gave `zink Vulkan 1.4(llvmpipe ...)`, Zink over lavapipe, not plain llvmpipe (logged for 1920x1200; 2880x1800 ran the same way). A rerun should unset the override. glmark2 at 1920x1200 scoring below 2880x1800 on Zink is unexplained (one run each).
+
+### Memory
+
+Numbers from `desktop-memory.sh` (`footprint` plus the guest's meminfo):
+- **Guest RAM is counted once:** footprint's regions add up to phys_footprint (6647 against 6649 MB after `dnf`), guest RAM in purgeable blocks (`guest blocks` 6148 MB). The G3 double count does not occur.
+- **Free page reporting works with Fedora's kernel:** `virtio_balloon` is bound, `page_reporting_order` 5 after the kernel argument (9 before). Footprint falls: 6738 MB peak at boot to 4687 MB 3 minutes later on the idle software desktop, with the guest at MemFree 2239, Cached 2123, AnonPages 1259 MB. The 6.3 GB the owner saw was the first boot plus `dnf upgrade`, which touched all 6 GiB.
+- What is left at idle is mostly page cache from boot (about 2.1 GB) and 1.3 GB of anonymous memory; nothing in Fedora drops cache when idle. `desktop-reclaim.sh install` adds a 30 s timer that, when the disk read under 1 MB since the last look, drops clean cache and compacts so free page reporting can return whole blocks (Tug's agent rule, simplified). **Not yet run;** no after number. With 1.3 GB anonymous memory at idle, 4 GiB looks enough for the desktop; not measured.
+
+### Not done, in order
+
+1. Sound: `speaker-test`, then `~/Videos/play.html` in Firefox (a 70 MB 1080p VP9 clip with sound is in `~/Videos`; autoplay allowed in `user.js`). App CPU and footprint idle and during the video.
+2. `desktop-reclaim.sh once`, then `install`; idle footprint after, and after 10 minutes idle.
+3. Window numbers at 1920x1200 (window 960x600 points), vkmark lavapipe at 1920x1200, software reruns without the Zink override.
+4. Live resize at three sizes (GNOME followed the owner's resizes to 2182x1530, 1768x1128 and 1478x932 in this run; fill not checked on a screenshot).
+5. The 15 minute session with Firefox, a terminal and Files.
