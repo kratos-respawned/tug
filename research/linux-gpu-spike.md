@@ -205,3 +205,89 @@ Nothing on the graphics path: Zink on Venus over KosmicKrisp scans out at 2880x1
 - resizes sent before the guest's virtio-gpu driver is up are lost;
 - the cursor plane;
 - steamac's virglrenderer fork instead of upstream (UTM's fork plus 24 patches) becomes a Tug dependency.
+
+## Step G1: SuperTuxKart in the window
+
+Plan: `research/linux-gpu-game-plan.md`. Run on 2026-12-09 on steamac's virglrenderer fork and the patched KosmicKrisp, as step 3 ended.
+
+**Result: all four milestones pass.** SuperTuxKart 1.5 from Fedora 44 runs in a Tug guest behind gamescope 3.16.31 on the DRM device, draws with its Vulkan renderer on `Virtio-GPU Venus (Apple M4 Pro)`, plays its music through the Mac's speakers, and takes the keyboard and the pointer. Scripted one-lap races run to the end on every renderer.
+
+What was built:
+- Image `spike/gpu/fedora-game` (`tugspike/fedora-game:44`, 1.1 GB tar): every package of the plan resolved under its own name.
+- Guest mode `game` in `guest-spike.sh`: loads the image, runs `game.sh` from the share in a loop (one session, read again each time, settings in `share/game.env`), and runs any `share/cmd.sh` it finds once, output in `results/cmd.log`. That gave a way into the running guest without a reboot or a network.
+- `game.sh`: gamescope `--backend drm -W 2880 -H 1800 -w <game size> -h <game size> -S fit`, STK `--fullscreen --screensize=<game size>`, udevd in the container as for Weston in step 3, `LIBSEAT_BACKEND=noop`, STK's settings in `share/stk-config` (survive restarts; the renderer is chosen there, `render_driver`). cage, Weston and SDL on KMS are in the script but were not needed.
+- libkrun: steamac 0009, 0011, 0012, 0018, 0019, 0021, 0023, 0025 all applied on Tug's 25 plus the GPU set with no rejects. The build needed one function from steamac 0008 (`set_thread_qos_user_interactive`, called by 0009's CoreAudio threads), taken alone as `spike/gpu/sound-qos-helper.patch` with its author; the vCPU and GPU-worker parts of 0008 are left out. Features `blk,net,gpu,input,snd`, build 7 s incremental. `build-libkrun.sh` now installs by rename.
+- Kernel: no change. `gpu.fragment` already sets `CONFIG_SOUND`, `CONFIG_SND`, `CONFIG_SND_VIRTIO`, and `Image-gpu` has them (the step 2 note about `CONFIG_SOUND=n` was `tug.fragment`'s line, overridden).
+- Window: virtio-snd device, a playback tap that logs frames and peak per second, host gain 0.2 (`SPIKE_VOLUME`), a relative pointer mode (`SPIKE_POINTER=relative`, on for mode `game`), and the double mouse-moved delivery removed (tracking area and `acceptsMouseMovedEvents` both delivered each move; harmless for absolute positions, doubled relative motion).
+- `post-input` gained `keys <codes>` and `click <x> <y>`; `race.sh` runs one scripted race and collects STK's log, the window's lines and the app's CPU and memory; `race-summary.py` prints the numbers.
+
+### Milestone 1: on screen
+
+| Pass mark | Result |
+|---|---|
+| Menu in the window | **Pass.** `research/gpu-spike/stk-menu.png`, from `screencapture -l` of the window, looked at |
+| Venus named | **Pass.** STK: `Vulkan renderer: Virtio-GPU Venus (Apple M4 Pro)`, driver 26.2.8; gamescope: `selecting physical device 'Virtio-GPU Venus (Apple M4 Pro)'`. On OpenGL: `zink Vulkan 1.4(Virtio-GPU Venus (Apple M4 Pro) (MESA_KOSMICKRISP))` |
+| Arrows and Return | **Pass.** Moved through the privacy question, the Create User tabs and buttons, the login screen and the tutorial question, each step checked on a screenshot. Posted to the app's pid. |
+
+gamescope worked first time; it composites (it cannot scan out the client buffers: `Cannot import FB to DRM ... not supported for scan-out`, harmless), and it fills the window at any game size, so step 3's letterbox does not arise.
+
+Findings:
+- **Zink on Venus over KosmicKrisp gives STK only OpenGL ES 2.0.** STK warns that the driver is very old and falls back to its fixed pipeline. Its Vulkan renderer has no such limit, so `render_driver="vulkan"` is the setting to ship. Desktop GL apps that need GL 3+ on Zink will meet the same ceiling (KosmicKrisp feature gaps; `have_EXT_custom_border_color` is the one Zink names).
+- **Typed text does not arrive.** Keys reach STK (`--keyboard-debug` logs them) but SDL produces no text events (sdl2-compat on SDL3, under Xwayland in gamescope), so a name cannot be typed. Worked round with `USER=Tux`, which STK puts in the name field.
+
+### Milestone 2: sound
+
+| Pass mark | Result |
+|---|---|
+| `aplay -l` lists the card | **Pass.** `card 0: SoundCard [VirtIO SoundCard], device 0: virtio-snd [VirtIO PCM 0]` |
+| `speaker-test -t sine -f 440 -l 1` plays | **Pass.** 48 kHz, 2 channels, both channels in turn; the tap saw about 48,000 frames a second at peak 0.800, with no underrun lines in speaker-test's output |
+| Heard on the Mac | **Reached the output, not checked by ear.** While it played, coreaudiod held `audio-out BuiltInSpeakerDevice`. The tap is before host gain, so it proves the stream reached libkrun's CoreAudio backend, and the assertion that the speakers ran. Left to the owner's ear. |
+| STK menu music | **Pass.** OpenAL plays continuously: 48,000 frames a second, peak 0.27 (STK's music volume 0.268) |
+
+Deviations: libkrun's virtio-snd offers no mixer controls (`amixer scontrols` is empty), so the low volume is a host gain of 0.2 set by the window, not a guest mixer at 20 percent. Fedora's ALSA default goes to PipeWire, which is not running (first attempt: `Playback open error: -112, Host is down`), so the container's `~/.asoundrc` points the default at `plughw:0` and OpenAL uses ALSA directly (`ALSOFT_DRIVERS=alsa`); no sound server.
+
+### Milestone 3: playable
+
+| Item | Result |
+|---|---|
+| Keys | **Pass.** Up, Down, Left, Right, Space, N, V arrive as `KEY_UP` ... `KEY_V` on the guest keyboard (`evtest`, posted to the app's pid); Escape is in the map (Mac 53 to `KEY_ESC`) but was not posted, to keep the menu. No key had to be added. |
+| Pointer | **Pass, relative.** gamescope ignores absolute motion: libinput reports `POINTER_MOTION_ABSOLUTE` from the step 3 pointer, but gamescope's `wlserver.cpp` listens only to `motion` (unaccelerated deltas), `button`, `axis` and `frame`. The window now sends REL_X and REL_Y deltas in guest pixels for gamescope; hover and clicks on STK's buttons then work (Login OK, the tutorial No, checked on screenshots). The guest cursor and the Mac cursor are separate and can drift apart at the edges; pointer lock is still not needed for STK. |
+| Controller | Out of scope. |
+| Scripted race | **Pass.** `--profile-laps=1 --numkarts=5 --track=lighthouse --seed=1`: all karts AI-driven, STK prints its profile and exits. Every race ran to the end with exit 0, no VMM abort, no device-lost line, no hang. |
+
+### Milestone 4: numbers
+
+One run each, lighthouse, 5 karts, 1 lap (llvmpipe: 30 s), gamescope output 2880x1800 at 60 Hz. STK's average is its own profile; the 1 percent low is from its per-frame times (`--fps-debug`) while the race clock runs. MangoHud loaded into STK but wrote no log (with `autostart_log` and with `log_duration`), so STK's own numbers are used.
+
+| Render size | Renderer | Level | STK average | 1 % low | Longest frame | Window frames a second | Copy + upload | App CPU avg (max) | App footprint max |
+|---|---|---|---|---|---|---|---|---|---|
+| 1440x900 | Vulkan (Venus) | default | 119.1 | 61.3 | 18 ms | 71.3 | 2.00 ms | 71 % (193) | 5.85 GB |
+| 1920x1200 | Vulkan (Venus) | default | 119.0 | 63.6 | 17 ms | 70.2 | 1.54 ms | 77 % (205) | 5.85 GB |
+| 2880x1800 | Vulkan (Venus) | default | 119.0 | 67.5 | 18 ms | 69.1 | 1.48 ms | 85 % (189) | 6.09 GB |
+| 1920x1200 | OpenGL ES 2.0 on Zink | default (fixed pipeline) | 118.6 | 60.8 | 18 ms | 72.7 | 1.43 ms | 82 % (161) | 6.59 GB |
+| 1920x1200 | llvmpipe | lowest | 107.1 | 11.2 | 107 ms | 18.0 | 1.27 ms | 369 % (465) | 5.54 GB |
+
+Raw lines: `research/gpu-spike/g1-races.txt`.
+
+- **Every GPU row sits at STK's default cap of 120 fps** (`max_fps="120"`), even at 2880x1800, so the GPU's headroom is not measured here; a run with the cap lifted would measure it. The 1 % lows near 60 fps and the longest frames of 17 to 18 ms are one 60 Hz refresh: frames waiting on gamescope's flip, not stalls.
+- **Shader compilation:** no stutter seen. The longest frame in any GPU race was 18 ms and it came 19 to 48 s into the race, not when new things first appeared.
+- **llvmpipe:** STK's loop says 107 fps, but only 18 frames a second reached the window, with frames up to 107 ms; the 4 vCPUs are saturated (369 % app CPU). Venus is the only usable path.
+- **Copy plus upload stays at 1.4 to 2.0 ms** at every size, with a single 5 ms peak. A capped and display-paced game avoids step 3's rise to 9.5 ms, which came with an uncapped 1665 fps kmscube keeping the GPU busy; so that rise was the wait for the previous Metal command buffer under a saturated GPU, as suspected. No further cut was needed.
+- The window shows about 70 frames a second while gamescope runs at 60 Hz; not explained (more flushes than flips).
+- **App memory is high: 5.7 GB physical footprint at the menu, up to 6.6 GB in a race,** against 2.45 GB with kmscube in step 3. The VM has 4 GiB; the rest is not itemised, most likely host-side Vulkan allocations for STK's textures and gamescope's buffers. Worth an itemised look before the bundle.
+- Killing a session logs `vkr: resource ... destroyed while ring ... uses it (CS error)` for each client: teardown noise, no effect on the next session.
+
+### How to start and quit
+
+- Start: `spike/gpu/run-window.sh game` (rebuilds the window app, the guest root copy and, if the image changed, its tar). The game starts at the login screen: Return or a click on OK, then No to the tutorial.
+- Start a measured race in the running VM: `spike/gpu/race.sh <label> <WxH> <vulkan|opengl> <zink|llvmpipe>`.
+- Quit: close the window (Cmd-Q), which stops the VM. Leaving STK from its own menu only ends the session; the guest starts a new one after 2 s.
+
+### What the next game step needs
+
+- **Relative mouse with pointer lock** for games that look with the mouse: a locked Mac cursor (`CGAssociateMouseAndMouseCursorPosition`) sending raw deltas, which the relative mode here already sends.
+- **Text input** through SDL under gamescope (find whether SDL3's X11 text path or a Wayland client with `--expose-wayland` gives characters).
+- **Game controller:** a virtio-input gamepad device fed from GameController.framework.
+- **Steam and x86 games:** Steam is x86-only on Linux, so FEX (Tug already ships it for containers) with its thunks for Vulkan and GL, then Proton under FEX for Windows games.
+- A frame-rate run with STK's cap lifted, and an itemised memory account.
+- Display pacing: the window should show one frame per guest flip, and the guest should be paced to the Mac's refresh (120 Hz on this Mac's display; gamescope picked 60 Hz from the EDID's first mode).
