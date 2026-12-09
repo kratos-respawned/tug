@@ -1,6 +1,6 @@
 # GPU spike, steps 1 and 2: Vulkan from a Tug guest on the Mac's GPU
 
-Run on 2026-12-08 on the M4 Pro (24 GB, 12 cores), macOS 27, following `research/linux-gpu.md` section 5. Folder `S=/Users/kratos/hehe/tug-gpu-spike`, outputs in `$S/out`, the VM folder in `$S/vm`. Steps 3 and later were not started.
+Run on 2026-12-08 on the M4 Pro (24 GB, 12 cores), macOS 27, following `research/linux-gpu.md` section 5. Folder `S=/Users/kratos/hehe/tug-gpu-spike`, outputs in `$S/out`, the VM folder in `$S/vm`. Step 3 was run on 2026-12-09 and stopped in milestone A; see "Step 3" at the end.
 
 **Result: step 1 passes, step 2 passes on both host drivers with one pass mark missed at vkmark's default size.** A container in Tug's VM, on Tug's own kernel and root file system, sees `Virtio-GPU Venus (Apple M4 Pro)` with Vulkan 1.4 and runs every vkmark scene with no VMM abort, on KosmicKrisp and on MoltenVK. Route A is alive.
 
@@ -112,3 +112,45 @@ Still open: LINEAR images for scanout on upstream KosmicKrisp (step 3), everythi
 ## What step 3 needs
 
 Nothing blocks it. It needs patches 0007, 0015, 0016, 0022 and feature `input` on top of this build, a display back end in the launcher, and `DRM_VIRTIO_GPU_KMS` already on in `gpu.fragment`. Decide first whether the bundle carries the Vulkan loader or steamac's virglrenderer 0013, since everything after this builds on that choice.
+
+## Step 3: a guest picture in a Mac window (stopped in milestone A)
+
+Plan: `research/linux-gpu-step3-plan.md`. **Result: the picture path works, Zink does not.** A Linux guest's `kmscube` shows in a Mac window at 2880x1800 (`research/gpu-spike/cube-llvmpipe.png`), but it is drawn by llvmpipe: Zink on Venus is refused on both host drivers, so the plan's stop condition was met and milestones B to D were not started.
+
+What was built: libkrun with steamac 0007, 0015, 0016, 0022 and the original 0020 (all apply on Tug's 25 with no changes; the adapted 0020 is gone), features `blk,net,gpu,input`, 22 GPU unit tests pass. `spike/gpu/window/` (Swift, AppKit, about 450 lines: display back end with three CPU frames, Metal upload and draw, keyboard and absolute pointer devices, resize calls), `run-window.sh` and the shared `prepare-vm.sh`, guest modes `cube`, `soft`, `input`, `weston`, image `fedora-kms`.
+
+| Pass mark | Result |
+|---|---|
+| Cube shows in the window | **Pass, on llvmpipe.** Screenshot taken with `screencapture -l` and looked at. |
+| `kmscube` at least 60 fps | 167 fps at 2880x1800, on llvmpipe; the window shows 116 frames a second on average |
+| Log names `zink` and `Venus` | **Fail** on KosmicKrisp, on KosmicKrisp with steamac's KosmicKrisp 0016 to 0021, and on MoltenVK |
+| Copy plus upload of a 2880x1800 frame under 4 ms | **Pass, 2.04 ms** average over 82 s (`MTLTexture.replace` from the CPU frame) |
+
+The app uses 4.3 cores while the cube spins (the 4 vCPUs running llvmpipe) and 2.45 GB physical footprint after 2 minutes; the 10-minute and idle measurements belong to milestone D and were not taken.
+
+### Why Zink is refused
+
+`eglinfo -B` with `MESA_LOADER_DRIVER_OVERRIDE=zink` falls back to llvmpipe on both the GBM and the surfaceless platform ("DRI2: failed to create screen"). Zink gets as far as its base-requirements warning (`have_EXT_custom_border_color` missing) and then gives up silently in Mesa's release build. `vulkaninfo` limited to Venus shows the cause: Venus offers `VK_EXT_physical_device_drm` but none of `VK_KHR_external_memory_fd`, `VK_EXT_external_memory_dma_buf` or `VK_EXT_image_drm_format_modifier`. Zink's DRM screen requires `KHR_external_memory_fd`. The guest gets those extensions only if the host renderer can export memory as fds and emulate the LINEAR modifier. Upstream virglrenderer cannot do that on macOS (it only fakes `KHR_external_memory_fd` in the host list so the guest accepts the device). steamac's virglrenderer fork has the emulation; its patch 0001, which the plan names as a fallback, edits that emulation and so cannot apply to upstream at all. MoltenVK gives the same extension list.
+
+So route A needs, for desktops, either steamac's virglrenderer (the fork plus its patches, the step 1 fallback) or a port of its dma-buf and DRM-modifier emulation to upstream. That is a decision for the plan, not something the spike improvised.
+
+### Failures met and how they were resolved
+
+| Failure | Cause | Fix |
+|---|---|---|
+| `libdrm-utils` not found | Fedora calls it `drm-utils`; `weston-simple-egl` is in `weston-demo` | Dockerfile names `drm-utils` and the `weston-simple-egl` path; `egl-utils` added for `eglinfo -B` |
+| Metal shader does not compile | `quad` is a reserved name in Metal | renamed |
+| `kmscube` quits at once ("user interrupted!") | it quits when stdin is readable, and `docker run` gives it an empty stdin | stdin from a pipe that never writes |
+| A rebuilt image was not used | the guest loaded the tar only when the tag was missing on the kept data disk | always `docker load` |
+| Window full of noise or black, 120 frames a second | upstream virglrenderer with `NO_VIRGL` accepts 2D resources as no-ops, and steamac 0001 falls back to Rutabaga2D only when the create fails, so dumb framebuffers had no pixels and libkrun copied nothing into the frame | `spike/gpu/0101-rutabaga_gfx-create-2D-resources-in-Rutabaga2D-when-GL-is-off.patch`: 2D resources go to Rutabaga2D whenever it exists beside virglrenderer |
+| steamac KosmicKrisp 0016, 0018, 0020, 0021 rejected | written on steamac's 0001 to 0015 and another Mesa commit | hunks merged by hand, authors kept, `spike/gpu/kosmickrisp-patches/` (`mtl_new_texture_view_with(..., false)` replaces a helper this Mesa lacks); `build-kosmickrisp.sh` applies them. They did not change the Zink result. |
+
+### Other findings
+
+- A window resize during the run (the owner dragged the edge) sent `krun_display_resize` 2876x1800, 2314x1564 and 1812x1380, each returning 0. kmscube does not follow mode changes, so it is untested whether the guest takes the new mode: that is milestone C.
+- The window log prints the centre pixel and the number of lit bytes in the middle row of the latest frame each second. That is how the empty frames were found; it stays as the host side of a pixel check.
+- The pointer cursor and evtest were not reached.
+
+### What blocks the next step
+
+Zink with Venus. Without dma-buf and modifier emulation in virglrenderer, a stock desktop on this stack runs on llvmpipe at best (the 2D path now works for that), which is not the goal of step 4.
