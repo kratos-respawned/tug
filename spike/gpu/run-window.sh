@@ -42,4 +42,5 @@ pointer=absolute
 [ "$mode" = game ] && pointer=relative
 open -n --stderr "$vm/window.log" --env "VK_DRIVER_FILES=$O/share/vulkan/icd.d/$driver.json" \
   --env "VKR_VULKAN_DRIVER=$driver_dylib" --env "DYLD_LIBRARY_PATH=$libraries" \
-  --env "SPIKE_LOG_LEVEL=${SPIKE_LOG_LEVEL:-2}" --env "SPIKE_POINTER=$pointer" "$app" --args "$vm"
+  --env "SPIKE_LOG_LEVEL=${SPIKE_LOG_LEVEL:-2}" --env "SPIKE_POINTER=$pointer" --env "SPIKE_CURSOR=${SPIKE_CURSOR:-follow}" \
+  "$app" --args "$vm"

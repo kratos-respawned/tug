@@ -3,6 +3,7 @@
 # whenever it ends. Settings come from /Users/game.env, which the Mac side may rewrite between sessions:
 #   compositor  gamescope | cage | weston | kmsdrm (SDL straight on KMS, no compositor)
 #   game_size   size STK renders at, WxH; gamescope scales it to the output
+#   refresh     gamescope's refresh in Hz; the window advertises the Mac display's rate in the EDID
 #   gl          zink | llvmpipe
 #   stk_args    extra SuperTuxKart arguments, for example a scripted race
 #   stk_env     extra -e options for the container
@@ -12,6 +13,7 @@ out=/Users/results
 compositor=gamescope
 output_size=2880x1800
 game_size=2880x1800
+refresh=120
 gl=zink
 stk_args=
 stk_env=
@@ -25,7 +27,8 @@ gl_env="-e MESA_LOADER_DRIVER_OVERRIDE=zink"
 [ "$gl" = llvmpipe ] && gl_env="-e LIBGL_ALWAYS_SOFTWARE=1"
 stk="$stk_wrap supertuxkart --fullscreen --screensize=$game_size --log=1 $stk_args"
 case $compositor in
-gamescope) start="gamescope --backend drm -W ${output_size%x*} -H ${output_size#*x} -w ${game_size%x*} -h ${game_size#*x} -S fit -- $stk" ;;
+# Touch mode 0 (hover) turns the window's touchscreen into cursor warps, which is how the cursor follows the Mac pointer.
+gamescope) start="gamescope --backend drm -W ${output_size%x*} -H ${output_size#*x} -w ${game_size%x*} -h ${game_size#*x} -r $refresh -S fit --default-touch-mode 0 -- $stk" ;;
 cage) start="cage -d -- $stk" ;;
 weston) start="weston --backend=drm --shell=kiosk --continue-without-input --idle-time=0 -- $stk" ;;
 kmsdrm) start="env SDL_VIDEODRIVER=kmsdrm $stk" ;;
