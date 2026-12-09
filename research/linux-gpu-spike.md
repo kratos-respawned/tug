@@ -291,3 +291,78 @@ Raw lines: `research/gpu-spike/g1-races.txt`.
 - **Steam and x86 games:** Steam is x86-only on Linux, so FEX (Tug already ships it for containers) with its thunks for Vulkan and GL, then Proton under FEX for Windows games.
 - A frame-rate run with STK's cap lifted, and an itemised memory account.
 - Display pacing: the window should show one frame per guest flip, and the guest should be paced to the Mac's refresh (120 Hz on this Mac's display; gamescope picked 60 Hz from the EDID's first mode).
+
+## Step G2: one cursor, 120 Hz, and game input
+
+Run on 2026-12-09 in the same VM and stack as G1, window app rebuilt; no libkrun, kernel or image change.
+
+**Result: the cursor follows the Mac pointer exactly, the window shows 119 to 120 frames a second, typing and key repeat work through injected events.** One gap: after a resize to 1000x620 points the guest cursor is not drawn (clicks still land).
+
+### Cursor
+
+gamescope's pointer path only takes relative motion, but its touch path takes absolute positions: `wlserver_touchmotion` maps a 0..1 touch point through the output size and the game window's offset and scale, and in touch mode 0 (hover) it only warps the cursor, no click. So the window now has a third virtio-input device, "Tug touch" (BTN_TOUCH, ABS_X, ABS_Y, INPUT_PROP_DIRECT; udev tags it `ID_INPUT_TOUCHSCREEN`, libinput lists it with capability `touch`), and gamescope runs with `--default-touch-mode 0`. Buttons, wheel and relative motion stay on "Tug pointer".
+
+Two modes, in `window/Sources/TugGpuSpike/Pointer.swift`:
+- **Following (default, `SPIKE_CURSOR=follow`).** Over the picture, each Mac move is a touch position as a fraction of the picture rect; the touch is put down on the first move and lifted when the pointer leaves the picture. The Mac arrow is replaced by a blank cursor over the picture (a cursor rect), so only gamescope's cursor is seen. Window and gamescope scaling cancel out, because both sides work in fractions of the same output.
+- **Captured (`SPIKE_CURSOR=capture`: a click in the picture captures; in following mode Control+Option captures).** The Mac pointer is parked over the guest cursor, hidden and detached (`CGAssociateMouseAndMouseCursorPosition(0)`), and deltas go out as REL_X/REL_Y scaled by game pixels per point (`game_size` from `share/game.env` over the picture width). The deltas are `kCGEventUnacceleratedPointerMovementX/Y` when macOS fills them, else the event's own deltas (a trackpad, posted events); `SPIKE_RAW_MOTION=0` forces the accelerated ones. The title reads "pointer captured, Control+Option releases it". Control+Option releases and puts the Mac pointer where the guest cursor is. Losing key, minimising, the app resigning active and quitting always release; `atexit` and handlers for SIGTERM, SIGINT, SIGHUP, SIGQUIT, SIGSEGV, SIGBUS, SIGILL, SIGABRT, SIGTRAP and SIGFPE re-associate and show the cursor. A SIGKILL cannot be caught; that case was not tried.
+
+Checked with events posted to the app's pid (posted mouse moves reach the view only while the app is active, so the window was brought to the front):
+
+| Window content | Guest output | Wrench icon at | Cursor tip vs the posted point | Click |
+|---|---|---|---|---|
+| 1440x900 | 2880x1800 | 872, 860 | 1 px right and down at 2x, half a point (`g2-follow-1440-tip.png`) | Options opened |
+| 1000x620 | 2000x1240 | 605, 592 | **cursor not drawn** (`g2-follow-1000-tip.png`) | Options opened (`g2-follow-1000-click.png`) |
+| 1200x900 | 2400x1800 | 727, 792 | 1 px, half a point (`g2-follow-1200-tip.png`) | Options opened |
+
+gamescope follows the window's mode changes now (it picks `2000x1240@120Hz` and so on at each hotplug), unlike Weston in step 3. At 2000x1240 the cursor stayed invisible on a second try; not chased further. Captured: Control+Option, then 200 by 100 points of relative motion in 20 steps, moved the guest cursor 200 by 100 points within 2 points (`g2-captured-tip.png`, title in `g2-captured-title.png`); Control+Option released and the Mac pointer landed on the guest cursor. Capture, then a key left down, then another app made active: the window log says released, and libinput shows the held keys released at that moment.
+
+**Default: following.** It is exact on the sizes the window opens at, STK is driven by menus and keys, and a pointer that never disappears cannot be lost. Captured is one chord away for games that look with the mouse.
+
+### 120 Hz
+
+`krun_display_set_refresh_rate(ctx, 0, refresh)` before start, with `refresh` the main screen's `maximumFramesPerSecond` (120 here, `SPIKE_REFRESH` overrides); steamac 0015 and 0016 were already in. gamescope gets `-r 120` (`refresh=` in `game.env`) and logs `selecting mode 2880x1800@120Hz` and `refresh cycle: 8.33ms`. The window no longer draws on each guest flush: a `CAMetalDisplayLink` at the screen's rate takes the newest finished guest frame, if there is one, uploads it into one of two textures (so the upload never waits for the draw of the frame before) and presents it in that refresh; with no new frame it presents nothing. The guest flushes about 1.5 times per frame (176 flushes a second against 120 frames), which is where G1's 70 a second on a 60 Hz output came from.
+
+Scripted race as in G1 (lighthouse, 5 karts, 1 lap, Vulkan on Venus), window 1440x900, one run each:
+
+| Game size | STK cap | STK average | Window frames a second | Window 1 % low | Copy + upload | App CPU avg | App footprint max |
+|---|---|---|---|---|---|---|---|
+| 2880x1800 | 120 | 119.1 | 119.1 | 66.3 | 1.36 ms | 137 % | 6.45 GB |
+| 1920x1200 | 120 | 119.2 | 119.5 | 62.1 | 1.27 ms | 129 % | 6.31 GB |
+| 2880x1800 | `max_fps` 1000, `swap-interval-vsync` 0 | 119.1 | 118.1 | 46.6 | 1.37 ms | 136 % | 6.62 GB |
+
+Raw lines: `research/gpu-spike/g2-races.txt` (one more line, `max_fps` alone, gave the same 119.0). The window's 1 % low is from the time between frames shown during the race: the slowest 1 % are 15 to 16 ms, a refresh shown twice, as two unsynchronised 120 Hz clocks drift past each other. STK's own "1 % low" in the raw lines is above its average because `--fps-debug`'s `dt` is the frame's own work, without the wait for the swapchain; it is not a frame rate. A first 1920x1200 run had an 819 ms stall caused by `vmmap` suspending the app to read it; it was set aside and the race run again.
+
+**Lifting the cap shows nothing more:** gamescope's WSI layer paces STK to the 120 Hz output even with vsync off. The spare is in STK's own frame work at 2880x1800: median about 2.2 ms, slowest 1 % 6.6 ms, so about three times the GPU and CPU time a 120 Hz frame needs. Seeing it as frames would need gamescope's immediate flips or a run without its WSI layer.
+
+### Text and keys
+
+- Injected typing works: posted clicks on the kart search field, then posted `t`, `u`, `x` and an `a` held 1.6 s, give `tuxaaaaaaaaaaaaaaaa` (`g2-typed.png`). G1's failure was arrow-key focus, not the event path: STK starts text input when the field is clicked.
+- Held keys repeat in the guest (gamescope: 25 a second after 600 ms), so the window now drops the Mac's own repeats (G1 forwarded them as value 2, which libinput ignores anyway).
+- Modifiers are tracked by their left and right device bits instead of toggling on each flagsChanged, Caps Lock sends a press and release per change, and every key and button still down is released when the window loses key.
+- The key map gained punctuation, Forward Delete, Home, End, Page Up and Down, and F1 to F12.
+
+### Memory
+
+During the 2880x1800 race, `footprint` says phys_footprint 5.9 to 6.4 GB, and its regions:
+
+| Part | Size | Real? |
+|---|---|---|
+| Guest RAM (4 GiB, 32 shared regions of 128 MB) | 3.3 GB dirty in its VM object (`--vmObjectDirty`), of which 2.05 GB mapped resident in the app and 0.25 GB compressed | Real. Guest pages once touched never go back: there is no balloon or free page reporting, and the guest loads the 1.1 GB image tar on every boot, which fills its page cache |
+| 8 GiB GPU address window | 64 regions of 128 MB, 0 bytes resident | Address space only |
+| Metal (virglrenderer, KosmicKrisp, the window) | IOAccelerator 284 MB, unmapped graphics 185 MB, IOSurface 101 MB (three 21.7 MB drawables and others) | Real: the game's textures and buffers, the drawables |
+| malloc | about 0.3 GB, including the three 20.7 MB guest frames | Real |
+| Not in any region | about 2 GB of phys_footprint (6.37 GB against 4.07 GB of VM objects); `--unmapped` finds no owner | Unexplained. G1's llvmpipe race had the same total (5.5 GB) with no GPU work, so it is not GPU memory; it tracks guest memory use (writing 512 MB into a guest tmpfs added 129 MB to phys_footprint with no region growing). Likely the hypervisor's charge for guest pages |
+
+What can be cut: guest RAM touched by the image load (load from a persistent store instead of `docker load` each boot, or free page reporting so freed pages go back), and a guest smaller than 4 GiB once STK's real need is known. No setting was changed: neither cut is both safe and obvious in the spike.
+
+### Changes
+
+- Window: `Pointer.swift` (modes, capture and release), touch device and input properties in `Input.swift`, display-link pacing and two textures in `main.swift` and `Renderer.swift`, refresh rate and game size in `Machine.swift`, key handling as above.
+- `game.sh`: `refresh=120`, `-r`, `--default-touch-mode 0`. `run-window.sh`: `SPIKE_CURSOR`.
+- `post-input`: `move`, `tap`, `nudge`, `hold`, `strand`, `chord`. `race-summary.py`: the window's numbers over the race only, and its 1 % low.
+
+### Left for a person
+
+- How following and captured feel with a real mouse and a trackpad, and the speed of captured motion with raw deltas on a high-resolution mouse.
+- Whether the pointer comes back after the app is killed with SIGKILL.
+- Why gamescope draws no cursor at a 2000x1240 output.
