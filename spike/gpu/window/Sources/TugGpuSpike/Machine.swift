@@ -34,6 +34,7 @@ enum Machine {
     static var ctx: UInt32 = 0
     static var backend = DisplayBackend.make()
     static var folder = ""
+    static var network: Network?
     private static var gameSizeRead = Date.distantPast
     private static var cachedGameWidth: Int?
 
@@ -64,10 +65,27 @@ enum Machine {
         let environment = ProcessInfo.processInfo.environment
         check("vm config", krun_set_vm_config(ctx, UInt8(environment["SPIKE_CPUS"].flatMap(Int.init) ?? 4),
                                               UInt32(environment["SPIKE_MEMORY_MIB"].flatMap(Int.init) ?? 2048)))
-        check("kernel", krun_set_kernel(ctx, file("kernel"), UInt32(KRUN_KERNEL_FORMAT_RAW), nil,
-                                        "console=hvc0 root=/dev/vda rw rootfstype=ext4 loglevel=4 page_reporting.page_reporting_order=5 swiotlb=noforce"))
-        check("root disk", krun_add_disk3(ctx, "root", file("rootfs.img"), UInt32(KRUN_DISK_FORMAT_RAW), false, false, UInt32(KRUN_SYNC_RELAXED)))
-        check("data disk", krun_add_disk3(ctx, "data", file("data.img"), UInt32(KRUN_DISK_FORMAT_RAW), false, false, UInt32(KRUN_SYNC_RELAXED)))
+        if let disk = environment["SPIKE_DISK"] {
+            // A distro's own disk: EFI firmware, then its boot loader, kernel and root.
+            if let firmware = environment["SPIKE_FIRMWARE"] {
+                check("firmware", krun_set_firmware(ctx, firmware))
+            } else {
+                check("kernel", krun_set_kernel(ctx, file("kernel"), UInt32(KRUN_KERNEL_FORMAT_RAW), nil, environment["SPIKE_CMDLINE"] ?? ""))
+            }
+            check("disk", krun_add_disk3(ctx, "disk", disk, UInt32(KRUN_DISK_FORMAT_RAW), false, false, UInt32(KRUN_SYNC_FULL)))
+        } else {
+            check("kernel", krun_set_kernel(ctx, file("kernel"), UInt32(KRUN_KERNEL_FORMAT_RAW), nil,
+                                            "console=hvc0 root=/dev/vda rw rootfstype=ext4 loglevel=4 page_reporting.page_reporting_order=5 swiotlb=noforce"))
+            check("root disk", krun_add_disk3(ctx, "root", file("rootfs.img"), UInt32(KRUN_DISK_FORMAT_RAW), false, false, UInt32(KRUN_SYNC_RELAXED)))
+            check("data disk", krun_add_disk3(ctx, "data", file("data.img"), UInt32(KRUN_DISK_FORMAT_RAW), false, false, UInt32(KRUN_SYNC_RELAXED)))
+        }
+        if let subnet = environment["SPIKE_NETWORK"] {
+            guard let network = Network.start(subnet: subnet) else { exit(1) }
+            Machine.network = network
+            var mac: [UInt8] = [0x5a, 0x94, 0xef, 0x75, 0x67, 0x44]
+            let features = UInt32(NET_FEATURE_CSUM | NET_FEATURE_GUEST_CSUM | NET_FEATURE_GUEST_TSO4 | NET_FEATURE_HOST_TSO4)
+            check("network", krun_add_net_unixgram(ctx, nil, network.guestSocket, &mac, features, 0))
+        }
         check("share", krun_add_virtiofs(ctx, "users", file("share")))
         check("vsock", krun_disable_implicit_vsock(ctx))
         check("gpu", krun_set_gpu_options2(ctx, UInt32(VIRGLRENDERER_VENUS | VIRGLRENDERER_NO_VIRGL), 8 << 30))
@@ -89,6 +107,7 @@ enum Machine {
         Thread {
             let result = krun_start_enter(ctx)
             log("krun_start_enter returned \(result)")
+            Machine.network?.stop()
             exit(result < 0 ? 1 : 0)
         }.start()
     }
