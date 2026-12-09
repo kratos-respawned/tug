@@ -16,7 +16,9 @@ app=$S/TugGpuSpike.app
 . "$here/prepare-vm.sh"
 [ -f "$vm/share/fedora-kms.tar" ] || { docker --context tug build -q -t tugspike/fedora-kms:44 "$here/fedora-kms" && docker --context tug save tugspike/fedora-kms:44 -o "$vm/share/fedora-kms.tar"; }
 if [ "$mode" = game ]; then
-  docker --context tug build -q -t tugspike/fedora-game:44 "$here/fedora-game" > /dev/null
+  # Without provenance the image id stays the same while nothing changed, so the tar is saved again, and the guest
+  # loads it again, only after a real change (BuildKit's provenance carries a build time).
+  docker --context tug build --provenance=false -q -t tugspike/fedora-game:44 "$here/fedora-game" > /dev/null
   image=$(docker --context tug image inspect -f '{{.Id}}' tugspike/fedora-game:44)
   [ "$(cat "$vm/share/fedora-game.id" 2>/dev/null)" = "$image" ] ||
     { docker --context tug save tugspike/fedora-game:44 -o "$vm/share/fedora-game.tar" && echo "$image" > "$vm/share/fedora-game.id"; }
@@ -42,5 +44,5 @@ pointer=absolute
 [ "$mode" = game ] && pointer=relative
 open -n --stderr "$vm/window.log" --env "VK_DRIVER_FILES=$O/share/vulkan/icd.d/$driver.json" \
   --env "VKR_VULKAN_DRIVER=$driver_dylib" --env "DYLD_LIBRARY_PATH=$libraries" \
-  --env "SPIKE_LOG_LEVEL=${SPIKE_LOG_LEVEL:-2}" --env "SPIKE_POINTER=$pointer" --env "SPIKE_CURSOR=${SPIKE_CURSOR:-follow}" \
+  --env "SPIKE_LOG_LEVEL=${SPIKE_LOG_LEVEL:-2}" --env "SPIKE_MEMORY_MIB=${SPIKE_MEMORY_MIB:-2048}" --env "SPIKE_POINTER=$pointer" --env "SPIKE_CURSOR=${SPIKE_CURSOR:-follow}" \
   "$app" --args "$vm"

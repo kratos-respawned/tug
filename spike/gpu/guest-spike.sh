@@ -8,21 +8,49 @@ exec > "$log" 2>&1
 echo "kernel $(uname -r)"
 ls -l /dev/dri 2>&1
 dmesg | grep -iE "virtio.gpu|virtio_gpu|\[drm\]" | head -20
+# A script dropped at /Users/cmd.sh runs once in the guest, its output in results/cmd.log.
+( while :; do
+    if [ -f /Users/cmd.sh ]; then
+      mv /Users/cmd.sh /tmp/cmd.sh; sh /tmp/cmd.sh > $out/cmd.log 2>&1; echo "exit $?" >> $out/cmd.log
+    fi
+    sleep 1
+  done ) &
+# Free memory goes back to the Mac through the balloon's free page reports, in 128 KiB blocks (order 5 on the
+# kernel command line). The page cache only shrinks under pressure, so as in Tug's agent: every 30 s with no disk
+# reads, file pages no process maps are reclaimed, and compaction gathers free pages into whole blocks once 64 MB
+# more lies scattered than after the last run.
+give_back_memory() {
+  settled=0
+  while :; do
+    reads=$(awk '$3 ~ /^vd/ {n += $6} END {print n}' /proc/diskstats)
+    if [ "$reads" = "${last_reads:-}" ]; then
+      unused=$(awk '/^(Active|Inactive)\(file\):/ {n += $2} /^Mapped:/ {n -= $2} /^Shmem:/ {n += $2} END {printf "%.0f", n * 1024}' /proc/meminfo)
+      [ "$unused" -gt $((64 << 20)) ] && echo "$unused" > /sys/fs/cgroup/memory.reclaim 2> /dev/null
+      scattered=$(awk '{for (o = 0; o < 5 && 5 + o <= NF; o++) n += $(5 + o) * 4096 * 2 ^ o} END {printf "%.0f", n}' /proc/buddyinfo)
+      if [ "$scattered" -gt $((settled + (64 << 20))) ]; then
+        echo 1 > /proc/sys/vm/compact_memory
+        settled=$(awk '{for (o = 0; o < 5 && 5 + o <= NF; o++) n += $(5 + o) * 4096 * 2 ^ o} END {printf "%.0f", n}' /proc/buddyinfo)
+      elif [ "$scattered" -lt "$settled" ]; then
+        settled=$scattered
+      fi
+    fi
+    last_reads=$reads
+    sleep 30
+  done
+}
 if [ "$mode" = idle ]; then
+  give_back_memory &
   echo idle-ready
   exec sleep 100000
 fi
 dockerd --iptables=false --ip6tables=false --bridge=none > $out/dockerd.log 2>&1 &
 i=0; until docker info > /dev/null 2>&1 || [ $i -gt 60 ]; do sleep 1; i=$((i + 1)); done
 if [ "$mode" = game ]; then
-  docker load -q -i /Users/fedora-game.tar
-  # A script dropped at /Users/cmd.sh runs once in the guest, its output in results/cmd.log.
-  ( while :; do
-      if [ -f /Users/cmd.sh ]; then
-        mv /Users/cmd.sh /tmp/cmd.sh; sh /tmp/cmd.sh > $out/cmd.log 2>&1; echo "exit $?" >> $out/cmd.log
-      fi
-      sleep 1
-    done ) &
+  # Docker's data is on the data disk, so the image survives reboots; the 1.1 GB tar is read only when it changed.
+  [ "$(docker image inspect -f '{{.Id}}' tugspike/fedora-game:44 2>/dev/null)" = "$(cat /Users/fedora-game.id)" ] ||
+    docker load -q -i /Users/fedora-game.tar
+  echo "image ready at $(cut -d' ' -f1 /proc/uptime) s"
+  give_back_memory &
   # game.sh runs one session; it is read again each time, so a new one needs no reboot.
   while :; do sh /Users/game.sh; sleep 2; done
 fi
