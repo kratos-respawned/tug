@@ -4,4 +4,8 @@
 0003-virtio-gpu-implement-SET_SCANOUT_BLOB-and-drain-the-.patch
 0004-virtio-gpu-macos-signal-Venus-fences-from-virglrende.patch
 0005-rutabaga_gfx-route-virglrenderer-s-log-into-the-VMM-.patch
-# 0020 is applied from 0020-virtio-gpu-make-the-unit-tests-build-without-0007.patch in this folder
+0007-virtio-gpu-resize-displays-at-runtime.patch
+0015-virtio-gpu-displayid-high-refresh.patch
+0016-virtio-gpu-displayid-display-parameters.patch
+0022-virtio-gpu-advertise-displays-wider-than-4095-pixels.patch
+0020-virtio-gpu-make-the-unit-tests-build.patch

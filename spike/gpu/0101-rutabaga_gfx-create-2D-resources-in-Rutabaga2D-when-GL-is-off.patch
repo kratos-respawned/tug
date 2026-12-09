@@ -1,0 +1,47 @@
+From: Gaurav <sbhandari1907@protonmail.com>
+Subject: [PATCH] rutabaga_gfx: create 2D resources in Rutabaga2D when GL is off
+
+steamac 0001 falls back to Rutabaga2D only when virglrenderer refuses a 2D
+resource. Upstream virglrenderer without vrend (VIRGLRENDERER_NO_VIRGL) accepts
+it as a no-op resource instead, so dumb framebuffers kept no pixels and every
+scanout read came back empty. Create them in Rutabaga2D whenever it sits beside
+another default component, which happens only when GL is off.
+---
+--- a/src/rutabaga_gfx/src/rutabaga_core.rs
++++ b/src/rutabaga_gfx/src/rutabaga_core.rs
+@@ -608,26 +608,23 @@
+         resource_id: u32,
+         resource_create_3d: ResourceCreate3D,
+     ) -> RutabagaResult<()> {
++        // Rutabaga2D sits beside another component only when GL is off, and then
++        // upstream virglrenderer would accept a 2D resource as a no-op.
++        let owner = if self.components.contains_key(&RutabagaComponentType::Rutabaga2D) {
++            RutabagaComponentType::Rutabaga2D
++        } else {
++            self.default_component
++        };
+         let component = self
+             .components
+-            .get_mut(&self.default_component)
++            .get_mut(&owner)
+             .ok_or(RutabagaError::InvalidComponent)?;
+ 
+         if self.resources.contains_key(&resource_id) {
+             return Err(RutabagaError::InvalidResourceId);
+         }
+ 
+-        let resource = match component.create_3d(resource_id, resource_create_3d) {
+-            Err(e) if self.default_component != RutabagaComponentType::Rutabaga2D => {
+-                match self.components.get_mut(&RutabagaComponentType::Rutabaga2D) {
+-                    Some(component_2d) => {
+-                        component_2d.create_3d(resource_id, resource_create_3d)?
+-                    }
+-                    None => return Err(e),
+-                }
+-            }
+-            result => result?,
+-        };
++        let resource = component.create_3d(resource_id, resource_create_3d)?;
+         self.resources.insert(resource_id, resource);
+         Ok(())
+     }
