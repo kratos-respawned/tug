@@ -2,7 +2,11 @@
 // window's bottom-right corner by dx, dy points, posting every event to the app's own pid so the
 // owner's keyboard and pointer are untouched.
 // With "click" it clicks at x, y points from the content's top left. With "keys" it presses and releases each Mac key code in the list, one after another.
-// Usage: post-input <pid> <window number> [resize <dx> <dy> | keys <code,code,...> | click <x> <y>]
+// "move" and "tap" move to, or click at, x, y with no push into the corner first (the window's following mode),
+// "nudge" moves by dx, dy in n steps (captured mode), "hold" keeps a key down for some seconds, "chord" presses
+// Control+Option, and "strand" presses a key and leaves it down, for a focus-loss test.
+// Usage: post-input <pid> <window number> [resize <dx> <dy> | keys <code,code,...> | click <x> <y> | move <x> <y> |
+//        tap <x> <y> | nudge <dx> <dy> <n> | hold <code> <seconds> | chord | strand <code>]
 import CoreGraphics
 import Foundation
 
@@ -74,6 +78,51 @@ if CommandLine.arguments.count == 6, CommandLine.arguments[3] == "click" {
     mouse(.leftMouseUp, point)
     print("clicked \(point) in \(pid)")
     exit(0)
+}
+
+let command = CommandLine.arguments.count > 3 ? CommandLine.arguments[3] : ""
+func number(_ i: Int) -> CGFloat { CGFloat(Double(CommandLine.arguments[i])!) }
+func inContent(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: content.minX + x, y: content.minY + y) }
+
+switch command {
+case "move", "tap":
+    let point = inContent(number(4), number(5))
+    lastPoint = CGEvent(source: nil)?.location
+    mouse(.mouseMoved, point)
+    if command == "tap" {
+        usleep(100_000)
+        mouse(.leftMouseDown, point)
+        mouse(.leftMouseUp, point)
+    }
+    print("\(command) at \(point) in \(pid)")
+    exit(0)
+case "nudge":
+    let steps = Int(CommandLine.arguments[6])!
+    let place = CGEvent(source: nil)!.location
+    for _ in 0..<steps { mouse(.mouseMoved, place, delta: CGPoint(x: number(4) / CGFloat(steps), y: number(5) / CGFloat(steps))) }
+    print("nudged by \(number(4)), \(number(5)) in \(pid)")
+    exit(0)
+case "hold", "strand":
+    let key = CGKeyCode(CommandLine.arguments[4])!
+    post(CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: true)!)
+    if command == "strand" { print("left key \(key) down in \(pid)"); exit(0) }
+    usleep(UInt32(number(5) * 1_000_000))
+    post(CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: false)!)
+    print("held key \(key) for \(number(5)) s in \(pid)")
+    exit(0)
+case "chord":
+    // Left Control (device bit 0x1), then left Option (0x20), then both up.
+    for (key, flags) in [(59, 0x40001), (58, 0xC0021), (58, 0x40001), (59, 0)] as [(CGKeyCode, UInt64)] {
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: flags != 0)!
+        event.type = .flagsChanged
+        event.flags = CGEventFlags(rawValue: flags | 0x100)
+        post(event)
+        usleep(50_000)
+    }
+    print("posted Control+Option to \(pid)")
+    exit(0)
+default:
+    break
 }
 
 for key: CGKeyCode in [17, 32, 5] {
