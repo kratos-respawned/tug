@@ -1,6 +1,6 @@
 # GPU spike, steps 1 and 2: Vulkan from a Tug guest on the Mac's GPU
 
-Run on 2026-12-08 on the M4 Pro (24 GB, 12 cores), macOS 27, following `research/linux-gpu.md` section 5. Folder `S=/Users/kratos/hehe/tug-gpu-spike`, outputs in `$S/out`, the VM folder in `$S/vm`. Step 3 was run on 2026-12-09 and stopped in milestone A; see "Step 3" at the end.
+Run on 2026-12-08 on the M4 Pro (24 GB, 12 cores), macOS 27, following `research/linux-gpu.md` section 5. Folder `S=/Users/kratos/hehe/tug-gpu-spike`, outputs in `$S/out`, the VM folder in `$S/vm`. Step 3 was run on 2026-12-09: first on upstream virglrenderer (stopped in milestone A), then on steamac's virglrenderer fork (milestones A to D); see "Step 3" at the end.
 
 **Result: step 1 passes, step 2 passes on both host drivers with one pass mark missed at vkmark's default size.** A container in Tug's VM, on Tug's own kernel and root file system, sees `Virtio-GPU Venus (Apple M4 Pro)` with Vulkan 1.4 and runs every vkmark scene with no VMM abort, on KosmicKrisp and on MoltenVK. Route A is alive.
 
@@ -113,9 +113,11 @@ Still open: LINEAR images for scanout on upstream KosmicKrisp (step 3), everythi
 
 Nothing blocks it. It needs patches 0007, 0015, 0016, 0022 and feature `input` on top of this build, a display back end in the launcher, and `DRM_VIRTIO_GPU_KMS` already on in `gpu.fragment`. Decide first whether the bundle carries the Vulkan loader or steamac's virglrenderer 0013, since everything after this builds on that choice.
 
-## Step 3: a guest picture in a Mac window (stopped in milestone A)
+## Step 3: a guest picture in a Mac window
 
-Plan: `research/linux-gpu-step3-plan.md`. **Result: the picture path works, Zink does not.** A Linux guest's `kmscube` shows in a Mac window at 2880x1800 (`research/gpu-spike/cube-llvmpipe.png`), but it is drawn by llvmpipe: Zink on Venus is refused on both host drivers, so the plan's stop condition was met and milestones B to D were not started.
+Plan: `research/linux-gpu-step3-plan.md`. Two passes. The first, on upstream virglrenderer, is below; it stopped in milestone A. The second, on steamac's virglrenderer fork, passed A and B and part of C; see "Step 3 on steamac's virglrenderer" after it.
+
+**First pass, upstream virglrenderer. Result: the picture path works, Zink does not.** A Linux guest's `kmscube` shows in a Mac window at 2880x1800 (`research/gpu-spike/cube-llvmpipe.png`), but it is drawn by llvmpipe: Zink on Venus is refused on both host drivers, so the plan's stop condition was met and milestones B to D were not started.
 
 What was built: libkrun with steamac 0007, 0015, 0016, 0022 and the original 0020 (all apply on Tug's 25 with no changes; the adapted 0020 is gone), features `blk,net,gpu,input`, 22 GPU unit tests pass. `spike/gpu/window/` (Swift, AppKit, about 450 lines: display back end with three CPU frames, Metal upload and draw, keyboard and absolute pointer devices, resize calls), `run-window.sh` and the shared `prepare-vm.sh`, guest modes `cube`, `soft`, `input`, `weston`, image `fedora-kms`.
 
@@ -151,6 +153,55 @@ So route A needs, for desktops, either steamac's virglrenderer (the fork plus it
 - The window log prints the centre pixel and the number of lit bytes in the middle row of the latest frame each second. That is how the empty frames were found; it stays as the host side of a pixel check.
 - The pointer cursor and evtest were not reached.
 
-### What blocks the next step
+### What blocked the next step on upstream
 
 Zink with Venus. Without dma-buf and modifier emulation in virglrenderer, a stock desktop on this stack runs on llvmpipe at best (the 2D path now works for that), which is not the goal of step 4.
+
+## Step 3 on steamac's virglrenderer
+
+Decision after the first pass: build steamac's virglrenderer for the spike instead of porting its emulation. `spike/gpu/build-virglrenderer-fork.sh` reproduces steamac `host/virglrenderer/build.sh`: UTM's fork `5d26f605` merged with upstream `aafa9bd2` (steamac's `merge-resolve.py`), then its 24 patches, into `$S/out-fork` (27 s, `libvirglrenderer.1.dylib` 1.80 MB). The upstream build in `$S/out` is untouched. `build-libkrun.sh OUT=$S/out-fork` links a second libkrun against it. `run-window.sh` now runs on the fork by default (`upstream` as third argument for the first setup). The fork opens the driver by path (its patch 0013, `VKR_VULKAN_DRIVER`), so no Vulkan loader is needed; this replaces the step 2 choice of loader plus ICD file. KosmicKrisp is the build with steamac 0016 to 0021.
+
+**Result: milestones A and B pass on Zink over Venus. In C the guest mode follows the window, but Weston keeps its old mode.**
+
+| Pass mark | Result |
+|---|---|
+| A: cube in the window | **Pass on Zink.** `research/gpu-spike/cube.png`, looked at. Corner pixel `808080` in the host frame equals kmscube's clear colour (0.5 grey), checked every second in the window log. |
+| A: Venus extensions | `VK_KHR_external_memory_fd`, `VK_EXT_external_memory_dma_buf`, `VK_EXT_image_drm_format_modifier` all listed |
+| A: driver | `eglinfo -B` (GBM and surfaceless) and kmscube: `zink Vulkan 1.4(Virtio-GPU Venus (Apple M4 Pro) (MESA_KOSMICKRISP))` |
+| A: kmscube at least 60 fps | **1665 fps** at 2880x1800 on Zink; the window shows 118 frames a second |
+| A: copy plus upload under 4 ms | **2.00 ms** average in the first two minutes; then **9.5 ms**, about 95 frames a second, for most of the 10-minute run (see below) |
+| B: keys and click | **Pass.** `KEY_T`, `KEY_U`, `KEY_G` press and release on "Tug keyboard", `BTN_LEFT` press and release on "Tug pointer" (`research/gpu-spike/evtest-*.log`). All events were posted to the app's pid with `CGEvent`; the owner's keyboard and pointer were not used. |
+| B: pointer range | **Pass.** ABS_X 655 to 32744 and ABS_Y 655 to 32731 over a corner-to-corner sweep in 50 steps (the first point, 0, is not reported because evdev drops a value equal to the start value of 0) |
+| C: mode within 1 s | **Pass for the mode list.** Dragging 1440x900 to 1200x800 points sends 2832x1780, 2712x1730, 2592x1680, 2472x1630 and 2400x1600. Each appears as mode #0 in the guest within one `modetest` loop tick (0.33 s); 2400x1600 appeared 1.37 s after the drag began, about 0.3 s after the last resize. |
+| C: picture fills without stretching | **Fail.** Not stretched (aspect-fit), but letterboxed: Weston 15 updates its connector on hotplug and keeps scanning out 2880x1800 (`weston-before.png`, `weston-after.png`) |
+
+| Milestone D | Zink | llvmpipe (`soft`) | Idle guest |
+|---|---|---|---|
+| kmscube at 2880x1800 | 1665 fps | 168.5 fps (167 on upstream) | |
+| App CPU, one core = 100 % | 157 % | 427 % | 6.5 % (fbcon cursor, 5 frames a second) |
+| App memory (physical footprint) | 2453 MB after 1 min, 2435 MB after 10 min | 2403 MB | 519 MB |
+
+The 9.5 ms: the timed span includes waiting for the previous Metal command buffer, and the guest's uncapped kmscube (1665 fps) keeps the same GPU busy through KosmicKrisp. The rise came at about 165 s, a minute after the owner resized the window, so the resize is not the obvious cause. On llvmpipe, which leaves the GPU idle, it stayed at 2.1 ms. A product build should time the copy alone and pace the guest to the display.
+
+### Changes and failures on the way
+
+| Failure | Cause | Fix |
+|---|---|---|
+| evtest logs empty | output lost through the docker attach stream when `timeout` kills the container | evtest writes into a mounted results folder, line-buffered (`stdbuf -oL`); the guest waits only for the evtest jobs, not the background kmscube |
+| Click never reached the view | a posted mouse-down had no target window (AppKit got window 0) and the window ignores the first click while the app is inactive | injector (`spike/gpu/post-input.swift`) sets click state 1, the window number (private event field 51) and the window-relative location (`CGEventSetWindowLocation`); the view accepts the first mouse, so a click goes to the guest even when the app is not frontmost |
+| Guest mode list never changed | `modetest` is not DRM master while Weston runs (read-only probe), and Weston learns about hotplugs from udev, which the container lacked; kernel uevents only reach the guest's own network namespace | the Weston container runs `systemd-udevd` and shares the guest's network namespace (the guest still has no network device); the loop stamps lines with `/proc/uptime` and logs four modes |
+| A resize sent while the guest boots is lost | sent before the guest's virtio-gpu driver was up; patch 0007 does not keep it, and the guest came up at 2880x1800 | not fixed; noted for step 4 |
+
+Spike patch 0101 is not needed with the fork: the fork refuses GL resources, so steamac's 0001 falls back to Rutabaga2D as written. The llvmpipe cube shows on the fork without 0101 (checked on a screenshot). `build-libkrun.sh` applies 0101 only to the upstream build.
+
+MoltenVK with the fork was not tried: it was the fallback only if Zink still refused. Homebrew's MoltenVK lacks MoltenVK PR #2834, which the fork needs for imports into non-host-visible memory.
+
+Cursor: kmscube and Weston showed no guest cursor, and the Mac arrow never changes shape. From code reading, steamac 0003 drains the cursor queue and drops it; Tug's cursor-plane patch (section 4.3 item 1) is still to write.
+
+### What blocks step 4
+
+Nothing on the graphics path: Zink on Venus over KosmicKrisp scans out at 2880x1800. Open items:
+- the compositor must switch modes on hotplug (GNOME and KDE do; Weston 15 did not);
+- resizes sent before the guest's virtio-gpu driver is up are lost;
+- the cursor plane;
+- steamac's virglrenderer fork instead of upstream (UTM's fork plus 24 patches) becomes a Tug dependency.
