@@ -1,0 +1,85 @@
+# Step G3 raw numbers. memory-<label>: footprint's phys_footprint, the app's own counters, the guest's meminfo, footprint's largest categories.
+# Before (4 GiB, no free page reporting, image loaded each boot), taken from footprint at the time:
+before-idle: phys_footprint 532 MB; regions 354 MB (Untagged 78, owned unmapped graphics 98, Malloc Large 67, IOAccelerator graphics 44, IOSurface 40, Malloc Small 12)
+before-menu45: phys_footprint 5824 MB; regions 3175 MB (Untagged 2338, IOAccelerator graphics 272, owned unmapped graphics 188, Malloc Small 147, Malloc Large 102, IOSurface 101, owned unmapped 15); guest MemFree 2167 Cached 1477 AnonPages 238 of 3988 MB
+before race (race.sh footprint every 2 s from session start, MB): memory footprint 6117 MB: guest blocks 130, graphics 719, internal 5314, compressed 0, peak 6117
+before race samples: 0 5466 2 6114 4 6128 6 6147 8 6150 10 6158 12 6153 14 6149 17 6154 19 6155 21 6158 ... 42 6162
+
+memory-after-idle: phys_footprint 427 MB; regions 427 MB
+  memory footprint 426 MB: guest blocks 178, graphics 141, internal 331, compressed 0, peak 427
+  guest: MemTotal: 1979  MemFree: 1905  MemAvailable: 1881  Cached: 28  AnonPages: 0  Mapped: 1  Shmem: 19  
+  133 MB B 16475 Untagged ; 98 MB B 35 Owned physical; 87 MB B 4 Malloc Large; 44 MB B 28 IOAccelerator (graphics); 40 MB B 5 IOSurface ; 11 MB B 14 Malloc Small; 5120 KB B 40 Owned physical; 
+memory-balloon-menu: phys_footprint 1547 MB; regions 1497 MB
+  memory footprint 1547 MB: guest blocks 712, graphics 459, internal 1377, compressed 0, peak 3232
+  guest: MemTotal: 3988  MemFree: 3565  MemAvailable: 3543  Cached: 112  AnonPages: 235  Mapped: 41  Shmem: 19  
+  658 MB B 33017 Untagged ; 272 MB B 535 IOAccelerator (graphics); 188 MB B 88 Owned physical; 148 MB MB 59 Malloc Small; 102 MB B 18 Malloc Large; 101 MB B 15 IOSurface ; 15 MB B 135 Owned physical; 
+memory-final-after90: phys_footprint 1553 MB; regions 1503 MB
+  memory footprint 1552 MB: guest blocks 672, graphics 453, internal 1305, compressed 0, peak 2101
+  guest: MemTotal: 1979  MemFree: 1510  MemAvailable: 1622  Cached: 184  AnonPages: 222  Mapped: 110  Shmem: 20  
+  623 MB B 16633 Untagged ; 274 MB B 534 IOAccelerator (graphics); 181 MB MB 63 Malloc Small; 180 MB B 86 Owned physical; 121 MB B 19 Malloc Large; 101 MB B 9 IOSurface ; 10 MB B 110 Owned physical; 
+memory-final-menu150: phys_footprint 1517 MB; regions 1466 MB
+  memory footprint 1516 MB: guest blocks 682, graphics 459, internal 1283, compressed 0, peak 1752
+  guest: MemTotal: 1979  MemFree: 1490  MemAvailable: 1635  Cached: 218  AnonPages: 216  Mapped: 147  Shmem: 20  
+  634 MB B 16633 Untagged ; 272 MB B 534 IOAccelerator (graphics); 188 MB B 88 Owned physical; 148 MB MB 58 Malloc Small; 102 MB B 18 Malloc Large; 101 MB B 9 IOSurface ; 10 MB B 110 Owned physical; 
+memory-final-menu45: phys_footprint 1720 MB; regions 1670 MB
+  memory footprint 1720 MB: guest blocks 887, graphics 459, internal 1553, compressed 0, peak 1752
+  guest: MemTotal: 1979  MemFree: 1274  MemAvailable: 1639  Cached: 428  AnonPages: 216  Mapped: 207  Shmem: 19  
+  838 MB B 16633 Untagged ; 272 MB B 534 IOAccelerator (graphics); 188 MB B 88 Owned physical; 148 MB MB 57 Malloc Small; 102 MB B 18 Malloc Large; 101 MB B 9 IOSurface ; 10 MB B 110 Owned physical; 
+memory-final-mid: phys_footprint 2089 MB; regions 2032 MB
+  memory footprint 2088 MB: guest blocks 916, graphics 727, internal 1716, compressed 0, peak 2101
+  guest: MemTotal: 1979  MemFree: 1244  MemAvailable: 1567  Cached: 386  AnonPages: 276  Mapped: 174  Shmem: 20  
+  876 MB B 16618 Untagged ; 539 MB B 546 IOAccelerator (graphics); 188 MB B 88 Owned physical; 179 MB MB 63 Malloc Small; 121 MB B 19 Malloc Large; 101 MB B 9 IOSurface ; 16 MB B 157 Owned physical; 
+memory-final4g-after90: phys_footprint 1582 MB; regions 1531 MB
+  memory footprint 1582 MB: guest blocks 692, graphics 453, internal 1343, compressed 0, peak 2144
+  guest: MemTotal: 3988  MemFree: 3543  MemAvailable: 3575  Cached: 175  AnonPages: 214  Mapped: 113  Shmem: 20  
+  643 MB B 33001 Untagged ; 274 MB B 534 IOAccelerator (graphics); 190 MB MB 65 Malloc Small; 180 MB B 86 Owned physical; 121 MB B 19 Malloc Large; 101 MB B 9 IOSurface ; 10 MB B 110 Owned physical; 
+memory-final4g-mid: phys_footprint 2137 MB; regions 2081 MB
+  memory footprint 2136 MB: guest blocks 966, graphics 719, internal 1783, compressed 0, peak 2144
+  guest: MemTotal: 3988  MemFree: 3242  MemAvailable: 3498  Cached: 387  AnonPages: 280  Mapped: 171  Shmem: 20  
+  923 MB B 33004 Untagged ; 539 MB B 546 IOAccelerator (graphics); 188 MB MB 65 Malloc Small; 180 MB B 86 Owned physical; 121 MB B 19 Malloc Large; 101 MB B 9 IOSurface ; 16 MB B 157 Owned physical; 
+memory-mem2g-after90: phys_footprint 1539 MB; regions 1489 MB
+  memory footprint 1538 MB: guest blocks 671, graphics 453, internal 1302, compressed 0, peak 2175
+  guest: MemTotal: 1979  MemFree: 1525  MemAvailable: 1624  Cached: 172  AnonPages: 226  Mapped: 118  Shmem: 20  
+  622 MB B 16633 Untagged ; 274 MB B 534 IOAccelerator (graphics); 180 MB B 86 Owned physical; 168 MB MB 58 Malloc Small; 121 MB B 19 Malloc Large; 101 MB B 9 IOSurface ; 10 MB B 110 Owned physical; 
+memory-mem2g-mid: phys_footprint 2164 MB; regions 2109 MB
+  memory footprint 2164 MB: guest blocks 1007, graphics 727, internal 1774, compressed 0, peak 2175
+  guest: MemTotal: 1979  MemFree: 1151  MemAvailable: 1560  Cached: 467  AnonPages: 287  Mapped: 207  Shmem: 20  
+  966 MB B 16633 Untagged ; 540 MB B 550 IOAccelerator (graphics); 188 MB B 88 Owned physical; 163 MB MB 58 Malloc Small; 121 MB B 19 Malloc Large; 101 MB B 9 IOSurface ; 17 MB B 163 Owned physical; 
+memory-mem3g-after90: phys_footprint 1586 MB; regions 1535 MB
+  memory footprint 1585 MB: guest blocks 721, graphics 453, internal 1388, compressed 0, peak 2186
+  guest: MemTotal: 2982  MemFree: 2531  MemAvailable: 2569  Cached: 172  AnonPages: 218  Mapped: 122  Shmem: 20  
+  673 MB B 24825 Untagged ; 274 MB B 534 IOAccelerator (graphics); 180 MB B 86 Owned physical; 165 MB MB 60 Malloc Small; 121 MB B 19 Malloc Large; 101 MB B 9 IOSurface ; 10 MB B 110 Owned physical; 
+memory-mem3g-mid: phys_footprint 2174 MB; regions 2119 MB
+  memory footprint 2173 MB: guest blocks 1028, graphics 727, internal 1786, compressed 0, peak 2178
+  guest: MemTotal: 2982  MemFree: 2163  MemAvailable: 2508  Cached: 466  AnonPages: 276  Mapped: 208  Shmem: 20  
+  986 MB B 24825 Untagged ; 540 MB B 550 IOAccelerator (graphics); 188 MB B 88 Owned physical; 155 MB MB 58 Malloc Small; 121 MB B 19 Malloc Large; 101 MB B 9 IOSurface ; 17 MB B 163 Owned physical; 
+memory-rs-1000: phys_footprint 1470 MB; regions 1419 MB
+  memory footprint 1469 MB: guest blocks 624, graphics 432, internal 1280, compressed 0, peak 2175
+  guest: MemTotal: 1979  MemFree: 1523  MemAvailable: 1623  Cached: 172  AnonPages: 226  Mapped: 119  Shmem: 20  
+  591 MB B 16633 Untagged ; 253 MB B 534 IOAccelerator (graphics); 180 MB B 86 Owned physical; 169 MB MB 59 Malloc Small; 150 MB B 22 Malloc Large; 49 MB B 11 IOSurface ; 15 MB B 135 Owned physical; 
+memory-rs-1440: phys_footprint 1539 MB; regions 1489 MB
+  memory footprint 1538 MB: guest blocks 671, graphics 453, internal 1302, compressed 0, peak 2175
+  guest: MemTotal: 1979  MemFree: 1525  MemAvailable: 1623  Cached: 172  AnonPages: 226  Mapped: 118  Shmem: 20  
+  622 MB B 16633 Untagged ; 274 MB B 534 IOAccelerator (graphics); 180 MB B 86 Owned physical; 168 MB MB 58 Malloc Small; 121 MB B 19 Malloc Large; 101 MB B 9 IOSurface ; 10 MB B 110 Owned physical; 
+memory-rs-1440b: phys_footprint 1568 MB; regions 1518 MB
+  memory footprint 1568 MB: guest blocks 671, graphics 453, internal 1331, compressed 0, peak 2175
+  guest: MemTotal: 1979  MemFree: 1523  MemAvailable: 1622  Cached: 172  AnonPages: 226  Mapped: 119  Shmem: 20  
+  622 MB B 16633 Untagged ; 274 MB B 534 IOAccelerator (graphics); 180 MB B 86 Owned physical; 169 MB MB 59 Malloc Small; 150 MB B 22 Malloc Large; 101 MB B 11 IOSurface ; 10 MB B 110 Owned physical; 
+memory-skip-menu150: phys_footprint 1630 MB; regions 1571 MB
+  memory footprint 1630 MB: guest blocks 762, graphics 469, internal 1384, compressed 0, peak 1879
+  guest: MemTotal: 3988  MemFree: 3462  MemAvailable: 3539  Cached: 218  AnonPages: 247  Mapped: 141  Shmem: 20  
+  707 MB B 33021 Untagged ; 282 MB B 557 IOAccelerator (graphics); 188 MB B 88 Owned physical; 159 MB MB 59 Malloc Small; 102 MB B 18 Malloc Large; 101 MB B 9 IOSurface ; 21 MB B 196 Owned physical; 
+memory-skip-menu45: phys_footprint 1858 MB; regions 1798 MB
+  memory footprint 1857 MB: guest blocks 992, graphics 469, internal 1696, compressed 0, peak 1879
+  guest: MemTotal: 3988  MemFree: 3215  MemAvailable: 3531  Cached: 445  AnonPages: 247  Mapped: 208  Shmem: 19  
+  934 MB B 33018 Untagged ; 282 MB B 556 IOAccelerator (graphics); 188 MB B 88 Owned physical; 158 MB MB 59 Malloc Small; 102 MB B 18 Malloc Large; 101 MB B 9 IOSurface ; 21 MB B 196 Owned physical; 
+
+race-balloon: avg 118.842972 fps, 1% low 147.7 fps, longest frame 8 ms at race time 9.4 s, window 118.2 frames/s over 46 s (min 39, 1% low 39.3), copy+upload 1.35 ms (max 1.38), app CPU 137% (max 231%), footprint max 2247.0 MB
+race-final: avg 118.783829 fps, 1% low 141.3 fps, longest frame 8 ms at race time 16.7 s, window 117.3 frames/s over 44 s (min 51, 1% low 38.5), copy+upload 1.36 ms (max 1.44), app CPU 136% (max 331%), footprint max 2094.0 MB
+race-final4g: avg 118.826828 fps, 1% low 148.3 fps, longest frame 8 ms at race time 23.8 s, window 118.6 frames/s over 47 s (min 56, 1% low 58.5), copy+upload 1.35 ms (max 1.38), app CPU 143% (max 490%), footprint max 2144.0 MB
+race-mem2g: avg 118.805122 fps, 1% low 149.3 fps, longest frame 8 ms at race time 14.6 s, window 119.9 frames/s over 45 s (min 116, 1% low 57.4), copy+upload 1.35 ms (max 1.39), app CPU 140% (max 252%), footprint max 2176.0 MB
+race-mem3g: avg 118.794670 fps, 1% low 140.7 fps, longest frame 16 ms at race time 33.1 s, window 119.7 frames/s over 45 s (min 109, 1% low 56.9), copy+upload 1.35 ms (max 1.38), app CPU 136% (max 245%), footprint max 2187.0 MB
+peak guest mem3g (used without cache, anon, shmem, cached MB): 497 275 20 463
+peak guest mem2g (used without cache, anon, shmem, cached MB): 445 291 20 461
+peak guest final (used without cache, anon, shmem, cached MB): 432 279 20 381
+peak guest final4g: 508 279 20 383

@@ -366,3 +366,61 @@ What can be cut: guest RAM touched by the image load (load from a persistent sto
 - How following and captured feel with a real mouse and a trackpad, and the speed of captured motion with raw deltas on a high-resolution mouse.
 - Whether the pointer comes back after the app is killed with SIGKILL.
 - Why gamescope draws no cursor at a 2000x1240 output.
+
+## Step G3: memory
+
+Run on 2026-12-09 in the same stack as G2. No libkrun, kernel or image change; the window app, the guest script and the launcher changed. Numbers are `phys_footprint` (Activity Monitor's Memory) from `footprint`, one run each; raw lines in `research/gpu-spike/g3-memory.txt`. The window now logs the kernel's own counters every 5 s (`memory footprint ...`: guest RAM blocks from the purgeable ledger, which also holds about 45 MB of Metal's own purgeable memory, the graphics ledger, internal, compressed, peak), and `spike/gpu/memory.sh <label> [quick]` records footprint, `vmmap --summary` (not with `quick`, it suspends the app) and the guest's meminfo.
+
+**Result: 5.8 GB at the menu and 6.2 GB mid-race before; 1.5 to 1.7 GB at the menu and 2.1 GB mid-race after. Every part is named.**
+
+| Point | Before (4 GiB) | After (2 GiB) |
+|---|---|---|
+| Idle: mode `idle`, 60 s after start | 532 MB | 427 MB |
+| Menu, 45 s after start | 5824 MB | 1720 MB |
+| Menu, 150 s after start | no change (nothing is given back) | 1517 MB |
+| Mid-race, 2880x1800 | 6160 MB | 2089 MB |
+| 90 s after the race | stays at the race's level | 1553 MB |
+
+### The 2 GB no region named
+
+It was guest RAM counted twice. Tug's patch 0015 is in the spike's libkrun (`map_fresh_blocks` uses purgeable `mach_vm_allocate`), but it only acts when free page reporting is in mode "replace": that mode maps guest RAM as 128 KiB purgeable blocks, which XNU charges once each. Without it guest RAM is one anonymous mapping, charged once in the VMM's address space (footprint's `Untagged`) and once more in the guest's stage-2 space, which is in no region. Before, at the menu: regions 3175 MB (`Untagged` 2338 MB, the VMM's view of guest RAM), phys_footprint 5824 MB, so 2649 MB was outside every region. With the mode on, the outside part is 0 MB at idle and 50 to 57 MB with the game running, flat from menu (272 MB of `IOAccelerator`) to mid-race (539 MB). So nothing that steamac's patches add maps memory a second time: the Venus blobs that 0002 maps into the guest with `hv_vm_map`, the shm and IOSurface memory virglrenderer exports and the display's frames would all grow that gap with the race's extra 270 MB of Metal memory, and it does not grow. The 50 MB appears when the game starts and was not traced further.
+
+### What the app holds now
+
+| Part | Idle | Menu (150 s) | Mid-race | Note |
+|---|---|---|---|---|
+| Guest RAM (`Untagged`, purgeable blocks) | 133 MB | 634 MB | 876 MB | guest used (MemTotal minus MemAvailable): 98, 344, 432 MB at its race peak; the rest is page cache and free pages not yet reported |
+| Metal: `IOAccelerator (graphics)` | 44 MB | 272 MB | 539 MB | the game's and gamescope's textures and buffers in KosmicKrisp, and the window's two 20.6 MB upload textures |
+| Metal: owned unmapped (graphics) | 98 MB | 188 MB | 188 MB | Metal heaps and caches of virglrenderer and KosmicKrisp |
+| Metal: `IOSurface` | 40 MB | 101 MB | 101 MB | five 20.1 MB surfaces at the 2880x1800 output, the window's drawables among them |
+| malloc | 99 MB | 252 MB | 302 MB | three 20.7 MB guest frames in `Malloc Large`, the rest virglrenderer and Mesa |
+| Other regions | 13 MB | 19 MB | 26 MB | owned unmapped, data, stacks, page table |
+| Outside any region | 0 MB | 51 MB | 57 MB | see above |
+
+Metal is what the design asks for: per output-sized image 20.7 MB, and the app holds ten (three CPU frames, two textures, five IOSurfaces). A resize to 1000x625 points took IOSurface from 100.7 to 49.0 MB, `IOAccelerator` from 273.8 to 252.8 MB and malloc from 296 to 266 MB; back at 1440x900 they were 100.7, 273.8 and 296.5 MB again, so nothing from an earlier size is kept.
+
+### Changes and what each saved
+
+1. **Free page reporting in mode "replace"** (`Machine.swift`: `krun_set_balloon_free_page_reporting_mode`, and `page_reporting.page_reporting_order=5` on the kernel command line, as tugd does), plus Tug's agent rule in the guest (`give_back_memory` in `guest-spike.sh`): every 30 s with no disk reads, page cache no process maps is reclaimed through `memory.reclaim`, and compaction runs when 64 MB more lies in free blocks smaller than 128 KiB. Counting guest RAM once took the menu from 5824 to about 3000 MB at once; with the image still loaded on that boot the footprint went 3232 MB peak, 2952 MB, then 2307, 1731 and 1509 MB 60 to 75 s after start, when the first reclaim dropped the tar's pages. After a race it falls back to the menu's level within 90 s (2089 to 1553 MB).
+2. **No image load at boot.** Docker's data was already on the persistent data disk; the guest now loads the tar only when the image id differs from `share/fedora-game.id`. It had been loaded on every boot also because `docker build` added BuildKit provenance with a build time, so the image id, and with it the 1.1 GB tar the launcher saves, changed on every start; `--provenance=false` keeps the id while nothing changes. Boot to the menu (open to STK's first `GrandPrixManager` line) went from 4.6 s to 2.9 s; at 4 GiB, with free page reporting on in both, the boot peak went from 3232 to 1879 MB and the menu at 45 s from 2952 to 1858 MB.
+3. **2 GiB guest** (default in `Machine.swift` and `run-window.sh`, `SPIKE_MEMORY_MIB` overrides). STK needs little guest RAM because its textures live on the Mac through Venus: the guest's peak used without cache in a race was 508, 497 and 445 MB at 4, 3 and 2 GiB. Frame rate and race time did not change:
+
+| Guest | STK average | Window frames a second | Copy + upload | Race session | Mid-race |
+|---|---|---|---|---|---|
+| 4 GiB | 118.8 | 118.6 | 1.35 ms | 51 s | 2137 MB |
+| 3 GiB | 118.8 | 119.7 | 1.35 ms | 46 s | 2174 MB |
+| 2 GiB | 118.8 | 119.9 | 1.35 ms | 45 s | 2164 MB |
+
+Only touched pages count, so the size mostly caps the worst case; the menu settled at 1630 MB with 4 GiB and 1517 MB with 2 GiB (smaller page map and fewer free scraps).
+
+### Final race
+
+`race.sh` as in G2: lighthouse, 5 karts, 1 lap, Vulkan on Venus, 2880x1800, window 1440x900, 2 GiB. STK average 118.8 fps (G2 119.1), window 117.3 frames a second over the race with every whole second at 119 to 121, copy plus upload 1.36 ms (G2 1.36), app CPU 136 % (G2 137 %), footprint at most 2094 MB (G2 6450 MB). The window's 1 % low (38.5) comes from the first and last partial seconds of the run the summary counts as the race (51 and 70 frames), not from the race itself. A race session took 42 s before and 44 to 51 s after: the reclaim drops STK's files from the guest's cache at the menu, so the race start reads them again from the data disk, which the Mac caches.
+
+### What was not cut, and what would cut it
+
+- **Guest page cache during play (200 to 450 MB):** reclaimed only after 30 s without disk reads, as in Tug's agent. Dropping it sooner would make every race start read STK's data again.
+- **The window's frame copies (62 MB of CPU frames, 41 MB of textures, and the 1.36 ms copy):** a product display path would have the guest's scanout land in memory Metal can read as a texture (a `MTLBuffer` made with `bytesNoCopy` over a page-aligned frame), which needs the frame kept until the GPU has drawn it. Not done in the spike.
+- **The game's Metal memory (270 to 540 MB) and the Metal caches (190 MB):** what STK and gamescope ask for; it falls back to 270 MB when the race ends.
+- **The 50 MB outside any region:** not named; constant during play.
+- Tug itself already has all three changes for its Docker VM (balloon mode, 0015, the agent's reclaim); a product GPU guest needs the same three, plus images kept on the data disk.
