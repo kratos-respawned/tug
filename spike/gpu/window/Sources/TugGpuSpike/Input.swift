@@ -8,7 +8,8 @@ enum Linux {
     static let ABS_X: UInt16 = 0, ABS_Y: UInt16 = 1
     static let REL_X: UInt16 = 0, REL_Y: UInt16 = 1
     static let REL_HWHEEL: UInt16 = 6, REL_WHEEL: UInt16 = 8
-    static let BTN_LEFT: UInt16 = 0x110, BTN_RIGHT: UInt16 = 0x111, BTN_MIDDLE: UInt16 = 0x112
+    static let BTN_LEFT: UInt16 = 0x110, BTN_RIGHT: UInt16 = 0x111, BTN_MIDDLE: UInt16 = 0x112, BTN_TOUCH: UInt16 = 0x14a
+    static let INPUT_PROP_DIRECT: UInt16 = 1
     static let BUS_VIRTUAL: UInt16 = 6
     static let pointerMax: Int32 = 32767
 }
@@ -18,6 +19,7 @@ final class InputDevice {
     private let product: UInt16
     private let capabilities: [UInt16: [UInt16]]
     private let absolute: Bool
+    private let properties: [UInt16]
     private var lock = os_unfair_lock()
     private var pending: [krun_input_event] = []
     private var next = 0
@@ -25,11 +27,12 @@ final class InputDevice {
     private let readEnd: Int32
     private let writeEnd: Int32
 
-    init(name: String, product: UInt16, capabilities: [UInt16: [UInt16]], absolute: Bool = false) {
+    init(name: String, product: UInt16, capabilities: [UInt16: [UInt16]], absolute: Bool = false, properties: [UInt16] = []) {
         self.name = name
         self.product = product
         self.capabilities = capabilities
         self.absolute = absolute
+        self.properties = properties
         var ends: [Int32] = [0, 0]
         precondition(pipe(&ends) == 0)
         readEnd = ends[0]
@@ -122,7 +125,9 @@ final class InputDevice {
             info?.pointee = krun_input_absinfo(min: 0, max: isPointerAxis ? UInt32(Linux.pointerMax) : 0, fuzz: 0, flat: 0, res: 0)
             return 0
         }
-        config.vtable.query_properties = { _, _, _ in 0 }
+        config.vtable.query_properties = { device, buffer, length in
+            InputDevice.bitmap(InputDevice.device(device).properties, buffer, length)
+        }
 
         var events = krun_input_event_provider()
         events.features = UInt64(KRUN_INPUT_EVENT_PROVIDER_FEATURE_QUEUE)
@@ -145,7 +150,8 @@ final class InputDevice {
 
     static let keyboard = InputDevice(name: "Tug keyboard", product: 1,
                                       capabilities: [Linux.EV_KEY: Array(Keymap.linuxCodes.values)])
-    // gamescope reads only relative motion, so SPIKE_POINTER=relative gives the pointer REL_X and REL_Y instead.
+    // gamescope reads only relative motion from a pointer, so SPIKE_POINTER=relative gives it REL_X and REL_Y instead,
+    // and absolute positions go through a touchscreen, which gamescope's hover touch mode turns into a cursor warp.
     static let relativePointer = ProcessInfo.processInfo.environment["SPIKE_POINTER"] == "relative"
     static let pointer = relativePointer
         ? InputDevice(name: "Tug pointer", product: 3, capabilities: [
@@ -157,16 +163,27 @@ final class InputDevice {
             Linux.EV_REL: [Linux.REL_WHEEL, Linux.REL_HWHEEL],
             Linux.EV_ABS: [Linux.ABS_X, Linux.ABS_Y],
         ], absolute: true)
+    static let touch = InputDevice(name: "Tug touch", product: 4, capabilities: [
+        Linux.EV_KEY: [Linux.BTN_TOUCH],
+        Linux.EV_ABS: [Linux.ABS_X, Linux.ABS_Y],
+    ], absolute: true, properties: [Linux.INPUT_PROP_DIRECT])
 }
 
 enum Keymap {
     static let linuxCodes: [UInt16: UInt16] = [
         0: 30, 1: 31, 2: 32, 3: 33, 4: 35, 5: 34, 6: 44, 7: 45, 8: 46, 9: 47, 11: 48, 12: 16, 13: 17,
         14: 18, 15: 19, 16: 21, 17: 20, 31: 24, 32: 22, 34: 23, 35: 25, 37: 38, 38: 36, 40: 37,
-        45: 49, 46: 50,
+        45: 49, 46: 50, 39: 40, 41: 39, 42: 43, 43: 51, 44: 53, 47: 52, 24: 13, 27: 12, 33: 26, 30: 27, 50: 41,
+        117: 111, 115: 102, 119: 107, 116: 104, 121: 109,
+        122: 59, 120: 60, 99: 61, 118: 62, 96: 63, 97: 64, 98: 65, 100: 66, 101: 67, 109: 68, 103: 87, 111: 88,
         18: 2, 19: 3, 20: 4, 21: 5, 23: 6, 22: 7, 26: 8, 28: 9, 25: 10, 29: 11,
         36: 28, 53: 1, 48: 15, 49: 57, 51: 14,
         123: 105, 124: 106, 125: 108, 126: 103,
         56: 42, 60: 54, 59: 29, 62: 97, 58: 56, 61: 100, 55: 125, 54: 126, 57: 58,
+    ]
+
+    /// The device-dependent flag bit of each modifier key, so a left and a right key are told apart.
+    static let modifierBits: [UInt16: UInt] = [
+        59: 0x1, 56: 0x2, 60: 0x4, 55: 0x8, 54: 0x10, 58: 0x20, 61: 0x40, 62: 0x2000,
     ]
 }

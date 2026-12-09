@@ -1,20 +1,24 @@
 import AppKit
 import QuartzCore
 
-final class PictureView: NSView {
+final class PictureView: NSView, CAMetalDisplayLinkDelegate {
     private let renderer = Renderer()
     private let metalLayer = CAMetalLayer()
+    private var displayLink: CAMetalDisplayLink?
+    private var needsRedraw = false
     private var framesShown = 0
     private var uploadSeconds = 0.0
+    private var lastShown: CFTimeInterval?
+    private var intervals: [Double] = []
     private var lastFrame: Frame?
-    private var pressedModifiers: Set<UInt16> = []
+    private var pressedKeys: Set<UInt16> = []
+    let pointer = Pointer()
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
         renderer.configure(metalLayer)
         layer = metalLayer
-        DisplayBackend.screen.onFrame = { [weak self] in self?.showNextFrame() }
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.report() }
     }
 
@@ -24,34 +28,63 @@ final class PictureView: NSView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override var isOpaque: Bool { true }
 
+    /// Each guest frame is shown once, at the display refresh after it arrived; the newest wins if two arrive between refreshes.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard window != nil, displayLink == nil else { return }
+        let link = CAMetalDisplayLink(metalLayer: metalLayer)
+        let fastest = Float(window?.screen?.maximumFramesPerSecond ?? 120)
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: fastest, preferred: fastest)
+        link.delegate = self
+        link.add(to: .main, forMode: .common)
+        displayLink = link
+    }
+
+    func metalDisplayLink(_ link: CAMetalDisplayLink, needsUpdate update: CAMetalDisplayLink.Update) {
+        if let frame = DisplayBackend.screen.take() {
+            let start = CACurrentMediaTime()
+            renderer.upload(frame)
+            uploadSeconds += CACurrentMediaTime() - start
+            lastFrame = frame
+            framesShown += 1
+            if let lastShown { intervals.append((update.targetPresentationTimestamp - lastShown) * 1000) }
+            lastShown = update.targetPresentationTimestamp
+        } else if !needsRedraw {
+            return
+        }
+        needsRedraw = false
+        renderer.draw(into: update.drawable)
+    }
+
     override func setFrameSize(_ size: NSSize) {
         super.setFrameSize(size)
         metalLayer.drawableSize = CGSize(width: size.width * 2, height: size.height * 2)
-        renderer.draw(into: metalLayer)
+        needsRedraw = true
+        window?.invalidateCursorRects(for: self)
+    }
+
+    var pictureRect: CGRect { Renderer.fit(renderer.pictureSize ?? bounds.size, in: bounds.size) }
+
+    override func resetCursorRects() {
+        if pointer.hidesArrowOverPicture { addCursorRect(pictureRect, cursor: Pointer.blank) }
     }
 
     override func updateTrackingAreas() {
         trackingAreas.forEach(removeTrackingArea)
-        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseMoved, .activeAlways, .inVisibleRect], owner: self))
-    }
-
-    private func showNextFrame() {
-        guard let frame = DisplayBackend.screen.take() else { return }
-        let start = CACurrentMediaTime()
-        renderer.upload(frame)
-        lastFrame = frame
-        uploadSeconds += CACurrentMediaTime() - start
-        renderer.draw(into: metalLayer)
-        framesShown += 1
+        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                       owner: self))
     }
 
     private func report() {
         if let sound = Sound.takeReport() { log(sound) }
+        let guestFrames = DisplayBackend.screen.takePresentedCount()
         guard framesShown > 0 else { return }
-        log(String(format: "frames %d, copy+upload %.2f ms, %@", framesShown, uploadSeconds * 1000 / Double(framesShown),
-                   lastFrame.map(Self.middle) ?? ""))
+        log(String(format: "frames %d (guest %d), copy+upload %.2f ms, %@, intervals %@", framesShown, guestFrames,
+                   uploadSeconds * 1000 / Double(framesShown), lastFrame.map(Self.middle) ?? "",
+                   intervals.map { String(format: "%.1f", $0) }.joined(separator: ",")))
         framesShown = 0
         uploadSeconds = 0
+        intervals.removeAll(keepingCapacity: true)
     }
 
     private static func middle(_ frame: Frame) -> String {
@@ -63,24 +96,45 @@ final class PictureView: NSView {
                       center[0], center[1], center[2], center[3], corner[0], corner[1], corner[2], corner[3])
     }
 
-    override func keyDown(with event: NSEvent) { key(event.keyCode, down: true, repeated: event.isARepeat) }
-    override func keyUp(with event: NSEvent) { key(event.keyCode, down: false, repeated: false) }
-
-    override func flagsChanged(with event: NSEvent) {
-        let down = !pressedModifiers.contains(event.keyCode)
-        if down { pressedModifiers.insert(event.keyCode) } else { pressedModifiers.remove(event.keyCode) }
-        key(event.keyCode, down: down, repeated: false)
+    override func keyDown(with event: NSEvent) {
+        // The guest repeats held keys itself (gamescope: 25 a second after 600 ms), so the Mac's repeats are dropped.
+        guard !event.isARepeat else { return }
+        key(event.keyCode, down: true)
     }
 
-    private func key(_ macCode: UInt16, down: Bool, repeated: Bool) {
+    override func keyUp(with event: NSEvent) { key(event.keyCode, down: false) }
+
+    override func flagsChanged(with event: NSEvent) {
+        if event.keyCode == 57 {
+            key(57, down: true)
+            key(57, down: false)
+            return
+        }
+        guard let bit = Keymap.modifierBits[event.keyCode] else { return }
+        key(event.keyCode, down: event.modifierFlags.rawValue & bit != 0)
+        let held = event.modifierFlags.intersection([.control, .option, .shift, .command])
+        if InputDevice.relativePointer, held == [.control, .option] { pointer.chord(in: window) }
+    }
+
+    private func key(_ macCode: UInt16, down: Bool) {
         guard let code = Keymap.linuxCodes[macCode] else { return }
-        InputDevice.keyboard.send([(Linux.EV_KEY, code, repeated ? 2 : (down ? 1 : 0))])
+        guard down ? pressedKeys.insert(macCode).inserted : pressedKeys.remove(macCode) != nil else { return }
+        InputDevice.keyboard.send([(Linux.EV_KEY, code, down ? 1 : 0)])
+    }
+
+    /// Keys and buttons held when the window loses key would never see their release.
+    func releaseEverything() {
+        pressedKeys.forEach { key($0, down: false) }
+        pointer.release()
+        if !pressedButtons.isEmpty { InputDevice.pointer.send(pressedButtons.map { (Linux.EV_KEY, $0, 0) }) }
+        pressedButtons.removeAll()
     }
 
     override func mouseMoved(with event: NSEvent) { move(event) }
     override func mouseDragged(with event: NSEvent) { move(event) }
     override func rightMouseDragged(with event: NSEvent) { move(event) }
     override func otherMouseDragged(with event: NSEvent) { move(event) }
+    override func mouseExited(with event: NSEvent) { if !pointer.captured { pointer.left() } }
     override func mouseDown(with event: NSEvent) { button(Linux.BTN_LEFT, event, down: true) }
     override func mouseUp(with event: NSEvent) { button(Linux.BTN_LEFT, event, down: false) }
     override func rightMouseDown(with event: NSEvent) { button(Linux.BTN_RIGHT, event, down: true) }
@@ -96,29 +150,26 @@ final class PictureView: NSView {
         if !events.isEmpty { InputDevice.pointer.send(events) }
     }
 
-    private var unsentMotion = CGPoint.zero
-
     private func move(_ event: NSEvent) {
         guard InputDevice.relativePointer else { return InputDevice.pointer.send(position(event)) }
-        let picture = Renderer.fit(renderer.pictureSize ?? bounds.size, in: bounds.size)
-        let scale = (renderer.pictureSize?.width ?? bounds.width) / picture.width
-        unsentMotion.x += event.deltaX * scale
-        unsentMotion.y += event.deltaY * scale
-        let dx = Int32(unsentMotion.x.rounded(.towardZero)), dy = Int32(unsentMotion.y.rounded(.towardZero))
-        guard dx != 0 || dy != 0 else { return }
-        unsentMotion.x -= CGFloat(dx)
-        unsentMotion.y -= CGFloat(dy)
-        InputDevice.pointer.send([(Linux.EV_REL, Linux.REL_X, dx), (Linux.EV_REL, Linux.REL_Y, dy)])
+        pointer.moved(event, at: convert(event.locationInWindow, from: nil), picture: pictureRect,
+                      guestPixelsPerPoint: Machine.gameWidth.map { CGFloat($0) / pictureRect.width } ?? 2)
     }
 
     private func button(_ code: UInt16, _ event: NSEvent, down: Bool) {
-        let place = InputDevice.relativePointer ? [] : position(event)
-        InputDevice.pointer.send(place + [(Linux.EV_KEY, code, down ? 1 : 0)])
+        guard InputDevice.relativePointer else { return InputDevice.pointer.send(position(event) + [(Linux.EV_KEY, code, down ? 1 : 0)]) }
+        if down, code == Linux.BTN_LEFT, !pointer.clicked(in: window) { return swallowedUp = true }
+        if !down, code == Linux.BTN_LEFT, swallowedUp { return swallowedUp = false }
+        guard down ? pressedButtons.insert(code).inserted : pressedButtons.remove(code) != nil else { return }
+        InputDevice.pointer.send([(Linux.EV_KEY, code, down ? 1 : 0)])
     }
+
+    private var swallowedUp = false
+    private var pressedButtons: Set<UInt16> = []
 
     private func position(_ event: NSEvent) -> [(UInt16, UInt16, Int32)] {
         let point = convert(event.locationInWindow, from: nil)
-        let picture = Renderer.fit(renderer.pictureSize ?? bounds.size, in: bounds.size)
+        let picture = pictureRect
         func axis(_ value: CGFloat, _ start: CGFloat, _ length: CGFloat) -> Int32 {
             Int32((min(max((value - start) / length, 0), 1) * CGFloat(Linux.pointerMax)).rounded())
         }
@@ -141,18 +192,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let screen = NSScreen.main!
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false, screen: screen)
-        window.title = "Tug GPU spike"
-        window.contentView = PictureView(frame: NSRect(x: 0, y: 0, width: 1440, height: 900))
+        let view = PictureView(frame: NSRect(x: 0, y: 0, width: 1440, height: 900))
+        window.contentView = view
+        window.title = InputDevice.relativePointer ? view.pointer.title : "Tug GPU spike"
+        view.pointer.onChange = { [weak self] in
+            guard let self else { return }
+            self.window.title = view.pointer.title
+            self.window.invalidateCursorRects(for: view)
+            log("pointer \(view.pointer.captured ? "captured" : "released")")
+        }
         window.delegate = self
         window.center()
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(window.contentView)
         NSApp.activate(ignoringOtherApps: true)
         log("window \(window.windowNumber)")
-        Machine.start(folder: arguments[1], width: 2880, height: 1800)
+        let refresh = ProcessInfo.processInfo.environment["SPIKE_REFRESH"].flatMap(UInt32.init) ?? UInt32(screen.maximumFramesPerSecond)
+        log("display refresh \(refresh) Hz")
+        Machine.start(folder: arguments[1], width: 2880, height: 1800, refresh: refresh)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    private var view: PictureView? { window?.contentView as? PictureView }
+    func windowDidResignKey(_ notification: Notification) { view?.releaseEverything() }
+    func windowWillMiniaturize(_ notification: Notification) { view?.releaseEverything() }
+    func applicationDidResignActive(_ notification: Notification) { view?.releaseEverything() }
+    func applicationWillTerminate(_ notification: Notification) { view?.pointer.release() }
 
     func windowDidResize(_ notification: Notification) {
         guard window.inLiveResize else { return sendSize() }

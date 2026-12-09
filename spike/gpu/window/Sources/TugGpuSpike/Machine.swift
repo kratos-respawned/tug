@@ -33,8 +33,23 @@ enum Sound {
 enum Machine {
     static var ctx: UInt32 = 0
     static var backend = DisplayBackend.make()
+    static var folder = ""
+    private static var gameSizeRead = Date.distantPast
+    private static var cachedGameWidth: Int?
 
-    static func start(folder: String, width: UInt32, height: UInt32) {
+    /// The width STK renders at (game_size in share/game.env), which gamescope scales to the output; read at most once a second.
+    static var gameWidth: Int? {
+        if Date().timeIntervalSince(gameSizeRead) > 1 {
+            gameSizeRead = Date()
+            let settings = (try? String(contentsOfFile: "\(folder)/share/game.env", encoding: .utf8)) ?? ""
+            cachedGameWidth = settings.split(separator: "\n").first { $0.hasPrefix("game_size=") }
+                .flatMap { Int($0.dropFirst("game_size=".count).split(separator: "x").first ?? "") } ?? 2880
+        }
+        return cachedGameWidth
+    }
+
+    static func start(folder: String, width: UInt32, height: UInt32, refresh: UInt32) {
+        Machine.folder = folder
         func check(_ what: String, _ result: Int32) {
             guard result < 0 else { return }
             log("\(what): \(String(cString: strerror(-result)))")
@@ -57,9 +72,11 @@ enum Machine {
         check("vsock", krun_disable_implicit_vsock(ctx))
         check("gpu", krun_set_gpu_options2(ctx, UInt32(VIRGLRENDERER_VENUS | VIRGLRENDERER_NO_VIRGL), 8 << 30))
         check("display", krun_add_display(ctx, width, height))
+        check("refresh", krun_display_set_refresh_rate(ctx, 0, refresh))
         check("display backend", krun_set_display_backend(ctx, &backend, MemoryLayout<krun_display_backend>.size))
         check("keyboard", InputDevice.keyboard.attach(to: ctx))
         check("pointer", InputDevice.pointer.attach(to: ctx))
+        if InputDevice.relativePointer { check("touch", InputDevice.touch.attach(to: ctx)) }
         check("console", krun_set_console_output(ctx, file("console.log")))
         check("sound", krun_set_snd_device(ctx, true))
         check("sound tap", krun_snd_set_playback_tap(ctx, Sound.tap, nil))

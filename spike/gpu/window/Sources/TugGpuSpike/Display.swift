@@ -26,8 +26,7 @@ final class Screen {
     private var writing: Int?
     private var ready: Int?
     private var showing: Int?
-    private var drawScheduled = false
-    var onFrame: (() -> Void)?
+    private var presented = 0
 
     func configure(width: Int, height: Int, format: UInt32) {
         locked {
@@ -53,22 +52,26 @@ final class Screen {
         }
     }
 
+    /// A frame the guest finished; the window picks up the newest one at its next display refresh.
     func present(_ id: Int32) -> Bool {
-        let notify: Bool? = locked {
-            guard writing == Int(id) else { return nil }
+        locked {
+            guard writing == Int(id) else { return false }
             writing = nil
             ready = Int(id)
-            defer { drawScheduled = true }
-            return !drawScheduled
+            presented += 1
+            return true
         }
-        guard let notify else { return false }
-        if notify { DispatchQueue.main.async { self.onFrame?() } }
-        return true
+    }
+
+    func takePresentedCount() -> Int {
+        locked {
+            defer { presented = 0 }
+            return presented
+        }
     }
 
     func take() -> Frame? {
         locked {
-            drawScheduled = false
             guard let r = ready else { return nil }
             ready = nil
             showing = r

@@ -7,8 +7,11 @@ final class Renderer {
     private let queue: MTLCommandQueue
     private let pipeline: MTLRenderPipelineState
     private let sampler: MTLSamplerState
-    private var texture: MTLTexture?
-    private var lastCommands: MTLCommandBuffer?
+    /// Two textures, so a new frame is copied into one while the other may still be read by the last draw.
+    private var textures: [MTLTexture] = []
+    private var readers: [MTLCommandBuffer?] = [nil, nil]
+    private var current = 0
+    private var texture: MTLTexture? { textures.isEmpty ? nil : textures[current] }
 
     private static let shaders = """
     #include <metal_stdlib>
@@ -69,16 +72,20 @@ final class Renderer {
             description.usage = .shaderRead
             description.storageMode = .shared
             description.swizzle = swizzle
-            texture = device.makeTexture(descriptor: description)
-            texture?.label = "\(frame.format)"
+            readers.forEach { $0?.waitUntilCompleted() }
+            textures = (0..<2).compactMap { _ in device.makeTexture(descriptor: description) }
+            textures.forEach { $0.label = "\(frame.format)" }
+            readers = [nil, nil]
         }
-        lastCommands?.waitUntilCompleted()
-        texture?.replace(region: MTLRegionMake2D(0, 0, frame.width, frame.height), mipmapLevel: 0,
-                         withBytes: frame.pixels, bytesPerRow: frame.bytesPerRow)
+        let next = (current + 1) % textures.count
+        readers[next]?.waitUntilCompleted()
+        textures[next].replace(region: MTLRegionMake2D(0, 0, frame.width, frame.height), mipmapLevel: 0,
+                               withBytes: frame.pixels, bytesPerRow: frame.bytesPerRow)
+        current = next
     }
 
-    func draw(into layer: CAMetalLayer) {
-        guard let texture, let drawable = layer.nextDrawable(), let commands = queue.makeCommandBuffer() else { return }
+    func draw(into drawable: CAMetalDrawable) {
+        guard let texture, let commands = queue.makeCommandBuffer() else { return }
         let target = drawable.texture
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target
@@ -97,7 +104,7 @@ final class Renderer {
         encoder.endEncoding()
         commands.present(drawable)
         commands.commit()
-        lastCommands = commands
+        readers[current] = commands
     }
 
     static func fit(_ content: CGSize, in bounds: CGSize) -> CGRect {
