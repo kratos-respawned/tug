@@ -35,13 +35,20 @@ case $mode in cube|input|weston|soft)
     cube > $out/kmscube-input.log 2>&1 &
     echo input-ready > $out/input-ready
     for dev in /dev/input/event*; do
-      kms tugspike/fedora-kms:44 timeout 20 evtest $dev > $out/evtest-$(basename $dev).log 2>&1 &
+      kms -v $out:/results tugspike/fedora-kms:44 sh -c \
+        "echo evtest $dev; timeout -s KILL 20 stdbuf -oL evtest $dev > /results/evtest-$(basename $dev).log 2>&1" &
+      evtests="${evtests:-} $!"
     done
-    wait ;;
+    wait $evtests ;;
   weston)
-    ( while :; do kms tugspike/fedora-kms:44 modetest -c 2>&1 | grep -E "^[0-9]|#0 " | head -3 | sed "s/^/$(date +%s.%N) /"; sleep 0.25; done ) > $out/modetest-loop.txt 2>&1 &
-    kms $zink -e LIBSEAT_BACKEND=noop -e XDG_RUNTIME_DIR=/tmp tugspike/fedora-kms:44 sh -c \
-      'weston --backend=drm --socket=wayland-1 --continue-without-input --idle-time=0 > /tmp/w.log 2>&1 & sleep 3; WAYLAND_DISPLAY=wayland-1 weston-simple-egl -f; cat /tmp/w.log' > $out/weston.log 2>&1 ;;
+    ( while :; do kms tugspike/fedora-kms:44 modetest -c 2>&1 | grep -E "^[0-9]|#[0-3] " | head -5 | sed "s/^/$(cut -d' ' -f1 /proc/uptime) /"; sleep 0.25; done ) > $out/modetest-loop.txt 2>&1 &
+    # Weston follows hotplugs through udev: udevd needs the kernel's uevents, which only the guest's
+    # own network namespace receives (the guest has no network device).
+    docker run --rm --runtime runc --network host --privileged --device /dev/dri -v /dev/input:/dev/input \
+      $zink -e LIBSEAT_BACKEND=noop -e XDG_RUNTIME_DIR=/tmp tugspike/fedora-kms:44 sh -c \
+      '/usr/lib/systemd/systemd-udevd --daemon; udevadm trigger --action=add; udevadm settle
+       weston --backend=drm --socket=wayland-1 --continue-without-input --idle-time=0 > /tmp/w.log 2>&1 & sleep 3
+       WAYLAND_DISPLAY=wayland-1 weston-simple-egl -f; cat /tmp/w.log' > $out/weston.log 2>&1 ;;
   esac
   dmesg | grep -iE "virtio.gpu|virtio_gpu|\[drm\]|input" | tail -30
   echo done; sync; poweroff -f ;;
