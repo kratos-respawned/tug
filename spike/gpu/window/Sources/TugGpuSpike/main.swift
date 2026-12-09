@@ -75,8 +75,12 @@ final class PictureView: NSView, CAMetalDisplayLinkDelegate {
                                        owner: self))
     }
 
+    private var reports = 0
+
     private func report() {
         if let sound = Sound.takeReport() { log(sound) }
+        reports += 1
+        if reports % 5 == 0 { log(Machine.memoryReport()) }
         let guestFrames = DisplayBackend.screen.takePresentedCount()
         guard framesShown > 0 else { return }
         log(String(format: "frames %d (guest %d), copy+upload %.2f ms, %@, intervals %@", framesShown, guestFrames,
@@ -210,6 +214,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let refresh = ProcessInfo.processInfo.environment["SPIKE_REFRESH"].flatMap(UInt32.init) ?? UInt32(screen.maximumFramesPerSecond)
         log("display refresh \(refresh) Hz")
         Machine.start(folder: arguments[1], width: 2880, height: 1800, refresh: refresh)
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.resizeOnRequest() }
+    }
+
+    /// A test resizes the window without touching the real pointer by writing "<width> <height>" in points to share/window-size.
+    private func resizeOnRequest() {
+        let request = "\(Machine.folder)/share/window-size"
+        guard let text = try? String(contentsOfFile: request, encoding: .utf8) else { return }
+        try? FileManager.default.removeItem(atPath: request)
+        let points = text.split(whereSeparator: \.isWhitespace).compactMap { Double($0) }
+        guard points.count == 2 else { return }
+        window.setContentSize(NSSize(width: points[0], height: points[1]))
+        log("window resized to \(points[0])x\(points[1]) points on request")
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }

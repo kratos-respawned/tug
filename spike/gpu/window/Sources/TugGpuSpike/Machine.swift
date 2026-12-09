@@ -63,9 +63,9 @@ enum Machine {
         ctx = UInt32(created)
         let environment = ProcessInfo.processInfo.environment
         check("vm config", krun_set_vm_config(ctx, UInt8(environment["SPIKE_CPUS"].flatMap(Int.init) ?? 4),
-                                              UInt32(environment["SPIKE_MEMORY_MIB"].flatMap(Int.init) ?? 4096)))
+                                              UInt32(environment["SPIKE_MEMORY_MIB"].flatMap(Int.init) ?? 2048)))
         check("kernel", krun_set_kernel(ctx, file("kernel"), UInt32(KRUN_KERNEL_FORMAT_RAW), nil,
-                                        "console=hvc0 root=/dev/vda rw rootfstype=ext4 loglevel=4 swiotlb=noforce"))
+                                        "console=hvc0 root=/dev/vda rw rootfstype=ext4 loglevel=4 page_reporting.page_reporting_order=5 swiotlb=noforce"))
         check("root disk", krun_add_disk3(ctx, "root", file("rootfs.img"), UInt32(KRUN_DISK_FORMAT_RAW), false, false, UInt32(KRUN_SYNC_RELAXED)))
         check("data disk", krun_add_disk3(ctx, "data", file("data.img"), UInt32(KRUN_DISK_FORMAT_RAW), false, false, UInt32(KRUN_SYNC_RELAXED)))
         check("share", krun_add_virtiofs(ctx, "users", file("share")))
@@ -78,6 +78,9 @@ enum Machine {
         check("pointer", InputDevice.pointer.attach(to: ctx))
         if InputDevice.relativePointer { check("touch", InputDevice.touch.attach(to: ctx)) }
         check("console", krun_set_console_output(ctx, file("console.log")))
+        // As in tugd: free guest memory goes back to the Mac in 128 KiB blocks (Tug's libkrun patch 0012), and guest RAM is
+        // mapped as purgeable blocks that XNU charges once each (patch 0015) instead of once per address space that maps them.
+        check("free page reporting", krun_set_balloon_free_page_reporting_mode(ctx, UInt32(KRUN_FREE_PAGE_REPORTING_MODE_REPLACE)))
         check("sound", krun_set_snd_device(ctx, true))
         check("sound tap", krun_snd_set_playback_tap(ctx, Sound.tap, nil))
         // libkrun's virtio-snd has no mixer controls for the guest, so the low volume is set here.
@@ -88,6 +91,22 @@ enum Machine {
             log("krun_start_enter returned \(result)")
             exit(result < 0 ? 1 : 0)
         }.start()
+    }
+
+    /// The kernel's own account of this process: what Activity Monitor shows, guest RAM blocks (purgeable, charged once
+    /// each), Metal memory (the graphics ledger) and the rest, in MB.
+    static func memoryReport() -> String {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        guard result == KERN_SUCCESS else { return "memory unknown" }
+        func mb<T: BinaryInteger>(_ bytes: T) -> Int64 { Int64(bytes) >> 20 }
+        let guest = info.ledger_purgeable_nonvolatile + info.ledger_purgeable_novolatile_compressed
+        let graphics = info.ledger_tag_graphics_footprint + info.ledger_tag_graphics_footprint_compressed
+        return "memory footprint \(mb(info.phys_footprint)) MB: guest blocks \(mb(guest)), graphics \(mb(graphics)), "
+            + "internal \(mb(info.internal)), compressed \(mb(info.compressed)), peak \(mb(info.ledger_phys_footprint_peak))"
     }
 
     static func resize(width: Int, height: Int) {
