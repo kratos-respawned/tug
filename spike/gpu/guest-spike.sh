@@ -14,6 +14,18 @@ if [ "$mode" = idle ]; then
 fi
 dockerd --iptables=false --ip6tables=false --bridge=none > $out/dockerd.log 2>&1 &
 i=0; until docker info > /dev/null 2>&1 || [ $i -gt 60 ]; do sleep 1; i=$((i + 1)); done
+if [ "$mode" = game ]; then
+  docker load -q -i /Users/fedora-game.tar
+  # A script dropped at /Users/cmd.sh runs once in the guest, its output in results/cmd.log.
+  ( while :; do
+      if [ -f /Users/cmd.sh ]; then
+        mv /Users/cmd.sh /tmp/cmd.sh; sh /tmp/cmd.sh > $out/cmd.log 2>&1; echo "exit $?" >> $out/cmd.log
+      fi
+      sleep 1
+    done ) &
+  # game.sh runs one session; it is read again each time, so a new one needs no reboot.
+  while :; do sh /Users/game.sh; sleep 2; done
+fi
 case $mode in cube|input|weston|soft)
   docker load -q -i /Users/fedora-kms.tar
   kms() { docker run --rm --runtime runc --network none --privileged --device /dev/dri -v /dev/input:/dev/input "$@"; }
