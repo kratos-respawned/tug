@@ -14,6 +14,38 @@ if [ "$mode" = idle ]; then
 fi
 dockerd --iptables=false --ip6tables=false --bridge=none > $out/dockerd.log 2>&1 &
 i=0; until docker info > /dev/null 2>&1 || [ $i -gt 60 ]; do sleep 1; i=$((i + 1)); done
+case $mode in cube|input|weston|soft)
+  docker load -q -i /Users/fedora-kms.tar
+  kms() { docker run --rm --runtime runc --network none --privileged --device /dev/dri -v /dev/input:/dev/input "$@"; }
+  # kmscube quits when stdin becomes readable, so it gets a pipe that never writes.
+  cube() { sleep 100000 | kms -i $zink tugspike/fedora-kms:44 kmscube "$@"; }
+  zink="-e MESA_LOADER_DRIVER_OVERRIDE=zink"
+  [ "$mode" = soft ] && zink="-e LIBGL_ALWAYS_SOFTWARE=1"
+  ls -l /dev/dri > $out/dri.txt 2>&1
+  kms tugspike/fedora-kms:44 modetest -c > $out/modetest.txt 2>&1
+  ls -l /dev/input > $out/input.txt 2>&1
+  kms -e VK_DRIVER_FILES=/usr/share/vulkan/icd.d/virtio_icd.aarch64.json tugspike/fedora-kms:44 vulkaninfo 2>&1 \
+    | grep -E "deviceName|dma_buf|drm_format_modifier|external_memory_fd|physical_device_drm|custom_border" | sort -u > $out/venus-extensions.txt
+  for platform in gbm surfaceless; do
+    kms $zink tugspike/fedora-kms:44 eglinfo -B -p $platform > $out/eglinfo-$platform.txt 2>&1
+  done
+  case $mode in
+  cube|soft) cube > $out/kmscube-$mode.log 2>&1 ;;
+  input)
+    cube > $out/kmscube-input.log 2>&1 &
+    echo input-ready > $out/input-ready
+    for dev in /dev/input/event*; do
+      kms tugspike/fedora-kms:44 timeout 20 evtest $dev > $out/evtest-$(basename $dev).log 2>&1 &
+    done
+    wait ;;
+  weston)
+    ( while :; do kms tugspike/fedora-kms:44 modetest -c 2>&1 | grep -E "^[0-9]|#0 " | head -3 | sed "s/^/$(date +%s.%N) /"; sleep 0.25; done ) > $out/modetest-loop.txt 2>&1 &
+    kms $zink -e LIBSEAT_BACKEND=noop -e XDG_RUNTIME_DIR=/tmp tugspike/fedora-kms:44 sh -c \
+      'weston --backend=drm --socket=wayland-1 --continue-without-input --idle-time=0 > /tmp/w.log 2>&1 & sleep 3; WAYLAND_DISPLAY=wayland-1 weston-simple-egl -f; cat /tmp/w.log' > $out/weston.log 2>&1 ;;
+  esac
+  dmesg | grep -iE "virtio.gpu|virtio_gpu|\[drm\]|input" | tail -30
+  echo done; sync; poweroff -f ;;
+esac
 docker image inspect tugspike/fedora-vk:44 > /dev/null 2>&1 || docker load -q -i /Users/fedora-vk.tar
 run() { driver=$1; shift; docker run --rm --runtime runc --network none --device /dev/dri/renderD128 -e VK_DRIVER_FILES=$driver tugspike/fedora-vk:44 "$@"; }
 lavapipe=/usr/share/vulkan/icd.d/lvp_icd.aarch64.json
