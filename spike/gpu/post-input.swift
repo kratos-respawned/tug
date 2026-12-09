@@ -1,7 +1,8 @@
 // Types "tug", sweeps the pointer across the spike window and clicks once, or with "resize" drags the
 // window's bottom-right corner by dx, dy points, posting every event to the app's own pid so the
 // owner's keyboard and pointer are untouched.
-// Usage: post-input <pid> <window number> [resize <dx> <dy>]
+// With "click" it clicks at x, y points from the content's top left. With "keys" it presses and releases each Mac key code in the list, one after another.
+// Usage: post-input <pid> <window number> [resize <dx> <dy> | keys <code,code,...> | click <x> <y>]
 import CoreGraphics
 import Foundation
 
@@ -26,8 +27,14 @@ func post(_ event: CGEvent) {
     usleep(20_000)
 }
 
-func mouse(_ type: CGEventType, _ point: CGPoint) {
+var lastPoint: CGPoint?
+
+func mouse(_ type: CGEventType, _ point: CGPoint, delta: CGPoint? = nil) {
     let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)!
+    let move = delta ?? lastPoint.map { CGPoint(x: point.x - $0.x, y: point.y - $0.y) } ?? .zero
+    event.setDoubleValueField(.mouseEventDeltaX, value: move.x)
+    event.setDoubleValueField(.mouseEventDeltaY, value: move.y)
+    lastPoint = point
     if type != .mouseMoved { event.setIntegerValueField(.mouseEventClickState, value: 1) }
     post(event)
 }
@@ -43,6 +50,29 @@ if CommandLine.arguments.count == 6, CommandLine.arguments[3] == "resize" {
     }
     mouse(.leftMouseUp, CGPoint(x: corner.x + dx, y: corner.y + dy))
     print("dragged the corner of window \(windowNumber) by \(dx), \(dy)")
+    exit(0)
+}
+
+if CommandLine.arguments.count == 5, CommandLine.arguments[3] == "keys" {
+    for key in CommandLine.arguments[4].split(separator: ",").compactMap({ CGKeyCode($0) }) {
+        post(CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: true)!)
+        usleep(80_000)
+        post(CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: false)!)
+        usleep(250_000)
+    }
+    print("posted keys \(CommandLine.arguments[4]) to \(pid)")
+    exit(0)
+}
+
+if CommandLine.arguments.count == 6, CommandLine.arguments[3] == "click" {
+    let point = CGPoint(x: content.minX + CGFloat(Double(CommandLine.arguments[4])!),
+                        y: content.minY + CGFloat(Double(CommandLine.arguments[5])!))
+    // A relative guest pointer is first pushed into the top-left corner, then moved by the offset.
+    mouse(.mouseMoved, content.origin, delta: CGPoint(x: -4000, y: -4000))
+    mouse(.mouseMoved, point)
+    mouse(.leftMouseDown, point)
+    mouse(.leftMouseUp, point)
+    print("clicked \(point) in \(pid)")
     exit(0)
 }
 

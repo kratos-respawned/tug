@@ -1,10 +1,12 @@
 import CKrun
 import Darwin
+import Foundation
 import os
 
 enum Linux {
     static let EV_SYN: UInt16 = 0, EV_KEY: UInt16 = 1, EV_REL: UInt16 = 2, EV_ABS: UInt16 = 3
     static let ABS_X: UInt16 = 0, ABS_Y: UInt16 = 1
+    static let REL_X: UInt16 = 0, REL_Y: UInt16 = 1
     static let REL_HWHEEL: UInt16 = 6, REL_WHEEL: UInt16 = 8
     static let BTN_LEFT: UInt16 = 0x110, BTN_RIGHT: UInt16 = 0x111, BTN_MIDDLE: UInt16 = 0x112
     static let BUS_VIRTUAL: UInt16 = 6
@@ -143,11 +145,18 @@ final class InputDevice {
 
     static let keyboard = InputDevice(name: "Tug keyboard", product: 1,
                                       capabilities: [Linux.EV_KEY: Array(Keymap.linuxCodes.values)])
-    static let pointer = InputDevice(name: "Tug pointer", product: 3, capabilities: [
-        Linux.EV_KEY: [Linux.BTN_LEFT, Linux.BTN_RIGHT, Linux.BTN_MIDDLE],
-        Linux.EV_REL: [Linux.REL_WHEEL, Linux.REL_HWHEEL],
-        Linux.EV_ABS: [Linux.ABS_X, Linux.ABS_Y],
-    ], absolute: true)
+    // gamescope reads only relative motion, so SPIKE_POINTER=relative gives the pointer REL_X and REL_Y instead.
+    static let relativePointer = ProcessInfo.processInfo.environment["SPIKE_POINTER"] == "relative"
+    static let pointer = relativePointer
+        ? InputDevice(name: "Tug pointer", product: 3, capabilities: [
+            Linux.EV_KEY: [Linux.BTN_LEFT, Linux.BTN_RIGHT, Linux.BTN_MIDDLE],
+            Linux.EV_REL: [Linux.REL_X, Linux.REL_Y, Linux.REL_WHEEL, Linux.REL_HWHEEL],
+        ])
+        : InputDevice(name: "Tug pointer", product: 3, capabilities: [
+            Linux.EV_KEY: [Linux.BTN_LEFT, Linux.BTN_RIGHT, Linux.BTN_MIDDLE],
+            Linux.EV_REL: [Linux.REL_WHEEL, Linux.REL_HWHEEL],
+            Linux.EV_ABS: [Linux.ABS_X, Linux.ABS_Y],
+        ], absolute: true)
 }
 
 enum Keymap {

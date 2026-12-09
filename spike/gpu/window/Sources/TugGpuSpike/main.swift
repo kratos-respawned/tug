@@ -46,6 +46,7 @@ final class PictureView: NSView {
     }
 
     private func report() {
+        if let sound = Sound.takeReport() { log(sound) }
         guard framesShown > 0 else { return }
         log(String(format: "frames %d, copy+upload %.2f ms, %@", framesShown, uploadSeconds * 1000 / Double(framesShown),
                    lastFrame.map(Self.middle) ?? ""))
@@ -95,10 +96,24 @@ final class PictureView: NSView {
         if !events.isEmpty { InputDevice.pointer.send(events) }
     }
 
-    private func move(_ event: NSEvent) { InputDevice.pointer.send(position(event)) }
+    private var unsentMotion = CGPoint.zero
+
+    private func move(_ event: NSEvent) {
+        guard InputDevice.relativePointer else { return InputDevice.pointer.send(position(event)) }
+        let picture = Renderer.fit(renderer.pictureSize ?? bounds.size, in: bounds.size)
+        let scale = (renderer.pictureSize?.width ?? bounds.width) / picture.width
+        unsentMotion.x += event.deltaX * scale
+        unsentMotion.y += event.deltaY * scale
+        let dx = Int32(unsentMotion.x.rounded(.towardZero)), dy = Int32(unsentMotion.y.rounded(.towardZero))
+        guard dx != 0 || dy != 0 else { return }
+        unsentMotion.x -= CGFloat(dx)
+        unsentMotion.y -= CGFloat(dy)
+        InputDevice.pointer.send([(Linux.EV_REL, Linux.REL_X, dx), (Linux.EV_REL, Linux.REL_Y, dy)])
+    }
 
     private func button(_ code: UInt16, _ event: NSEvent, down: Bool) {
-        InputDevice.pointer.send(position(event) + [(Linux.EV_KEY, code, down ? 1 : 0)])
+        let place = InputDevice.relativePointer ? [] : position(event)
+        InputDevice.pointer.send(place + [(Linux.EV_KEY, code, down ? 1 : 0)])
     }
 
     private func position(_ event: NSEvent) -> [(UInt16, UInt16, Int32)] {
@@ -128,7 +143,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false, screen: screen)
         window.title = "Tug GPU spike"
         window.contentView = PictureView(frame: NSRect(x: 0, y: 0, width: 1440, height: 900))
-        window.acceptsMouseMovedEvents = true
         window.delegate = self
         window.center()
         window.makeKeyAndOrderFront(nil)

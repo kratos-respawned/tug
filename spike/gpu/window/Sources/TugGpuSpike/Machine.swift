@@ -1,5 +1,34 @@
 import CKrun
 import Foundation
+import os
+
+/// What the guest played in the last second, as seen by libkrun's playback tap before host gain.
+enum Sound {
+    private static var lock = os_unfair_lock()
+    private static var frames = 0
+    private static var peak: Float = 0
+    private static var rate: UInt32 = 0
+    private static var channels: UInt32 = 0
+
+    static let tap: krun_snd_playback_tap = { samples, count, sampleRate, channelCount, _, _ in
+        guard let samples else { return }
+        var loudest: Float = 0
+        for i in 0..<Int(count * channelCount) { loudest = max(loudest, abs(samples[i])) }
+        os_unfair_lock_lock(&Sound.lock)
+        Sound.frames += Int(count)
+        Sound.peak = max(Sound.peak, loudest)
+        Sound.rate = sampleRate
+        Sound.channels = channelCount
+        os_unfair_lock_unlock(&Sound.lock)
+    }
+
+    static func takeReport() -> String? {
+        os_unfair_lock_lock(&lock)
+        defer { frames = 0; peak = 0; os_unfair_lock_unlock(&lock) }
+        guard frames > 0 else { return nil }
+        return String(format: "sound %d frames at %u Hz x%u, peak %.3f", frames, rate, channels, peak)
+    }
+}
 
 enum Machine {
     static var ctx: UInt32 = 0
@@ -32,6 +61,10 @@ enum Machine {
         check("keyboard", InputDevice.keyboard.attach(to: ctx))
         check("pointer", InputDevice.pointer.attach(to: ctx))
         check("console", krun_set_console_output(ctx, file("console.log")))
+        check("sound", krun_set_snd_device(ctx, true))
+        check("sound tap", krun_snd_set_playback_tap(ctx, Sound.tap, nil))
+        // libkrun's virtio-snd has no mixer controls for the guest, so the low volume is set here.
+        check("volume", krun_snd_set_volume(ctx, Float(environment["SPIKE_VOLUME"].flatMap(Double.init) ?? 0.2), false))
 
         Thread {
             let result = krun_start_enter(ctx)
