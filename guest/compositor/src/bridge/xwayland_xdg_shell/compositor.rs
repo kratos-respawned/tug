@@ -16,9 +16,12 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use std::collections::hash_map::Entry;
 use std::mem;
+use std::os::fd::AsRawFd;
 use std::os::fd::OwnedFd;
+use std::os::linux::net::SocketAddrExt;
+use std::os::unix::net::SocketAddr;
+use std::os::unix::net::UnixListener;
 use std::os::unix::net::UnixStream;
-use std::path::PathBuf;
 use std::process::Stdio;
 use std::time::Duration;
 use std::time::Instant;
@@ -75,9 +78,10 @@ use smithay_client_toolkit::reexports::csd_frame::DecorationsFrame;
 use smithay_client_toolkit::reexports::protocols::xdg::shell::client::xdg_surface;
 use smithay_client_toolkit::shell::WaylandSurface;
 use smithay_client_toolkit::shell::xdg::XdgSurface;
+use smithay_client_toolkit::shell::xdg::window::Window;
 
 use crate::compositor_utils;
-use crate::constants::X11_SCALE;
+use crate::constants::x11_scale;
 use crate::fallible_entry::FallibleEntryExt;
 use crate::prelude::*;
 use crate::serialization::geometry::Point;
@@ -131,7 +135,11 @@ pub struct WprsCompositorState {
 // even if an app's window size doesn't change. So we want to choose the minimal size possible.
 fn expand_output(local_output: &mut Output, output: &OutputInfo) -> Option<Point<i32>> {
     let mode = output.modes.iter().rfind(|mode| mode.current)?;
-    let (width, height) = mode.dimensions;
+    let mac_scale = output.scale_factor.max(1);
+    let (width, height) = (
+        mode.dimensions.0 / mac_scale * x11_scale(),
+        mode.dimensions.1 / mac_scale * x11_scale(),
+    );
     compositor_utils::update_output(
         local_output,
         (width * 3, height * 3),
@@ -154,35 +162,37 @@ impl WprsCompositorState {
         let mut seat_state = SeatState::new();
         let seat = seat_state.new_wl_seat(&dh, "wprs");
 
-        let socket_path = xwayland_options
-            .listener
-            .local_addr()
-            .ok()
-            .and_then(|address| address.as_pathname().map(PathBuf::from));
+        // Xwayland serves the session's socket only once the window manager has started, so writing the root
+        // window's resources through -initfd before that means the first X11 program already finds them.
+        let init_address = SocketAddr::from_abstract_name(format!("tug-x11-init-{}", std::process::id()))
+            .expect("the init socket name is valid");
+        let init_listener = UnixListener::bind_addr(&init_address).expect("failed to make the X11 init socket.");
+        rustix::io::fcntl_setfd(&init_listener, rustix::io::FdFlags::empty())
+            .expect("failed to pass the X11 init socket.");
+        let init_fd = init_listener.as_raw_fd().to_string();
         // -shm: the VM has no Mesa, and glamor would abort Xwayland. -nolock: the socket is the session's own.
         let (xwayland, client) = XWayland::spawn_on_socket(
             &dh,
             xwayland_options.display,
             xwayland_options.listener,
             // Only the session's own machine or container can reach the socket, whatever user it runs as.
-            &["-shm", "-nolock", "-ac"],
+            &["-shm", "-nolock", "-ac", "-initfd", &init_fd],
             std::iter::empty::<(&str, &str)>(),
             Stdio::inherit(),
             Stdio::inherit(),
             |_| {},
         )
         .expect("failed to start xwayland.");
+        drop(init_listener);
         let xwayland_client = client.clone();
 
         let ret = event_loop_handle.insert_source(xwayland, move |event, _, data| match event {
             XWaylandEvent::Ready { x11_socket, .. } => {
+                // Oh Java... Held until the window manager is in, as -terminate ends Xwayland when its last client leaves.
+                let root = wmname::set_up_root(&init_address, "LG3D").expect("Failed to set up the root window.");
                 let wm = X11Wm::start_wm(data.event_loop_handle.clone(), x11_socket, client.clone())
                     .expect("Failed to attach X11 Window Manager.");
-
-                // Oh Java...
-                if let Some(path) = &socket_path {
-                    wmname::set_up_root(path, "LG3D").expect("Failed to set up the root window.");
-                }
+                drop(root);
 
                 data.compositor_state.xwm = Some(wm);
             },
@@ -370,6 +380,7 @@ pub(crate) struct X11ParentForSubsurface {
 #[derive(Debug, Clone)]
 pub(crate) struct X11Parent {
     pub(crate) surface_id: ObjectId,
+    pub(crate) window: Option<Window>,
     pub(crate) for_popup: Option<X11ParentForPopup>,
     pub(crate) for_subsurface: X11ParentForSubsurface,
 }
@@ -395,6 +406,7 @@ pub(crate) fn find_x11_parent(state: &WprsState, x11_surface: Option<X11Surface>
             match &parent.role {
                 Some(Role::XdgToplevel(toplevel)) => Some(X11Parent {
                     surface_id: parent_id.clone(),
+                    window: Some(toplevel.local_window.clone()),
                     for_popup: Some(X11ParentForPopup {
                         xdg_surface: toplevel.xdg_surface().clone(),
                         x11_offset: (
@@ -415,6 +427,7 @@ pub(crate) fn find_x11_parent(state: &WprsState, x11_surface: Option<X11Surface>
                 }),
                 Some(Role::XdgPopup(popup)) => Some(X11Parent {
                     surface_id: parent_id.clone(),
+                    window: None,
                     for_popup: Some(X11ParentForPopup {
                         xdg_surface: popup.xdg_surface().clone(),
                         x11_offset: (-parent_geo.loc.x, -parent_geo.loc.y).into(),
@@ -427,6 +440,7 @@ pub(crate) fn find_x11_parent(state: &WprsState, x11_surface: Option<X11Surface>
                 }),
                 Some(Role::SubSurface(subsurface)) => Some(X11Parent {
                     surface_id: parent_id.clone(),
+                    window: None,
                     for_popup: None, // subsurface cannot be parent to popup
                     for_subsurface: X11ParentForSubsurface {
                         surface: subsurface.wl_surface().clone(),
@@ -649,8 +663,8 @@ impl SeatHandler for WprsState {
                 pointer.set_cursor(
                     self.client_state.last_enter_serial,
                     Some(xwayland_surface.wl_surface()),
-                    hotspot.x / X11_SCALE,
-                    hotspot.y / X11_SCALE,
+                    hotspot.x / x11_scale(),
+                    hotspot.y / x11_scale(),
                 );
             },
             CursorImageStatus::Named(name) => {

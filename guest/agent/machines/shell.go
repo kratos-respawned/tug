@@ -97,7 +97,8 @@ func runShell(request string, fromHost *bufio.Reader, toHost *frames) (int, <-ch
 	if term == "" {
 		term = "xterm-256color"
 	}
-	spec := account.process(machine, args, asked.Directory, append([]string{"TERM=" + term}, gui.Env(0, false)...))
+	env := append(append([]string{"TERM=" + term}, account.runtimeDir(machine.Name)...), gui.Env(0, false, 1)...)
+	spec := account.process(machine, args, asked.Directory, env)
 	spec.Terminal = asked.Terminal
 	specFile, err := writeProcess(spec)
 	if err != nil {
@@ -259,6 +260,17 @@ func (a account) process(machine Machine, args []string, directory string, env [
 		Cwd:          cwd,
 		Capabilities: capabilities{Bounding: machineCapabilities, Effective: []string{}, Permitted: []string{}},
 	}
+}
+
+// The user's runtime folder, which systemd makes only for a login; GTK does not use Wayland without one.
+func (a account) runtimeDir(machine string) []string {
+	folder := fmt.Sprintf("/run/user/%d", a.uid)
+	ensure := exec.Command(runc, "--root", runcRoot, "exec", "--user", "0:0", machine,
+		"install", "-d", "-m", "700", "-o", strconv.Itoa(a.uid), "-g", strconv.Itoa(a.gid), folder)
+	if ensure.Run() != nil {
+		return nil
+	}
+	return []string{"XDG_RUNTIME_DIR=" + folder}
 }
 
 func writeProcess(spec process) (string, error) {

@@ -1,0 +1,10 @@
+race-gl-1920: avg 118.579094 fps, 1% low 60.8 fps, longest frame 18 ms at race time 43.6 s, window 72.7 frames/s (min 12), copy+upload 1.43 ms (max 2.04), app CPU 82% (max 161%), footprint max 6594.0 MB
+race-llvmpipe-1920: avg 107.117378 fps, 1% low 11.2 fps, longest frame 107 ms at race time 20.1 s, window 18.0 frames/s (min 4), copy+upload 1.27 ms (max 3.86), app CPU 369% (max 465%), footprint max 5542.0 MB
+race-vk-1440: avg 119.102554 fps, 1% low 61.3 fps, longest frame 18 ms at race time 18.7 s, window 71.3 frames/s (min 4), copy+upload 2.0 ms (max 3.44), app CPU 71% (max 193%), footprint max 5849.0 MB
+race-vk-1920: avg 118.974884 fps, 1% low 63.6 fps, longest frame 17 ms at race time 23.5 s, window 70.2 frames/s (min 6), copy+upload 1.54 ms (max 2.36), app CPU 77% (max 205%), footprint max 5850.0 MB
+race-vk-2880: avg 118.968208 fps, 1% low 67.5 fps, longest frame 18 ms at race time 48.2 s, window 69.1 frames/s (min 5), copy+upload 1.48 ms (max 5.06), app CPU 85% (max 189%), footprint max 6093.0 MB
+
+speaker-test (session 29) and STK menu music, from the window log:
+sound 53760 frames at 48000 Hz x2, peak 0.800
+sound 46080 frames at 48000 Hz x2, peak 0.800
+sound 46080 frames at 48000 Hz x2, peak 0.800

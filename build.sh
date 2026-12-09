@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
+[ -e build/guest/Image ] || { echo "no guest kernel yet: run guest/build.sh first" >&2; exit 1; }
 vendor/libkrun/build.sh
 swift build -c release --product tugd
 swift build -c release --product tug

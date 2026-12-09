@@ -151,7 +151,7 @@ impl XWaylandSurface {
             // The only possible error here is AlreadyActive, which we can
             // ignore.
             _ = buffer.active_buffer.attach_to(&surface);
-            surface.set_buffer_scale(constants::X11_SCALE);
+            surface.set_buffer_scale(constants::x11_scale());
             if let Some(damage_rects) = &self.damage.take() {
                 // avoid overwhelming wayland connection
                 if damage_rects.len() < constants::SENT_DAMAGE_LIMIT {
@@ -219,7 +219,10 @@ impl XWaylandSurface {
             SubSurface,
         }
 
-        let wayland_window_type = if parent.is_some() {
+        // A dialog is a Mac window of its own: drawn inside its parent's it was clipped, and left trails when moved.
+        let wayland_window_type = if parent.is_some() && !x11_surface.is_override_redirect() {
+            WaylandWindowType::Toplevel
+        } else if parent.is_some() {
             // X11 child windows will try to place their location relative to their parent.
             // We use subsurfaces to let them be placed outside the bounds of their toplevel
             // window.
@@ -253,15 +256,32 @@ impl XWaylandSurface {
         match wayland_window_type {
             WaylandWindowType::Toplevel => {
                 debug!("creating xdg_toplevel for {self:?}");
+                let parent_window = parent_if_toplevel.as_ref().and_then(|parent| parent.window.clone());
                 self.parent.clone_from(&parent_if_toplevel);
-                XWaylandXdgToplevel::set_role(self, x11_offset, xdg_shell_state, shm_state, subcompositor_state, qh)
-                    .location(loc!())?;
+                XWaylandXdgToplevel::set_role(
+                    self,
+                    x11_offset,
+                    parent_window.as_ref(),
+                    xdg_shell_state,
+                    shm_state,
+                    subcompositor_state,
+                    qh,
+                )
+                .location(loc!())?;
             },
             WaylandWindowType::Popup if parent_if_popup.is_none() => {
                 debug!("creating xdg_toplevel for {self:?} instead of popup because parent was None");
                 self.parent = None;
-                XWaylandXdgToplevel::set_role(self, x11_offset, xdg_shell_state, shm_state, subcompositor_state, qh)
-                    .location(loc!())?;
+                XWaylandXdgToplevel::set_role(
+                    self,
+                    x11_offset,
+                    None,
+                    xdg_shell_state,
+                    shm_state,
+                    subcompositor_state,
+                    qh,
+                )
+                .location(loc!())?;
             },
             WaylandWindowType::Popup if parent_if_popup.clone().unwrap().for_popup.is_none() => {
                 debug!("creating subsurface for {self:?} instead of popup because parent was subsurface");
@@ -359,6 +379,16 @@ impl WprsState {
 
         for child in children {
             self.remove_surface(&child);
+        }
+
+        // Its clone of the window would keep a hidden dialog on the Mac until the pointer entered another window.
+        if self
+            .client_state
+            .last_focused_window
+            .as_ref()
+            .is_some_and(|window| window.surface_id == *surface_id)
+        {
+            self.client_state.last_focused_window = None;
         }
 
         if let Some(xwayland_surface) = self.surfaces.remove(surface_id)

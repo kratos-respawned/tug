@@ -1,0 +1,19 @@
+# steamac host/libkrun/patches at 671c66b0, applied after Tug's in this order
+0001-rutabaga_gfx-back-2D-resources-with-Rutabaga2D-when-.patch
+0002-virtio-gpu-macos-map-Venus-blobs-through-virglrender.patch
+0003-virtio-gpu-implement-SET_SCANOUT_BLOB-and-drain-the-.patch
+0004-virtio-gpu-macos-signal-Venus-fences-from-virglrende.patch
+0005-rutabaga_gfx-route-virglrenderer-s-log-into-the-VMM-.patch
+0007-virtio-gpu-resize-displays-at-runtime.patch
+0015-virtio-gpu-displayid-high-refresh.patch
+0016-virtio-gpu-displayid-display-parameters.patch
+0022-virtio-gpu-advertise-displays-wider-than-4095-pixels.patch
+0020-virtio-gpu-make-the-unit-tests-build.patch
+0009-virtio-snd-macos-CoreAudio-backend-and-runtime-audio-API.patch
+0011-macos-pause-and-resume-a-running-VM-krun_pause-krun_.patch
+0012-virtio-snd-route-up-to-twelve-PCM-channels-to-macOS-.patch
+0018-virtio-snd-playback-tap.patch
+0019-virtio-snd-bound-capture-control-and-isolate-HAL.patch
+0021-virtio-snd-coalesce-capture-stops-in-worker.patch
+0023-virtio-snd-name-stuck-control-steps-and-warm-up-playback.patch
+0025-vmm-refresh-macos-unit-test-fixtures.patch

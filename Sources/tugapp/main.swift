@@ -22,6 +22,7 @@ final class AppHost: NSObject, NSApplicationDelegate {
     private var debugSocket: DebugSocket?
     private var sessionOver = false
     private var quitting = false
+    private var quitAskedAt: ContinuousClock.Instant?
 
     init(start: Start, debugSocketPath: String?) {
         self.start = start
@@ -52,7 +53,8 @@ final class AppHost: NSObject, NSApplicationDelegate {
 
     // A stopped Tug is woken through its Docker socket, as tug does.
     private static func launch(machine: String, desktop: String) async throws -> String {
-        let request = AppRequest.launch(machine: machine, desktop: desktop)
+        let request = AppRequest.launch(machine: machine, desktop: desktop,
+                                        x11Scale: Bundle.main.object(forInfoDictionaryKey: AppLauncher.x11ScaleKey) as? String)
         let reply: ControlReply
         do {
             reply = try await ControlClient().apps(request)
@@ -89,7 +91,15 @@ final class AppHost: NSObject, NSApplicationDelegate {
             connection?.close()
             return .terminateNow
         }
+        // A second Quit soon after the first ends an app that ignored it, as Force Quit would; the session's end
+        // then quits this host. Later, a Quit asks again, as the app may have been answered with Cancel.
+        if let asked = quitAskedAt, .now - asked < .seconds(10) {
+            let request = AppRequest.stop(session)
+            Task { _ = try? await ControlClient().apps(request) }
+            return .terminateCancel
+        }
         quitting = true
+        quitAskedAt = .now
         for id in windows.toplevels.keys { connection.send(.close, surface: id) }
         return .terminateCancel
     }
