@@ -20,12 +20,15 @@ for patch in "$tug"/vendor/libkrun/patches/*.patch; do git apply "$patch"; done
 grep -v '^#' "$here/steamac-patches.txt" | while read -r name; do
   [ -n "$name" ] && git apply "$R/steamac/host/libkrun/patches/$name"
 done
+git apply "$here/sound-qos-helper.patch"
 if [ "$O" = "$S/out" ]; then for patch in "$here"/0*.patch; do git apply "$patch"; done; fi
 PATH=/opt/homebrew/opt/rustup/bin:$PATH PKG_CONFIG_PATH=$O/lib/pkgconfig LIBRARY_PATH=$O/lib \
-  cargo build -q --release --manifest-path src/libkrun/Cargo.toml --no-default-features --features blk,net,gpu,input
+  cargo build -q --release --manifest-path src/libkrun/Cargo.toml --no-default-features --features blk,net,gpu,input,snd
 mkdir -p "$O/lib" "$O/include"
 cp include/libkrun.h "$O/include/"
-cp target/release/libkrun.dylib "$O/lib/libkrun.dylib"
-install_name_tool -id @rpath/libkrun.dylib "$O/lib/libkrun.dylib"
-codesign --force --sign - "$O/lib/libkrun.dylib"
+# Installed by rename, so a running VM keeps its mapped copy.
+cp target/release/libkrun.dylib "$O/lib/libkrun.dylib.new"
+install_name_tool -id @rpath/libkrun.dylib "$O/lib/libkrun.dylib.new"
+codesign --force --sign - "$O/lib/libkrun.dylib.new"
+mv -f "$O/lib/libkrun.dylib.new" "$O/lib/libkrun.dylib"
 echo "libkrun $(git describe --tags) -> $O/lib/libkrun.dylib"

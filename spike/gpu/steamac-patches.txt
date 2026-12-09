@@ -9,3 +9,11 @@
 0016-virtio-gpu-displayid-display-parameters.patch
 0022-virtio-gpu-advertise-displays-wider-than-4095-pixels.patch
 0020-virtio-gpu-make-the-unit-tests-build.patch
+0009-virtio-snd-macos-CoreAudio-backend-and-runtime-audio-API.patch
+0011-macos-pause-and-resume-a-running-VM-krun_pause-krun_.patch
+0012-virtio-snd-route-up-to-twelve-PCM-channels-to-macOS-.patch
+0018-virtio-snd-playback-tap.patch
+0019-virtio-snd-bound-capture-control-and-isolate-HAL.patch
+0021-virtio-snd-coalesce-capture-stops-in-worker.patch
+0023-virtio-snd-name-stuck-control-steps-and-warm-up-playback.patch
+0025-vmm-refresh-macos-unit-test-fixtures.patch
