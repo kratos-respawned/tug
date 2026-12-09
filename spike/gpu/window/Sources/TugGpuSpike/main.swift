@@ -21,6 +21,7 @@ final class PictureView: NSView {
     required init?(coder: NSCoder) { fatalError() }
 
     override var acceptsFirstResponder: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override var isOpaque: Bool { true }
 
     override func setFrameSize(_ size: NSSize) {
@@ -56,7 +57,9 @@ final class PictureView: NSView {
         let row = frame.pixels.advanced(by: frame.height / 2 * frame.bytesPerRow).assumingMemoryBound(to: UInt8.self)
         let lit = (0..<frame.bytesPerRow).filter { row[$0] != 0 }.count
         let center = row + frame.width / 2 * 4
-        return String(format: "middle row %d bytes lit, centre %02x%02x%02x%02x", lit, center[0], center[1], center[2], center[3])
+        let corner = frame.pixels.advanced(by: 16 * frame.bytesPerRow + 16 * 4).assumingMemoryBound(to: UInt8.self)
+        return String(format: "middle row %d bytes lit, centre %02x%02x%02x%02x, corner %02x%02x%02x%02x", lit,
+                      center[0], center[1], center[2], center[3], corner[0], corner[1], corner[2], corner[3])
     }
 
     override func keyDown(with event: NSEvent) { key(event.keyCode, down: true, repeated: event.isARepeat) }
