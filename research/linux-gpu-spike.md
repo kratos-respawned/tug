@@ -473,3 +473,47 @@ Numbers from `desktop-memory.sh` (`footprint` plus the guest's meminfo):
 3. Window numbers at 1920x1200 (window 960x600 points), vkmark lavapipe at 1920x1200, software reruns without the Zink override.
 4. Live resize at three sizes (GNOME followed the owner's resizes to 2182x1530, 1768x1128 and 1478x932 in this run; fill not checked on a screenshot).
 5. The 15 minute session with Firefox, a terminal and Files.
+
+## Step 5: apps on the GPU
+
+Run on 2026-12-11 on the step 4 desktop. **Result: apps now draw on the GPU.** Zink over Venus offers OpenGL 3.3 core and ES 3.1 instead of 2.1 and ES 2.0, GTK 4 apps use their GL renderer, GNOME Settings names the Venus device, Firefox runs hardware WebRender.
+
+### Cause
+
+Two separate faults, in two layers.
+
+1. **KosmicKrisp on the Mac had no transform feedback.** Zink exposes OpenGL 3.0 and ES 3.0 only with `VK_EXT_transform_feedback` (Mesa's `docs/drivers/zink.rst`, "OpenGL 3.0"). Upstream KosmicKrisp at `f8069bb2` already has geometry and tessellation shaders (steamac 0001 to 0004 and 0006 were merged upstream between steamac's base `ce576c29` and this commit) and fills in the transform feedback limits, but does not advertise the extension. Every other GL 3.x feature was present in the guest's `vulkaninfo` for the Venus device: `geometryShader`, `tessellationShader`, `dualSrcBlend`, `depthClamp`, `sampleRateShading`, `multiViewport`, conditional rendering, depth clip enable, vertex attribute divisor, robustness2. Venus and steamac's virglrenderer drop nothing here: once the host driver had the extension, the guest saw it with the same features (`transformFeedback`, `geometryStreams`, queries, draw indirect byte count).
+2. **GNOME Settings never saw the Zink setting.** Its About page runs `/usr/libexec/gnome-control-center-print-renderer` with a cleaned environment (only `DISPLAY`, `WAYLAND_DISPLAY`, `XDG_RUNTIME_DIR` and switcheroo's `DRI_PRIME`; `cc-system-details-window.c`), so `MESA_LOADER_DRIVER_OVERRIDE=zink` from `environment.d` was dropped and Mesa fell back to llvmpipe, which Settings names "Software Rendering". With GL 3.3 alone the label stayed "Software Rendering".
+
+Zink's `have_EXT_custom_border_color` warning is not a version gate; it only prints. Custom border colours sit behind `MESA_KK_EXPERIMENTAL` in KosmicKrisp and were left off.
+
+### Fix
+
+- `spike/gpu/kosmickrisp-patches/`: steamac 0005 and 0007 to 0015 (Willie Abrams, junminlee2004; authors and dates kept), applied in order before the existing 0016 to 0021. They were applied with `git am` on steamac's own base and cherry-picked onto `f8069bb2`. Four needed hand merges, each named in its patch: 0007 (upstream now calls `poly_nir_lower_gs` directly in asahi, and panvk is a new caller), 0009 (kk_draw's barrier block), 0010 (`mtl_barrier_after_encoder_stages` takes a visibility argument upstream, and `kk_compile_msl` an `apply_wa19` flag), 0015 (`docs/features.txt`). 0001 to 0004 and 0006 are not carried: they are upstream. `build-kosmickrisp.sh` builds it in about a minute; 0016 to 0021 applied on top without change.
+- `host_device` takes extension names and prints whether the driver has each: `have VK_EXT_transform_feedback` on the new dylib, `MISSING` on the step 4 one.
+- Guest: `desktop-gpu.sh zink` writes `/etc/drirc` with a `dri_driver` = `zink` rule for kernel driver `virtio_gpu` and removes `/etc/environment.d/50-tug-gpu.conf`. Mesa's loader reads the rule for every client of the device, whatever its environment. gnome-shell still maps `libvulkan_virtio.so` and `libgallium` with no override in its environment, and `LIBGL_ALWAYS_SOFTWARE=1` now gives plain llvmpipe.
+
+### Results
+
+| Pass mark | Result |
+|---|---|
+| `glxinfo -B` | **Pass at 3.3, not 4.x.** `OpenGL renderer string: zink Vulkan 1.4(Virtio-GPU Venus (Apple M4 Pro) (MESA_KOSMICKRISP))`, `OpenGL core profile version string: 3.3 (Core Profile) Mesa 26.2.8`, `OpenGL ES profile version string: OpenGL ES 3.1`. Step 4: 2.1 and ES 2.0. |
+| Settings, About, System Details | **Pass.** Graphics: `zink Vulkan 1.4(Virtio-GPU Venus (Apple M4 Pro))` (`gpu-spike/desktop-about-venus.png`). Before the drirc rule, with GL 3.3 already working: "Software Rendering". |
+| GTK 4 renderer | **Pass, GL.** `GSK_DEBUG=renderer` for gnome-text-editor, Nautilus and gnome-calculator: `Using renderer 'GskGLRenderer'` on an ES 3.1 context. Step 4: `Unable to create a GL context`, then software. |
+| GTK 4 Vulkan renderer | Declined on its own: `Not using Vulkan: no dmabuf support`. GTK 4.22 (`gdk_vulkan_context_add_dmabuf_format`) counts only dmabuf modifiers other than `DRM_FORMAT_MOD_LINEAR`, and KosmicKrisp through Venus offers LINEAR only (35 formats, all `::0000000000000000`). Every other Vulkan feature GTK checks is there (dmabuf, ycbcr, semaphore import and export, timeline semaphores, incremental present). `GSK_RENDERER=vulkan` forces it and it runs: `Using renderer 'GskVulkanRenderer'`. Not a blocklist and not a device type check. |
+| Firefox 161 `about:support` | **Pass.** `Compositing: WebRender` (not "WebRender (Software)"), GPU #1 `zink Vulkan 1.4(Virtio-GPU Venus (Apple M4 Pro) ...)`, WebGL 1 and 2 on the same. Hardware video decoding is blocklisted (`FEATURE_FAILURE_VIDEO_DECODING_TEST_FAILED`). Text in `gpu-spike/firefox-about-support.txt`. |
+| gnome-shell on Zink | **Pass.** Maps `libvulkan_virtio.so` and `libgallium`, no override in its environment. |
+| Overview at 2880x1800 | **Pass: 103 frames a second while moving** (step 4: 92 by the same count, frames in intervals of 50 ms or less), 1061 frames against 997, 2.3 % of frames at 25 ms or more (2.4 %). Whole-second average 56 against 71: this run's 30 Super taps took 18 s, not 14, so more idle seconds. |
+| Window drag at 2880x1800 | **Not slower than software app rendering, below step 4's number.** The Settings window, 5 rounds over 10 s: 87.5, then 93.0 frames a second with GTK on GL; 94.4 with the same window on `GSK_RENDERER=cairo`. Step 4's 101 dragged a window it did not record, so the two runs differ in window as well as stack. Copy plus upload 2.1 to 2.7 ms (1.65). |
+| Software baseline, rerun | `glmark2-wayland --off-screen -s 2880x1800` with no Zink setting and `LIBGL_ALWAYS_SOFTWARE=1`: renderer `llvmpipe (LLVM 22.1.8, 128 bits)`, **score 39** (step 4's 152 was Zink on lavapipe). Zink on Venus in the same session: **1773, 45x**. Logs in `gpu-spike/glmark2-*-step5.log`. |
+| Zink score against step 4 | 1773 against 4095 at 2880x1800, every scene lower (build 1218 fps, jellyfish 4401). Not explained: this run was on battery (step 4's power state was not logged), Settings and Firefox had been open, and the GL 3.3 context and the new draw path in KosmicKrisp (`kk_gs_info` per draw) are both new. An A/B with the step 4 dylib (`$S/libvulkan_kosmickrisp.step4.dylib`) on mains power is the next check. |
+| SuperTuxKart | **Skipped.** The game is in the game mode's own image, not on the desktop disk, and only one spike VM runs at a time. Its OpenGL renderer gets its version from the same host driver, so ES 3.1 is expected but not checked. |
+
+### What is still short, and what would supply it
+
+- **OpenGL 4.0:** the only missing GL 4.0 extension is `GL_ARB_texture_buffer_object_rgb32` (checked against Mesa's `compute_version` list in `eglinfo`). Zink needs R32G32B32 uniform texel buffers, which Metal lacks as a format. steamac 0042 emulates them as three R32 texels, but it sits on 0024 (texel offset alignment), 0028 to 0031 (sparse) and 0040 (residency); a port is a larger run than this step.
+- **OpenGL 4.6:** also needs `GL_ARB_pipeline_statistics_query`; KosmicKrisp has `pipelineStatisticsQuery = false` (Metal has no such counters; steamac 0105 zeroes them instead).
+- **GTK on Vulkan without forcing:** needs a non-LINEAR DRM modifier from KosmicKrisp through Venus. Metal's tiled layouts have no DRM modifier; a made-up vendor modifier would satisfy GTK but is not a spike change.
+- `fillModeNonSolid` (steamac 0022) and custom border colours are Zink base requirements that only print warnings; not taken.
+
+Left running: the desktop with Settings, About, System Details open. The session blanked and locked during the 2880x1800 benchmarks, so its idle delay is now 0 and the screen lock is off (`gsettings`, user tug; not in `desktop-gpu.sh`).
