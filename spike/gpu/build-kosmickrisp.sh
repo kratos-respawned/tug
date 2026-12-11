@@ -1,6 +1,8 @@
 #!/bin/sh
 # Run before build-virglrenderer.sh. KosmicKrisp from Mesa at the plan's commit (steamac host/kosmickrisp/build.sh lines 610-627),
-# with steamac's LINEAR scanout patches 0016 to 0021 adapted to this commit (kosmickrisp-patches/).
+# with steamac's transform feedback series (0005, 0007 to 0015; 0001 to 0004 and 0006 are upstream at this commit) and
+# its LINEAR scanout patches 0016 to 0021, adapted to this commit (kosmickrisp-patches/). Transform feedback lifts
+# Zink from OpenGL 2.1 and ES 2.0 to OpenGL 3.3 and ES 3.1.
 set -eu
 [ -d /Users/kratos/hehe/tug-gpu-spike/mesa/.git ] || git clone -q --filter=blob:none https://gitlab.freedesktop.org/mesa/mesa.git /Users/kratos/hehe/tug-gpu-spike/mesa
 git -C /Users/kratos/hehe/tug-gpu-spike/mesa checkout -q -f --detach f8069bb2f043fa6064cd50b2ab6ce8873cde6a7b
