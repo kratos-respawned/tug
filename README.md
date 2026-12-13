@@ -1,16 +1,136 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="Tug icon"></p>
+<div align="center">
+
+<img src="docs/icon.png" width="128" alt="Tug icon">
 
 # Tug
 
-Tug runs Linux on a Mac: Docker containers, desktop VMs, and Linux apps and games drawn on the Mac's GPU.
+**Linux on a Mac. A Docker engine that answers in a tenth of a second and holds nothing while you're away,<br>containers that live on their own clocks, and Linux games drawn on the Mac's GPU.**
+
+<img src="https://img.shields.io/badge/-0.12%20s%20docker%20run-F54900?style=flat-square&labelColor=0C0A09&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xMyAyIDQgMTRoN2wtMSA4IDktMTJoLTd6IiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg%3D%3D&logoColor=white" align="middle" alt="0.12 s docker run">
+<img src="https://img.shields.io/badge/-0%20MB%20when%20idle-F54900?style=flat-square&labelColor=0C0A09&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMCAxNC41QTggOCAwIDEgMSA5LjUgNGE2LjUgNi41IDAgMCAwIDEwLjUgMTAuNXoiLz48L3N2Zz4%3D&logoColor=white" align="middle" alt="0 MB when idle">
+<img src="https://img.shields.io/badge/-460%20MB%20running-F54900?style=flat-square&labelColor=0C0A09&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xMiAyIDMgN3YxMGw5IDUgOS01Vjd6Ii8%2BPHBhdGggZD0iTTMgN2w5IDUgOS01TTEyIDEydjEwIi8%2BPC9zdmc%2B&logoColor=white" align="middle" alt="460 MB running">
+<img src="https://img.shields.io/badge/-a%20clock%20per%20container-F54900?style=flat-square&labelColor=0C0A09&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJNMTIgN3Y1bDMgMiIvPjwvc3ZnPg%3D%3D&logoColor=white" align="middle" alt="a clock per container">
+<img src="https://img.shields.io/badge/-Vulkan%201.4%20on%20Metal-F54900?style=flat-square&labelColor=0C0A09&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxyZWN0IHg9IjYiIHk9IjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjEiLz48cGF0aCBkPSJNOSAydjRNMTUgMnY0TTkgMTh2NE0xNSAxOHY0TTIgOWg0TTIgMTVoNE0xOCA5aDRNMTggMTVoNCIvPjwvc3ZnPg%3D%3D&logoColor=white" align="middle" alt="Vulkan 1.4 on Metal">
+
+<br><br>
+
+<img src="docs/tug.svg" width="375" alt="A tugboat towing a barge of containers">
+
+</div>
+
+## What it is
 
 - **Docker.** A small Linux VM runs stock dockerd, so the `docker` command, compose and buildx work as with any Docker engine. Tug starts the VM when a Docker command needs it and stops it when nothing has used it for a minute. A container, or every container of a compose project, can have its own clock, and changing the Mac's clock never breaks the VM.
+- **Machines.** `tug machine create dev --image ubuntu:24.04` gives a full distro with systemd, a sudo user named after you and packages that stay. It starts in under a second and shares Tug's one VM and kernel with the containers, so it costs almost no memory of its own.
+- **Linux apps as Mac windows.** `sudo apt install gimp` in a machine and `GIMP.app` appears in `~/Applications/Tug Apps`. Spotlight, Launchpad and the Dock find it, and it opens as a Mac window with its own Dock icon, menu bar name, clipboard, sound and drag and drop. No Linux desktop in sight.
 - **Desktop VMs.** `tug vm create --iso` installs a Linux distribution and shows it in a Mac window, with suspend to disk, a shared home folder, clipboard and Rosetta.
-- **GPU (spike).** A Linux guest gets Vulkan 1.4 and OpenGL 3.3 on the Mac's GPU through virtio-gpu Venus. A stock Fedora 44 GNOME desktop runs on it, Firefox uses hardware WebRender, and SuperTuxKart holds its 120 fps cap at 2880x1800. This lives in `spike/gpu/` and is not yet part of the `tug` command; see [Linux on the Mac's GPU](#linux-on-the-macs-gpu).
+- **Linux on the GPU (spike).** A Linux guest gets Vulkan 1.4 and OpenGL 3.3 on the Mac's GPU through virtio-gpu Venus. A stock Fedora 44 GNOME desktop runs on it, Firefox uses hardware WebRender, and SuperTuxKart holds its 120 fps cap at 2880x1800. This lives in `spike/gpu/` and is not yet part of the `tug` command; see [Linux on the Mac's GPU](#linux-on-the-macs-gpu).
 
-Tug needs an Apple silicon Mac with macOS 26 or later. To build it you need Xcode's command line tools, a Rust toolchain (`brew install rustup && rustup default stable`, then put `$(brew --prefix rustup)/bin` on your `PATH`), git, and a Docker engine for the guest build (OrbStack or Tug itself).
+## How it runs
+
+```text
+   docker run / docker compose up / docker buildx / tug clock
+                         |
+                         v
+   .-------------------------------------------.
+   | ~/.tug/docker.sock, held by launchd       |      after 60 s with no client:
+   '---------------------+---------------------'      the VM shuts down, tugd exits,
+                         | first connection           the Mac gets its memory back
+                         v                                       ^
+   .-------------------------------------------.                 |
+   | tugd   Swift and libkrun on Apple's       | ----------------'
+   |        Hypervisor.framework               |
+   '---------------------+---------------------'
+                         | vsock / virtio-fs / Mac file events as inotify
+                         v
+   .-------------------------------------------.
+   | Linux 6.18 with Tug's patches             |
+   | boots in 0.33 s, stock dockerd, buildkit  |
+   |                                           |
+   |   .-----.   .-----.   .-----.   .-----.   |
+   |   | web |   | db  |   | api |   | x86 |   |
+   |   '-----'   '-----'   '-----'   '-----'   |
+   '-------------------------------------------'
+```
+
+Nothing of Tug runs while you aren't using Docker. The next command boots the VM again and gets its answer in about a second.
+
+## Clocks
+
+Every container follows the Mac's clock, also after the Mac sleeps or its clock is set. Any container, or a whole compose project, can be moved to another time while it runs, so you can test the end of a trial or a cron at midnight without touching the Mac:
+
+```text
+  the Mac            12 Dec 09:00   ---------------------->   move it back a week: nothing breaks
+  web                12 Dec 09:00   ---------------------->   follows the Mac
+  billing            11 Jan 09:00   ======================>   tug clock billing +30d
+  checkout, cart     12 Dec 07:00   ======================>   tug clock --project shop -2h
+  legacy             01 Jan 09:00   ======================>   label tug.clock=2026-01-01T09:00:00
+```
+
+## Linux apps as Mac windows
+
+```text
+  .--------------------------------------------------------------------------.
+  | GIMP  File  Edit  Select  View  Image  Layers                      9:41  |
+  |                                                                          |
+  |  .------------------------------.     .--------------------------.       |
+  |  | o o o    GIMP                |     | o o o    xterm           |       |
+  |  |------------------------------|     |--------------------------|       |
+  |  |                              |     | dev@dev:~$ gimp &        |       |
+  |  |      a Linux app, drawn      |     | dev@dev:~$ _             |       |
+  |  |      in its own Mac window   |     |                          |       |
+  |  |                              |     '--------------------------'       |
+  |  '------------------------------'                                        |
+  |                                                                          |
+  |         .--------------------------------------------------.             |
+  |         |  Finder  Safari   Ghostty   [ GIMP ]   [ xterm ] |             |
+  |         '--------------------------------------------------'             |
+  '--------------------------------------------------------------------------'
+```
+
+```text
+   app in a machine or container            the VM                       the Mac
+  .------------------------------.     .----------------------.     .--------------------.
+  | GIMP, Firefox, gedit, xterm  | --> | Wayland compositor,  | --> | one host process   |
+  | Wayland or X11               |     | Xwayland for X11     |     | per app: NSWindow, |
+  '------------------------------'     | frames LZ4 packed    |     | Dock icon, sound,  |
+                                       '----------------------'     | clipboard, drops   |
+                                                                    '--------------------'
+```
+
+A small moving square costs the Mac 10 % of a core at 120 frames a second. A full window of changing pixels holds 120 fps when it compresses and 54 when it is noise (`bench/linux-gui-spikes.md`). X11 programs draw at 1x and the Mac scales them up; GNOME apps that draw their own header bar get a borderless Mac window with the Mac's shadow, and dialogs open as windows of their own.
+
+```
+tug machine create <name> [--image ubuntu:24.04] [--arch arm64|amd64] [--clock <time>]
+tug machine list | info | start | stop | delete <name>
+tug machine shell <name> [-- <command>...]
+tug app run [--machine <name> | --container <name> | --image <image>] [--clock <time>] -- <command>...
+tug app list | windows | stop <session>
+```
+
+A container shows its windows on the Mac with the label `tug.gui=true` (`docker run --label tug.gui=true ...`). An app can run on a moved clock like any container: `tug app run --image <image> --clock -30d -- <command>`. `tug clock --machine <name>` moves a machine's clock. Measurements and known limits for machines are in `bench/machines.md`, and for app windows in `research/linux-gui-bugs.md`.
+
+## Numbers
+
+Tug against OrbStack 2.2.5 on an M4 Pro, Tug at 4 CPUs, OrbStack at 12. Medians; every row, the raw output and the rows where Tug is behind are in `bench/final-benchmarks.md`.
+
+| | Tug | OrbStack |
+|---|---|---|
+| `docker run --rm alpine true` | **0.117 s** | 0.242 s |
+| Mac memory, idle for 60 s | **0 MB**, the VM is off | 1243 MB |
+| Mac memory, VM up with no containers | **460 MB** | 1243 MB |
+| Mac memory, seven-service stack 25 min after load | **1.71 GB** | 2.38 GB |
+| VM process CPU with that stack idle | **7.4 %** of a core | 9.5 % |
+| Postgres, `pgbench` on a volume | **18,794 tps** | 5,463 tps |
+| fio 4k random writes | **237k IOPS** | 90k IOPS |
+| container to container | **137 Gbit/s** | 109 Gbit/s |
+| a Mac file edit reaching `fs.watch` in a container | **15 ms** median | |
+
+Where Tug is behind: published ports carry about 30 % less from the Mac (32 against 46 Gbit/s on one stream), large sequential reads are slower, and a cold start costs a second that a running OrbStack doesn't pay.
 
 ## Install
+
+Tug needs an Apple silicon Mac with macOS 26 or later. To build it you need Xcode's command line tools, a Rust toolchain (`brew install rustup && rustup default stable`, then put `$(brew --prefix rustup)/bin` on your `PATH`), git, and a Docker engine for the guest build (OrbStack or Tug itself).
 
 ```
 guest/build.sh      # guest kernel, FEX, root disk and guest programs, built in containers
@@ -203,11 +323,31 @@ sudo /mnt/mac/.tug/guest-tools/install.sh
 
 This is a spike: it works end to end on an M4 Pro with macOS 27, but it runs from scripts in `spike/gpu/` and its own window app, not from `tug`. The full log, with every failure and number, is `research/linux-gpu-spike.md`; the plan is `research/linux-gpu.md`.
 
-The guest runs on libkrun with a virtio-gpu device. Its Mesa Venus driver sends Vulkan calls to virglrenderer on the Mac, which runs them on KosmicKrisp, Mesa's Vulkan driver for Metal. OpenGL in the guest is Zink on top of that Vulkan. The pieces and their patches:
+The guest runs on libkrun with a virtio-gpu device. Its Mesa Venus driver sends Vulkan calls to virglrenderer on the Mac, which runs them on KosmicKrisp, Mesa's Vulkan driver for Metal. OpenGL in the guest is Zink on top of that Vulkan.
+
+```text
+   SuperTuxKart     GNOME Shell     Firefox WebRender     GTK 4 apps
+        |                |                  |                  |
+        '----------------+--------+---------+------------------'
+                                  |
+                       OpenGL 3.3 / ES 3.1, Zink                          Linux guest
+                                  |
+                       Vulkan 1.4, Mesa Venus
+                                  |
+   - - - - - - - - - - - - - virtio-gpu - - - - - - - - - - - - - - - - - - - - - - -
+                                  |
+                       virglrenderer, steamac's fork                      the Mac
+                                  |
+                       KosmicKrisp, Vulkan on Metal, 16 patches
+                                  |
+                       Metal  -->  the M4 Pro's GPU
+```
+
+The pieces and their patches:
 
 | Part | What Tug adds |
 |---|---|
-| KosmicKrisp (Mesa) | Transform feedback and geometry shader patches ported from steamac (`spike/gpu/kosmickrisp-patches/`), which lift Zink from OpenGL 2.1 to 3.3 core and ES 3.1 |
+| KosmicKrisp (Mesa) | Transform feedback and geometry shader patches ported from steamac (`spike/gpu/kosmickrisp-patches/`), which lift Zink from OpenGL 2.1 to 3.3 core and ES 3.1; the patched tree is branch `tug-gpu` of [kratos-respawned/mesa](https://github.com/kratos-respawned/mesa/tree/tug-gpu) |
 | virglrenderer | steamac's fork, built by `build-virglrenderer-fork.sh`; the patched tree is branch `tug-gpu` of [kratos-respawned/virglrenderer](https://github.com/kratos-respawned/virglrenderer/tree/tug-gpu) |
 | libkrun | Tug's 25 patches plus steamac's GPU, sound and input set (`steamac-patches.txt`); the patched tree is branch `tug-gpu` of [kratos-respawned/libkrun](https://github.com/kratos-respawned/libkrun/tree/tug-gpu) |
 | Guest kernel | `guest/kernel/build.sh gpu`, with the virtio-gpu blob alignment fixes |
@@ -246,3 +386,7 @@ Still short: OpenGL 4.x (Metal has no RGB32 texel buffers or pipeline statistics
 - The default seccomp profile blocks `io_uring`, as in stock Docker; MariaDB and ScyllaDB fall back to Linux AIO. `--security-opt seccomp=unconfined` allows it.
 - Killing `tugd` stops the VM at once, as a power cut would. Data a container had not flushed is lost; the next Docker command starts the VM again.
 - Only one `tugd` runs at a time. While the launchd agent is installed, run Tug through `tug start` and `docker`, not by starting `tugd` yourself.
+
+## License
+
+Personal, non-commercial use only. No redistribution, no ports or clones, and no AI-assisted copying. See [LICENSE](LICENSE). Third-party code keeps its own license: the compositor (Apache-2.0, from wprs), kernel patches (GPL-2.0), and patches to libkrun, virglrenderer, Mesa and FEX (each under its project's license).
