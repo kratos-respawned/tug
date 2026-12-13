@@ -1,0 +1,22 @@
+name of display: :0
+display: :0  screen: 0
+direct rendering: Yes
+Extended renderer info (GLX_MESA_query_renderer):
+    Vendor: Mesa (0xffffffff)
+    Device: llvmpipe (LLVM 19.1.7, 128 bits) (0xffffffff)
+    Version: 25.0.7
+    Accelerated: no
+    Video memory: 8006MB
+    Unified memory: yes
+    Preferred profile: core (0x1)
+    Max core profile version: 4.5
+    Max compat profile version: 4.5
+    Max GLES1 profile version: 1.1
+    Max GLES[23] profile version: 3.2
+Memory info (GL_ATI_meminfo):
+    VBO free memory - total: 63 MB, largest block: 63 MB
+    VBO free aux. memory - total: 7586 MB, largest block: 7586 MB
+    Texture free memory - total: 63 MB, largest block: 63 MB
+    Texture free aux. memory - total: 7586 MB, largest block: 7586 MB
+
+visuals: 320
