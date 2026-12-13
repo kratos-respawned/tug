@@ -389,4 +389,4 @@ Still short: OpenGL 4.x (Metal has no RGB32 texel buffers or pipeline statistics
 
 ## License
 
-Personal, non-commercial use only. No redistribution, no ports or clones, and no AI-assisted copying. See [LICENSE](LICENSE). Third-party code keeps its own license: the compositor (Apache-2.0, from wprs), kernel patches (GPL-2.0), and patches to libkrun, virglrenderer, Mesa and FEX (each under its project's license).
+[PolyForm Noncommercial 1.0.0](LICENSE): free to use, change and share for any noncommercial purpose. Third-party code keeps its own license, listed in [NOTICE](NOTICE): the compositor (Apache-2.0, from wprs), kernel patches (GPL-2.0), and patches to libkrun, virglrenderer, Mesa and FEX (each under its project's license).
