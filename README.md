@@ -2,7 +2,11 @@
 
 # Tug
 
-Tug runs Docker on macOS in a small Linux VM. The `docker` command, compose and buildx work as they do with any Docker engine, because the engine inside the VM is stock dockerd. Tug starts the VM when a Docker command needs it and stops it when nothing has used it for a minute, so it costs nothing while you are not using Docker. It can also give a container, or every container of a compose project, its own clock.
+Tug runs Linux on a Mac: Docker containers, desktop VMs, and Linux apps and games drawn on the Mac's GPU.
+
+- **Docker.** A small Linux VM runs stock dockerd, so the `docker` command, compose and buildx work as with any Docker engine. Tug starts the VM when a Docker command needs it and stops it when nothing has used it for a minute. A container, or every container of a compose project, can have its own clock, and changing the Mac's clock never breaks the VM.
+- **Desktop VMs.** `tug vm create --iso` installs a Linux distribution and shows it in a Mac window, with suspend to disk, a shared home folder, clipboard and Rosetta.
+- **GPU (spike).** A Linux guest gets Vulkan 1.4 and OpenGL 3.3 on the Mac's GPU through virtio-gpu Venus. A stock Fedora 44 GNOME desktop runs on it, Firefox uses hardware WebRender, and SuperTuxKart holds its 120 fps cap at 2880x1800. This lives in `spike/gpu/` and is not yet part of the `tug` command; see [Linux on the Mac's GPU](#linux-on-the-macs-gpu).
 
 Tug needs an Apple silicon Mac with macOS 26 or later. To build it you need Xcode's command line tools, a Rust toolchain (`brew install rustup && rustup default stable`, then put `$(brew --prefix rustup)/bin` on your `PATH`), git, and a Docker engine for the guest build (OrbStack or Tug itself).
 
@@ -180,7 +184,7 @@ Closing the window suspends the VM to disk: its memory is written to `state.vzsa
 
 The guest's resolution follows the window. **View > Sharp**, on by default, draws one guest pixel per screen pixel; turn it off for the point resolution scaled up by the window, which takes about half the CPU. If the guest's text is tiny in Sharp mode, set its display scale to 200% (GNOME: Settings > Displays). **View > Capture System Keys** sends Cmd+Tab and the like to the guest. Copy and paste work both ways through the guest's `spice-vdagent`, which Ubuntu's desktop ships. Each VM lives in `~/.tug/vms/<name>/`: `config.json`, `disk.img`, `efi-vars`, `machine-id`, `state.vzsave` while suspended, and `control.sock` while running.
 
-Guest graphics are drawn by the CPU (Apple's framework gives Linux guests no GPU), which is fine for editors, terminals, a browser and 1080p video: a window drag holds 55 fps and 1080p30 video plays at full rate, at one to two cores of the Mac (`bench/linux-gui-spikes.md`). GNOME's overview switches without its animation. The Mac's home folder is shared with the tag `mac` and Rosetta with the tag `rosetta`. The VM has its own address on the framework's NAT network, not on the containers' network.
+Guest graphics in a desktop VM are drawn by the CPU (Apple's framework gives Linux guests no GPU; the GPU path below uses libkrun instead), which is fine for editors, terminals, a browser and 1080p video: a window drag holds 55 fps and 1080p30 video plays at full rate, at one to two cores of the Mac (`bench/linux-gui-spikes.md`). GNOME's overview switches without its animation. The Mac's home folder is shared with the tag `mac` and Rosetta with the tag `rosetta`. The VM has its own address on the framework's NAT network, not on the containers' network.
 
 ### Guest tools
 
@@ -194,6 +198,35 @@ sudo /mnt/mac/.tug/guest-tools/install.sh
 `Tug VM` puts the install folder in `~/.tug/guest-tools` each time it starts a VM, so running the install script again updates the tools (mount first if the guest has restarted). `tug vm info <name>` shows `Guest tools connected, version 1` once they talk to the Mac. Without them the VM works as before, and the home folder mounts by hand with the first command.
 
 `host.docker.internal` reaches Mac servers that listen on every address, not ones on 127.0.0.1 only. Files the guest writes in the Mac's folders belong to you on the Mac. macOS asks once whether `Tug VM` may open Desktop, Documents and Downloads; `Tug VM` asks when its window first shows, so answer then. While a question is unanswered, the guest's first look into that folder makes every access to the share wait until someone answers, also while the Mac is locked; the clock, clipboard and the rest of the guest tools keep working.
+
+## Linux on the Mac's GPU
+
+This is a spike: it works end to end on an M4 Pro with macOS 27, but it runs from scripts in `spike/gpu/` and its own window app, not from `tug`. The full log, with every failure and number, is `research/linux-gpu-spike.md`; the plan is `research/linux-gpu.md`.
+
+The guest runs on libkrun with a virtio-gpu device. Its Mesa Venus driver sends Vulkan calls to virglrenderer on the Mac, which runs them on KosmicKrisp, Mesa's Vulkan driver for Metal. OpenGL in the guest is Zink on top of that Vulkan. The pieces and their patches:
+
+| Part | What Tug adds |
+|---|---|
+| KosmicKrisp (Mesa) | Transform feedback and geometry shader patches ported from steamac (`spike/gpu/kosmickrisp-patches/`), which lift Zink from OpenGL 2.1 to 3.3 core and ES 3.1 |
+| virglrenderer | steamac's fork, built by `build-virglrenderer-fork.sh` |
+| libkrun | Tug's 25 patches plus steamac's GPU, sound and input set (`steamac-patches.txt`) |
+| Guest kernel | `guest/kernel/build.sh gpu`, with the virtio-gpu blob alignment fixes |
+| Window | `spike/gpu/window/`: the guest's scanout in a Mac window at the display's refresh, with keyboard, pointer, sound and a vmnet network |
+
+What runs on it:
+
+| Test | Result |
+|---|---|
+| vkmark in a container on Tug's own VM | Every scene, `Virtio-GPU Venus (Apple M4 Pro)`, Vulkan 1.4 |
+| SuperTuxKart 1.5 under gamescope, Vulkan | 119 fps average at 1440x900, 1920x1200 and 2880x1800 (its 120 cap), 1 % lows 61 to 68; llvmpipe managed 18 frames a second in the window |
+| Fedora 44 Workstation, its own disk image booted through EFI | GNOME Shell on Zink, overview at 103 fps and a window drag at about 90 to 100 fps at 2880x1800 |
+| glmark2 at 2880x1800 | 1773 on Zink over Venus against 39 on llvmpipe, 45x |
+| GTK 4 apps | GL renderer on an ES 3.1 context |
+| Firefox 161 | Hardware WebRender, WebGL 1 and 2 on the GPU |
+
+To run it, build the host stack once (`build-kosmickrisp.sh`, `build-virglrenderer-fork.sh`, `build-libkrun.sh`), then `spike/gpu/run-window.sh game` for SuperTuxKart or `spike/gpu/run-window.sh desktop` for a Fedora Workstation disk image placed at `$SPIKE/fedora-desktop/disk.raw` (`SPIKE` is the folder that holds the host builds). Closing the window stops the VM.
+
+Still short: OpenGL 4.x (Metal has no RGB32 texel buffers or pipeline statistics counters), GTK's Vulkan renderer without forcing (KosmicKrisp offers only linear DRM modifiers), and hardware video decoding in Firefox. The window app holds about 1.5 GB at the game's menu and 2.1 GB mid-race with a 2 GiB guest. Windows games are not a goal here; they belong to a separate project.
 
 ## Known limits
 
