@@ -208,8 +208,8 @@ The guest runs on libkrun with a virtio-gpu device. Its Mesa Venus driver sends 
 | Part | What Tug adds |
 |---|---|
 | KosmicKrisp (Mesa) | Transform feedback and geometry shader patches ported from steamac (`spike/gpu/kosmickrisp-patches/`), which lift Zink from OpenGL 2.1 to 3.3 core and ES 3.1 |
-| virglrenderer | steamac's fork, built by `build-virglrenderer-fork.sh` |
-| libkrun | Tug's 25 patches plus steamac's GPU, sound and input set (`steamac-patches.txt`) |
+| virglrenderer | steamac's fork, built by `build-virglrenderer-fork.sh`; the patched tree is branch `tug-gpu` of [kratos-respawned/virglrenderer](https://github.com/kratos-respawned/virglrenderer/tree/tug-gpu) |
+| libkrun | Tug's 25 patches plus steamac's GPU, sound and input set (`steamac-patches.txt`); the patched tree is branch `tug-gpu` of [kratos-respawned/libkrun](https://github.com/kratos-respawned/libkrun/tree/tug-gpu) |
 | Guest kernel | `guest/kernel/build.sh gpu`, with the virtio-gpu blob alignment fixes |
 | Window | `spike/gpu/window/`: the guest's scanout in a Mac window at the display's refresh, with keyboard, pointer, sound and a vmnet network |
 
