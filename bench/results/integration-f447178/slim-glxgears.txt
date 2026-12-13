@@ -1,0 +1,2 @@
+14624 frames in 5.0 seconds = 2924.718 FPS
+15371 frames in 5.0 seconds = 3074.065 FPS
