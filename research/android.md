@@ -10,6 +10,8 @@ Written 2026-12-15 on branch `feat/android` (from `integration/stable` 9c60d4e).
 - microG stands in for Google Play services: apps that check for Play services find it, push tokens come through, and nothing from Google is installed.
 - It is a development device. Play Integrity, Google Sign-In and paid Play features are out of scope.
 
+The first goal is memory (the user, 2026-12-15): an app that needs 300 MB must not cost 1.5 GB of the Mac. You pay for your app plus the smallest Android that can run it, and nothing for a phone around it. Section 2.7 says how.
+
 The baseline it must beat is the user's AVD `pb_kiosk`: Android 17 (API 37.1) with the Play Store, 16K pages, 3 GB of RAM, booted as a full VM by the emulator. Phase 0 measures its cold boot and memory on this Mac instead of guessing.
 
 ## 2. Decisions
@@ -29,7 +31,7 @@ Rejected:
 
 ### 2.2 The image is Waydroid's prebuilt LineageOS 20, untouched on disk
 
-System `lineage-20.0-20260927-VANILLA-waydroid_arm64-system.zip` (912 MB) and vendor `lineage-20.0-20261022-MAINLINE-waydroid_arm64-vendor.zip` (148 MB), from Waydroid's OTA feed. Tug's own changes (properties, microG, the patched `services.jar`) go in an overlay, so a new upstream image drops in.
+System `lineage-20.0-20260927-VANILLA-waydroid_arm64_only-system.zip` (733 MB) and vendor `lineage-20.0-20261022-MAINLINE-waydroid_arm64_only-vendor.zip` (77 MB), from Waydroid's OTA feed. The `arm64_only` build, not `arm64`: Apple silicon cannot run 32-bit ARM code at all, so the plain arm64 image's second, 32-bit zygote would be dead weight. Tug's own changes (properties, microG, the patched `services.jar`) go in an overlay, so a new upstream image drops in.
 
 Why this image:
 - VANILLA has no Google apps. It is arm64, so Android apps run natively on Apple silicon with no translation.
@@ -68,6 +70,29 @@ The fix is to patch `services.jar` from the image once, at image install time, w
 - adbd listens on TCP 5555 in Android. Tug publishes it on the Mac's 127.0.0.1 at a port clear of the emulator's 5554 to 5585, and `tug android start` runs `adb connect` when `adb` is on the path.
 - `/sdcard` stays inside Android. Sharing `/Users` with Android is phase 4.
 
+### 2.7 Memory: pay for the app, not for a phone
+
+The emulator gives a VM a fixed amount of RAM (`pb_kiosk`: 3 GB), fills it with its own kernel, page cache, Google Play services and the Play Store, and is slow to hand it back. Phase 0 measures how much of that the Mac really pays.
+
+Removed by the design:
+- No second kernel or VM. Android shares Tug's VM, which Docker already pays for.
+- Memory Android frees goes back to the Mac in 128 KiB blocks within seconds, through Tug's free page reporting (README, "Memory").
+- No Google apps and no Google Play services. microG is one process.
+- No 32-bit zygote (2.2).
+
+Stripped on top, in phase 1, each measured before and after:
+- Persistent processes a development device never uses: telephony, Bluetooth, NFC, secure element.
+- The stock apps: launcher, dialer, messaging, contacts and calendar apps, gallery, music, email, browser, camera, print spooler, live wallpapers. Android needs a home activity to finish booting, so the helper of phase 2 brings an empty one; the Mac's launchers replace the app drawer.
+- Android's cache of stopped apps (`max_cached_processes`): one app under test needs a handful, not dozens.
+- The on-screen keyboard: to Android the Mac keyboard is a hardware keyboard, and a text field takes its keys without an input method. Checked against apps that call the input method themselves.
+- Android Go mode (`ro.config.low_ram`) only as a switch, off by default: it shrinks caches, but `isLowRamDevice()` turns true and apps change behaviour, so the device would stop testing what a phone does.
+
+The floor: no app runs without `system_server`, zygote with its preloaded classes, SurfaceFlinger, `servicemanager` and a few HALs. My estimate, until phase 0 measures it, is 250 to 400 MB. So a 300 MB app costs about 550 to 700 MB in all, not 300. Going under the floor means running apps without Android, as Android Translation Layer does (a reimplementation of Android's APIs on GTK, like Wine). It cannot run a real app with Firebase and would not test what a phone does. Rejected.
+
+Window pixels: with software rendering each window's buffers sit in RAM. A 1200x2000 pixel window is 9.6 MB a buffer, up to three in flight, plus one copy each in the compositor and the Mac window host: about 50 MB per open window. GPU rendering (phase 5) moves them out of the guest but not out of the Mac's unified memory.
+
+Target for the phase 1 gate: Android idle costs at most 400 MB of the Mac above Tug alone, and an open app costs its own memory plus its window on top of that. Phase 0's breakdown says whether 400 is reachable; if not, the gate moves to the measured floor plus 10 percent, with the reason written here.
+
 ## 3. Architecture
 
 ```
@@ -99,7 +124,8 @@ Prove the chain with stock Waydroid before writing a launcher. Runs on a hand-st
 3. Windows open on Stage's desk, never on the user's screen. tugd opens window hosts itself with `open -n -a`, so the spike adds an environment switch for hand-started tugd only that leaves opening the host to the tester, who opens `Tug Linux App.app --args --session <id>` through Stage.
 4. Measure and record in `bench/android-spike.md`:
    - container start to `sys.boot_completed`, and to the launcher window;
-   - memory of the VM on the Mac at idle after boot, and with one app open;
+   - memory of the VM on the Mac before Android, at idle after boot, and with one app open, with `dumpsys meminfo` and the VM's `/proc/meminfo` at the same moments: a table of where Android's memory goes, biggest first;
+   - if time allows, one slimming pass (2.7) and the same numbers again;
    - an app's window open, a list scroll and typing, by frames counted in the compositor and host CPU;
    - from the Mac: `adb connect`, `adb install` of an F-Droid APK, `am start`, `logcat`;
    - whether `FAKE_PACKAGE_SIGNATURE` exists;
@@ -114,7 +140,9 @@ Gate: Android boots, an Android app window shows through Tug's window host and t
 - `tugd` and `tug`: `tug android start | stop | status [--json] | shell [-- cmd] | logcat`, adb port published, `adb connect` on start, status in `tug status --json`.
 - Tests through `tug android` on the dev tugd: start, stop, start again with `/data` kept, an app installed in one boot still there in the next.
 
-Gate: `tug android start` to a usable launcher window in under 10 s with the VM up, under 1.5 GB more Mac memory than Tug alone, and Android Studio lists the device and runs and debugs an app on it.
+- The stripping of 2.7, applied by the overlay and at first boot, each step measured with `dumpsys meminfo` and the Mac footprint.
+
+Gate: `tug android start` to a usable window in under 10 s with the VM up, the memory target of 2.7, and Android Studio lists the device and runs and debugs an app on it.
 
 ### Phase 2: Android apps as Mac apps (16 h)
 
