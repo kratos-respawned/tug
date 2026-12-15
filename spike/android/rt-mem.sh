@@ -9,9 +9,11 @@ echo "load $(sysctl -n vm.loadavg)"
 "$tug" status --json | python3 -I -c '
 import json, sys
 s = json.load(sys.stdin)["status"]
-print(f"Mac hostMemoryBytes {s[\"hostMemoryBytes\"] / 1e6:.0f} MB; VM used {(s[\"guestMemoryTotal\"] - s[\"guestMemoryAvailable\"]) / 1e6:.0f} MB")
+mac, used = s["hostMemoryBytes"] / 1e6, (s["guestMemoryTotal"] - s["guestMemoryAvailable"]) / 1e6
+print(f"Mac hostMemoryBytes {mac:.0f} MB; VM used {used:.0f} MB")
 for a in s.get("androids") or []:
-    print(f"  {a[\"name\"]} {a[\"state\"]} cgroup {a.get(\"memoryBytes\", 0) / 1e6:.0f} MB")'
+    name, state, cgroup = a["name"], a["state"], a.get("memoryBytes", 0) / 1e6
+    print(f"  {name} {state} cgroup {cgroup:.0f} MB")'
 any=""
 for name in "$@"; do
   any=$name
@@ -19,5 +21,6 @@ for name in "$@"; do
 done
 [ -n "$any" ] && "$tug" android shell "$any" -- sh -c '
 grep -E "MemTotal|MemFree|MemAvailable|^Cached|AnonPages|Shmem:|Slab|PageTables" /proc/meminfo
+for p in $(pidof system_server zygote64 surfaceflinger); do echo "pid $p $(cat /proc/$p/comm) $(grep ksm_merging_pages /proc/$p/ksm_stat)"; done
 cd /sys/kernel/mm/ksm && for f in run pages_shared pages_sharing pages_unshared full_scans general_profit; do echo "ksm $f $(cat $f)"; done'
 true

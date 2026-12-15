@@ -1,0 +1,6 @@
+load { 4.99 5.31 4.98 }
+android  frozen  adb 127.0.0.1:15565  388.1 MB
+android2  stopped  adb 127.0.0.1:15566
+android3  stopped  adb 127.0.0.1:15567
+thaw command: 0.02 s; thaw to Settings window: 0.61 s
+load { 4.99 5.31 4.98 }
