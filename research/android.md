@@ -239,9 +239,11 @@ Tug's GPU kernel (virtio-gpu with Venus), Android with `gralloc=gbm` and Mesa (o
 
 A LineageOS 21 or 22 image, or our own build. Decided after phases 1 to 4 are in daily use.
 
+16K pages, estimated 2026-12-15 (lead, not measured). They buy speed, not memory: Google reports apps launching 3.16 percent faster on average and up to 30 percent for some, boot about 0.8 s faster, and slightly more memory used (Android Developers blog, July 2025). In Tug they would also return free memory to the Mac without the scattering 4K pages cause, since the Mac's own pages are 16K, but kernel samepage merging finds fewer equal pages at 16K, which works against 2.8. They need an Android 15 or later image built 16K-ready (WayDroid-ATV publishes a LineageOS 23.2, Android 16, arm64 build of 2026-03-02; its 16K readiness is **unverified**) and a VM of their own, because some arm64 Docker images assume 4K pages. One Android VM for every instance pays that VM's base once. First check, about 3 h: read the ELF alignment of that image's libraries, and boot Tug's guest kernel built with `CONFIG_ARM64_16K_PAGES` under libkrun.
+
 ## 5. Not in the first version
 
-Play Integrity and Google Sign-In, the Play Store, camera, Bluetooth, telephony and SMS, x86-only apps (no translation layer; arm64 apps only), several Android instances at once.
+Play Integrity and Google Sign-In, the Play Store, camera, Bluetooth, telephony and SMS, x86-only apps (no translation layer; arm64 apps only).
 
 ## 6. Unverified
 
