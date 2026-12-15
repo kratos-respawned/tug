@@ -1,0 +1,15 @@
+t+10 s pages_sharing 71151 profit 249 MB pages_to_scan 1000 full_scans 37 ksmd 4% of a core
+t+20 s pages_sharing 128172 profit 465 MB pages_to_scan 1000 full_scans 39 ksmd 5% of a core
+t+30 s pages_sharing 142174 profit 523 MB pages_to_scan 1000 full_scans 40 ksmd 8% of a core
+t+40 s pages_sharing 185578 profit 690 MB pages_to_scan 1000 full_scans 41 ksmd 7% of a core
+t+50 s pages_sharing 191639 profit 714 MB pages_to_scan 1000 full_scans 42 ksmd 8% of a core
+t+60 s pages_sharing 207952 profit 777 MB pages_to_scan 1000 full_scans 43 ksmd 5% of a core
+t+70 s pages_sharing 213114 profit 797 MB pages_to_scan 1000 full_scans 45 ksmd 6% of a core
+t+80 s pages_sharing 209238 profit 782 MB pages_to_scan 100 full_scans 45 ksmd 0% of a core
+t+90 s pages_sharing 209228 profit 782 MB pages_to_scan 100 full_scans 45 ksmd 3% of a core
+t+100 s pages_sharing 209228 profit 782 MB pages_to_scan 100 full_scans 45 ksmd 2% of a core
+t+110 s pages_sharing 209221 profit 782 MB pages_to_scan 100 full_scans 45 ksmd 0% of a core
+t+120 s pages_sharing 205040 profit 766 MB pages_to_scan 100 full_scans 46 ksmd 0% of a core
+t+130 s pages_sharing 206502 profit 772 MB pages_to_scan 100 full_scans 46 ksmd 0% of a core
+t+140 s pages_sharing 206514 profit 772 MB pages_to_scan 100 full_scans 46 ksmd 1% of a core
+t+150 s pages_sharing 206511 profit 772 MB pages_to_scan 100 full_scans 46 ksmd 0% of a core

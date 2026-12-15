@@ -20,6 +20,9 @@ until [ "$("$tug" android shell "$name" -- getprop sys.boot_completed 2>/dev/nul
 done
 echo "start to sys.boot_completed: $(since "$start") s"
 "$tug" android shell "$name" -- am start -n com.android.settings/.Settings >/dev/null
-until [ "$(windows)" -gt "$before" ]; do sleep 0.1; done
+tries=0
+until [ "$(windows)" -gt "$before" ]; do
+  sleep 0.1; tries=$((tries + 1)); [ $tries -lt 600 ] || { echo "no window after 60 s"; exit 1; }
+done
 echo "start to the first window (Settings): $(since "$start") s"
 echo "load $(sysctl -n vm.loadavg)"

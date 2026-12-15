@@ -1,0 +1,24 @@
+== freeze, then adb shell while frozen
+List of devices attached
+127.0.0.1:15565	device
+127.0.0.1:15585	device
+
+List of devices attached
+127.0.0.1:15565	device
+127.0.0.1:15585	device
+
+== thaw
+during-freeze
+exit 0
+List of devices attached
+127.0.0.1:15565	device
+127.0.0.1:15585	device
+
+after
+exit 0
+List of devices attached
+127.0.0.1:15565	device
+127.0.0.1:15585	device
+
+after-10s
+exit 0

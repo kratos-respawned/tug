@@ -1,0 +1,19 @@
+== idle 90 s after closing Settings
+21:42:17 hostMemoryBytes 986 MB; footprint 940 MB; guest resident 902.7M dirty 694.1M swapped 208.6M; Mac compressor 15072 MB stored in 6721 MB; free 57%; load { 25.96 11.25 7.19 }
+Mac hostMemoryBytes 986 MB; VM used 708 MB
+  android running cgroup 544 MB
+== frozen, every 30 s for 6 min
+21:42:50 hostMemoryBytes 891 MB; footprint 849 MB; guest resident 812.1M dirty 690.4M swapped 121.7M; Mac compressor 13622 MB stored in 6105 MB; free 60%; load { 15.93 10.35 7.02 }
+21:43:22 hostMemoryBytes 949 MB; footprint 905 MB; guest resident 867.5M dirty 766.1M swapped 101.4M; Mac compressor 12697 MB stored in 5713 MB; free 61%; load { 10.57 9.64 6.90 }
+21:43:54 hostMemoryBytes 841 MB; footprint 802 MB; guest resident 764.4M dirty 675.7M swapped 88.8M; Mac compressor 12614 MB stored in 5671 MB; free 61%; load { 7.47 8.98 6.75 }
+21:44:26 hostMemoryBytes 841 MB; footprint 802 MB; guest resident 764.4M dirty 675.7M swapped 88.7M; Mac compressor 12359 MB stored in 5600 MB; free 61%; load { 5.23 8.29 6.58 }
+21:44:59 hostMemoryBytes 841 MB; footprint 802 MB; guest resident 764.4M dirty 675.8M swapped 88.6M; Mac compressor 11450 MB stored in 5256 MB; free 62%; load { 4.46 7.75 6.45 }
+21:45:31 hostMemoryBytes 841 MB; footprint 802 MB; guest resident 764.4M dirty 675.9M swapped 88.6M; Mac compressor 11249 MB stored in 5189 MB; free 60%; load { 4.93 7.53 6.41 }
+21:46:03 hostMemoryBytes 841 MB; footprint 802 MB; guest resident 764.5M dirty 675.9M swapped 88.5M; Mac compressor 10862 MB stored in 5021 MB; free 63%; load { 3.66 6.92 6.23 }
+21:46:35 hostMemoryBytes 841 MB; footprint 802 MB; guest resident 764.5M dirty 675.9M swapped 88.5M; Mac compressor 10818 MB stored in 5002 MB; free 63%; load { 3.25 6.51 6.11 }
+21:47:07 hostMemoryBytes 841 MB; footprint 802 MB; guest resident 764.3M dirty 659.2M swapped 105.1M; Mac compressor 11271 MB stored in 5468 MB; free 59%; load { 2.97 6.12 5.98 }
+21:47:39 hostMemoryBytes 841 MB; footprint 802 MB; guest resident 764.3M dirty 637.3M swapped 127.1M; Mac compressor 12323 MB stored in 5960 MB; free 59%; load { 3.53 5.92 5.91 }
+21:48:11 hostMemoryBytes 841 MB; footprint 802 MB; guest resident 764.3M dirty 638.1M swapped 126.2M; Mac compressor 12030 MB stored in 5888 MB; free 59%; load { 3.71 5.74 5.85 }
+21:48:43 hostMemoryBytes 841 MB; footprint 802 MB; guest resident 764.3M dirty 639.4M swapped 125.0M; Mac compressor 11858 MB stored in 5777 MB; free 60%; load { 2.75 5.28 5.67 }
+Mac hostMemoryBytes 841 MB; VM used 705 MB
+  android frozen cgroup 377 MB

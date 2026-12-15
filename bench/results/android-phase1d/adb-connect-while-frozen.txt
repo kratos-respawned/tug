@@ -1,0 +1,25 @@
+== freeze, then adb disconnect and connect while frozen (as after an adb server restart)
+disconnected 127.0.0.1:15565
+failed to connect to 127.0.0.1:15565
+adb connect $S  0.01s user 0.00s system 0% cpu 10.023 total
+List of devices attached
+127.0.0.1:15565	offline
+127.0.0.1:15585	device
+
+List of devices attached
+127.0.0.1:15565	offline
+127.0.0.1:15585	device
+
+== thaw
+List of devices attached
+127.0.0.1:15565	device
+127.0.0.1:15585	device
+
+after
+exit 0
+List of devices attached
+127.0.0.1:15565	device
+127.0.0.1:15585	device
+
+after-15s
+exit 0

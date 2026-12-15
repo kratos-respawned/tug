@@ -1,0 +1,67 @@
+== android idle, spare frozen and compressed (LZO-RLE, two reclaim passes), 100 s settle, compacted
+21:52:56 hostMemoryBytes 1311 MB; footprint 1250 MB; guest resident 1.2G dirty 1.1G swapped 70.3M; Mac compressor 12020 MB stored in 5789 MB; free 58%; load { 1.63 3.60 4.84 }
+load { 1.63 3.60 4.84 }
+Mac hostMemoryBytes 1311 MB; VM used 1004 MB
+  android running cgroup 552 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  android: Total RAM: 5,108,440K (status normal)
+  android:  Free RAM: 4,269,987K (   58,171K cached pss +   116,784K cached kernel + 4,095,032K free)
+  android:  Used RAM:   491,349K (  299,637K used pss +   191,712K kernel)
+MemTotal:        5108440 kB
+MemFree:         4094880 kB
+MemAvailable:    4127400 kB
+Cached:           344792 kB
+AnonPages:        291152 kB
+Shmem:             13380 kB
+Slab:             100756 kB
+PageTables:        40232 kB
+SecPageTables:         0 kB
+pid 106 main ksm_merging_pages 341
+pid 133 surfaceflinger ksm_merging_pages 4351
+pid 282 system_server ksm_merging_pages 923
+ksm run 1
+ksm pages_shared 1436
+ksm pages_sharing 24434
+ksm pages_unshared 11733
+ksm full_scans 37
+ksm general_profit 87156992
+zram mm_stat 262819840 63874200 66691072        0 66691072     5110        0      597      597
+spare memory.current 57987072
+anon 9015296
+file 163840
+kernel 48254976
+kernel_stack 8142848
+pagetables 16781312
+vmalloc 5644288
+shmem 163840
+slab 17649408
+== spare stopped (runc kill), 100 s settle, compacted
+21:54:54 hostMemoryBytes 1086 MB; footprint 1036 MB; guest resident 997.3M dirty 895.0M swapped 102.3M; Mac compressor 12262 MB stored in 5842 MB; free 59%; load { 2.69 3.31 4.56 }
+load { 2.69 3.31 4.56 }
+Mac hostMemoryBytes 1086 MB; VM used 870 MB
+  android running cgroup 420 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  android: Total RAM: 5,108,440K (status normal)
+  android:  Free RAM: 4,498,756K (   64,396K cached pss +    92,260K cached kernel + 4,342,100K free)
+  android:  Used RAM:   417,124K (  271,468K used pss +   145,656K kernel)
+MemTotal:        5108440 kB
+MemFree:         4340472 kB
+MemAvailable:    4252368 kB
+Cached:           214912 kB
+AnonPages:        295140 kB
+Shmem:             13304 kB
+Slab:              84752 kB
+PageTables:        24016 kB
+SecPageTables:         0 kB
+pid 106 main ksm_merging_pages 339
+pid 133 surfaceflinger ksm_merging_pages 4351
+pid 282 system_server ksm_merging_pages 923
+ksm run 1
+ksm pages_shared 1439
+ksm pages_sharing 24268
+ksm pages_unshared 11017
+ksm full_scans 47
+ksm general_profit 86458752
+zram mm_stat 10813440  3653937  5152768        0 66691072        0      657        8      597
