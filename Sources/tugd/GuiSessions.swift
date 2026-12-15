@@ -86,6 +86,11 @@ final class GuiSessions: Sendable {
 
     // In the app's own launcher when it has one, so its windows sit under that app's Dock icon.
     private func openHost(for session: AppSession) {
+        // Tests drive hosts on a hidden display, so a hand-started tugd can leave opening them to the tester.
+        if !Paths.isInstalledHome && ProcessInfo.processInfo.environment["TUG_NO_WINDOW_HOSTS"] == "1" {
+            log("window host for \(session.name) left to the tester: --session \(session.id)")
+            return
+        }
         let app = session.machine.flatMap { shims.launcher(machine: $0, appId: session.appId) } ?? Self.hostApp
         let process = Process()
         process.executableURL = URL(filePath: "/usr/bin/open")
