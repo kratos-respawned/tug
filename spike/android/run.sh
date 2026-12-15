@@ -2,7 +2,8 @@
 # Starts Android on the dev tugd from nothing and times it: docker run, Waydroid's container manager, a session on
 # the Tug app session's Wayland socket, then sys.boot_completed and the first Android window Tug reports.
 # Usage: run.sh [show-full-ui | session start]; session start boots Android with no window. IMAGES may name a
-# Docker volume holding the images, ANDROID_DIR another overlay folder than guest/android.
+# Docker volume holding the images, ANDROID_DIR another overlay folder than guest/android. TREE=1 boots /system and
+# /vendor from the DAX share tree.sh filled instead of the images.
 # Opens no window host; with TUG_NO_WINDOW_HOSTS=1 on the dev tugd the tester opens it through Stage.
 set -eu
 . "$(dirname "$0")/env.sh"
@@ -15,6 +16,7 @@ docker run -d --name waydroid --privileged --label tug.gui=true \
   -v "${IMAGES:-$images}":/etc/waydroid-extra/images:ro -v "$root/spike/android":/spike:ro -v "${ANDROID_DIR:-$root/guest/android}":/android:ro \
   -v waydroid-var:/var/lib/waydroid -v waydroid-home:/home \
   -p 127.0.0.1:$adb_port:$adb_port tug-waydroid sleep infinity >/dev/null
+[ -z "${TREE:-}" ] || docker exec waydroid /spike/tree-mount.sh
 docker exec waydroid /spike/inside.sh
 manager=$(now)
 docker exec -d waydroid sh -c "/spike/as-dev.sh ${*:-show-full-ui} > /var/log/waydroid-session.log 2>&1"

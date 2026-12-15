@@ -5,7 +5,7 @@
 # DROP_CACHES=1 drops the guest's page cache once boot completes.
 set -eu
 . "$(dirname "$0")/env.sh"
-export RESULTS=android-phase1a
+export RESULTS=${RESULTS:-android-phase1a}
 # Free memory the guest has scattered in small pieces is not reported back to the Mac until it is compacted.
 compact() { docker run --rm --privileged alpine sh -c 'echo 1 > /proc/sys/vm/compact_memory'; sleep 40; }
 "$adb" disconnect 127.0.0.1:$adb_port >/dev/null 2>&1 || true

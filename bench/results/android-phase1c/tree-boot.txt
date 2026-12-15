@@ -1,0 +1,17 @@
+== Android with /system and /vendor from the DAX share
+load { 3.11 3.11 3.01 }
+2
+Session:	STOPPED
+Vendor type:	MAINLINE
+docker run to sys.boot_completed: 19.36 s; session start to it: 11.18 s
+load { 3.64 3.23 3.06 }
+SESSION  APP    IN                  WINDOW  SIZE  SCALE
+s2       sleep  container waydroid
+== adb install build/android/apk/F-Droid.apk
+Success
+package:org.fdroid.fdroid
+== Settings
+    topResumedActivity=ActivityRecord{84f5731 u0 com.android.settings/.Settings} t39}
+  ResumedActivity: ActivityRecord{84f5731 u0 com.android.settings/.Settings} t39}
+== run-as (file capabilities)
+run-as: setegid(AID_PACKAGE_INFO) failed: Operation not permitted

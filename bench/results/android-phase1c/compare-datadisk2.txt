@@ -1,0 +1,48 @@
+== datadisk2, agent with drop_caches
+docker run to sys.boot_completed: 19.22 s; session start to it: 11.33 s
+load { 4.18 5.56 5.55 }
+t=0 mac=2330 used=856 free=4571 cache=739 scattered=76 compact_isolated=347711
+t=16 mac=1681 used=848 free=4575 cache=744 scattered=80 compact_isolated=347711
+t=32 mac=1685 used=855 free=4509 cache=802 scattered=19 compact_isolated=347711
+t=48 mac=1686 used=854 free=4508 cache=805 scattered=19 compact_isolated=347711
+t=64 mac=1241 used=845 free=4987 cache=334 scattered=23 compact_isolated=618706
+t=80 mac=1215 used=845 free=4979 cache=341 scattered=16 compact_isolated=618706
+t=96 mac=1215 used=849 free=4975 cache=342 scattered=11 compact_isolated=618706
+t=112 mac=1215 used=847 free=4967 cache=351 scattered=5 compact_isolated=618706
+t=129 mac=1154 used=841 free=5018 cache=307 scattered=4 compact_isolated=645276
+t=145 mac=1170 used=844 free=5013 cache=309 scattered=4 compact_isolated=645276
+t=161 mac=1173 used=844 free=5012 cache=310 scattered=4 compact_isolated=645276
+t=177 mac=1174 used=838 free=5041 cache=287 scattered=12 compact_isolated=645276
+t=193 mac=1157 used=843 free=5036 cache=287 scattered=8 compact_isolated=645276
+t=209 mac=1157 used=848 free=5029 cache=289 scattered=5 compact_isolated=645276
+t=225 mac=1173 used=849 free=5015 cache=301 scattered=7 compact_isolated=645276
+t=241 mac=1166 used=853 free=5028 cache=285 scattered=17 compact_isolated=645276
+drop_caches wall_ms=3.2 cpu_ms=3.2
+drop_caches wall_ms=4.2 cpu_ms=4.2
+drop_caches wall_ms=3.8 cpu_ms=3.7
+2026-12-15T15:53:05Z
+load { 3.89 4.10 4.80 }
+tug status hostMemoryBytes 1224056152 guest used 889102336
+tugd [88441]: 64-bit    Footprint: 1167 MB (16384 bytes per page)
+    phys_footprint: 1167 MB
+    phys_footprint_peak: 2652 MB
+2026-12-15T15:53:46Z
+load { 3.28 3.93 4.71 }
+tug status hostMemoryBytes 1274649824 guest used 893517824
+tugd [88441]: 64-bit    Footprint: 1216 MB (16384 bytes per page)
+    phys_footprint: 1216 MB
+    phys_footprint_peak: 2652 MB
+2026-12-15T15:54:48Z
+load { 2.74 3.65 4.54 }
+tug status hostMemoryBytes 1385618296 guest used 1025388544
+tugd [88441]: 64-bit    Footprint: 1322 MB (16384 bytes per page)
+    phys_footprint: 1322 MB
+    phys_footprint_peak: 2652 MB
+2026-12-15T15:55:30Z
+load { 2.87 3.58 4.48 }
+tug status hostMemoryBytes 1413143416 guest used 1037045760
+tugd [88441]: 64-bit    Footprint: 1348 MB (16384 bytes per page)
+    phys_footprint: 1348 MB
+    phys_footprint_peak: 2652 MB
+Success
+run-as: run-as: setegid(AID_PACKAGE_INFO) failed: Operation not permitted

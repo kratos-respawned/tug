@@ -1,0 +1,58 @@
+load { 2.94 3.13 3.59 }
+t=0 mac=2364 used=821 free=3979 cache=1364 scattered=74 compact_isolated=0
+t=16 mac=2249 used=785 free=5064 cache=316 scattered=26 compact_isolated=297060
+t=32 mac=1164 used=778 free=5014 cache=373 scattered=11 compact_isolated=297060
+t=48 mac=1225 used=778 free=4947 cache=440 scattered=8 compact_isolated=297060
+t=64 mac=1234 used=779 free=4941 cache=445 scattered=8 compact_isolated=297060
+t=81 mac=974 used=775 free=5205 cache=188 scattered=12 compact_isolated=370587
+t=97 mac=1095 used=777 free=5079 cache=311 scattered=11 compact_isolated=370587
+t=113 mac=1101 used=777 free=5054 cache=336 scattered=10 compact_isolated=370587
+t=129 mac=1127 used=782 free=5047 cache=337 scattered=9 compact_isolated=370587
+t=145 mac=1002 used=775 free=5177 cache=214 scattered=10 compact_isolated=407844
+t=162 mac=1008 used=777 free=5172 cache=219 scattered=10 compact_isolated=407844
+t=178 mac=1014 used=777 free=5165 cache=225 scattered=10 compact_isolated=407844
+t=194 mac=1034 used=781 free=5144 cache=242 scattered=9 compact_isolated=407844
+t=210 mac=1001 used=777 free=5189 cache=201 scattered=17 compact_isolated=427671
+t=226 mac=1040 used=776 free=5135 cache=255 scattered=9 compact_isolated=427671
+t=243 mac=1043 used=778 free=5132 cache=257 scattered=7 compact_isolated=427671
+== settings opened
+load { 3.29 3.20 3.48 }
+t=0 mac=1227 used=916 free=4748 cache=552 scattered=4 compact_isolated=427671
+t=259 mac=1143 used=904 free=5017 cache=294 scattered=13 compact_isolated=530116
+t=16 mac=1170 used=909 free=5011 cache=296 scattered=13 compact_isolated=530116
+t=275 mac=1180 used=909 free=5001 cache=307 scattered=13 compact_isolated=530116
+t=32 mac=1190 used=909 free=4993 cache=314 scattered=13 compact_isolated=530116
+t=291 mac=1208 used=917 free=4965 cache=334 scattered=11 compact_isolated=530116
+t=48 mac=1268 used=917 free=4904 cache=396 scattered=10 compact_isolated=530116
+t=307 mac=1275 used=918 free=4897 cache=401 scattered=10 compact_isolated=530116
+t=65 mac=1279 used=919 free=4896 cache=401 scattered=10 compact_isolated=530116
+t=324 mac=1149 used=919 free=5042 cache=255 scattered=20 compact_isolated=565074
+t=81 mac=1149 used=921 free=5040 cache=256 scattered=18 compact_isolated=565074
+t=340 mac=1149 used=922 free=5031 cache=264 scattered=12 compact_isolated=565074
+t=97 mac=1151 used=921 free=5031 cache=264 scattered=12 compact_isolated=565074
+t=356 mac=1153 used=921 free=5027 cache=268 scattered=12 compact_isolated=565074
+t=113 mac=1155 used=920 free=5028 cache=268 scattered=12 compact_isolated=565074
+t=372 mac=1155 used=920 free=5027 cache=269 scattered=12 compact_isolated=565074
+t=129 mac=1157 used=925 free=5016 cache=275 scattered=9 compact_isolated=565074
+t=145 mac=1159 used=923 free=5017 cache=275 scattered=10 compact_isolated=565074
+t=161 mac=1161 used=918 free=5020 cache=278 scattered=13 compact_isolated=565074
+t=178 mac=1173 used=922 free=5001 cache=293 scattered=9 compact_isolated=565074
+t=194 mac=1167 used=921 free=5053 cache=243 scattered=51 compact_isolated=565074
+== settings force-stopped
+load { 3.20 3.27 3.45 }
+t=0 mac=1187 used=809 free=5025 cache=333 scattered=7 compact_isolated=565074
+t=16 mac=1140 used=780 free=5045 cache=342 scattered=11 compact_isolated=565074
+t=32 mac=1138 used=780 free=5044 cache=342 scattered=10 compact_isolated=565074
+t=48 mac=1138 used=782 free=5043 cache=342 scattered=8 compact_isolated=565074
+t=65 mac=969 used=749 free=5209 cache=209 scattered=15 compact_isolated=645743
+t=81 mac=1065 used=752 free=5115 cache=300 scattered=13 compact_isolated=645743
+t=97 mac=1071 used=754 free=5111 cache=302 scattered=13 compact_isolated=645743
+t=113 mac=1076 used=755 free=5105 cache=306 scattered=12 compact_isolated=645743
+t=129 mac=958 used=747 free=5230 cache=190 scattered=14 compact_isolated=667704
+t=146 mac=966 used=750 free=5220 cache=197 scattered=14 compact_isolated=667704
+t=162 mac=983 used=751 free=5204 cache=212 scattered=14 compact_isolated=667704
+t=178 mac=1002 used=755 free=5177 cache=235 scattered=10 compact_isolated=667704
+t=194 mac=1006 used=753 free=5178 cache=236 scattered=12 compact_isolated=667704
+t=211 mac=1006 used=756 free=5174 cache=237 scattered=10 compact_isolated=667704
+t=227 mac=1797 used=904 free=4089 cache=1201 scattered=0 compact_isolated=667704
+t=243 mac=1831 used=824 free=4713 cache=627 scattered=261 compact_isolated=763610

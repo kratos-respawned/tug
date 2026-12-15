@@ -1,0 +1,27 @@
+== fixed agent, boot, images on the data disk (phase 1a step 5)
+docker run to sys.boot_completed: 18.85 s; session start to it: 10.82 s
+load { 2.45 2.72 3.00 }
+t=0 mac=2527 used=869 free=3927 cache=1368 scattered=35 compact_isolated=0
+t=17 mac=2201 used=793 free=3963 cache=1408 scattered=0 compact_isolated=0
+t=33 mac=2213 used=790 free=3966 cache=1408 scattered=5 compact_isolated=0
+t=49 mac=1183 used=773 free=4983 cache=410 scattered=15 compact_isolated=207599
+t=65 mac=1213 used=773 free=4971 cache=422 scattered=15 compact_isolated=207599
+t=81 mac=1225 used=773 free=4960 cache=433 scattered=14 compact_isolated=207599
+t=97 mac=1259 used=775 free=5128 cache=263 scattered=17 compact_isolated=258217
+t=114 mac=1064 used=775 free=5126 cache=265 scattered=17 compact_isolated=258217
+t=130 mac=1093 used=783 free=5089 cache=294 scattered=13 compact_isolated=258217
+t=146 mac=1098 used=783 free=5087 cache=296 scattered=13 compact_isolated=258217
+t=162 mac=1050 used=780 free=5150 cache=237 scattered=25 compact_isolated=282476
+t=178 mac=1050 used=779 free=5148 cache=240 scattered=23 compact_isolated=282476
+t=194 mac=1050 used=779 free=5148 cache=241 scattered=23 compact_isolated=282476
+t=210 mac=1050 used=779 free=5140 cache=248 scattered=15 compact_isolated=282476
+t=227 mac=1045 used=786 free=5155 cache=225 scattered=26 compact_isolated=282476
+t=243 mac=1045 used=786 free=5150 cache=231 scattered=21 compact_isolated=282476
+t=259 mac=1045 used=784 free=5150 cache=233 scattered=21 compact_isolated=282476
+t=275 mac=1045 used=787 free=5147 cache=233 scattered=18 compact_isolated=282476
+t=291 mac=1042 used=786 free=5171 cache=210 scattered=42 compact_isolated=282476
+t=307 mac=1042 used=786 free=5153 cache=228 scattered=24 compact_isolated=282476
+t=323 mac=1045 used=789 free=5129 cache=249 scattered=8 compact_isolated=282476
+t=339 mac=1044 used=786 free=5195 cache=186 scattered=68 compact_isolated=282476
+t=356 mac=1045 used=786 free=5177 cache=204 scattered=50 compact_isolated=282476
+t=372 mac=1045 used=789 free=5172 cache=206 scattered=44 compact_isolated=282476

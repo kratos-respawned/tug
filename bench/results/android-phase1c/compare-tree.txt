@@ -1,0 +1,43 @@
+== tree
+docker run to sys.boot_completed: 18.64 s; session start to it: 10.76 s
+load { 3.60 3.28 3.09 }
+t=0 mac=2044 used=978 free=4768 cache=416 scattered=66 compact_isolated=0
+t=17 mac=1398 used=864 free=4882 cache=416 scattered=95 compact_isolated=0
+t=33 mac=1795 used=848 free=4897 cache=417 scattered=37 compact_isolated=240219
+t=49 mac=1322 used=854 free=4891 cache=417 scattered=32 compact_isolated=240219
+t=65 mac=1322 used=855 free=4890 cache=417 scattered=31 compact_isolated=240219
+t=81 mac=1322 used=855 free=4890 cache=417 scattered=31 compact_isolated=240219
+t=97 mac=1322 used=856 free=4889 cache=417 scattered=30 compact_isolated=240219
+t=113 mac=1320 used=861 free=4884 cache=417 scattered=23 compact_isolated=240219
+t=129 mac=1321 used=859 free=4886 cache=417 scattered=25 compact_isolated=240219
+t=146 mac=1321 used=859 free=4886 cache=417 scattered=25 compact_isolated=240219
+t=162 mac=1321 used=860 free=4885 cache=417 scattered=24 compact_isolated=240219
+t=178 mac=1321 used=861 free=4884 cache=417 scattered=22 compact_isolated=240219
+t=194 mac=1321 used=861 free=4883 cache=417 scattered=22 compact_isolated=240219
+t=210 mac=1321 used=860 free=4885 cache=417 scattered=24 compact_isolated=240219
+t=226 mac=1321 used=858 free=4887 cache=417 scattered=26 compact_isolated=240219
+t=242 mac=1321 used=859 free=4886 cache=417 scattered=25 compact_isolated=240219
+2026-12-15T15:23:09Z
+load { 4.26 3.72 3.34 }
+tug status hostMemoryBytes 1385538752 guest used 897646592
+tugd [56071]: 64-bit    Footprint: 1321 MB (16384 bytes per page)
+    phys_footprint: 1321 MB
+    phys_footprint_peak: 5944 MB
+2026-12-15T15:23:51Z
+load { 4.04 3.73 3.36 }
+tug status hostMemoryBytes 1396286656 guest used 905383936
+tugd [56071]: 64-bit    Footprint: 1332 MB (16384 bytes per page)
+    phys_footprint: 1332 MB
+    phys_footprint_peak: 5944 MB
+2026-12-15T15:24:53Z
+load { 3.22 3.55 3.31 }
+tug status hostMemoryBytes 1523098888 guest used 1048977408
+tugd [56071]: 64-bit    Footprint: 1453 MB (16384 bytes per page)
+    phys_footprint: 1453 MB
+    phys_footprint_peak: 5944 MB
+2026-12-15T15:25:34Z
+load { 2.30 3.28 3.22 }
+tug status hostMemoryBytes 1544365368 guest used 1057955840
+tugd [56071]: 64-bit    Footprint: 1473 MB (16384 bytes per page)
+    phys_footprint: 1473 MB
+    phys_footprint_peak: 5944 MB
