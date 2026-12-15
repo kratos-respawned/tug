@@ -40,6 +40,9 @@ enum Machine {
         try check(krun_add_virtiofs(context, "users", SharedFolders.users), "\(SharedFolders.users) share")
         try prepareFrames()
         try check(krun_add_virtiofs2(context, "frames", Paths.frames.path, 1 << 30), "frames share")
+        if FileManager.default.fileExists(atPath: Paths.androidTree.path) {
+            try check(krun_add_virtiofs2(context, "android", Paths.androidTree.path, 4 << 30), "android share")
+        }
         try check(krun_add_net_unixgram(context, nil, network.guestSocket, &mac, networkFeatures, 0), "network")
         try check(krun_disable_implicit_vsock(context), "vsock")
         try check(krun_add_vsock(context, 0), "vsock")
