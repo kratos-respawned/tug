@@ -230,6 +230,8 @@ Two, three and five instances on one shared image mount, with and without KSM, f
 
 The stub of 2.8 and the spoofing patch of 2.5, then microG as an option. Prove with a test app: `GoogleApiAvailability` says success, `FirebaseMessaging.getToken()` returns, a message from `tug android push` reaches its `onMessageReceived`, and the stub process is gone again when idle.
 
+Result, 2026-12-15 (branch `feat/android-gms`, `bench/android-gms.md`): met, in runs. Spoofing through a DexPatcher patch of the image's `services.jar`, with its odex hidden (system_server PSS 132 to 150 MB with the stock odex, 108 to 117 MB without; its CPU without the odex not measured). A 9 KB `com.android.vending` stub is also needed. Pushes reach the app in the foreground and with its process killed, notification messages show in the shade, a force-stopped app gets a one-line refusal. The stub costs 6.6 to 10.7 MB PSS during a call and has no process 5 s after. Location and maps fail with API_UNAVAILABLE and a missing maps class.
+
 ### Phase 3, earlier draft: Google Play services through microG (12 h)
 
 - Patch `services.jar` with restricted spoofing at image install, drop its `oat` files, ship GmsCore, the Services Framework proxy and the Companion (FakeStore) in the overlay as privileged system apps with their permissions.
