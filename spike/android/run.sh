@@ -2,7 +2,8 @@
 # Starts Android on the dev tugd from nothing and times it: docker run, Waydroid's container manager, a session on
 # the Tug app session's Wayland socket, then sys.boot_completed and the first Android window Tug reports.
 # Usage: run.sh [show-full-ui | session start]; session start boots Android with no window. GPU=1 draws with Zink
-# and Venus (spike/android/gpu, Mesa from gpu/build-mesa.sh) on a tugd started with TUG_GPU=venus. IMAGES may name a
+# and Venus (spike/android/gpu, Mesa from gpu/build-mesa.sh) on a tugd started with TUG_GPU=venus; GPU=angle draws GLES with
+# ANGLE on Venus instead, buffers still from the GBM on Zink. IMAGES may name a
 # Docker volume holding the images, ANDROID_DIR another overlay folder than guest/android.
 # Opens no window host; with TUG_NO_WINDOW_HOSTS=1 on the dev tugd the tester opens it through Stage.
 set -eu

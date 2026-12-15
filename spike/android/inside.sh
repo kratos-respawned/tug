@@ -27,7 +27,8 @@ cfg.read(path)
 if not cfg.has_section("properties"):
     cfg.add_section("properties")
 props = {"persist.waydroid.multi_windows": "true", "ro.debuggable": "1", "ro.adb.secure": "0", "persist.waydroid.suspend": "false"}
-for props_file in ["/android/props", "/spike/gpu/props" if os.environ.get("GPU") else ""]:
+gpu = os.environ.get("GPU")
+for props_file in ["/android/props", "/spike/gpu/props" if gpu else "", "/spike/gpu/angle.props" if gpu == "angle" else ""]:
     try:
         for line in open(props_file):
             if "=" in line and not line.startswith("#"):
