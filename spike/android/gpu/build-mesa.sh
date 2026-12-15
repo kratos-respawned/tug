@@ -1,6 +1,8 @@
 #!/bin/sh
 # Mesa for Android with Zink and Venus only, from the KosmicKrisp Mesa tree (build-kosmickrisp.sh), with the NDK.
-# The vendor image's Mesa 26.0.8 cannot allocate through GBM on Zink, so gralloc has no GPU buffers.
+# The vendor image's Mesa 26.0.8 cannot allocate through GBM on Zink, so gralloc has no GPU buffers: on Android, GBM
+# asks Zink for a kopper screen, which Android builds leave out, and Venus hides dma-buf fds, which Zink's DRM screen
+# needs. mesa-zink-gbm.patch fixes both; android-strict=false lets Venus offer Vulkan 1.4 and maintenance5 for Zink.
 # Installs the vendor libraries Waydroid's image names into build/android/mesa/vendor, laid over /vendor with GPU=1.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -9,6 +11,7 @@ S=${SPIKE:-/Users/kratos/hehe/tug-gpu-spike}
 build=${BUILD:-$S/build-mesa-android}
 ndk=$HOME/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64
 out=$root/build/android/mesa/vendor/lib64
+git -C "$S/mesa" apply --reverse --check "$here/mesa-zink-gbm.patch" 2>/dev/null || git -C "$S/mesa" apply "$here/mesa-zink-gbm.patch"
 cat > "$S/android-cross.txt" <<CROSS
 [binaries]
 c = '$ndk/bin/aarch64-linux-android33-clang'
@@ -30,7 +33,7 @@ cpp_link_args = ['-static-libstdc++']
 CROSS
 [ -d "$build" ] || PATH=/opt/homebrew/opt/bison/bin:$S/venv/bin:$PATH meson setup "$build" "$S/mesa" --cross-file "$S/android-cross.txt" \
   --buildtype=release -Db_ndebug=true -Dallow-fallback-for=libdrm -Dgbm-backends-path=/vendor/lib64 \
-  -Dplatforms=android -Dandroid-stub=true -Dplatform-sdk-version=33 -Dandroid-libbacktrace=disabled \
+  -Dplatforms=android -Dandroid-stub=true -Dandroid-strict=false -Dplatform-sdk-version=33 -Dandroid-libbacktrace=disabled \
   -Dgallium-drivers=zink -Dvulkan-drivers=virtio -Dgbm=enabled -Degl=enabled -Dgles1=enabled -Dgles2=enabled \
   -Dopengl=true -Dglx=disabled -Degl-lib-suffix=_mesa -Dgles-lib-suffix=_mesa -Dllvm=disabled -Dzstd=disabled \
   -Dexpat=disabled -Dxmlconfig=disabled -Dvalgrind=disabled -Dlibunwind=disabled -Dspirv-tools=disabled \
