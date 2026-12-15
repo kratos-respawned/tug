@@ -25,30 +25,45 @@ var handBackOrder = func() int {
 // Mac caches the same files itself. During disk work only the cold part goes. During work on bind mounts
 // none goes: the kernel takes the cold part from what was read last, which is what the next run of a
 // tar or npm reads again. Once the disk and the bind mounts are quiet, all of it that no process maps
-// goes. Freed memory lies in pieces between pages still in use, which compaction moves together; it runs
-// again only when compactionGrowth more has scattered than the last run in a quiet minute left behind,
-// because a run during work cannot move what the work holds.
-func returnFreeMemory(diskQuiet, bindsQuiet bool, settled int64) int64 {
+// goes; drop_caches finds the mapped pages itself, which /proc/meminfo cannot, because its Mapped also
+// counts files mapped through a DAX share, which take no page cache. Freed memory lies in pieces between
+// pages still in use, which compaction moves together once compactionGrowth has scattered. A run costs 3
+// to 5 ms of CPU when it finds nothing to move, so the only waste worth avoiding is one every minute: a
+// run in a quiet minute that moved less than compactionGrowth sets a floor, and the next waits until
+// compactionGrowth more has scattered above it. Only a minute quiet on the disk, the bind mounts and in
+// memory sets the floor, because a run during work, such as an Android boot, cannot move what the work
+// holds, and a floor from then would keep the Mac paying after it.
+func returnFreeMemory(diskQuiet, bindsQuiet, memoryQuiet bool, floor int64) int64 {
 	quiet := diskQuiet && bindsQuiet
 	memory := memoryInfo()
-	var unused int64
-	if quiet {
-		unused = memory["Active(file)"] + memory["Inactive(file)"] - mappedFiles(memory)
-	} else if bindsQuiet {
-		unused = memory["Inactive(file)"]
-	}
-	if unused > smallestReclaim {
-		writeControl("/sys/fs/cgroup/memory.reclaim", strconv.FormatInt(unused, 10))
+	if quiet && memory["Active(file)"]+memory["Inactive(file)"] > smallestReclaim {
+		writeControl("/proc/sys/vm/drop_caches", "1")
+	} else if bindsQuiet && memory["Inactive(file)"] > smallestReclaim {
+		writeControl("/sys/fs/cgroup/memory.reclaim", strconv.FormatInt(memory["Inactive(file)"], 10))
 	}
 	scattered := scatteredFreeBytes()
-	if scattered > settled+compactionGrowth {
+	if scattered > floor+compactionGrowth {
 		writeControl("/proc/sys/vm/compact_memory", "1")
-		if quiet {
-			return scatteredFreeBytes()
-		}
-		return settled
+		return floorAfterCompaction(floor, scattered, scatteredFreeBytes(), quiet && memoryQuiet)
 	}
-	return min(settled, scattered)
+	return min(floor, scattered)
+}
+
+func floorAfterCompaction(floor, before, after int64, allQuiet bool) int64 {
+	switch {
+	case !allQuiet:
+		return floor
+	case before-after < compactionGrowth:
+		return after
+	default:
+		return 0
+	}
+}
+
+// Total less available: what processes and the kernel hold, without page cache that could be dropped.
+func usedMemory() int64 {
+	memory := memoryInfo()
+	return memory["MemTotal"] - memory["MemAvailable"]
 }
 
 // memory.reclaim answers EAGAIN when it freed less than asked. os.WriteFile then waits for the file
@@ -60,11 +75,6 @@ func writeControl(path, value string) {
 	}
 	unix.Write(file, []byte(value))
 	unix.Close(file)
-}
-
-// Mapped counts shared memory too, which is not page cache.
-func mappedFiles(memory map[string]int64) int64 {
-	return max(memory["Mapped"]-memory["Shmem"], 0)
 }
 
 // /proc/meminfo, in bytes; the root cgroup's memory.stat counts only what is charged to the root itself.
