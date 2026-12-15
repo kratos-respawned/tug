@@ -2,11 +2,11 @@
 # Run before build-virglrenderer.sh. KosmicKrisp from Mesa at the plan's commit (steamac host/kosmickrisp/build.sh lines 610-627),
 # with steamac's LINEAR scanout patches 0016 to 0021 adapted to this commit (kosmickrisp-patches/).
 set -eu
-[ -d /Users/kratos/hehe/tug-gpu-spike/mesa/.git ] || git clone -q --filter=blob:none https://gitlab.freedesktop.org/mesa/mesa.git /Users/kratos/hehe/tug-gpu-spike/mesa
-git -C /Users/kratos/hehe/tug-gpu-spike/mesa checkout -q -f --detach f8069bb2f043fa6064cd50b2ab6ce8873cde6a7b
-for patch in "$(cd "$(dirname "$0")" && pwd)"/kosmickrisp-patches/*.patch; do git -C /Users/kratos/hehe/tug-gpu-spike/mesa apply "$patch"; done
-S=/Users/kratos/hehe/tug-gpu-spike
-O=$S/out
+S=${SPIKE:-/Users/kratos/hehe/tug-gpu-spike}
+O=${OUT:-$S/out}
+[ -d $S/mesa/.git ] || git clone -q --filter=blob:none https://gitlab.freedesktop.org/mesa/mesa.git $S/mesa
+git -C $S/mesa checkout -q -f --detach f8069bb2f043fa6064cd50b2ab6ce8873cde6a7b
+for patch in "$(cd "$(dirname "$0")" && pwd)"/kosmickrisp-patches/*.patch; do git -C $S/mesa apply "$patch"; done
 src=$S/mesa
 clc=$S/mesa-clc
 llvm=$(brew --prefix llvm)

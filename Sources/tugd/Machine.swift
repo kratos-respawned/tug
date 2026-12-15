@@ -46,6 +46,10 @@ enum Machine {
         try check(krun_add_vsock_port2(context, agentPort, Paths.agentSocket.path, true), "agent socket")
         try check(krun_add_vsock_port2(context, guiPort, Paths.guiSocket.path, true), "GUI socket")
         try check(krun_add_vsock_port2(context, soundPort, Paths.soundSocket.path, true), "sound socket")
+        // shortcut: Venus only on a dev tugd started with TUG_GPU=venus and a GPU libkrun; a setting once Tug ships the GPU stack.
+        if ProcessInfo.processInfo.environment["TUG_GPU"] == "venus" {
+            try check(krun_set_gpu_options2(context, UInt32(VIRGLRENDERER_VENUS | VIRGLRENDERER_NO_VIRGL), 8 << 30), "gpu")
+        }
         try check(krun_set_balloon_free_page_reporting_mode(context, UInt32(KRUN_FREE_PAGE_REPORTING_MODE_REPLACE)), "free page reporting")
         try check(krun_set_console_output(context, Paths.consoleLog.path), "console")
 
