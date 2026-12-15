@@ -109,6 +109,29 @@ That would remove the compositor's 20 % of a core while scrolling, now the large
 - `7b3417d` Give shared LINEAR Zink images host-visible memory on Android.
 - This file and the raw results.
 
+## Round 2: ANGLE on Venus (2026-12-15, stopped early for the night)
+
+`GPU=angle sh spike/android/run.sh` boots like `GPU=1` plus `ro.hardware.egl=angle` (`spike/android/gpu/angle.props`). Gralloc still allocates through the patched GBM on Zink; ANGLE draws through Android's Vulkan loader on `vulkan.virtio.so` (Venus). Raw output in `bench/results/android-gpu/angle/` and `angle-*`.
+
+From runs:
+- **ANGLE runs on Venus at OpenGL ES 3.1.** SurfaceFlinger's RenderEngine: `ANGLE (Apple, Vulkan 1.4.357 (Virtio-GPU Venus (Apple M4 Pro) (0x00000064)), venus-26.99.99)`, `OpenGL ES 3.1.0 (ANGLE 2.1.20440 git hash: 353815e0d958)` (`angle/sf-dumpsys.txt`, `angle/boot-logcat.txt`). Settings shows in the Mac window (`angle/settings-on-angle.png`, Stage screenshot), cold start 52 to 92 ms.
+- **SuperTuxKart at GLES 3.1 on the GPU**: `IrrDriver: OpenGL version string: OpenGL ES 3.1.0 (ANGLE ...)` and it compiles its full shader set (`angle/stk-logcat.txt`); the tutorial race shows the full pipeline with motion blur (`angle/stk-race-angle.png`). Race: SurfaceFlinger 60.0 fps, median 16.7 ms, p95 16.8, max 17.3 ms; Mac window 60.6 fps; CPU STK 8.7 %, tugd 65 %, compositor 30 %, SurfaceFlinger 2.3 % of a core; Mac memory 2,192 MB (Metal 609 MB, guest `Untagged` 1,134 MB), STK PSS 107 MB. Load 2.2 to 3.3, 52 % free, swap 3.99 GB. Against Zink at ES 2.0 in round 1: same 60 fps, less tugd CPU (65 against 75 %) and 457 MB less Mac memory (2,192 against 2,649; Metal 609 against 793 MB). One run each, so read the memory gap with care.
+- Boot to `sys.boot_completed` 17.6 s, as with Zink.
+
+From reading only (strings in this image's `libEGL.so`, `libgraphicsenv.so` and `framework.jar`):
+- Android 13 here has no `persist.graphics.egl`; the system driver comes from `ro.hardware.egl` alone, so with `angle` SurfaceFlinger, hwcomposer and every app use ANGLE.
+- Per-app ANGLE (`settings put global angle_gl_driver_selection_pkgs/values`, `angle_gl_driver_all_angle`) loads ANGLE from an ANGLE APK found by the `android.app.action.ANGLE_FOR_ANDROID` intent (or `angle_debug_package`); the image has no such package, and `/vendor/lib64/egl/libEGL_angle.so` is not one. So SurfaceFlinger on Zink with apps on ANGLE needs an ANGLE APK; not tried. With everything on ANGLE working, it may not be needed.
+
+Metal memory after a game: `after-game.sh` quits SuperTuxKart and samples tugd's `IOAccelerator (graphics)` every 15 s for 2 minutes; the ANGLE run is in `angle-after-game.txt`. On ANGLE the memory comes back as soon as the game quits: Metal 609 MB in the race, 176 MB right after `am force-stop`, 179 MB from 15 s on; tugd's footprint 2,047 to 1,474 MB at once and about 1,180 MB after 60 s (guest pages returned by free page reporting). Round 1's open question was on Zink; not repeated there.
+
+## Next, in order
+
+1. Repeat `after-game.sh` on Zink (`GPU=1`) for the round-1 793 MB case.
+2. HWUI on Vulkan: `debug.hwui.renderer=skiavk` with `GPU=angle` or `GPU=1`, Settings scroll through `measure.sh`'s `cpu.py` runs, against Zink's 5 / 7 ms, Settings 6 %, tugd 47 %.
+3. Measure Settings scroll on ANGLE the same way, so ANGLE can replace Zink for the UI too.
+4. Software and GPU instances in one VM: hide `/dev/dri/renderD128` from the software container, or set `ro.hardware.egl=angle`, `ro.hardware.vulkan=pastel` and `ro.hardware.gralloc=default` while the device is present. Not started.
+5. Compositor: send the failed dmabuf mapping to the error path the compositor already prints, with `cargo test`. Not started.
+
 ## Not done
 
 - Luanti was installed but not run. Only SuperTuxKart's tutorial race was measured, about 10 s with the kart standing still at the start.

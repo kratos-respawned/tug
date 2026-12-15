@@ -1,0 +1,45 @@
+======================================================================
+tugd [15477]: 64-bit    Footprint: 2018 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+1134 MB        0 B          0 B      33271    Untagged
+ 609 MB        0 B          0 B       3056    IOAccelerator (graphics)
+ 177 MB        0 B          0 B        108    Owned physical footprint (unmapped) (graphics)
+  55 MB        0 B          0 B         26    Malloc Small
+  28 MB        0 B          0 B          1    Malloc Large
+5248 KB        0 B          0 B        116    Owned physical footprint (unmapped)
+3285 KB        0 B          0 B          1    page table
+2784 KB        0 B          0 B        150    Stack
+ 880 KB        0 B          0 B         10    Malloc Metadata
+ 680 KB        0 B          0 B        399    __DATA_DIRTY
+ 640 KB        0 B          0 B         14    IOAccelerator
+ 624 KB      32 KB          0 B        460    __DATA_CONST
+ 549 KB        0 B          0 B        465    __DATA
+ 278 KB        0 B          0 B       1357    unused dyld shared cache area
+ 272 KB        0 B          0 B          1    Malloc Tiny
+ 176 KB        0 B          0 B         11    IOKit
+ 128 KB        0 B          0 B          8    VM_MEMORY_28
+ 112 KB        0 B          0 B          4    Malloc Nano
+  93 KB        0 B          0 B        259    __AUTH
+  64 KB        0 B          0 B          4    __TPRO_CONST
+  47 KB        0 B          0 B          1    __OBJC_RW
+  32 KB        0 B          0 B          1    Activity Tracing
+  16 KB        0 B          0 B          1    Deferred Reclaim
+  16 KB        0 B          0 B          1    OS Alloc Once
+    0 B    9232 KB          0 B        532    __TEXT
+    0 B    5344 KB          0 B         35    mapped file
+    0 B     544 KB          0 B          6    __LINKEDIT
+    0 B        0 B          0 B          1    __OBJC_RO
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    IOSurface
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B        455    __AUTH_CONST
+    ---        ---          ---        ---    ---
+2018 MB      15 MB          0 B      40759    TOTAL
+
+Auxiliary data:
+    phys_footprint: 2192 MB
+    phys_footprint_peak: 3072 MB
+
