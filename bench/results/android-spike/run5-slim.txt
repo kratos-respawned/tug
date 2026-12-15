@@ -1,0 +1,7 @@
+load { 3.41 4.31 4.59 }
+Session:	STOPPED
+Vendor type:	MAINLINE
+docker run to sys.boot_completed: 23.21 s; session start to it: 14.87 s
+load { 4.35 4.45 4.64 }
+SESSION  APP    IN                  WINDOW  SIZE  SCALE
+s2       sleep  container waydroid

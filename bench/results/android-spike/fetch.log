@@ -1,0 +1,13 @@
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+
+lineage-20.0-20260927-VANILLA-waydroid_arm64_only-system.zip: size and sha256 match the feed
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+
+lineage-20.0-20261022-MAINLINE-waydroid_arm64_only-vendor.zip: size and sha256 match the feed
+total 3650096
+-rw-r--r--@ 1 kratos  staff  1633239040 27 Sep 12:27 system.img
+-rw-r--r--@ 1 kratos  staff   235610112 22 Oct 16:07 vendor.img

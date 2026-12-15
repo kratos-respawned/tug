@@ -1,0 +1,11 @@
+load { 3.68 4.11 4.43 }
+cold boot to sys.boot_completed: 11.5 s
+load { 3.66 4.09 4.42 }
+qemu-system-aarch64-headless [84300]: 64-bit    Footprint: 3840 MB (16384 bytes per page)
+    phys_footprint: 7930 MB
+    phys_footprint_peak: 7930 MB
+Total RAM: 4,062,432K (status normal)
+ Free RAM: 1,784,295K (  509,015K cached pss + 1,181,920K cached kernel +    93,360K free)
+ Used RAM: 2,540,967K (2,085,623K used pss +   455,344K kernel)
+OK: killing emulator, bye bye
+OK

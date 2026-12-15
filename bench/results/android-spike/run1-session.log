@@ -1,0 +1,2 @@
+[12:14:31] Skipping notification manager service because we could not connect to the notifications server: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.Notifications was not provided by any .service files
+[12:15:07] Android with user 0 is ready

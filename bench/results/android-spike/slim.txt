@@ -1,0 +1,52 @@
+com.android.launcher3: Package com.android.launcher3 new state: disabled-user
+com.android.dialer: not installed
+com.android.messaging: not installed
+com.android.contacts: Package com.android.contacts new state: disabled-user
+com.android.calendar: not installed
+org.lineageos.etar: Package org.lineageos.etar new state: disabled-user
+org.lineageos.eleven: Package org.lineageos.eleven new state: disabled-user
+org.lineageos.twelve: not installed
+com.android.gallery3d: Package com.android.gallery3d new state: disabled-user
+org.lineageos.glimpse: not installed
+org.lineageos.aperture: Package org.lineageos.aperture new state: disabled-user
+com.android.camera2: not installed
+com.android.email: not installed
+org.lineageos.jelly: Package org.lineageos.jelly new state: disabled-user
+com.android.printspooler: Package com.android.printspooler new state: disabled-user
+com.android.bluetooth: not installed
+com.android.nfc: 
+Exception occurred while executing 'disable-user':
+java.lang.SecurityException: Shell cannot change component state for null to 3
+	at com.android.server.pm.PackageManagerService.setEnabledSettings(PackageManagerService.java:3841)
+	at com.android.server.pm.PackageManagerService.-$$Nest$msetEnabledSettings(Unknown Source:0)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.setApplicationEnabledSetting(PackageManagerService.java:5552)
+	at com.android.server.pm.PackageManagerShellCommand.runSetEnabledSetting(PackageManagerShellCommand.java:2367)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:274)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6088)
+	at android.os.Binder.shellCommand(Binder.java:1049)
+	at android.os.Binder.onTransact(Binder.java:877)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4318)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6072)
+	at android.os.Binder.execTransactInternal(Binder.java:1285)
+	at android.os.Binder.execTransact(Binder.java:1244)
+com.android.phone: Package com.android.phone new state: disabled-user
+com.android.server.telecom: Package com.android.server.telecom new state: disabled-user
+com.android.smspush: Package com.android.smspush new state: disabled-user
+com.android.wallpaper.livepicker: Package com.android.wallpaper.livepicker new state: disabled-user
+com.android.deskclock: Package com.android.deskclock new state: disabled-user
+org.lineageos.recorder: Package org.lineageos.recorder new state: disabled-user
+org.lineageos.audiofx: not installed
+com.stevesoltys.seedvault: Package com.stevesoltys.seedvault new state: disabled-user
+org.calyxos.backup.contacts: Package org.calyxos.backup.contacts new state: disabled-user
+com.android.dynsystem: Package com.android.dynsystem new state: disabled-user
+org.lineageos.waydroidupdater: Package org.lineageos.waydroidupdater new state: disabled-user
+com.android.providers.calendar: Package com.android.providers.calendar new state: disabled-user
+com.android.calllogbackup: not installed
+com.android.managedprovisioning: Package com.android.managedprovisioning new state: disabled-user
+com.android.onetimeinitializer: Package com.android.onetimeinitializer new state: disabled-user
+com.android.statementservice: Package com.android.statementservice new state: disabled-user
+com.android.musicfx: not installed
+com.android.egg: Package com.android.egg new state: disabled-user
+max_cached_processes: 4

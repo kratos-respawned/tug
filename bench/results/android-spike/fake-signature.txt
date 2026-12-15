@@ -1,0 +1,5 @@
+$ adb shell "pm list permissions | grep -i FAKE_PACKAGE_SIGNATURE; echo exit=\$?"
+exit=1
+$ adb shell "pm list permissions | grep -ic spoof; pm list permissions | wc -l"
+0
+805

@@ -1,0 +1,36 @@
+  name=com.android.settings.FallbackHome
+    name=com.android.settings.SettingsApplication
+9
+  *PERS* UID 1000 ProcessRecord{ee781f9 244:system/1000}
+  *PERS* UID 1073 ProcessRecord{fb34c93 483:com.android.networkstack.process/1073}
+  *PERS* UID 1068 ProcessRecord{10d93a 564:com.android.se/1068}
+  *PERS* UID 1001 ProcessRecord{63859eb 579:com.android.phone/1001}
+  *PERS* UID 10108 ProcessRecord{5b8c2b 433:com.android.systemui/u0a108}
+    -800: PERSISTENT_PROC_ADJ (   73,728K)
+    -700: PERSISTENT_SERVICE_ADJ (   73,728K)
+    PERS #30: pers   F/ /PER  LCMN  t: 0 244:system/1000 (fixed)
+    PERS #29: pers   F/ /PER  LCMN  t: 0 433:com.android.systemui/u0a108 (fixed)
+    PERS #28: pers   F/ /PER  LCMN  t: 0 483:com.android.networkstack.process/1073 (fixed)
+    PERS #27: pers   F/ /PER  LCMN  t: 0 564:com.android.se/1068 (fixed)
+    PERS #26: pers   F/ /PER  LCMN  t: 0 579:com.android.phone/1001 (fixed)
+    PERS #30: pers   F/ /PER  LCMN  t: 0 244:system/1000 (fixed)
+    PERS #29: pers   F/ /PER  LCMN  t: 0 433:com.android.systemui/u0a108 (fixed)
+    PERS #28: pers   F/ /PER  LCMN  t: 0 483:com.android.networkstack.process/1073 (fixed)
+    PERS #27: pers   F/ /PER  LCMN  t: 0 564:com.android.se/1068 (fixed)
+    PERS #26: pers   F/ /PER  LCMN  t: 0 579:com.android.phone/1001 (fixed)
+package:org.lineageos.eleven
+package:com.android.launcher3
+package:org.lineageos.etar
+package:org.lineageos.jelly
+package:com.android.contacts
+package:com.android.printspooler
+package:org.lineageos.aperture
+package:com.android.nfc
+package:com.android.gallery3d
+
+package:com.android.phone
+package:com.android.launcher3.overlay
+package:com.android.launcher3
+package:com.stevesoltys.seedvault
+package:com.android.deskclock
+4

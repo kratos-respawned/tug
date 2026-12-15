@@ -1,0 +1,7 @@
+Linux 534acc9d6328 6.18.66-tug #1 SMP Tue Dec 15 12:00:20 UTC 2026 aarch64 Linux
+nodev	binder
+total 0
+-r--r--r--    1 root     root             0 Dec 15 12:01 info
+-rw-r--r--    1 root     root             0 Dec 15 12:01 sw_sync
+total 0
+crw-------    1 root     root      250,   0 Dec 15 12:01 system

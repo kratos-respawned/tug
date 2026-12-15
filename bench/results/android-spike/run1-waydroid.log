@@ -1,0 +1,42 @@
+(74) [Tue, 15 Dec 2026 12:14:31] % modprobe -q ashmem_linux
+(74) [Tue, 15 Dec 2026 12:14:31] % chmod 666 -R /dev/anbox-binder
+(74) [Tue, 15 Dec 2026 12:14:31] % chmod 666 -R /dev/anbox-vndbinder
+(74) [Tue, 15 Dec 2026 12:14:31] % chmod 666 -R /dev/anbox-hwbinder
+(74) [Tue, 15 Dec 2026 12:14:31] Starting up container for a new session
+(74) [Tue, 15 Dec 2026 12:14:31] % /usr/lib/waydroid/data/scripts/waydroid-net.sh start
+(74) [Tue, 15 Dec 2026 12:14:31] vnic is waydroid0
+(74) [Tue, 15 Dec 2026 12:14:31] % systemctl is-active -q nfcd
+(74) [Tue, 15 Dec 2026 12:14:31] System has not been booted with systemd as init system (PID 1). Can't operate.
+(74) [Tue, 15 Dec 2026 12:14:31] Failed to connect to bus: Host is down
+(74) [Tue, 15 Dec 2026 12:14:31] % chmod 777 -R /dev/dma_heap/system
+(74) [Tue, 15 Dec 2026 12:14:31] % mv /var/lib/waydroid/config_session /var/lib/waydroid/lxc/waydroid
+(74) [Tue, 15 Dec 2026 12:14:31] % mount -o ro /etc/waydroid-extra/images/system.img /var/lib/waydroid/rootfs
+(74) [Tue, 15 Dec 2026 12:14:31] % mkdir -p /var/lib/waydroid/overlay_work/system
+(74) [Tue, 15 Dec 2026 12:14:31] % mount -t overlay -o ro,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system,xino=off overlay /var/lib/waydroid/rootfs
+(74) [Tue, 15 Dec 2026 12:14:31] % mount -o ro /etc/waydroid-extra/images/vendor.img /var/lib/waydroid/rootfs/vendor
+(74) [Tue, 15 Dec 2026 12:14:31] % mkdir -p /var/lib/waydroid/overlay_work/vendor
+(74) [Tue, 15 Dec 2026 12:14:31] % mount -t overlay -o ro,lowerdir=/var/lib/waydroid/overlay/vendor:/var/lib/waydroid/rootfs/vendor,upperdir=/var/lib/waydroid/overlay_rw/vendor,workdir=/var/lib/waydroid/overlay_work/vendor,xino=off overlay /var/lib/waydroid/rootfs/vendor
+(74) [Tue, 15 Dec 2026 12:14:31] % mount -o bind /var/lib/waydroid/waydroid.prop /var/lib/waydroid/rootfs/vendor/waydroid.prop
+(74) [Tue, 15 Dec 2026 12:14:31] Save config: /var/lib/waydroid/waydroid.cfg
+(74) [Tue, 15 Dec 2026 12:14:31] % lxc-start -P /var/lib/waydroid/lxc -F -n waydroid -- /init
+(74) [Tue, 15 Dec 2026 12:14:31] lxc-start: waydroid: ../src/lxc/cgroups/cgfsng.c: __cgfsng_delegate_controllers: 3341 Device or resource busy - Could not enable "+cpuset +cpu +io +memory +hugetlb +pids" controllers in the unified cgroup 8
+(74) [Tue, 15 Dec 2026 12:14:31] lxc-start: waydroid: ../src/lxc/cgroups/cgfsng.c: __cgfsng_delegate_controllers: 3341 Device or resource busy - Could not enable "+cpuset +cpu +io +memory +hugetlb +pids" controllers in the unified cgroup 8
+(74) [Tue, 15 Dec 2026 12:14:31] New background process: pid=854, output=background
+(74) [Tue, 15 Dec 2026 12:14:31] % lxc-info -P /var/lib/waydroid/lxc -n waydroid -sH
+(74) [Tue, 15 Dec 2026 12:14:31] RUNNING
+(74) [Tue, 15 Dec 2026 12:14:47] % lxc-info -P /var/lib/waydroid/lxc -n waydroid -sH
+(74) [Tue, 15 Dec 2026 12:14:47] RUNNING
+(74) [Tue, 15 Dec 2026 12:14:48] % lxc-info -P /var/lib/waydroid/lxc -n waydroid -sH
+(74) [Tue, 15 Dec 2026 12:14:48] RUNNING
+(74) [Tue, 15 Dec 2026 12:14:48] % lxc-info -P /var/lib/waydroid/lxc -n waydroid -sH
+(74) [Tue, 15 Dec 2026 12:14:48] RUNNING
+(74) [Tue, 15 Dec 2026 12:14:48] % lxc-info -P /var/lib/waydroid/lxc -n waydroid -sH
+(74) [Tue, 15 Dec 2026 12:14:48] RUNNING
+(74) [Tue, 15 Dec 2026 12:15:47] waydroidhardware: Received transaction: 3
+(74) [Tue, 15 Dec 2026 12:15:47] % lxc-info -P /var/lib/waydroid/lxc -n waydroid -sH
+(74) [Tue, 15 Dec 2026 12:15:47] RUNNING
+(74) [Tue, 15 Dec 2026 12:15:47] % lxc-freeze -P /var/lib/waydroid/lxc -n waydroid
+(74) [Tue, 15 Dec 2026 12:15:47] % lxc-info -P /var/lib/waydroid/lxc -n waydroid -sH
+(74) [Tue, 15 Dec 2026 12:15:47] FROZEN
+(74) [Tue, 15 Dec 2026 12:15:53] % lxc-info -P /var/lib/waydroid/lxc -n waydroid -sH
+(74) [Tue, 15 Dec 2026 12:15:53] FROZEN
