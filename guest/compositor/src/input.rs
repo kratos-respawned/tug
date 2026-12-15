@@ -40,12 +40,17 @@ impl Session {
             .map(|(surface, at)| (surface, at.to_f64()));
         self.pointer_window = id;
         let pointer = self.seat.get_pointer().unwrap();
+        let entering = focus.as_ref().map(|(surface, _)| surface) != pointer.current_focus().as_ref();
         let event = MotionEvent {
             location,
             serial: SERIAL_COUNTER.next_serial(),
             time: self.time(),
         };
-        pointer.motion(self, focus, &event);
+        pointer.motion(self, focus.clone(), &event);
+        // Waydroid moves Android's pointer on motion only, not on enter, so a click right after entering landed at 0,0.
+        if entering && focus.is_some() {
+            pointer.motion(self, focus, &event);
+        }
         pointer.frame(self);
     }
 
