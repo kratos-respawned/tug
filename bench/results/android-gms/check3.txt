@@ -1,0 +1,74 @@
+
+## 21:10:27 before: Play services at rest
+no com.google.android.gms process
+
+## 21:10:27 Firebase path: availability and FirebaseMessaging.getToken()
+TotalTime: 235
+stub during the call:
+  Native Heap     1224     1064        0        0     4260     4696     4283      412
+  Dalvik Heap      852      416        0        0     9724    10076     1884     8192
+           Java Heap:      608                          29404
+         Native Heap:     1064                           4260
+                Code:      152                          49432
+           TOTAL PSS:     6675            TOTAL RSS:    89432      TOTAL SWAP (KB):        0
+12-15 15:40:28.098  1017  1017 I TugGmsTest: availability: 0 ConnectionResult{statusCode=SUCCESS, resolution=null, message=null}
+12-15 15:40:28.309  1017  1017 I TugGmsTest: token: tug:dev.tug.gmstest:5a4df2db5a2dfb80047eabb6419ab075
+12-15 15:40:28.310  1017  1092 I TugGmsTest: onNewToken: tug:dev.tug.gmstest:5a4df2db5a2dfb80047eabb6419ab075
+
+## 21:10:31 10 s after the call
+no com.google.android.gms process
+
+## 21:10:38 bare token requests: TOKEN_REQUEST broadcast and REGISTER startService
+TotalTime: 268
+12-15 15:40:38.917  1126  1126 I TugGmsTest: REGISTER by startService refused: android.app.BackgroundServiceStartNotAllowedException: Not allowed to start service Intent { act=com.google.android.c2dm.intent.REGISTER pkg=com.google.android.gms (has extras) }: app is in background uid null
+
+## 21:10:42 push, app in the foreground: data, then a notification message
+TotalTime: 0
+sent to dev.tug.gmstest
+push.sh exit 0
+sent to dev.tug.gmstest
+push.sh exit 0
+12-15 15:41:27.959  1126  1126 I TugGmsTest: raw reply: com.google.android.c2dm.intent.REGISTRATION registration_id=|ID|7|tug:dev.tug.gmstest:5a4df2db5a2dfb80047eabb6419ab075
+12-15 15:41:27.991  1256  1256 I TugGms  : sent to dev.tug.gmstest
+12-15 15:41:28.018  1126  1294 I TugGmsTest: onMessageReceived from tug id 0:1797349287988%tug: {note=it's "quoted", with spaces, title=hello from tug}
+12-15 15:41:28.049  1256  1256 I TugGms  : sent to dev.tug.gmstest
+12-15 15:41:28.052  1126  1311 I TugGmsTest: onMessageReceived from tug id 0:1797349288048%tug: {kind=fg}
+
+## 21:11:31 push, app in the background with its process killed (not force-stopped)
+1126
+sent to dev.tug.gmstest
+push.sh exit 0
+12-15 15:41:33.409  1342  1342 I TugGms  : sent to dev.tug.gmstest
+12-15 15:41:33.412  1126  1358 I TugGmsTest: onMessageReceived from tug id 0:1797349293409%tug: {kind=bg-data}
+1126
+sent to dev.tug.gmstest
+push.sh exit 0
+12-15 15:41:37.678  1342  1342 I TugGms  : sent to dev.tug.gmstest
+12-15 15:41:37.680  1126  1406 I TugGmsTest: onMessageReceived from tug id 0:1797349297677%tug: {kind=bg-notification}
+notifications posted by dev.tug.gmstest:
+
+## 21:11:40 push to the force-stopped app
+push not sent: dev.tug.gmstest is force-stopped; open it once, then push again
+push.sh exit 1
+12-15 15:41:40.916  1342  1342 I TugGms  : dev.tug.gmstest is force-stopped; open it once, then push again
+
+## 21:11:44 signatures Android reports (dev.tug.spooftest is a debug-signed app asking to spoof)
+      android.permission.FAKE_PACKAGE_SIGNATURE: granted=false
+TotalTime: 206
+12-15 15:41:57.321  1505  1505 I TugGmsTest: com.google.android.gms signatures[0] sha256=f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83 signingInfo sha256=f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+12-15 15:41:57.324  1505  1505 I TugGmsTest: com.android.vending signatures[0] sha256=f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83 signingInfo sha256=f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+12-15 15:41:57.325  1505  1505 I TugGmsTest: dev.tug.spooftest signatures[0] sha256=bdf7929d0cab014355c610e28c25a6026d4cc6e03bf6814727afeb25bbedf1ad signingInfo sha256=bdf7929d0cab014355c610e28c25a6026d4cc6e03bf6814727afeb25bbedf1ad
+
+## 21:12:00 location and maps
+TotalTime: 212
+12-15 15:42:01.014  1568  1568 E DynamiteModule: Invalid GmsCore APK, remote loading disabled.
+12-15 15:42:01.014  1568  1568 W DynamiteModule: Local module descriptor class for com.google.android.gms.maps_core_dynamite not found.
+12-15 15:42:01.014  1568  1568 I DynamiteModule: Considering local module com.google.android.gms.maps_core_dynamite:0 and remote module com.google.android.gms.maps_core_dynamite:0
+12-15 15:42:01.014  1568  1568 E DynamiteModule: Invalid GmsCore APK, remote loading disabled.
+12-15 15:42:01.014  1568  1568 W DynamiteModule: Local module descriptor class for com.google.android.gms.maps_dynamite not found.
+12-15 15:42:01.014  1568  1568 I DynamiteModule: Considering local module com.google.android.gms.maps_dynamite:0 and remote module com.google.android.gms.maps_dynamite:0
+12-15 15:42:01.016  1568  1568 I TugGmsTest: maps initialize threw: java.lang.IllegalStateException: Unable to find dynamic class com.google.android.gms.maps.internal.CreatorImpl
+12-15 15:42:01.156  1568  1568 I TugGmsTest: location failed: com.google.android.gms.common.api.ApiException: 17: API: LocationServices.API is not available on this device. Connection failed with: ConnectionResult{statusCode=API_UNAVAILABLE, resolution=null, message=null}
+
+## 21:12:11 10 s later
+no com.google.android.gms process
