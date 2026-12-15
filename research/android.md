@@ -106,6 +106,16 @@ So the levers, in order of size:
 
 My estimate after all five, to be measured: Android idle at 500 to 700 MB of the Mac. The 400 MB target stays as the goal; phase 1a measures each lever and replaces the target with the floor it finds.
 
+**What phase 1a found (2026-12-15, `bench/android-phase1a.md`).** All five levers together halved Android: Used RAM idle from 1,063 to 505 MB, the Mac from 2,091 to 1,301 MB, about 800 MB above the empty VM's 502. The 400 MB target is not met. What is left, biggest first:
+- The guest's page cache of the Android images, 210 to 420 MB. Dropping it does not hold: it was back at 421 MB 140 s later, because running processes map those files (`.so`, `.dex`, the ART boot image).
+- Memory Android already freed that the Mac never got back: the Mac number swung by up to 500 MB between runs, and one `compact_memory` returned 510 MB. The cause, read in `guest/agent/cmd/tug-agent/memory.go`: compaction runs again only after free memory has scattered `compactionGrowth` (64 MB) past the level the last run left, and a run while Android boots sets that level high. A Tug bug that costs Docker workloads too.
+- Android's own processes, about 350 MB: `system_server` 95, SurfaceFlinger 89, the empty home 48 (an activity process that never draws), the media provider 36, the composer 16, the network stack 15.
+- Kernel slab and page tables, about 93 MB.
+
+So the next memory work is on Tug's side, not Android's:
+1. Compaction that does not get stuck: run it once free memory is quiet and scattered beyond a fixed amount, whatever an earlier run left.
+2. The image's file pages out of guest RAM: the system and vendor trees on a virtio-fs share with DAX, which Tug already uses for app window frames, so Android maps those files straight from the Mac's file cache. The Mac can drop clean file pages under pressure and read them again, so they stop counting as memory the VM holds. Unverified: whether macOS leaves those pages out of tugd's footprint, and whether Android runs from a tree on virtio-fs (owners, modes and file capabilities of its binaries).
+
 **Shared VM or its own VM.** Decided 2026-12-15 (lead): Android shares Tug's VM, because memory is the first goal and a second VM costs its own kernel and base. The risk is a kernel crash from Android taking Docker's containers down with it. Tug's default `diskFlush` is `fsync`, so such a crash costs a restart, not committed data (README). An Android VM of its own comes back with 16K pages (phase 6), which Docker cannot share.
 
 ## 3. Architecture
@@ -158,6 +168,12 @@ On phase 0's setup (stock Waydroid in a privileged container on the dev tugd), s
 
 Gate: the measured floor, each lever's saving, and an app in a phone-sized Mac window with nothing around it.
 
+Result: met for windows of one app at a time, not for memory (see 2.7). Several apps at once is broken: a fullscreen task hides the one below, and Waydroid then drops its window, so opening a second app closes the first app's Mac window. That moves to phase 2.
+
+### Phase 1c: memory on Tug's side (10 h)
+
+The two Tug-side items at the end of 2.7: compaction that does not get stuck (Tug-wide, measured on a Docker workload as well as on Android), and the Android images' file pages served through a DAX share instead of guest page cache. Gate: the Mac's cost of idle Android within 100 MB of the guest's own used memory, settled within 90 s, and the page cache item gone from the guest.
+
 ### Phase 1b: the stripped runtime in Tug (20 h)
 
 - `guest/android/`: fetch, check (SHA-256 from the OTA feed) and unpack the two images onto the data disk; the overlay with our properties.
@@ -175,6 +191,8 @@ Gate: `tug android start` to a usable window in under 10 s with the VM up (phase
 - A small helper run in Android with `app_process` (the way scrcpy's server runs, no APK to install) lists launcher activities and writes each icon as a PNG, and later carries clipboard extras and intents.
 - `AppShims` writes `~/Applications/Tug Apps/<Name>.app` per launcher activity, with its icon; installing or removing an app updates them.
 - The window host claims the windows of one app id in the shared Android session, so each Android app has its own Dock icon and menu bar name. Opening a launcher starts Android if needed and runs `am start`.
+- Several apps open at once, each in its own Mac window (phase 1a found the second app closes the first's window). Two routes to weigh: freeform tasks at phone size with Android's caption bar suppressed, or one Android display per task. The choice is written here before building.
+- Small window faults from phase 1a: transparent parts of a window (around a permission dialog) show white, because the host gives the window an opaque background; Settings scrolls at 51 fps at any display size, cause not found.
 
 ### Phase 3: Google Play services through microG (12 h)
 
