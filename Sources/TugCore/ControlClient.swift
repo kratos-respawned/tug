@@ -60,6 +60,14 @@ public struct ControlClient: Sendable {
         try send(.machine(.shell(shell)))
     }
 
+    public func android(_ request: AndroidRequest) async throws -> ControlReply {
+        try await ask(.android(request))
+    }
+
+    public func openAndroidShell(_ shell: MachineShell) throws -> Int32 {
+        try send(.android(.shell(shell)))
+    }
+
     // A connected socket that speaks the Docker Engine API, for reads that must not keep the VM awake.
     public func openDocker() throws -> Int32 {
         try send(.docker)

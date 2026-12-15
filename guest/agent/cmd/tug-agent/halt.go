@@ -8,6 +8,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"tug/android"
 	"tug/machines"
 )
 
@@ -15,6 +16,7 @@ import (
 func prepareHalt(services *services) {
 	start := time.Now()
 	machines.StopAll()
+	android.StopAll()
 	services.stop()
 	log.Printf("halt: services stopped after %v", time.Since(start))
 	killEverythingElse()

@@ -1,0 +1,365 @@
+package android
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+
+	"golang.org/x/sys/unix"
+
+	"tug/gui"
+)
+
+const (
+	runc     = "/usr/bin/runc"
+	runcRoot = "/run/tug/android/runc"
+	// PR_SET_MEMORY_MERGE from linux/prctl.h, Linux 6.4.
+	setMemoryMerge = 67
+)
+
+type Forwards interface {
+	Open(transport, address, port string) (id int, ok bool)
+	Close(id int)
+}
+
+type running struct {
+	pid      int
+	exited   chan struct{}
+	adb      net.Listener
+	pipes    []*os.File
+	forward  int
+	forwards Forwards
+}
+
+var (
+	// Held across a whole start or stop, so two of them never interleave.
+	lifecycle sync.Mutex
+	state     sync.Mutex
+	instances = map[string]*running{}
+	forwards  Forwards
+	halting   bool
+)
+
+// BecomeInit runs as the first process of an instance: it marks the memory of every process Android will fork
+// for kernel samepage merging, then becomes Android's init. The mark survives execve and fork (Linux 6.7 and up).
+func BecomeInit(command string) {
+	if err := unix.Prctl(setMemoryMerge, 1, 0, 0, 0); err != nil {
+		fmt.Fprintln(os.Stderr, "tug: no memory merging:", err)
+	}
+	err := syscall.Exec(command, []string{command}, os.Environ())
+	fmt.Fprintln(os.Stderr, "tug: cannot start Android:", err)
+	os.Exit(1)
+}
+
+func Begin(published Forwards) {
+	forwards = published
+	os.MkdirAll(runcRoot, 0o700)
+	go startMarked()
+}
+
+func runningPid(name string) (int, bool) {
+	state.Lock()
+	defer state.Unlock()
+	if found := instances[name]; found != nil {
+		return found.pid, true
+	}
+	return 0, false
+}
+
+func start(name string) error {
+	instance, err := loadOrCreate(name)
+	if err != nil {
+		return err
+	}
+	if _, ok := runningPid(name); ok {
+		return thaw(instance)
+	}
+	androidRoot, err := sharedRoot()
+	if err != nil {
+		return err
+	}
+	if err := writeProps(filepath.Join(runtime, "waydroid.prop")); err != nil {
+		return err
+	}
+	if err := makeDevices(instance); err != nil {
+		return err
+	}
+	// ksmd scans only while run is 1; the mark BecomeInit sets says which memory it scans.
+	if err := os.WriteFile("/sys/kernel/mm/ksm/run", []byte("1"), 0); err != nil {
+		return err
+	}
+	pipes, err := holdInputPipes(instance)
+	handedOver := false
+	defer func() {
+		if !handedOver {
+			closeAll(pipes)
+		}
+	}()
+	if err != nil {
+		return err
+	}
+	if err := mountBinder(instance); err != nil {
+		return err
+	}
+	session := filepath.Join(instance.runtimeDir(), "session")
+	if err := gui.ArmAndroid(instance.Name, session, androidRoot, instance.cgroup()); err != nil {
+		return err
+	}
+	if err := connect(instance); err != nil {
+		return err
+	}
+	if err := writeAddress(instance); err != nil {
+		return err
+	}
+	agent, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	if err := writeJSON(filepath.Join(instance.directory(), "config.json"), bundle(instance, androidRoot, agent)); err != nil {
+		return err
+	}
+	exec.Command(runc, "--root", runcRoot, "delete", "--force", instance.containerID()).Run()
+	console, err := os.Create(filepath.Join(instance.directory(), "console.log"))
+	if err != nil {
+		return err
+	}
+	defer console.Close()
+	command := exec.Command(runc, "--root", runcRoot, "run", "--detach", "--bundle", instance.directory(), instance.containerID())
+	command.Stdout, command.Stderr = console, console
+	if err := command.Run(); err != nil {
+		text, _ := os.ReadFile(console.Name())
+		return fmt.Errorf("Android %s did not start: %s", name, strings.TrimSpace(string(text)))
+	}
+	if err := adopt(instance); err != nil {
+		return err
+	}
+	state.Lock()
+	instances[instance.Name].pipes = pipes
+	state.Unlock()
+	handedOver = true
+	instance.Running = true
+	return instance.save()
+}
+
+// Watches a running instance's init, also one an earlier agent started, and publishes its adb port.
+func adopt(instance Instance) error {
+	output, err := exec.Command(runc, "--root", runcRoot, "state", instance.containerID()).Output()
+	if err != nil {
+		return fmt.Errorf("Android %s is not running", instance.Name)
+	}
+	var runcState struct {
+		Pid    int
+		Status string
+	}
+	if err := json.Unmarshal(output, &runcState); err != nil || (runcState.Status != "running" && runcState.Status != "paused") {
+		return fmt.Errorf("Android %s is not running", instance.Name)
+	}
+	pidfd, err := unix.PidfdOpen(runcState.Pid, 0)
+	if err != nil {
+		return err
+	}
+	found := &running{pid: runcState.Pid, exited: make(chan struct{})}
+	found.adb = relayAdb(instance)
+	state.Lock()
+	instances[instance.Name] = found
+	state.Unlock()
+	go publishAdb(instance, found)
+	go func() {
+		for {
+			if _, err := unix.Poll([]unix.PollFd{{Fd: int32(pidfd), Events: unix.POLLIN}}, -1); err != unix.EINTR {
+				break
+			}
+		}
+		unix.Close(pidfd)
+		forget(instance, found)
+		close(found.exited)
+	}()
+	return nil
+}
+
+// relayAdb relays the VM's 127.0.0.1 at the instance's port to adbd in Android.
+func relayAdb(instance Instance) net.Listener {
+	listener, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(instance.AdbPort()))
+	if err != nil {
+		log.Printf("Android %s: adb: %v", instance.Name, err)
+		return nil
+	}
+	go func() {
+		for {
+			client, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			go relay(client, net.JoinHostPort(instance.address(), strconv.Itoa(adbdPort)))
+		}
+	}()
+	return listener
+}
+
+// publishAdb asks tugd for the port on the Mac's 127.0.0.1, which tugd relays to the VM's loopback. Not under the
+// lifecycle lock: tugd answers only once it is connected, which an agent started with the VM waits for.
+func publishAdb(instance Instance, found *running) {
+	id, ok := forwards.Open("tcp", "127.0.0.1", strconv.Itoa(instance.AdbPort()))
+	if !ok {
+		return
+	}
+	state.Lock()
+	current := instances[instance.Name] == found
+	if current {
+		found.forward = id
+	}
+	state.Unlock()
+	if !current {
+		forwards.Close(id)
+	}
+}
+
+func relay(client net.Conn, target string) {
+	defer client.Close()
+	server, err := net.DialTimeout("tcp", target, 5*time.Second)
+	if err != nil {
+		return
+	}
+	defer server.Close()
+	done := make(chan struct{})
+	go func() {
+		io.Copy(server, client)
+		server.(*net.TCPConn).CloseWrite()
+		close(done)
+	}()
+	io.Copy(client, server)
+	<-done
+}
+
+// forget cleans up after an instance whose init has ended, before anyone waiting on it goes on; one that ended
+// by itself, not through stop or the VM halting, stays stopped at the next boot.
+func forget(instance Instance, found *running) {
+	state.Lock()
+	current := instances[instance.Name] == found
+	if current {
+		delete(instances, instance.Name)
+	}
+	stayStopped := current && !halting
+	state.Unlock()
+	if !current {
+		return
+	}
+	if found.adb != nil {
+		found.adb.Close()
+	}
+	state.Lock()
+	forward, pipes := found.forward, found.pipes
+	state.Unlock()
+	closeAll(pipes)
+	if forward != 0 {
+		forwards.Close(forward)
+	}
+	exec.Command(runc, "--root", runcRoot, "delete", "--force", instance.containerID()).Run()
+	disconnect(instance)
+	exec.Command("umount", filepath.Join(instance.runtimeDir(), "binderfs")).Run()
+	if stayStopped {
+		instance.Running = false
+		instance.save()
+	}
+}
+
+func stop(name string) error {
+	instance, err := load(name)
+	if err != nil {
+		return err
+	}
+	halt(instance)
+	instance.Running = false
+	return instance.save()
+}
+
+// Android's init has no clean shutdown without a power HAL to ask it, so it is killed, as Waydroid's lxc-stop -k does.
+func halt(instance Instance) {
+	state.Lock()
+	found := instances[instance.Name]
+	state.Unlock()
+	if found == nil {
+		return
+	}
+	thaw(instance)
+	exec.Command(runc, "--root", runcRoot, "kill", "--all", instance.containerID(), "KILL").Run()
+	<-found.exited
+}
+
+func freeze(name string) error {
+	instance, err := loadRunning(name)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(instance.cgroupFiles(), "cgroup.freeze"), []byte("1"), 0)
+}
+
+func thawNamed(name string) error {
+	instance, err := loadRunning(name)
+	if err != nil {
+		return err
+	}
+	return thaw(instance)
+}
+
+func loadRunning(name string) (Instance, error) {
+	instance, err := load(name)
+	if _, ok := runningPid(name); err == nil && !ok {
+		err = fmt.Errorf("Android %s is not running", name)
+	}
+	return instance, err
+}
+
+func thaw(instance Instance) error {
+	return os.WriteFile(filepath.Join(instance.cgroupFiles(), "cgroup.freeze"), []byte("0"), 0)
+}
+
+// Instances marked running come back when the VM boots; one the agent finds still running is watched again.
+func startMarked() {
+	lifecycle.Lock()
+	defer lifecycle.Unlock()
+	for _, instance := range all() {
+		if !instance.Running || adopt(instance) == nil {
+			continue
+		}
+		if err := start(instance.Name); err != nil {
+			log.Print(err)
+		}
+	}
+}
+
+// Keeps the marks, so the instances start again with the VM.
+func StopAll() {
+	lifecycle.Lock()
+	defer lifecycle.Unlock()
+	state.Lock()
+	halting = true
+	state.Unlock()
+	for _, instance := range all() {
+		halt(instance)
+	}
+}
+
+func writeJSON(path string, value any) error {
+	data, err := json.Marshal(value)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, data, 0o600)
+}
+
+func closeAll(files []*os.File) {
+	for _, file := range files {
+		file.Close()
+	}
+}

@@ -93,6 +93,7 @@ actor Daemon {
                       translator: guest.translator, containers: guest.containers,
                       subnet: network.map { $0.gateway.split(separator: ".").dropLast().joined(separator: ".") + ".0" }, settings: settings)
         status.machines = try await Machines.list(agent: agent)
+        status.androids = try await Android.list(agent: agent)
         return status
     }
 

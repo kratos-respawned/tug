@@ -19,6 +19,7 @@ x86_exit_42='\177ELF\002\001\001\000\000\000\000\000\000\000\000\000\002\000\076
 
 docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-rootfs}" \
   -v "$here":/in:ro \
+  -v "$here/../android":/android:ro \
   -v "$root/build/guest":/out \
   -e SIZE="$size" \
   -e X86_EXIT_42="$x86_exit_42" \
@@ -31,6 +32,8 @@ docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-rootfs}" \
     rm /rootfs/usr/lib/libLLVM.so.* /rootfs/usr/lib/libSPIRV-Tools*.so
     chroot /rootfs Xwayland -version >/dev/null 2>&1 || { echo "rootfs: Xwayland does not load"; chroot /rootfs Xwayland -version; exit 1; }
     cp -a /in/files/. /rootfs/
+    mkdir -p /rootfs/usr/share/tug/android
+    cp -a /android/overlay /android/props /android/remove /rootfs/usr/share/tug/android/
     install -m 755 /out/tug-agent /out/tug-runc /out/tug-proxy /out/qemu-x86_64 /rootfs/usr/bin/
     install -m 755 /out/fex /rootfs/usr/bin/fex
     install -m 755 /out/tug-compositor /out/xwayland-xdg-shell /rootfs/usr/bin/

@@ -15,6 +15,7 @@ public enum ControlRequest: Sendable, Equatable {
     case docker
     case machine(MachineRequest)
     case app(AppRequest)
+    case android(AndroidRequest)
 }
 
 public enum ClockTarget: Sendable, Equatable {
@@ -53,6 +54,8 @@ public struct ControlReply: Codable, Sendable, Equatable {
     public var vm: MachineState?
     public var machines: [MachineInfo]?
     public var machine: MachineInfo?
+    public var androids: [AndroidInfo]?
+    public var android: AndroidInfo?
     public var sessions: [AppSession]?
     public var session: AppSession?
 
@@ -118,6 +121,7 @@ extension ControlRequest: Codable {
             }
         case "machine": self = .machine(try MachineRequest(from: decoder))
         case "app": self = .app(try AppRequest(from: decoder))
+        case "android": self = .android(try AndroidRequest(from: decoder))
         case let other:
             throw DecodingError.dataCorruptedError(forKey: .request, in: values, debugDescription: "unknown request \(other)")
         }
@@ -144,6 +148,9 @@ extension ControlRequest: Codable {
             try request.encode(to: encoder)
         case .app(let request):
             try values.encode("app", forKey: .request)
+            try request.encode(to: encoder)
+        case .android(let request):
+            try values.encode("android", forKey: .request)
             try request.encode(to: encoder)
         }
     }

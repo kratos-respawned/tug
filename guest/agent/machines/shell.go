@@ -31,7 +31,7 @@ const (
 	failure     = 'f'
 )
 
-type shellRequest struct {
+type ShellRequest struct {
 	Name      string   `json:"name"`
 	Command   []string `json:"command"`
 	Directory string   `json:"directory"`
@@ -59,8 +59,14 @@ func (f *frames) send(kind byte, data []byte) error {
 
 // tugd hangs up after the exit status, because libkrun spins a core on a connection the guest closes first.
 func Shell(request string, fromHost *bufio.Reader, host io.Writer) {
+	RelayShell(request, fromHost, host, machineShell)
+}
+
+// RelayShell runs the command prepare makes for a shell request, with its input, output and exit status in frames,
+// and calls prepare's done once the command has ended.
+func RelayShell(request string, fromHost *bufio.Reader, host io.Writer, prepare func(ShellRequest) (*exec.Cmd, func(), error)) {
 	toHost := &frames{host: host}
-	status, hungUp, err := runShell(request, fromHost, toHost)
+	status, hungUp, err := runShell(request, fromHost, toHost, prepare)
 	if err != nil {
 		toHost.send(failure, []byte(err.Error()))
 		io.Copy(io.Discard, fromHost)
@@ -70,24 +76,36 @@ func Shell(request string, fromHost *bufio.Reader, host io.Writer) {
 	<-hungUp
 }
 
-func runShell(request string, fromHost *bufio.Reader, toHost *frames) (int, <-chan struct{}, error) {
-	var asked shellRequest
+func runShell(request string, fromHost *bufio.Reader, toHost *frames, prepare func(ShellRequest) (*exec.Cmd, func(), error)) (int, <-chan struct{}, error) {
+	var asked ShellRequest
 	if err := json.Unmarshal([]byte(request), &asked); err != nil {
 		return 0, nil, err
 	}
-	machine, err := load(asked.Name)
+	command, done, err := prepare(asked)
 	if err != nil {
 		return 0, nil, err
+	}
+	defer done()
+	if asked.Terminal {
+		return runInTerminal(command, asked, fromHost, toHost)
+	}
+	return runWithPipes(command, fromHost, toHost)
+}
+
+func machineShell(asked ShellRequest) (*exec.Cmd, func(), error) {
+	machine, err := load(asked.Name)
+	if err != nil {
+		return nil, nil, err
 	}
 	lifecycle.Lock()
 	err = start(asked.Name)
 	lifecycle.Unlock()
 	if err != nil {
-		return 0, nil, err
+		return nil, nil, err
 	}
 	account, err := lookUp(machine)
 	if err != nil {
-		return 0, nil, err
+		return nil, nil, err
 	}
 	args := asked.Command
 	if len(args) == 0 {
@@ -102,17 +120,13 @@ func runShell(request string, fromHost *bufio.Reader, toHost *frames) (int, <-ch
 	spec.Terminal = asked.Terminal
 	specFile, err := writeProcess(spec)
 	if err != nil {
-		return 0, nil, err
+		return nil, nil, err
 	}
-	defer os.Remove(specFile)
 	command := exec.Command(runc, "--root", runcRoot, "exec", "--process", specFile, machine.Name)
-	if asked.Terminal {
-		return runInTerminal(command, asked, fromHost, toHost)
-	}
-	return runWithPipes(command, fromHost, toHost)
+	return command, func() { os.Remove(specFile) }, nil
 }
 
-func runInTerminal(command *exec.Cmd, asked shellRequest, fromHost *bufio.Reader, toHost *frames) (int, <-chan struct{}, error) {
+func runInTerminal(command *exec.Cmd, asked ShellRequest, fromHost *bufio.Reader, toHost *frames) (int, <-chan struct{}, error) {
 	terminal, peer, err := openTerminal()
 	if err != nil {
 		return 0, nil, err
