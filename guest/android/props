@@ -7,3 +7,6 @@ persist.traced.enable=0
 # The composer reads its list of apps that get no window once, before Android sets it to the home app; without
 # this the empty home showed as a white Mac window whenever no app was open.
 waydroid.blacklist_apps=dev.tug.home
+# ART maps the boot image at the same address in every instance, so its pages stay the file's, shared by all,
+# instead of copies each zygote patches for a random address (research windows-ksm-boot.md, section 7).
+dalvik.vm.extra-opts=-Xnorelocate

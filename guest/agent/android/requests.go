@@ -17,7 +17,9 @@ func Answer(words []string) (string, error) {
 	case len(words) == 1 && words[0] == "list":
 		infos := []Info{}
 		for _, instance := range all() {
-			infos = append(infos, instance.info())
+			if instance.Name != spareName {
+				infos = append(infos, instance.info())
+			}
 		}
 		return encode(infos)
 	case len(words) == 2 && words[0] == "start":
@@ -64,6 +66,10 @@ func Shell(request string, fromHost *bufio.Reader, host io.Writer) {
 		if err := locked(start, asked.Name); err != nil {
 			return nil, nil, err
 		}
+		instance, err := load(asked.Name)
+		if err != nil {
+			return nil, nil, err
+		}
 		args := asked.Command
 		if len(args) == 0 {
 			args = []string{"/system/bin/sh"}
@@ -85,7 +91,6 @@ func Shell(request string, fromHost *bufio.Reader, host io.Writer) {
 		if err := json.NewEncoder(file).Encode(spec); err != nil {
 			return nil, nil, err
 		}
-		instance := Instance{Name: asked.Name}
 		command := exec.Command(runc, "--root", runcRoot, "exec", "--process", file.Name(), instance.containerID())
 		return command, func() { os.Remove(file.Name()) }, nil
 	})

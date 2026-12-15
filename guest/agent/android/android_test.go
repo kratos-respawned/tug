@@ -55,12 +55,12 @@ func TestBundle(t *testing.T) {
 		sources[m.Destination] = m.Source
 	}
 	wanted := map[string]string{
-		"/dev/binder":           "/run/tug/android/instances/pixel/binderfs/binder",
-		"/dev/hwbinder":         "/run/tug/android/instances/pixel/binderfs/hwbinder",
-		"/dev/vndbinder":        "/run/tug/android/instances/pixel/binderfs/vndbinder",
-		"/dev":                  "/run/tug/android/instances/pixel/dev",
+		"/dev/binder":           "/run/tug/android/slots/slot2/binderfs/binder",
+		"/dev/hwbinder":         "/run/tug/android/slots/slot2/binderfs/hwbinder",
+		"/dev/vndbinder":        "/run/tug/android/slots/slot2/binderfs/vndbinder",
+		"/dev":                  "/run/tug/android/slots/slot2/dev",
 		"/data":                 "/var/lib/tug/android/instances/pixel/data",
-		"/run/xdg":              "/run/tug/android/instances/pixel/session",
+		"/run/xdg":              "/run/tug/android/slots/slot2/session",
 		"/vendor/waydroid.prop": "/run/tug/android/waydroid.prop",
 		MergingInit:             "/usr/bin/tug-agent",
 	}
@@ -69,7 +69,7 @@ func TestBundle(t *testing.T) {
 			t.Errorf("%s from %q, want %q", destination, sources[destination], source)
 		}
 	}
-	if !slices.Contains(config.Linux.Namespaces, struct{ Type, Path string }{"network", "/run/netns/android-pixel"}) {
+	if !slices.Contains(config.Linux.Namespaces, struct{ Type, Path string }{"network", "/run/netns/android-slot2"}) {
 		t.Errorf("namespaces %v, want the instance's network", config.Linux.Namespaces)
 	}
 	if slices.ContainsFunc(config.Linux.Namespaces, func(n struct{ Type, Path string }) bool { return n.Type == "user" }) {

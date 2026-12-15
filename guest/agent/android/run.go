@@ -77,13 +77,25 @@ func runningPid(name string) (int, bool) {
 }
 
 func start(name string) error {
-	instance, err := loadOrCreate(name)
+	instance, err := load(name)
+	if err != nil && validName.MatchString(name) {
+		if handed, err := handOutSpare(name); handed || err != nil {
+			return err
+		}
+		instance, err = create(name)
+	}
 	if err != nil {
 		return err
 	}
+	wantSpare = true
 	if _, ok := runningPid(name); ok {
 		return thaw(instance)
 	}
+	return boot(instance)
+}
+
+// boot cold-boots a stopped instance; afterBoot carries on once Android is up.
+func boot(instance Instance) error {
 	androidRoot, err := sharedRoot()
 	if err != nil {
 		return err
@@ -94,8 +106,7 @@ func start(name string) error {
 	if err := makeDevices(instance); err != nil {
 		return err
 	}
-	// ksmd scans only while run is 1; the mark BecomeInit sets says which memory it scans.
-	if err := os.WriteFile("/sys/kernel/mm/ksm/run", []byte("1"), 0); err != nil {
+	if err := mergeFast(); err != nil {
 		return err
 	}
 	pipes, err := holdInputPipes(instance)
@@ -118,6 +129,7 @@ func start(name string) error {
 	if err := connect(instance); err != nil {
 		return err
 	}
+	fresh := isEmpty(instance.data())
 	if err := writeAddress(instance); err != nil {
 		return err
 	}
@@ -138,17 +150,24 @@ func start(name string) error {
 	command.Stdout, command.Stderr = console, console
 	if err := command.Run(); err != nil {
 		text, _ := os.ReadFile(console.Name())
-		return fmt.Errorf("Android %s did not start: %s", name, strings.TrimSpace(string(text)))
+		return fmt.Errorf("Android %s did not start: %s", instance.Name, strings.TrimSpace(string(text)))
 	}
 	if err := adopt(instance); err != nil {
 		return err
 	}
 	state.Lock()
-	instances[instance.Name].pipes = pipes
+	found := instances[instance.Name]
+	found.pipes = pipes
 	state.Unlock()
 	handedOver = true
-	instance.Running = true
+	go afterBoot(instance, found, fresh)
+	instance.Running = instance.Name != spareName
 	return instance.save()
+}
+
+func isEmpty(folder string) bool {
+	entries, err := os.ReadDir(folder)
+	return err == nil && len(entries) == 0
 }
 
 // Watches a running instance's init, also one an earlier agent started, and publishes its adb port.
@@ -181,7 +200,7 @@ func adopt(instance Instance) error {
 			}
 		}
 		unix.Close(pidfd)
-		forget(instance, found)
+		forget(found)
 		close(found.exited)
 	}()
 	return nil
@@ -214,7 +233,7 @@ func publishAdb(instance Instance, found *running) {
 		return
 	}
 	state.Lock()
-	current := instances[instance.Name] == found
+	_, current := nameOf(found)
 	if current {
 		found.forward = id
 	}
@@ -222,6 +241,16 @@ func publishAdb(instance Instance, found *running) {
 	if !current {
 		forwards.Close(id)
 	}
+}
+
+// nameOf finds a running instance's name, which a spare's hand-out changes. The caller holds state.
+func nameOf(found *running) (string, bool) {
+	for name, candidate := range instances {
+		if candidate == found {
+			return name, true
+		}
+	}
+	return "", false
 }
 
 func relay(client net.Conn, target string) {
@@ -243,23 +272,26 @@ func relay(client net.Conn, target string) {
 
 // forget cleans up after an instance whose init has ended, before anyone waiting on it goes on; one that ended
 // by itself, not through stop or the VM halting, stays stopped at the next boot.
-func forget(instance Instance, found *running) {
+func forget(found *running) {
 	state.Lock()
-	current := instances[instance.Name] == found
+	name, current := nameOf(found)
 	if current {
-		delete(instances, instance.Name)
+		delete(instances, name)
 	}
 	stayStopped := current && !halting
+	forward, pipes := found.forward, found.pipes
 	state.Unlock()
 	if !current {
+		return
+	}
+	instance, err := read(name)
+	if err != nil {
+		log.Printf("Android %s: %v", name, err)
 		return
 	}
 	if found.adb != nil {
 		found.adb.Close()
 	}
-	state.Lock()
-	forward, pipes := found.forward, found.pipes
-	state.Unlock()
 	closeAll(pipes)
 	if forward != 0 {
 		forwards.Close(forward)
@@ -301,12 +333,22 @@ func freeze(name string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(instance.cgroupFiles(), "cgroup.freeze"), []byte("1"), 0)
+	return freezeAndCompress(instance)
+}
+
+func freezeAndCompress(instance Instance) error {
+	if err := os.WriteFile(filepath.Join(instance.cgroupFiles(), "cgroup.freeze"), []byte("1"), 0); err != nil {
+		return err
+	}
+	return compressFrozen(instance)
 }
 
 func thawNamed(name string) error {
 	instance, err := loadRunning(name)
 	if err != nil {
+		return err
+	}
+	if err := mergeFast(); err != nil {
 		return err
 	}
 	return thaw(instance)
