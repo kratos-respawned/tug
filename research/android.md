@@ -222,6 +222,8 @@ Gate: `tug android start` to a usable window in under 10 s with the VM up (phase
 - Several apps open at once, each in its own Mac window (phase 1a found the second app closes the first's window). Two routes to weigh: freeform tasks at phone size with Android's caption bar suppressed, or one Android display per task. The choice is written here before building.
 - Small window faults from phase 1a: transparent parts of a window (around a permission dialog) show white, because the host gives the window an opaque background; Settings scrolls at 51 fps at any display size, cause not found.
 
+Phase 1b result, 2026-12-15 (branch `feat/android-runtime`, `bench/android-phase1b.md`, runs): `tug android start|stop|freeze|thaw|list|shell` without Waydroid's tools, several named instances on one shared image mount, KSM set on every Android process through a wrapper before `/init`. Boot to `sys.boot_completed` 9.9 to 10.1 s, first window 10.2 to 10.4 s, thaw to a window 0.61 s. One instance idle: Mac 1,262 to 1,383 MB, Used RAM 368 to 500 MB. Each extra instance: 420 to 540 MB idle, 230 to 350 MB frozen with KSM settled (184 MB merged across two); freezing frees no memory. Not yet: golden `/data`, spares, adb across a freeze, Waydroid's binder services (notifications, package events).
+
 ### Phase 1d: instances like tabs (12 h, on phase 1b's runtime)
 
 Two, three and five instances on one shared image mount, with and without KSM, frozen and thawed. Measure the Mac cost of each extra instance idle and frozen, `ksmd`'s CPU, thaw to first window, a spare handed out and the next one booted behind it, and a second user or work profile in one instance as the cheaper way to run one app twice. Gate: the targets of 2.8.
