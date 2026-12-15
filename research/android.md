@@ -136,6 +136,14 @@ Speed. In a running Android an app started cold in 186 ms (phase 0). A new insta
 
 Targets: an extra instance costs at most 100 MB of the Mac while idle and frozen; a new instance shows its first window in under 1 s from a spare; an app opens in under 300 ms.
 
+Research results, 2026-12-15 (`/Users/kratos/hehe/tug-android-research/windows-ksm-boot.md`, from source reading, nothing run yet):
+- `PR_SET_MEMORY_MERGE` survives fork and exec in 6.18, so one wrapper before runc covers every Android process. ART relocates its boot image to a random address in each zygote, which defeats merging across instances; `dalvik.vm.extra-opts=-Xnorelocate` turns that off at the cost of ASLR for the image.
+- A new instance must start from a copy of a `/data` that has booted once on the same image: first boots took 36 s, and 81 s after a package change, against 11 s. The package cache is wiped when `/system/framework` gets a newer mtime, so image files keep their mtimes.
+- Frozen instances can be pushed into zram with `memory.reclaim` on their cgroup. Tug's kernel has zram, but only the LZO compressor; LZ4 or zstd needs a kernel rebuild. No measured ratio for Android memory yet.
+- Several apps at once (phase 2): freeform tasks with bounds equal to the whole display, and `persist.wm.debug.caption_on_shell=true`, which stops apps drawing Android's caption because SystemUI, which would draw it, is gone. One display per task does not work: Waydroid's composer handles only the primary display.
+- Home in `system_server`: possible, since the image is signed with AOSP's public test keys, but a crash in it restarts all of Android. Kept as a last lever, not planned.
+- Waydroid's Python services are not needed to boot. Without them Android loses Mac notifications, user-unlocked and package events, and stopping when it reboots itself; the notification service must be registered before `system_server` starts.
+
 Play services, revised the same day. A stub of our own is the default, not microG: a package named `com.google.android.gms`, made to look Google-signed through the restricted spoofing patch of 2.5, that tells apps Play services is present and current, hands out fake FCM tokens, delivers FCM messages that `tug android push <instance> <package> <json>` sends (the `com.google.android.c2dm.intent.RECEIVE` broadcast that Firebase's service handles), and gives a fixed location. It holds no memory until an app calls it. microG stays an option per instance for real pushes from a backend and for maps.
 
 ## 3. Architecture
