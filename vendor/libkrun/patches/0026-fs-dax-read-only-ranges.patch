@@ -1,0 +1,42 @@
+Map DAX ranges the guest only reads
+
+A read of a file in a DAX share sends FUSE_SETUPMAPPING without the write
+flag, so the server opened the file read-only and mapped it PROT_READ.
+hv_vm_map refuses that host memory, read-only or not, and the guest got
+EINVAL: read() of a DAX file returned nothing and a mapped read took
+SIGBUS. Only ranges written first worked, which is all the compositor's
+canvases needed. A read-only range is now a private, writable mapping of
+the file: its pages are the file's clean pages in the Mac's file cache,
+not in the process footprint, until something writes them, which the
+guest does only after asking for a writable mapping of the range.
+
+--- a/src/devices/src/virtio/fs/macos/passthrough.rs
++++ b/src/devices/src/virtio/fs/macos/passthrough.rs
+@@ -3160,10 +3160,13 @@
+             libc::O_RDONLY
+         };
+ 
+-        let prot_flags = if (flags & fuse::SetupmappingFlags::WRITE.bits()) != 0 {
+-            libc::PROT_READ | libc::PROT_WRITE
++        // HVF maps no host memory that is not writable, so a range the guest only reads is a private
++        // mapping: its pages stay the file's clean pages in the Mac's cache unless written, which the guest
++        // does only after asking for a writable mapping of the range.
++        let share_flags = if (flags & fuse::SetupmappingFlags::WRITE.bits()) != 0 {
++            libc::MAP_SHARED
+         } else {
+-            libc::PROT_READ
++            libc::MAP_PRIVATE
+         };
+ 
+         if (moffset + len) > shm_size {
+@@ -3181,8 +3184,8 @@
+             libc::mmap(
+                 null_mut(),
+                 len as usize,
+-                prot_flags,
+-                libc::MAP_SHARED,
++                libc::PROT_READ | libc::PROT_WRITE,
++                share_flags,
+                 fd,
+                 foffset as libc::off_t,
+             )
