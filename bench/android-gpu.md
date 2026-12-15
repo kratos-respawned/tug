@@ -1,86 +1,118 @@
 # Android on the Mac's GPU: spike
 
-Branch `feat/android-gpu`, 2026-12-15. Plan: `research/android.md` phase 5. Dev tugd from this worktree, `TUG_HOME=~/.tug-android-gpu` (4 CPUs, 4096 MiB, subnet 192.168.236.0, `appSound` false, `TUG_NO_WINDOW_HOSTS=1`), adb on 15585. M4 Pro, macOS 27, on mains power. Raw output in `bench/results/android-gpu/`.
+Branch `feat/android-gpu`, 2026-12-15. Plan: `research/android.md` phase 5. Dev tugd from this worktree, `TUG_HOME=~/.tug-android-gpu` (4 CPUs, 4096 MiB, subnet 192.168.236.0, `appSound` false, `TUG_NO_WINDOW_HOSTS=1`), adb on 15585. M4 Pro, macOS 27, on mains power. Another agent's dev VM ran at the same time, so load was 2.3 to 6.5 during these runs. Raw output in `bench/results/android-gpu/`.
 
-**Result: Android does not draw on the Mac's GPU yet.** Venus works inside Android: a Vulkan program in Android sees `Virtio-GPU Venus (Apple M4 Pro)` on KosmicKrisp. But nothing in Android can allocate a GPU buffer, so SurfaceFlinger cannot start and Android does not finish booting with the GPU switched on. The cause is Mesa's GBM on the guest side: it never starts Zink, neither the vendor image's Mesa 26.0.8 nor Mesa main built for Android here. No window, scroll, game or GPU memory number exists for the GPU path; only the software baseline and the cost of the idle GPU device were measured.
+**Result: Android draws on the Mac's GPU and shows in Tug's Mac windows.** SurfaceFlinger, every app and SuperTuxKart run on `zink Vulkan 1.4(Virtio-GPU Venus (Apple M4 Pro) (MESA_KOSMICKRISP))`, buffers come from the stock `minigbm_gbm_mesa` gralloc through Mesa's GBM, and Settings and a SuperTuxKart race were looked at in Stage screenshots of the window host. Three small Mesa patches did it, no new gralloc. Against software rendering on the same build: Settings scrolls with 6 % of a core instead of 130 %, frames take 5 ms instead of 14 ms, cold start halves, a 3D race goes from 17 to 60 fps, and memory costs about 100 MB more idle and about the same with three apps open.
 
 ## What was built
 
 | Part | How | Output |
 |---|---|---|
-| KosmicKrisp | `spike/gpu/build-kosmickrisp.sh` (now takes `SPIKE` and `OUT` like the other scripts) | `libvulkan_kosmickrisp.dylib` 8.9 MB |
+| KosmicKrisp | `spike/gpu/build-kosmickrisp.sh` (takes `SPIKE` and `OUT` like the other scripts) | `libvulkan_kosmickrisp.dylib` 8.9 MB |
 | virglrenderer | `build-virglrenderer-fork.sh` (steamac's fork, 24 patches) | 1.8 MB |
 | libkrun | `build-libkrun.sh` against the fork: Tug's 25 patches plus the steamac GPU set | linked into tugd in place of the stock one |
-| Guest kernel | `guest/kernel/build.sh gpu`: `tug.fragment` plus `gpu.fragment`, so binder, binderfs, sw_sync, dma-buf heaps, `ANON_VMA_NAME` and virtio-gpu are all in (checked in `config-arm64-gpu`) | `Image-gpu` |
-| tugd | `TUG_GPU=venus` calls `krun_set_gpu_options2(VENUS \| NO_VIRGL, 8 GiB)`; the driver comes from `VKR_VULKAN_DRIVER` | before this, the product tugd had no GPU call at all: the GPU path was reachable only from the spike's launcher and window app |
-| Compositor | `zwp_linux_dmabuf_v1` for LINEAR ARGB, XRGB, ABGR and XBGR; each dmabuf is mapped once when it arrives and read like shm; R G B A layers are swapped while painting | `cargo test` passes (11 and 20 tests, one new) |
-| Mesa for Android | `spike/android/gpu/build-mesa.sh`: Mesa main (the KosmicKrisp tree) with the NDK, Zink and Venus only, laid over `/vendor/lib64` with `GPU=1` | 16 MB stripped, against 33 MB for the vendor's `libgallium_dri.so` alone |
+| Guest kernel | `guest/kernel/build.sh gpu`: binder, binderfs, sw_sync, dma-buf heaps, `ANON_VMA_NAME`, virtio-gpu | `Image-gpu` |
+| tugd | `TUG_GPU=venus` calls `krun_set_gpu_options2(VENUS \| NO_VIRGL, 8 GiB)`; the driver comes from `VKR_VULKAN_DRIVER` | |
+| Compositor | `zwp_linux_dmabuf_v1` for LINEAR 32-bit buffers, each mapped once and read like shm | unchanged in this round |
+| Mesa for Android | `spike/android/gpu/build-mesa.sh`: Mesa main (the KosmicKrisp tree) with the NDK, Zink and Venus only, `android-strict=false`, plus `mesa-zink-gbm.patch`, laid over `/vendor/lib64` with `GPU=1` | 16 MB stripped |
 
-Host sources were cloned into `/private/tmp/claude-501/s/454202727039/scratchpad/gpu/spike/`.
+## Where GBM stopped, and the fix (all from runs)
 
-## What the vendor image ships
+The earlier rounds got Venus working in Android (blob sizes rounded to the host's 16 KiB, `5b65539`) but no buffer could be allocated. A debug Mesa build, `gbmprobe` under strace and reading Mesa found three separate stops, one after the other:
 
-`/vendor/lib64/egl`: `libEGL_mesa`, `libGLESv2_mesa`, `libGLESv1_CM_mesa` and the same three for ANGLE. `/vendor/lib64/hw`: `vulkan.virtio.so` (Venus), `vulkan.lvp.so`, `vulkan.{broadcom,freedreno,panfrost,radeon,pastel}.so`, `gralloc.default.so`, `gralloc.gbm.so`, `gralloc.minigbm_gbm_mesa.so` with its 4.0 allocator service, `hwcomposer.waydroid.so`. Mesa is 26.0.8 (`libgallium_dri.so` with Zink, llvmpipe and others, `dri_gbm.so`, `libgbm_mesa.so`). No `/vendor/lib64/dri`.
+1. **GBM never reached Zink.** For the driver name `zink`, Mesa's GBM asks for a kopper screen (`DRI_SCREEN_KOPPER`, `gbm_dri.c`). Android builds of Mesa leave kopper out: `src/gallium/frontends/dri/meson.build` compiles `kopper_stubs.c` when the platform is Android, and its `kopper_init_screen` returns NULL. That is why strace showed `libgallium_dri.so` loading and then nothing at all: no `libvulkan.so`, no sysfs reads. Android's own EGL does not hit this, because `dri2_detect_swrast_kopper` turns kopper off on the Android platform and EGL creates Zink through the plain DRM screen. The Linux spike never met it because Fedora's Mesa has kopper. Fix: GBM uses the DRM screen for Zink on Android (one line).
+2. **Zink then refused Venus.** `ZINK: VK_KHR_maintenance5 required!`, and Zink's DRM screen needs `VK_KHR_external_memory_fd`. Venus built for Android caps itself at Vulkan 1.3 and filters extensions to Android's allow-list (`ANDROID_STRICT`), and it offers Android hardware buffers instead of dma-buf fds (`vn_physical_device.c`). The vendor's Venus 26.0.8 reported Vulkan 1.4, so it was built without strict mode. Fix: `-Dandroid-strict=false`, and Venus offers `KHR_external_memory_fd` and `EXT_external_memory_dma_buf` on Android too, next to the hardware-buffer extensions. After both, `gbmprobe` gets a `drm` device and a 1080x2400 buffer, and Android boots with SurfaceFlinger on Zink.
+3. **The Mac window stayed black.** Android drew (its own `screencap` showed Settings), the compositor received three dma-bufs, but a CPU mapping of them failed with `EINVAL`: Zink put shared LINEAR images in device-local memory, so Venus made non-mappable blobs, and the compositor's `map_plane` failed (its `tracing::warn` goes nowhere, the compositor has no subscriber). Fix: on Android, a shared or scanout LINEAR image gets `HOST_VISIBLE | DEVICE_LOCAL` memory. M-series memory is unified, so this costs nothing in speed. After it, the compositor's dma-bufs map (`dmabuf_peek.py`, run in a privileged container with `pidfd_getfd`: every byte set, Settings' background colour `191c1e`), and the window shows Settings.
 
-Waydroid's `lxc.py` sets `ro.hardware.gralloc=gbm`, `ro.hardware.egl=mesa` and `gralloc.gbm.device` once it finds a render node, and no `ro.hardware.vulkan` for `virtio_gpu` (not in its driver map). The vendor's own props win for gralloc: Android reported `minigbm_gbm_mesa`. `spike/android/gpu/props` adds `ro.hardware.vulkan=virtio`. Waydroid's hwcomposer sends `gbm` and `cros` (minigbm) buffers as `zwp_linux_dmabuf_v1` with `create_immed`, after waiting on each layer's acquire fence (`gralloc_handler.cpp`, `hwcomposer.cpp`, read).
+The three changes are `spike/android/gpu/mesa-zink-gbm.patch`; `build-mesa.sh` applies it to the Mesa tree when it is not yet applied.
 
-## How far it got, step by step (all from runs)
+Left as found: `have_EXT_custom_border_color` is missing on KosmicKrisp, so Zink gives OpenGL ES 2.0 only, as in the Linux spike. Android's UI is fine with it; SuperTuxKart falls back to its fixed pipeline. HWUI logs `Unable to match the desired swap behavior` and no 10-bit config; both are harmless here. Settings exits at once with `Device is not provisioned` on a fresh data volume in either mode; `settings put global device_provisioned 1` fixes it, and the measure script does it.
 
-1. **`/dev/dri/renderD128` in Android: yes.** Waydroid binds it, mode 777.
-2. **Mesa's own driver for virtio-gpu is virgl**, which the host refuses (`NO_VIRGL`): every virgl context create is answered with `VIRTIO_GPU_RESP_ERR_UNSPEC` (guest dmesg `response 0x1200 (command 0x200)`), and SurfaceFlinger aborts with `output buffer not gpu writeable`. `spike/android/gpu/overlay/vendor/etc/init/tug-gpu.rc` exports `MESA_LOADER_DRIVER_OVERRIDE=zink` from `early-init`; every service then has it (checked in `/proc/<pid>/environ`).
-3. **Zink then failed with `vkCreateInstance failed (VK_ERROR_OUT_OF_HOST_MEMORY)`.** A small probe (`gpu/vkprobe.c`) and strace showed Venus's `DRM_IOCTL_VIRTGPU_RESOURCE_CREATE_BLOB` failing with `EINVAL`: the spike's kernel patch `virtio-gpu-blob-alignment-2-honor` refuses blob sizes not aligned to the host's 16 KiB pages, and Mesa 26.0 does not read the alignment parameter (Fedora's Mesa 26.2.8 does, which is why the Linux spike never met this). New Tug patch `virtio-gpu-blob-alignment-5-round-up.patch` rounds the size up instead. After it: **`vkprobe` in Android prints `device Virtio-GPU Venus (Apple M4 Pro), api 1.4`.**
-4. **GBM still cannot allocate.** The minigbm allocator logs `GBM-MESA-WRAPPER: Unable to create BO, size=1080x2400` for every buffer, and SurfaceFlinger, on llvmpipe, aborts. `gpu/gbmprobe.c` reproduces it outside the allocator: Mesa's GBM loads `dri_gbm.so` and `libgallium_dri.so`, never opens `libvulkan.so` (strace), and falls back to KMS dumb buffers, which a render node refuses (`EACCES`). The override and the Android property `mesa.loader.driver.override` both make no difference.
-5. **Mesa main built for Android does not fix it.** With `build-mesa.sh` laid over the vendor's Mesa, all libraries load (`gpu/dlprobe`), Venus still works (api 1.3, Mesa main's Venus), but `gbm_create_device` now returns NULL, again without opening `libvulkan.so`, and EGL logs `DRI2: failed to create screen` and `Failed to open any DRM device`. From reading `gbm_dri.c`, `kopper.c` and `pipe_loader_drm.c`, GBM asks for a kopper screen for Zink and the DRM pipe loader should then create Zink on the fd; where it stops was not found before the turn budget ran out.
+## Allocation route
 
-So the GLES path is **Zink on Venus**, chosen because ANGLE on Venus would still need a gralloc that hands out dma-bufs Venus can import, and every gralloc in the image allocates through Mesa's GBM. Neither is working yet. The gralloc in play is `minigbm_gbm_mesa`.
+No second route was needed: the image's own `minigbm_gbm_mesa` gralloc allocates through the patched GBM, and Waydroid's hwcomposer sends the buffers as LINEAR dma-bufs, which the compositor maps. ANGLE on Venus was not tried; Zink was already working. minigbm's own `virtgpu_virgl` and `virtgpu_cross_domain` backends were not needed (cross-domain also needs a host side that libkrun's rutabaga on macOS does not offer, see below).
+
+## The third route, on paper only: gfxstream
+
+gfxstream is the Android emulator's graphics path: the guest serializes GLES and Vulkan calls to the host, which runs them on its own GPU driver (on a Mac, through ANGLE and MoltenVK in the emulator). From reading only:
+- **Host:** rutabaga in libkrun has `gfxstream` and `gfxstream_stub` features and a `gfxstream-vulkan` context type, but libkrun builds rutabaga with `virgl_renderer` only on macOS (`src/devices/Cargo.toml`). Tug would need the gfxstream host library built for macOS (AOSP `hardware/google/gfxstream`, plus aemu base libraries), linked into libkrun with the `gfxstream` feature, and a capset offered to the guest.
+- **Guest, on this image:** none of it is there. It needs the gfxstream guest drivers: `libEGL_emulation`, `libGLESv1_CM_emulation`, `libGLESv2_emulation` and `vulkan.ranchu` (or Mesa's gfxstream guest Vulkan driver, in Mesa since 24.x), a gralloc that allocates host blobs for them (`minigbm` with its virtgpu backend, as Cuttlefish does), `ro.hardware.egl=emulation`, `ro.hardware.vulkan=ranchu`, and Waydroid's hwcomposer would still pass dma-bufs to Tug's compositor. All built against AOSP 13 for arm64 and laid over `/vendor` like Mesa here.
+- **Why it might matter:** gfxstream passes GLES through, so apps would get GLES 3.x without Zink's ES 2.0 ceiling. Why not now: a second host renderer next to virglrenderer, and an AOSP build for the guest side, against three patches to Mesa.
 
 ## Windows
 
-Not reached: no GPU buffer ever arrived at the compositor. The compositor's dmabuf path is built and unit-tested for its pixel order only; it has not seen an Android buffer. No Stage session was opened.
+GPU-drawn frames reach the Mac window: Settings and a SuperTuxKart race (3D track, kart, sky) were seen in Stage screenshots of `Tug Android GPU Host.app` on Stage's desk. Both are copies through the compositor's shared canvas; nothing is zero-copy (the window host's footprint shows one empty IOSurface).
 
 ## Numbers
 
-Same build (GPU kernel, GPU libkrun, new rootfs and compositor), Android in software rendering because the GPU run does not boot. Android chose `gralloc=default`, `egl=angle` without the GPU. Mac memory is tugd's `phys_footprint` (`footprint`), equal to `hostMemoryBytes` within 1 MB each time. Raw: `bench/results/android-gpu/<label>/`.
+Same build and Android image in both columns. GPU: tugd with `TUG_GPU=venus`, `GPU=1`, release Mesa. Software: tugd without a GPU device (with the Venus device present but unused, the vendor Mesa picks virgl and SurfaceFlinger aborts), so Android picks `gralloc=default` and `egl=angle` on SwiftShader. Every point ran with the Mac window open through Stage. Mac memory is tugd's `phys_footprint`. Scripts: `spike/android/cpu.py`, `bench/results/android-gpu/snapshot.sh`, and `measure.sh`, which runs both (idle 60 s after boot, three Settings cold starts, one app 60 s, CPU idle and two scrolls of 10 s, three apps 60 s).
 
-| Point | Mac (tugd) | Guest AnonPages / Cached | Android Used RAM | Load (1 min) | Free memory |
-|---|---|---|---|---|---|
-| VM idle, fresh, no GPU device (`vm-fresh-gpu-off`) | 384.6 MB | | | 2.25 | 60 % |
-| VM idle, fresh, Venus configured (`vm-fresh-gpu-on`) | 385.9 MB | | | 1.90 | 60 % |
-| VM idle after the GPU Android attempts (`vm-idle-gpu-on`) | 592 MB (peak 1.8 GB) | | | 3.30 | 59 % |
-| Software Android idle, 90 s after boot (`sw-idle`) | 1,009 MB | 425 / 276 MB | 502 MB | 2.16 | |
-| Settings open, 60 s (`sw-one-app`) | 1,048 MB | 422 / 312 MB | 546 MB | 2.81 | |
-| Settings, Files and F-Droid open, 60 s (`sw-three-apps`) | 1,224 MB | 491 / 351 MB | 665 MB | 2.53 | |
+| | Software | GPU |
+|---|---|---|
+| `docker run` to `sys.boot_completed` | 18.3 s | 17.2, 17.7 s |
+| Settings cold start, `am start -W` TotalTime | 286, 186, 197 ms | 167, 97, 83 ms (first pass 144, 88, 98) |
+| Scroll, frames shown by the Mac window | 50.5, 50.7 fps | 50.6, 50.2 fps |
+| Scroll, Settings frame time 50th / 90th / 99th (`gfxinfo`) | 15 / 19 / 29 ms, 13 / 20 / 27 ms | 5 / 7 / 7 ms, 5 / 6 / 8 ms |
+| Scroll CPU, % of one core: Settings | 134, 130 | 6.3, 5.8 |
+| SurfaceFlinger | 2.3, 2.2 | 2.5, 2.4 |
+| composer | 2.5, 2.6 | 0.9, 0.9 |
+| tug-compositor | 19.5, 19.5 | 20.8, 20.2 |
+| tugd (all vCPUs plus host GPU work) | 167, 164 | 47, 46 |
+| window host | 3.9, 4.0 | 4.3, 4.4 |
+| Idle CPU, tugd | 3.0 | 3.4 |
+| SuperTuxKart tutorial race, SurfaceFlinger frame rate | 17.0 fps, median 66 ms, p95 83 ms | 60.0 fps, median 16.7 ms, p95 16.8 ms |
+| Race CPU: SuperTuxKart / tugd / compositor | 365 / 391 / 11 % | 10 / 75 / 24 % |
+| Race renderer | ANGLE on SwiftShader, GLES 3.1 | Zink on Venus, GLES 2.0 (STK's fixed pipeline, so a simpler picture) |
+| Mac memory, idle | 1,106 MB | 1,220 MB (first pass 1,208) |
+| Settings open | 1,209 MB | 1,304 MB (first pass 1,277) |
+| Settings, Files and F-Droid open | 1,724 MB | 1,699 MB |
+| SuperTuxKart race | 1,903 MB | 2,649 MB |
 
-- **An idle Venus device costs the Mac 1.3 MB and 8 GiB of address space**, as the Linux spike found (14 MB there with the window app). IOAccelerator 0.5 MB, one empty IOSurface.
-- After the failed GPU boots the idle VM held 592 MB against 386 MB fresh: guest memory touched by Android and not yet given back, not GPU memory (IOAccelerator still 0.5 MB, `Untagged` 541 MB).
-- Three apps in software cost 215 MB of the Mac over idle Android. With three apps, SurfaceFlinger is 128 MB PSS, DocumentsUI 230 MB and Settings 119 MB, most of it native heap drawn on the CPU.
-- Boot in software on this build: 12.2 s from session start, 20.4 s from `docker run` (load 2.2), as in phase 1a.
-- Cold start: `am start -W` printed `Status: ok` without `TotalTime` three times (`sw-cold-start.txt`), most likely because no Mac window was open; not measured.
+Scrolling is capped near 50 fps by the window path either way (adb `input swipe` and the copy to the Mac), so the gain shows in frame time and CPU, not in fps. The race on the GPU sits at the 60 Hz vsync.
 
-Not measured, because the GPU path does not boot: scroll fps and frame times on the GPU, CPU of the app, SurfaceFlinger and the compositor on the GPU, GPU cold start, the game (SuperTuxKart 1.4 and Luanti 5.18.1 APKs are downloaded in the scratchpad's `gpu/fdroid/`, not installed), and the GPU path's memory parts. The software scroll was not rerun either (phase 1a: 50.5 fps, compositor 17.4 %); it needs the window host through Stage, left out for turns.
+### Memory by part
 
-## Memory the GPU path would add, from reading and the Linux spike
+| Part | Software idle / three apps / race | GPU idle / three apps / race |
+|---|---|---|
+| Guest RAM touched (`Untagged`) | 1,067 / 1,684 / 1,863 MB | 1,002 / 1,200 / 1,302 MB |
+| Metal heaps on the Mac (`IOAccelerator (graphics)`): KosmicKrisp memory for Venus blobs, so every GPU buffer and texture, plus driver heaps | 0 | 100 / 240 / 793 MB |
+| virglrenderer, Venus and KosmicKrisp objects (`Malloc Small`) | 4 / 6 / 4 MB | 38 / 49 / 49 MB |
+| Owned unmapped graphics memory | 0 | 5 MB |
+| IOSurfaces | 0 | 0 |
+| Guest `AnonPages` | 430 / 750 / 1,011 MB | 404 / 526 / 518 MB |
+| App PSS in Android, three apps: F-Droid / Settings / DocumentsUI / SurfaceFlinger | 379 / 250 / 131 / 114 MB | 193 / 135 / 125 / 57 MB |
+| SuperTuxKart PSS (native heap) | 545 (463) MB | 120 (86) MB |
 
-Per window, against software rendering: the app's buffers (three 1080x2400 RGBA, 10.4 MB each) move from guest RAM to Metal buffers on the Mac (KosmicKrisp heaps, `IOAccelerator`), and the app's native heap shrinks because the GPU keeps textures, not the CPU. Mapping a Venus blob into the guest (`hv_vm_map`) adds no second charge (Linux G3). What the smallest path keeps: the compositor's canvas in the `frames` share (10.4 MB per window) and the window host's textures, as today. Fixed costs: Metal caches of virglrenderer and KosmicKrisp, 98 to 190 MB in G3, plus Zink and Venus in every GL process inside Android (driver code is shared; each process keeps its own command ring, a few MB). So a GPU Android pays about 100 to 200 MB of fixed Metal cost before the first window and should save CPU-side buffers per window. That is an estimate, not a measurement.
+- The GPU path's fixed cost is about 145 MB on the Mac (100 MB of Metal heaps and 45 MB of driver objects with Android idle), and the guest touches 65 MB less, so idle Android costs about 100 MB more.
+- Per app it saves memory: drawing on the CPU keeps textures and bitmaps in the app's native heap in guest RAM, which the GPU path moves to Metal and partly drops. With three apps the two come out even (1,699 against 1,724 MB). App PSS in Android halves.
+- Guest-side GPU buffers have no separate line: a Venus blob's pages are Metal memory mapped into the guest, so they count once, under `IOAccelerator (graphics)`. Android's `dumpsys meminfo` shows `Graphics: 0` for every app on this gralloc, so per-app GPU memory was not split out; the Mac only gives the total.
+- The race costs 750 MB more on the GPU than in software: 793 MB of Metal memory against 120 MB less guest RAM. SuperTuxKart uploads its track and kart textures, and nothing was done to make Zink or KosmicKrisp give memory back. Worth a look before games ship.
+- This software rerun reads higher than the previous round's (idle 1,106 against 1,009 MB, three apps 1,724 against 1,224 MB; those are kept in `sw-*`, these in `rerun-sw-*`). The previous three-app point had DocumentsUI at 230 MB and F-Droid smaller; the cause was not looked into. The table compares runs from the same session.
 
 ## Zero-copy display: what it would take
 
-Today's path (built, not yet fed): the guest compositor maps the Android buffer (host memory seen through the guest), copies it into the window's canvas in the DAX `frames` share, and the window host uploads that into a Metal texture. Zero copy needs:
-1. Scanout buffers allocated as IOSurface-backed `MTLBuffer` or `MTLTexture` by KosmicKrisp, which the steamac KosmicKrisp patches start (LINEAR images).
+Today's path: the guest compositor maps the Android buffer (Metal memory seen through the guest), copies it into the window's canvas in the DAX `frames` share, and the window host uploads that into a Metal texture. Zero copy needs:
+1. Scanout buffers allocated as IOSurface-backed Metal memory by KosmicKrisp (the steamac KosmicKrisp patches start this for LINEAR images).
 2. The guest compositor sends a virtio-gpu resource id instead of pixels: dmabuf fd to GEM handle (`DRM_IOCTL_PRIME_FD_TO_HANDLE`) to `VIRTGPU_RESOURCE_INFO`, in a new wire message.
-3. tugd, which holds libkrun and virglrenderer, resolves the resource to its IOSurface and passes it to the window host (an `IOSurface` mach port over XPC or the existing GUI socket).
+3. tugd, which holds libkrun and virglrenderer, resolves the resource to its IOSurface and passes it to the window host.
 4. The window host sets the IOSurface as the layer's contents; the buffer goes back to Android only after the host has shown the next frame, so the release has to travel back through the compositor.
+
+That would remove the compositor's 20 % of a core while scrolling, now the largest CPU cost on the GPU path.
 
 ## Commits
 
 - `621e35b` Take LINEAR dmabuf buffers in the compositor and read them like shm.
-- `424b513` Give a dev tugd Venus with `TUG_GPU=venus`; KosmicKrisp script takes its folders.
+- `424b513` Give a dev tugd Venus with `TUG_GPU=venus`.
 - `5b65539` Round virtio-gpu blob sizes up to the host's alignment.
 - `e7c7709` Boot Android with `GPU=1`: Venus props, Zink override, Mesa for Android, probes.
+- `68eea26` Let Android's GBM allocate on Zink: no kopper screen on Android, dma-buf fds from Venus, Venus at Vulkan 1.4.
+- `7b3417d` Give shared LINEAR Zink images host-visible memory on Android.
 - This file and the raw results.
 
-## What it needs next
+## Not done
 
-1. Find where Mesa main's GBM stops for Zink on Android (`gbmprobe` with a debug Mesa build; the first suspect is `pipe_loader_drm_probe_fd` or the kopper loader extension). Once GBM allocates, SurfaceFlinger can use Zink and the rest of this plan runs.
-2. If GBM on Zink stays out of reach: a minigbm with its own `virtgpu` backend that allocates Venus blobs directly (ChromeOS's arcvm setup), with ANGLE on Venus for GLES.
-3. Then the measurements above, through Stage.
+- Luanti was installed but not run. Only SuperTuxKart's tutorial race was measured, about 10 s with the kart standing still at the start.
+- Memory per app on the Mac side: Metal memory is one total for the VM.
+- The compositor's lost warnings: it has no tracing subscriber, so a failed dmabuf mapping is silent. A one-line `eprintln` would have saved a round here.
+- Zink's ES 2.0 ceiling (`EXT_custom_border_color` in KosmicKrisp) and Metal memory not returned after a game.
+- Zero copy, above.

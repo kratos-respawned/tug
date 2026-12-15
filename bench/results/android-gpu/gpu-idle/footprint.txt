@@ -1,0 +1,45 @@
+======================================================================
+tugd [7239]: 64-bit    Footprint: 1183 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+1002 MB        0 B          0 B      32965    Untagged
+ 100 MB        0 B          0 B        766    IOAccelerator (graphics)
+  38 MB        0 B          0 B         23    Malloc Small
+  28 MB        0 B          0 B          1    Malloc Large
+5040 KB        0 B          0 B         33    Owned physical footprint (unmapped) (graphics)
+2948 KB        0 B          0 B          1    page table
+2560 KB        0 B          0 B        128    Stack
+ 816 KB        0 B          0 B         10    Malloc Metadata
+ 680 KB        0 B          0 B        399    __DATA_DIRTY
+ 624 KB      32 KB          0 B        460    __DATA_CONST
+ 549 KB        0 B          0 B        465    __DATA
+ 400 KB        0 B          0 B          9    IOAccelerator
+ 278 KB        0 B          0 B       1357    unused dyld shared cache area
+ 272 KB        0 B          0 B          1    Malloc Tiny
+ 128 KB        0 B          0 B          8    VM_MEMORY_28
+ 128 KB        0 B          0 B          8    IOKit
+  96 KB        0 B          0 B          3    Malloc Nano
+  93 KB        0 B          0 B        259    __AUTH
+  64 KB        0 B          0 B          4    __TPRO_CONST
+  47 KB        0 B          0 B          1    __OBJC_RW
+  32 KB        0 B          0 B          1    Activity Tracing
+  16 KB        0 B          0 B          1    Deferred Reclaim
+  16 KB        0 B          0 B          1    OS Alloc Once
+    0 B    8992 KB          0 B        532    __TEXT
+    0 B    3264 KB          0 B         13    mapped file
+    0 B     544 KB          0 B          6    __LINKEDIT
+    0 B        0 B          0 B          1    __OBJC_RO
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    IOSurface
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B        455    __AUTH_CONST
+    0 B        0 B          0 B         45    Owned physical footprint (unmapped)
+    ---        ---          ---        ---    ---
+1183 MB      13 MB          0 B      37961    TOTAL
+
+Auxiliary data:
+    phys_footprint: 1220 MB
+    phys_footprint_peak: 2949 MB
+

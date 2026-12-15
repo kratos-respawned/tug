@@ -1,0 +1,6 @@
+TotalTime: 286
+WaitTime: 294
+TotalTime: 186
+WaitTime: 188
+TotalTime: 197
+WaitTime: 200
