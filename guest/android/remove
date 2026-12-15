@@ -50,3 +50,7 @@
 /system/system_ext/priv-app/ThemePicker
 /system/system_ext/priv-app/WaydroidUpdater
 /system/system_ext/app/Profiles
+# Play services (gms/): services.jar is patched for signature spoofing, so its precompiled code no longer matches.
+/system/framework/oat/arm64/services.art
+/system/framework/oat/arm64/services.odex
+/system/framework/oat/arm64/services.vdex

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An ordinary app that asks to pass as Google-signed: the restricted patch must refuse it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.tug.spooftest"
+    android:versionCode="1">
+
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="33" />
+
+    <uses-permission android:name="android.permission.FAKE_PACKAGE_SIGNATURE" />
+
+    <application android:label="Spoof test" android:hasCode="false">
+        <meta-data
+            android:name="fake-signature"
+            android:value="@GOOGLE_CERTIFICATE@" />
+    </application>
+</manifest>

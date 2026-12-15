@@ -13,3 +13,4 @@ node_modules/
 venv/
 __pycache__/
 trial/
+guest/android/overlay/system/framework/services.jar
