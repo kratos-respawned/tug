@@ -118,6 +118,26 @@ So the next memory work is on Tug's side, not Android's:
 
 **Shared VM or its own VM.** Decided 2026-12-15 (lead): Android shares Tug's VM, because memory is the first goal and a second VM costs its own kernel and base. The risk is a kernel crash from Android taking Docker's containers down with it. Tug's default `diskFlush` is `fsync`, so such a crash costs a restart, not committed data (README). An Android VM of its own comes back with 16K pages (phase 6), which Docker cannot share.
 
+### 2.8 Android like a browser tab
+
+The goal, raised by the user on 2026-12-15: almost no memory per Android, a new one as fast as a tab opening in Rook, and several at once to test projects side by side.
+
+What is possible. The first Android carries its core (`system_server`, SurfaceFlinger, zygote, about 350 MB after phase 1a); that is the floor of any real Android, and the floor work goes on. Every Android after it can share almost everything with the first, as browser tabs share one browser:
+- **Read-only files once.** One mount of the system and vendor images in the VM, bound into every instance, so the page cache of their `.so`, `.dex` and ART boot image files is one copy for all (or none in the guest, with phase 1c's DAX share). A loop device per instance would cache them once per instance.
+- **Equal memory once.** Kernel samepage merging (`CONFIG_KSM`, already on) folds identical anonymous pages into one: every instance's zygote heap after preload, and much of `system_server`'s start state. Since Linux 6.4, `prctl(PR_SET_MEMORY_MERGE)` on a process marks all of its memory mergeable and is inherited across fork, so setting it on each instance's `/init` covers every Android process. Its cost is `ksmd`'s CPU, measured in phase 1d.
+- **No CPU when idle.** An instance with no window is frozen through the cgroup freezer (`CONFIG_CGROUP_FREEZER`, on) and thawed in milliseconds.
+
+Three ways to get "several emulators", cheapest first:
+1. Different projects are different apps in one Android, each in its own Mac window (phase 2). The cost is the apps.
+2. The same app twice (two users chatting) is a second Android user or a work profile in the same instance; the app's data and accounts are separate, the system is shared.
+3. Separate devices (other settings, a clean state, isolation) are separate instances sharing files and pages as above.
+
+Speed. In a running Android an app started cold in 186 ms (phase 0). A new instance comes from a spare: Tug keeps one instance booted and frozen, hands it out on request (thaw plus the first window), and boots the next spare in the background. A cold boot (11 s after phase 1a) happens only when no spare is ready.
+
+Targets: an extra instance costs at most 100 MB of the Mac while idle and frozen; a new instance shows its first window in under 1 s from a spare; an app opens in under 300 ms.
+
+Play services, revised the same day. A stub of our own is the default, not microG: a package named `com.google.android.gms`, made to look Google-signed through the restricted spoofing patch of 2.5, that tells apps Play services is present and current, hands out fake FCM tokens, delivers FCM messages that `tug android push <instance> <package> <json>` sends (the `com.google.android.c2dm.intent.RECEIVE` broadcast that Firebase's service handles), and gives a fixed location. It holds no memory until an app calls it. microG stays an option per instance for real pushes from a backend and for maps.
+
 ## 3. Architecture
 
 ```
@@ -194,7 +214,15 @@ Gate: `tug android start` to a usable window in under 10 s with the VM up (phase
 - Several apps open at once, each in its own Mac window (phase 1a found the second app closes the first's window). Two routes to weigh: freeform tasks at phone size with Android's caption bar suppressed, or one Android display per task. The choice is written here before building.
 - Small window faults from phase 1a: transparent parts of a window (around a permission dialog) show white, because the host gives the window an opaque background; Settings scrolls at 51 fps at any display size, cause not found.
 
-### Phase 3: Google Play services through microG (12 h)
+### Phase 1d: instances like tabs (12 h, on phase 1b's runtime)
+
+Two, three and five instances on one shared image mount, with and without KSM, frozen and thawed. Measure the Mac cost of each extra instance idle and frozen, `ksmd`'s CPU, thaw to first window, a spare handed out and the next one booted behind it, and a second user or work profile in one instance as the cheaper way to run one app twice. Gate: the targets of 2.8.
+
+### Phase 3: Google Play services, stub first (12 h)
+
+The stub of 2.8 and the spoofing patch of 2.5, then microG as an option. Prove with a test app: `GoogleApiAvailability` says success, `FirebaseMessaging.getToken()` returns, a message from `tug android push` reaches its `onMessageReceived`, and the stub process is gone again when idle.
+
+### Phase 3, earlier draft: Google Play services through microG (12 h)
 
 - Patch `services.jar` with restricted spoofing at image install, drop its `oat` files, ship GmsCore, the Services Framework proxy and the Companion (FakeStore) in the overlay as privileged system apps with their permissions.
 - Prove with a test app: `GoogleApiAvailability` returns success, an FCM token arrives and a push sent to it shows, a map draws, a fixed location arrives.
