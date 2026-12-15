@@ -249,6 +249,8 @@ Clipboard both ways (check what comes free), Mac keyboard layout, Cmd shortcuts,
 
 Tug's GPU kernel (virtio-gpu with Venus), Android with `gralloc=gbm` and Mesa (or ANGLE on Venus), the compositor taking dmabuf buffers and reading them back as the GPU spike does. Measure against software rendering on the same scroll and a game.
 
+First pass, 2026-12-15 (branch `feat/android-gpu`, `bench/android-gpu.md`, runs): Venus works inside Android on KosmicKrisp after a kernel patch that rounds blob sizes to the Mac's 16 KiB alignment (Android's vendor Mesa 26.0 does not ask for it). Nothing can allocate a GPU buffer yet: Mesa's GBM never starts Zink, the `minigbm_gbm_mesa` gralloc fails, SurfaceFlinger aborts. An idle Venus device costs 1.3 MB of the Mac. Software baseline on the GPU build: idle Android 1,009 MB, three apps 1,224 MB. Next: find where GBM stops; else a gralloc allocating Venus buffers directly, with ANGLE on Venus.
+
 ### Phase 6: newer Android (later)
 
 A LineageOS 21 or 22 image, or our own build. Decided after phases 1 to 4 are in daily use.
