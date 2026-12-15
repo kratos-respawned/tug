@@ -93,6 +93,21 @@ Window pixels: with software rendering each window's buffers sit in RAM. A 1200x
 
 Target for the phase 1 gate: Android idle costs at most 400 MB of the Mac above Tug alone, and an open app costs its own memory plus its window on top of that. Phase 0's breakdown says whether 400 is reachable; if not, the gate moves to the measured floor plus 10 percent, with the reason written here.
 
+**What phase 0 found (2026-12-15, `bench/android-spike.md`).** Idle Android cost the Mac 1,176 MB above Tug alone (1,658 MB against 482). Android's own "Used RAM" was 986 MB, against 2,541 MB for `pb_kiosk`, whose qemu process had a 3,840 MB footprint. Disabling 27 packages saved nothing. The memory sits in drawing, not in apps:
+- Android's display was the Mac screen at Retina size, 3024x1898 (5.7 million pixels). Every layer SurfaceFlinger keeps and every app SwiftShader draws for is that big: launcher3 159 MB (91 MB of it SwiftShader's native heap), SurfaceFlinger 154 MB, SystemUI 109 MB, Settings 93 MB, against 127 MB for `system_server`.
+- The Mac paid about 450 MB more than the guest's "used" memory: 535 MB of guest page cache, mostly the Android image read through a loop device on the virtiofs share, plus pages the guest freed that had not come back yet.
+
+So the levers, in order of size:
+1. A phone-sized display instead of the Mac screen: 1080x2400 is 2.6 million pixels, 45 percent of what phase 0 drew. Every Android window is phone-sized, as on a phone and in the emulator.
+2. No SystemUI. Its status bar and navigation bar have no use in a Mac window. Notifications go to the Mac in phase 4.
+3. A home activity that draws nothing, instead of launcher3 and its wallpaper. Phase 0 showed that with launcher3 merely disabled, Settings' `FallbackHome` takes its place and its memory.
+4. Daemons a development device never uses, stopped by `init` overrides in the overlay instead of `pm disable`, which persistent packages such as `com.android.phone` undo at boot.
+5. On Tug's side: the images on the data disk (virtio-blk) instead of a loop device on virtiofs, and the guest's page cache of them dropped after boot, as the GPU spike does for its game image.
+
+My estimate after all five, to be measured: Android idle at 500 to 700 MB of the Mac. The 400 MB target stays as the goal; phase 1a measures each lever and replaces the target with the floor it finds.
+
+**Shared VM or its own VM.** Decided 2026-12-15 (lead): Android shares Tug's VM, because memory is the first goal and a second VM costs its own kernel and base. The risk is a kernel crash from Android taking Docker's containers down with it. Tug's default `diskFlush` is `fsync`, so such a crash costs a restart, not committed data (README). An Android VM of its own comes back with 16K pages (phase 6), which Docker cannot share.
+
 ## 3. Architecture
 
 ```
@@ -133,16 +148,27 @@ Prove the chain with stock Waydroid before writing a launcher. Runs on a hand-st
 
 Gate: Android boots, an Android app window shows through Tug's window host and takes clicks and keys, and `adb install` works from the Mac. If boot or windows fail on Tug's kernel, the fallback is Waydroid's own kernel options list, read against `config-arm64`.
 
-### Phase 1: the stripped runtime in Tug (20 h)
+### Phase 1a: small Android, right windows (12 h)
+
+On phase 0's setup (stock Waydroid in a privileged container on the dev tugd), so the results do not wait for the runtime.
+- The five levers of 2.7, applied one at a time, each with `dumpsys meminfo`, the VM's `/proc/meminfo` and the Mac footprint at idle and with one app open.
+- Windows: each Android app its own Mac window, the size of its task (phone-sized by default), with no Android caption bar and no white padding around it, and the input method inside the app's window rather than in a window of its own. Phase 0 showed every window at the full display size with the app floating in it, and a new Mac window at each title change.
+- Scrolling at the phone-sized display, against phase 0's 51 fps at 3024x1898.
+- Whatever the overlay needs (properties, `init` overrides, the empty home) lands as files in `guest/android/overlay/`, so phase 1b ships it unchanged.
+
+Gate: the measured floor, each lever's saving, and an app in a phone-sized Mac window with nothing around it.
+
+### Phase 1b: the stripped runtime in Tug (20 h)
 
 - `guest/android/`: fetch, check (SHA-256 from the OTA feed) and unpack the two images onto the data disk; the overlay with our properties.
 - `tug-agent`: an `android` runc bundle built from 2.3, binderfs, veth and NAT, start, stop, state; it opens the Android app session on the compositor and keeps it while Android runs.
 - `tugd` and `tug`: `tug android start | stop | status [--json] | shell [-- cmd] | logcat`, adb port published, `adb connect` on start, status in `tug status --json`.
 - Tests through `tug android` on the dev tugd: start, stop, start again with `/data` kept, an app installed in one boot still there in the next.
 
-- The stripping of 2.7, applied by the overlay and at first boot, each step measured with `dumpsys meminfo` and the Mac footprint.
+- The overlay from phase 1a, and the images on the data disk with their page cache dropped after boot.
+- Android frozen (cgroup freezer) while it has no window, so it uses no CPU between uses, and stopped after a while with no window to give its memory back, as the VM stops when idle.
 
-Gate: `tug android start` to a usable window in under 10 s with the VM up, the memory target of 2.7, and Android Studio lists the device and runs and debugs an app on it.
+Gate: `tug android start` to a usable window in under 10 s with the VM up (phase 0: 12 to 15 s from session start through Waydroid's tools; the emulator cold-booted in 11.5 s), the memory floor of phase 1a, and Android Studio lists the device and runs and debugs an app on it.
 
 ### Phase 2: Android apps as Mac apps (16 h)
 
