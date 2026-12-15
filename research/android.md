@@ -1,0 +1,164 @@
+# Android apps on Tug: plan
+
+Written 2026-12-15 on branch `feat/android` (from `integration/stable` 9c60d4e). Facts below were read from source code or upstream pages on that day; anything not run on this Mac is marked **unverified**.
+
+## 1. What the user gets
+
+- `tug android start` boots a stripped Android with no Google apps inside Tug's VM in seconds.
+- Each Android app opens as its own Mac window, and later as its own Mac app in `~/Applications/Tug Apps`, the same way Linux apps do today.
+- `adb` sees it on the Mac's localhost, so Android Studio's Run, Debug, Logcat and Layout Inspector work as with any device.
+- microG stands in for Google Play services: apps that check for Play services find it, push tokens come through, and nothing from Google is installed.
+- It is a development device. Play Integrity, Google Sign-In and paid Play features are out of scope.
+
+The baseline it must beat is the user's AVD `pb_kiosk`: Android 17 (API 37.1) with the Play Store, 16K pages, 3 GB of RAM, booted as a full VM by the emulator. Phase 0 measures its cold boot and memory on this Mac instead of guessing.
+
+## 2. Decisions
+
+### 2.1 Android runs as a container in Tug's VM, not as its own VM
+
+Android's user space shares the kernel of Tug's VM, started by Tug's agent with runc, as machines are. This is how Waydroid runs Android on Linux.
+
+Why:
+- Boot is Android's user space only. The kernel, network, disk and the VM are already up for Docker.
+- Everything Tug already built applies unchanged: the compositor and window host for windows, port forwarding for adb, PulseAudio for sound, free page reporting for memory, launchers for apps.
+- The cost is one kernel feature, binder, built into Tug's kernel (`CONFIG_ANDROID_BINDER_IPC`, `CONFIG_ANDROID_BINDERFS`). Tug's kernel has no modules (`# CONFIG_MODULES is not set`), so it must be built in. Its pages are already 4K (`config-arm64`), which Android 13 needs.
+
+Rejected:
+- **An Android VM from AOSP or emulator images on libkrun.** Cuttlefish images expect crosvm's devices and host services (keymint in `secure_env`, the modem simulator); emulator images expect QEMU's goldfish devices. Either needs a full kernel boot and its own graphics path, and Android draws one screen, so a Mac window per app would need a virtual display per app and video encoding between them (what `scrcpy --new-display` does). libkrun PR 844 reportedly runs Android 17 on gfxstream; I could not open it (**unverified**).
+- **Virtualization.framework.** No 3D for Linux guests and one scanout (Tug's `research/linux-gui.md`, section B).
+
+### 2.2 The image is Waydroid's prebuilt LineageOS 20, untouched on disk
+
+System `lineage-20.0-20260927-VANILLA-waydroid_arm64-system.zip` (912 MB) and vendor `lineage-20.0-20261022-MAINLINE-waydroid_arm64-vendor.zip` (148 MB), from Waydroid's OTA feed. Tug's own changes (properties, microG, the patched `services.jar`) go in an overlay, so a new upstream image drops in.
+
+Why this image:
+- VANILLA has no Google apps. It is arm64, so Android apps run natively on Apple silicon with no translation.
+- Its hardware composer (`android_hardware_waydroid/hwcomposer`) is a Wayland client. With `persist.waydroid.multi_windows=true` every Android task is its own `xdg_toplevel` with app id `waydroid.<package>`. With no GPU it uses `gralloc=default` and SwiftShader and hands frames over as `wl_shm` buffers (`create_shm_wl_buffer`), which Tug's compositor already takes.
+- Its clipboard is the Wayland data device (`WaydroidClipboard.cpp`), which Tug's compositor already bridges to the Mac pasteboard.
+- Its Mesa has `llvmpipe`, `virgl` and `zink`, the Vulkan drivers `swrast` and `virtio` (Venus), plus ANGLE (`android_device_waydroid_waydroid`, `BoardConfig.mk` and `device.mk`). That is the GPU path Tug's spike proved (`research/linux-gpu-spike.md`), so the GPU phase needs no new image.
+
+Cost: Android 13 (API 33), four versions behind the user's AVD. Behaviour added in 14 to 17 (foreground service types, edge-to-edge enforcement, predictive back, 16K pages) still needs the emulator. Upgrade path, phase 6: a LineageOS 21 or 22 Waydroid image (WayDroid-ATV publishes LineageOS 21 builds, arm64 **unverified**), or a build of our own, which needs an x86-64 Linux builder with about 300 GB of disk.
+
+### 2.3 A stripped launcher, not Waydroid's tools
+
+The product runs no Waydroid Python, LXC, D-Bus or dnsmasq. Tug's agent does what Waydroid's `lxc.py` and `container_manager.py` do, and nothing else:
+- mounts binderfs and binds `binder`, `hwbinder` and `vndbinder` into the container;
+- mounts the system and vendor images read-only, the overlay on top, and `/data` from a folder on Tug's data disk;
+- writes the properties file (`waydroid_base.prop` today);
+- runs `/init` with runc, with the capabilities and seccomp profile from Waydroid's `config_base`, `config_4` and `waydroid.seccomp`;
+- gives it a veth pair with NAT, so Android sees `eth0`, and publishes adbd's port to the Mac.
+
+Phase 0 uses stock Waydroid inside a privileged container, only to prove the kernel, image, windows and adb before any of this is written.
+
+### 2.4 Windows go through Tug's compositor and window host as they are
+
+Android's hardware composer connects to a Tug app session's Wayland socket like any Linux program. Software rendering first: on an M4 Pro, normal app UI (lists, forms, typing) at 60 fps is the bar, measured in phase 0. Games and video are the GPU phase.
+
+Dock icons: a Tug session has one Mac window host process, and Waydroid draws every Android app through one Wayland connection. So phase 1 shows every Android window under one "Android" Dock icon. Phase 2 gives each Android app its own Mac app by letting a window host claim the windows of one app id in a shared session (a small protocol addition), so the session and Android stay single.
+
+### 2.5 Google Play services: microG with restricted signature spoofing
+
+An app finds Play services by checking that `com.google.android.gms` is signed with Google's certificate. Any stand-in, microG or a mock of our own, only passes if the framework reports that certificate for it. Waydroid's patches had microG spoofing up to Android 11 (`base-patches-30/frameworks/base/0007-core-Add-support-for-MicroG.patch`) and have none for Android 13 (`base-patches-33`), so the VANILLA image most likely cannot spoof. Phase 0 checks with `pm list permissions | grep FAKE_PACKAGE_SIGNATURE`.
+
+The fix is to patch `services.jar` from the image once, at image install time, with the restricted patch (only microG's packages may spoof, and only with the permission), as `haruka` does with DexPatcher for API 34, and drop its stale `oat` files. microG then gives: `GoogleApiAvailability` says available, Firebase Cloud Messaging tokens and pushes through microG's real check-in, Maps through microG's MapLibre backend, location from a fixed point we set. Not covered: Play Integrity and SafetyNet, Google Sign-In, in-app billing and in-app updates. Our own stubs come only where the user's app needs one microG does not answer.
+
+### 2.6 A device for development
+
+- `ro.debuggable=1` and `ro.adb.secure=0`, so `adb root` works and no authorization dialog appears. Waydroid sets the opposite for safety. This device is a developer's.
+- adbd listens on TCP 5555 in Android. Tug publishes it on the Mac's 127.0.0.1 at a port clear of the emulator's 5554 to 5585, and `tug android start` runs `adb connect` when `adb` is on the path.
+- `/sdcard` stays inside Android. Sharing `/Users` with Android is phase 4.
+
+## 3. Architecture
+
+```
+Mac                                                   Shared Tug VM (libkrun, Tug kernel + binder)
++-------------------------------+                     +------------------------------------------------+
+| tugd                          |-- agent.sock ------> tug-agent                                       |
+|  boots VM, ports, sessions    |   android start/stop |  binderfs: binder, hwbinder, vndbinder        |
+|  publishes 127.0.0.1:<adb>  <---- port forward -------  runc "android": /init, veth eth0, NAT          |
++-------------------------------+                     |   system.img + vendor.img (ro) + Tug overlay   |
+                                                      |   /data on the data disk                       |
++-------------------------------+                     |   hwcomposer.waydroid  -- Wayland client --+   |
+| Tug Linux App (window host)   |<== gui.sock =========  tug-compositor (one session "android") <--+   |
+|  NSWindow per Android task    |   pixels, input,    |   xdg_toplevel per task, app id waydroid.<pkg> |
+|  input, clipboard, sound      |   clipboard         |  PulseAudio (VM root) <-- Android audio HAL    |
++-------------------------------+                     +------------------------------------------------+
+ adb / Android Studio on the Mac --> 127.0.0.1:<adb> --> adbd in Android
+```
+
+## 4. Phases
+
+Hours are agent-hours of building; testing adds about a third.
+
+### Phase 0: spike, nothing for the product (6 h)
+
+Prove the chain with stock Waydroid before writing a launcher. Runs on a hand-started tugd with `TUG_HOME=~/.tug-android`, never on the installed Tug, which holds the user's development databases.
+
+1. Kernel: add the binder options to `guest/kernel/tug.fragment`, build, check `/proc/filesystems` lists `binder`.
+2. In a privileged container on that tugd (Ubuntu 24.04, `waydroid` from repo.waydro.id, `lxc`, `dnsmasq`, D-Bus), `waydroid init` with the VANILLA arm64 system and MAINLINE vendor above, then a session on a Tug app session's Wayland socket with `multi_windows` on.
+3. Windows open on Stage's desk, never on the user's screen. tugd opens window hosts itself with `open -n -a`, so the spike adds an environment switch for hand-started tugd only that leaves opening the host to the tester, who opens `Tug Linux App.app --args --session <id>` through Stage.
+4. Measure and record in `bench/android-spike.md`:
+   - container start to `sys.boot_completed`, and to the launcher window;
+   - memory of the VM on the Mac at idle after boot, and with one app open;
+   - an app's window open, a list scroll and typing, by frames counted in the compositor and host CPU;
+   - from the Mac: `adb connect`, `adb install` of an F-Droid APK, `am start`, `logcat`;
+   - whether `FAKE_PACKAGE_SIGNATURE` exists;
+   - the same boot and memory numbers for `pb_kiosk` with `-no-window`, cold and from its snapshot.
+
+Gate: Android boots, an Android app window shows through Tug's window host and takes clicks and keys, and `adb install` works from the Mac. If boot or windows fail on Tug's kernel, the fallback is Waydroid's own kernel options list, read against `config-arm64`.
+
+### Phase 1: the stripped runtime in Tug (20 h)
+
+- `guest/android/`: fetch, check (SHA-256 from the OTA feed) and unpack the two images onto the data disk; the overlay with our properties.
+- `tug-agent`: an `android` runc bundle built from 2.3, binderfs, veth and NAT, start, stop, state; it opens the Android app session on the compositor and keeps it while Android runs.
+- `tugd` and `tug`: `tug android start | stop | status [--json] | shell [-- cmd] | logcat`, adb port published, `adb connect` on start, status in `tug status --json`.
+- Tests through `tug android` on the dev tugd: start, stop, start again with `/data` kept, an app installed in one boot still there in the next.
+
+Gate: `tug android start` to a usable launcher window in under 10 s with the VM up, under 1.5 GB more Mac memory than Tug alone, and Android Studio lists the device and runs and debugs an app on it.
+
+### Phase 2: Android apps as Mac apps (16 h)
+
+- A small helper run in Android with `app_process` (the way scrcpy's server runs, no APK to install) lists launcher activities and writes each icon as a PNG, and later carries clipboard extras and intents.
+- `AppShims` writes `~/Applications/Tug Apps/<Name>.app` per launcher activity, with its icon; installing or removing an app updates them.
+- The window host claims the windows of one app id in the shared Android session, so each Android app has its own Dock icon and menu bar name. Opening a launcher starts Android if needed and runs `am start`.
+
+### Phase 3: Google Play services through microG (12 h)
+
+- Patch `services.jar` with restricted spoofing at image install, drop its `oat` files, ship GmsCore, the Services Framework proxy and the Companion (FakeStore) in the overlay as privileged system apps with their permissions.
+- Prove with a test app: `GoogleApiAvailability` returns success, an FCM token arrives and a push sent to it shows, a map draws, a fixed location arrives.
+
+### Phase 4: daily-use polish (16 h)
+
+Clipboard both ways (check what comes free), Mac keyboard layout, Cmd shortcuts, trackpad scroll and pinch, window resize as Android freeform resize, sound out, dragging an APK onto a window installs it, `/Users` shared into Android, a URL opened with `tug android open <url>`.
+
+### Phase 5: GPU (spike 8 h, then decide)
+
+Tug's GPU kernel (virtio-gpu with Venus), Android with `gralloc=gbm` and Mesa (or ANGLE on Venus), the compositor taking dmabuf buffers and reading them back as the GPU spike does. Measure against software rendering on the same scroll and a game.
+
+### Phase 6: newer Android (later)
+
+A LineageOS 21 or 22 image, or our own build. Decided after phases 1 to 4 are in daily use.
+
+## 5. Not in the first version
+
+Play Integrity and Google Sign-In, the Play Store, camera, Bluetooth, telephony and SMS, x86-only apps (no translation layer; arm64 apps only), several Android instances at once.
+
+## 6. Unverified
+
+- Waydroid under LXC inside a privileged Docker container on Tug's kernel (phase 0 item 2).
+- Android 13's user space on Linux 6.18; Waydroid users run newer kernels than Android's own GKI, so expected to work.
+- How the hardware composer behaves when Tug's compositor offers no `linux-dmabuf` (it should fall back to `wl_shm` with `gralloc=default`).
+- The size of SwiftShader's CPU cost for app UI at Retina scale.
+- Whether WayDroid-ATV's LineageOS 21 has arm64 builds.
+
+## 7. Sources
+
+- Waydroid OTA feeds: https://ota.waydro.id/system/lineage/waydroid_arm64/VANILLA.json and https://ota.waydro.id/vendor/waydroid_arm64/MAINLINE.json
+- Waydroid tools, `tools/helpers/lxc.py`, `gpu.py`, `data/configs/`: https://github.com/waydroid/waydroid
+- Hardware composer, gralloc and clipboard: https://github.com/waydroid/android_hardware_waydroid
+- Device tree (Mesa drivers, ANGLE, gralloc): https://github.com/waydroid/android_device_waydroid_waydroid
+- Waydroid patches (microG up to Android 11 only): https://github.com/waydroid/android_vendor_waydroid
+- WayDroid-ATV builds: https://github.com/WayDroid-ATV/waydroid-builds/releases
+- microG signature spoofing: https://github.com/microg/GmsCore/wiki/Signature-Spoofing
+- services.jar patch with DexPatcher: https://github.com/CrackerCat/haruka
+- Tug's own: `research/linux-gui.md`, `research/linux-gui-plan.md`, `research/linux-gpu-spike.md`

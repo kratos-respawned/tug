@@ -80,3 +80,10 @@ CONFIG_CRYPTO_GHASH=y
 # CONFIG_USB_SUPPORT is not set
 # CONFIG_WLAN is not set
 CONFIG_PSI=y
+# Android in a container: binder through binderfs, sw_sync fences for its composer, dma-buf heaps for its allocators.
+CONFIG_ANDROID_BINDER_IPC=y
+CONFIG_ANDROID_BINDERFS=y
+CONFIG_ANDROID_BINDER_DEVICES=""
+CONFIG_SW_SYNC=y
+CONFIG_DMABUF_HEAPS=y
+CONFIG_DMABUF_HEAPS_SYSTEM=y
