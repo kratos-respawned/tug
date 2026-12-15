@@ -20,7 +20,7 @@ Emulator: AVD `pb_kiosk` (Android 17, API 37.1, Play Store, 16K pages), headless
 
 | | Tug, Waydroid LineageOS 20 | Emulator pb_kiosk | Load |
 |---|---|---|---|
-| First boot of a new `/data` | 36 s, manager start to "Android with user 0 is ready" (`run1-session.log`) | | not recorded |
+| First boot of a new `/data` | 36 s, manager start to "Android with user 0 is ready" (`run1-session.log`). `run1.txt` says 207 s: that run polled through `waydroid shell`, which waited while Waydroid had frozen Android with no window | | not recorded |
 | Boot to `sys.boot_completed` | 12.0 to 14.9 s from Waydroid's session start; 20.1 to 23.2 s from `docker run` (4 runs) | 11.5 s cold | 3.4 to 4.9; 3.7 |
 | To the first Android window in the compositor | 20.2 s from `docker run`, 0.1 s after boot completed (`run2.txt`) | no window | 3.8 to 4.1 |
 | Mac memory, VM before Android | 482 MB fresh (`mem-before-fresh`), 619 MB after an earlier Android run (`mem-before`) | | 4.9; 3.4 |
