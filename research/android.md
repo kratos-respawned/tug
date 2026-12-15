@@ -94,7 +94,7 @@ Hours are agent-hours of building; testing adds about a third.
 
 Prove the chain with stock Waydroid before writing a launcher. Runs on a hand-started tugd with `TUG_HOME=~/.tug-android`, never on the installed Tug, which holds the user's development databases.
 
-1. Kernel: add the binder options to `guest/kernel/tug.fragment`, build, check `/proc/filesystems` lists `binder`.
+1. Kernel: `guest/kernel/tug.fragment` now builds in binder and binderfs, `CONFIG_SW_SYNC` (Waydroid's composer makes its fences on a `sw_sync` timeline, `hwcomposer.cpp`) and the system dma-buf heap. Build it, check `/proc/filesystems` lists `binder` and `/sys/kernel/debug/sync/sw_sync` exists.
 2. In a privileged container on that tugd (Ubuntu 24.04, `waydroid` from repo.waydro.id, `lxc`, `dnsmasq`, D-Bus), `waydroid init` with the VANILLA arm64 system and MAINLINE vendor above, then a session on a Tug app session's Wayland socket with `multi_windows` on.
 3. Windows open on Stage's desk, never on the user's screen. tugd opens window hosts itself with `open -n -a`, so the spike adds an environment switch for hand-started tugd only that leaves opening the host to the tester, who opens `Tug Linux App.app --args --session <id>` through Stage.
 4. Measure and record in `bench/android-spike.md`:
