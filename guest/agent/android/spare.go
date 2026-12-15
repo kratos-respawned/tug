@@ -67,9 +67,10 @@ func keepSpare() {
 // afterBoot runs once a cold boot is done: the image's first /data becomes the template, a spare is frozen
 // until it is handed out, and an instance the user started gets a spare booted behind it.
 func afterBoot(instance Instance, found *running, fresh bool) {
-	if !waitForBoot(instance) {
+	if !waitFor(instance, "/system/bin/getprop", "sys.boot_completed") {
 		return
 	}
+	makesTemplate := fresh && provision(instance) && !hasTemplate()
 	lifecycle.Lock()
 	defer lifecycle.Unlock()
 	state.Lock()
@@ -79,7 +80,7 @@ func afterBoot(instance Instance, found *running, fresh bool) {
 		return
 	}
 	spare := name == spareName
-	if fresh && !hasTemplate() {
+	if makesTemplate && !hasTemplate() {
 		if err := keepTemplate(instance, spare); err != nil {
 			log.Printf("Android template from %s: %v", name, err)
 		}
@@ -102,18 +103,35 @@ func keepTemplate(instance Instance, staysFrozen bool) error {
 	return err
 }
 
-func waitForBoot(instance Instance) bool {
+// provision marks a first boot as set up, which the setup wizard would do: until then Settings exits as it opens.
+// SettingsProvider may put off writing that for 2 s, so the template waits longer.
+func provision(instance Instance) bool {
+	for _, setting := range [][]string{{"global", "device_provisioned"}, {"secure", "user_setup_complete"}} {
+		if _, err := runIn(instance, "/system/bin/settings", "put", setting[0], setting[1], "1"); err != nil {
+			log.Printf("Android %s: %v", instance.Name, err)
+			return false
+		}
+	}
+	time.Sleep(5 * time.Second)
+	return true
+}
+
+// waitFor runs a command in the instance until it prints 1.
+func waitFor(instance Instance, command ...string) bool {
 	for deadline := time.Now().Add(2 * time.Minute); time.Now().Before(deadline); time.Sleep(250 * time.Millisecond) {
 		if _, running := runningPid(instance.Name); !running {
 			return false
 		}
-		ask, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		output, err := exec.CommandContext(ask, runc, "--root", runcRoot, "exec", instance.containerID(),
-			"/system/bin/getprop", "sys.boot_completed").Output()
-		cancel()
-		if err == nil && strings.TrimSpace(string(output)) == "1" {
+		if output, err := runIn(instance, command...); err == nil && output == "1" {
 			return true
 		}
 	}
 	return false
+}
+
+func runIn(instance Instance, command ...string) (string, error) {
+	ask, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	output, err := exec.CommandContext(ask, runc, append([]string{"--root", runcRoot, "exec", instance.containerID()}, command...)...).Output()
+	return strings.TrimSpace(string(output)), err
 }
