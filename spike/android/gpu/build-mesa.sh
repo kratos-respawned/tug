@@ -2,7 +2,8 @@
 # Mesa for Android with Zink and Venus only, from the KosmicKrisp Mesa tree (build-kosmickrisp.sh), with the NDK.
 # The vendor image's Mesa 26.0.8 cannot allocate through GBM on Zink, so gralloc has no GPU buffers: on Android, GBM
 # asks Zink for a kopper screen, which Android builds leave out, and Venus hides dma-buf fds, which Zink's DRM screen
-# needs. mesa-zink-gbm.patch fixes both; android-strict=false lets Venus offer Vulkan 1.4 and maintenance5 for Zink.
+# needs, and Zink puts shared LINEAR images where Venus cannot make them mappable, so the compositor reads black.
+# mesa-zink-gbm.patch fixes all three; android-strict=false lets Venus offer Vulkan 1.4 and maintenance5 for Zink.
 # Installs the vendor libraries Waydroid's image names into build/android/mesa/vendor, laid over /vendor with GPU=1.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)

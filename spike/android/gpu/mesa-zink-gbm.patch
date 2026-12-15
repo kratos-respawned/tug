@@ -1,3 +1,21 @@
+diff --git a/src/gallium/drivers/zink/zink_resource.c b/src/gallium/drivers/zink/zink_resource.c
+index 678f455aff6..a50965823de 100644
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -2117,8 +2117,13 @@ create_image(struct zink_screen *screen, struct zink_resource_object *obj,
+    }
+ 
+    alloc_info->need_dedicated = get_image_memory_requirement(screen, obj, (ici.flags & VK_IMAGE_CREATE_DISJOINT_BIT) ? num_planes : 1, &reqs);
++   bool linear_layout = ici.tiling == VK_IMAGE_TILING_LINEAR || mod == DRM_FORMAT_MOD_LINEAR;
+    if (templ->usage == PIPE_USAGE_STAGING && ici.tiling == VK_IMAGE_TILING_LINEAR)
+       alloc_info->flags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
++   /* A shared LINEAR image on Venus becomes a mappable blob only in host-visible memory, which a compositor that
++    * reads dma-bufs on the CPU needs. */
++   else if (DETECT_OS_ANDROID && linear_layout && (templ->bind & (PIPE_BIND_SHARED | PIPE_BIND_SCANOUT)))
++      alloc_info->flags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+    else
+       alloc_info->flags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+ 
 diff --git a/src/gbm/backends/dri/gbm_dri.c b/src/gbm/backends/dri/gbm_dri.c
 index b031d844878..e2c752907dd 100644
 --- a/src/gbm/backends/dri/gbm_dri.c
