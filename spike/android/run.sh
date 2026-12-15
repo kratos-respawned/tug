@@ -1,7 +1,8 @@
 #!/bin/sh
 # Starts Android on the dev tugd from nothing and times it: docker run, Waydroid's container manager, a session on
 # the Tug app session's Wayland socket, then sys.boot_completed and the first Android window Tug reports.
-# Usage: run.sh [show-full-ui | session start]; session start boots Android with no window. IMAGES may name a
+# Usage: run.sh [show-full-ui | session start]; session start boots Android with no window. GPU=1 draws with Zink
+# and Venus (spike/android/gpu, Mesa from gpu/build-mesa.sh) on a tugd started with TUG_GPU=venus. IMAGES may name a
 # Docker volume holding the images, ANDROID_DIR another overlay folder than guest/android.
 # Opens no window host; with TUG_NO_WINDOW_HOSTS=1 on the dev tugd the tester opens it through Stage.
 set -eu
@@ -13,9 +14,9 @@ docker rm -f waydroid >/dev/null 2>&1 || true
 start=$(now)
 docker run -d --name waydroid --privileged --label tug.gui=true \
   -v "${IMAGES:-$images}":/etc/waydroid-extra/images:ro -v "$root/spike/android":/spike:ro -v "${ANDROID_DIR:-$root/guest/android}":/android:ro \
-  -v waydroid-var:/var/lib/waydroid -v waydroid-home:/home \
+  -v waydroid-var:/var/lib/waydroid -v waydroid-home:/home ${GPU:+-v "$root/build/android/mesa":/mesa:ro} \
   -p 127.0.0.1:$adb_port:$adb_port tug-waydroid sleep infinity >/dev/null
-docker exec waydroid /spike/inside.sh
+docker exec -e GPU="${GPU:-}" waydroid /spike/inside.sh
 manager=$(now)
 docker exec -d waydroid sh -c "/spike/as-dev.sh ${*:-show-full-ui} > /var/log/waydroid-session.log 2>&1"
 getprop() { docker exec waydroid lxc-attach -P /var/lib/waydroid/lxc -n waydroid --clear-env -- /system/bin/getprop "$1" 2>/dev/null | tr -d '\r'; }
