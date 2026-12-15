@@ -1,7 +1,8 @@
 #!/bin/sh
 # Starts Android on the dev tugd from nothing and times it: docker run, Waydroid's container manager, a session on
 # the Tug app session's Wayland socket, then sys.boot_completed and the first Android window Tug reports.
-# Usage: run.sh [show-full-ui | session start]; session start boots Android with no window.
+# Usage: run.sh [show-full-ui | session start]; session start boots Android with no window. IMAGES may name a
+# Docker volume holding the images, ANDROID_DIR another overlay folder than guest/android.
 # Opens no window host; with TUG_NO_WINDOW_HOSTS=1 on the dev tugd the tester opens it through Stage.
 set -eu
 . "$(dirname "$0")/env.sh"
@@ -11,7 +12,7 @@ echo "load $(sysctl -n vm.loadavg)"
 docker rm -f waydroid >/dev/null 2>&1 || true
 start=$(now)
 docker run -d --name waydroid --privileged --label tug.gui=true \
-  -v "$images":/etc/waydroid-extra/images:ro -v "$root/spike/android":/spike:ro \
+  -v "${IMAGES:-$images}":/etc/waydroid-extra/images:ro -v "$root/spike/android":/spike:ro -v "${ANDROID_DIR:-$root/guest/android}":/android:ro \
   -v waydroid-var:/var/lib/waydroid -v waydroid-home:/home \
   -p 127.0.0.1:$adb_port:$adb_port tug-waydroid sleep infinity >/dev/null
 docker exec waydroid /spike/inside.sh
@@ -19,7 +20,8 @@ manager=$(now)
 docker exec -d waydroid sh -c "/spike/as-dev.sh ${*:-show-full-ui} > /var/log/waydroid-session.log 2>&1"
 getprop() { docker exec waydroid lxc-attach -P /var/lib/waydroid/lxc -n waydroid --clear-env -- /system/bin/getprop "$1" 2>/dev/null | tr -d '\r'; }
 windows() { "$tug" app windows --json | python3 -I -c 'import json, sys; print(sum(len(s["windows"]) for s in json.load(sys.stdin)))'; }
-until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 0.2; done
+tries=0
+until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 0.2; tries=$((tries + 1)); [ $tries -lt 600 ] || { echo "no boot after 120 s"; exit 1; }; done
 echo "docker run to sys.boot_completed: $(since "$start") s; session start to it: $(since "$manager") s"
 if [ "${*:-show-full-ui}" = show-full-ui ]; then
   until [ "$(windows)" -gt 0 ]; do sleep 0.2; done

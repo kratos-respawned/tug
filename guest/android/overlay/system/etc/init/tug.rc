@@ -1,0 +1,17 @@
+# Daemons a development device never uses. Stopped before their class starts, so init marks them disabled and
+# never starts them.
+on post-fs-data
+    stop cameraserver
+    stop vendor.camera-provider-2-4
+    stop drm
+    stop vendor.drm-clearkey-service
+    stop vendor.cas-hal-1-2
+    stop incidentd
+    stop storaged
+    stop credstore
+
+# These are started again by name later in boot, so they are stopped once it completes.
+on property:sys.boot_completed=1
+    stop statsd
+    stop mediadrm
+    stop mdnsd

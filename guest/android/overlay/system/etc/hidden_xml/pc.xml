@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Waydroid binds this over permissions/pc.xml in multi-window mode. Without the pc feature every task is
+     fullscreen on the phone-sized display, so each Mac window is one task with no freeform caption around it. -->
+<permissions />

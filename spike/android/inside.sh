@@ -25,12 +25,35 @@ cfg = configparser.ConfigParser()
 cfg.read(path)
 if not cfg.has_section("properties"):
     cfg.add_section("properties")
-for key, value in {"persist.waydroid.multi_windows": "true", "ro.debuggable": "1", "ro.adb.secure": "0", "persist.waydroid.suspend": "false"}.items():
+props = {"persist.waydroid.multi_windows": "true", "ro.debuggable": "1", "ro.adb.secure": "0", "persist.waydroid.suspend": "false"}
+try:
+    for line in open("/android/props"):
+        if "=" in line and not line.startswith("#"):
+            key, value = line.strip().split("=", 1)
+            props[key] = value
+except FileNotFoundError:
+    pass
+cfg.remove_section("properties")
+cfg.add_section("properties")
+for key, value in props.items():
     cfg.set("properties", key, value)
 with open(path, "w") as f:
     cfg.write(f)
 EOF
 waydroid upgrade --offline
+
+# Phase 1a's overlay: the tree from guest/android/overlay, and a whiteout for each path in guest/android/remove.
+rm -rf /var/lib/waydroid/overlay /var/lib/waydroid/overlay_rw /var/lib/waydroid/overlay_work
+mkdir -p /var/lib/waydroid/overlay/vendor
+if [ -d /android/overlay ]; then
+  cp -a /android/overlay/. /var/lib/waydroid/overlay/
+  grep -v '^#' /android/remove 2>/dev/null | while read -r path; do
+    [ -n "$path" ] || continue
+    mkdir -p "/var/lib/waydroid/overlay$(dirname "$path")"
+    rm -rf "/var/lib/waydroid/overlay$path"
+    mknod "/var/lib/waydroid/overlay$path" c 0 0
+  done
+fi
 
 # Waydroid binds the Wayland socket only when the session's user owns it; Tug's session socket is root's, mode 777.
 chown 1000 "$WAYLAND_DISPLAY"

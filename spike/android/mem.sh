@@ -1,9 +1,9 @@
 #!/bin/sh
 # Snapshot of memory at one moment: the dev VM on the Mac, the VM's /proc/meminfo, and, when Android runs,
-# dumpsys meminfo and its persistent processes. Usage: mem.sh <label>; writes bench/results/android-spike/mem-<label>/.
+# dumpsys meminfo and its persistent processes. Usage: mem.sh <label>; writes bench/results/${RESULTS:-android-spike}/mem-<label>/.
 set -eu
 . "$(dirname "$0")/env.sh"
-out="$root/bench/results/android-spike/mem-$1"
+out="$root/bench/results/${RESULTS:-android-spike}/mem-$1"
 mkdir -p "$out"
 pid=$(cat "$TUG_HOME/tugd.pid")
 {

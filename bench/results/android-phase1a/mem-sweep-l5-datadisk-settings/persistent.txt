@@ -1,0 +1,22 @@
+  *PERS* UID 1000 ProcessRecord{f8fcc76 227:system/1000}
+    persistent=true removed=false
+  *APP* UID 10103 ProcessRecord{d812bdb 667:org.protonaosp.deviceconfig/u0a103}
+  *APP* UID 10110 ProcessRecord{566b34d 685:dev.tug.home/u0a110}
+  *PERS* UID 1073 ProcessRecord{b8cd396 461:com.android.networkstack.process/1073}
+    persistent=true removed=false
+  *APP* UID 10125 ProcessRecord{69f7a46 913:org.fdroid.fdroid/u0a125}
+  *APP* UID 1000 ProcessRecord{3a8bd1a 872:com.android.keychain/1000}
+  *APP* UID 10122 ProcessRecord{7f748f9 508:android.ext.services/u0a122}
+  *APP* UID 1000 ProcessRecord{4c4ec50 833:com.android.localtransport/1000}
+  *APP* UID 10052 ProcessRecord{cf6b7cc 757:com.android.packageinstaller/u0a52}
+  *APP* UID 10109 ProcessRecord{445eed9 624:org.lineageos.settingsconfig/u0a109}
+  *APP* UID 1000 ProcessRecord{bd1654b 409:com.android.settings/1000}
+  *APP* UID 1000 ProcessRecord{1809574 707:org.lineageos.lineageparts/1000}
+  *APP* UID 2000 ProcessRecord{dac8435 892:com.android.shell/2000}
+  *APP* UID 10121 ProcessRecord{c6f989c 1229:com.android.providers.media.module/u0a121}
+  *APP* UID 10056 ProcessRecord{647fded 739:android.process.acore/u0a56}
+  *APP* UID 10119 ProcessRecord{362a978 798:com.android.permissioncontroller/u0a119}
+  *APP* UID 10057 ProcessRecord{2777201 774:android.process.media/u0a57}
+    -800: PERSISTENT_PROC_ADJ (   73,728K)
+    -700: PERSISTENT_SERVICE_ADJ (   73,728K)
+  Total persistent processes: 2

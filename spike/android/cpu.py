@@ -24,8 +24,11 @@ def guest_cpu():
 
 
 def swipes(stop):
+    size = subprocess.run(ADB + ["shell", "wm size"], capture_output=True, text=True).stdout.split()[-1]
+    width, height = (int(n) for n in size.split("x"))
+    x, low, high = width // 2, height * 3 // 4, height // 4
     while not stop.is_set():
-        subprocess.run(ADB + ["shell", "input swipe 1500 1500 1500 500 250; input swipe 1500 500 1500 1500 250"])
+        subprocess.run(ADB + ["shell", f"input swipe {x} {low} {x} {high} 250; input swipe {x} {high} {x} {low} 250"])
 
 
 def main():
