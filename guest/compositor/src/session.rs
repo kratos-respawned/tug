@@ -573,10 +573,12 @@ impl Session {
             return;
         };
         let canvas_scale = main.view.src.size.w * f64::from(main.buffer_scale) / f64::from(main.view.dst.w.max(1));
-        let canvas_scale = if canvas_scale.is_finite() && canvas_scale > 0.0 {
+        // Waydroid's root surface is a 1x1 buffer stretched to the window, with Android's layers as subsurfaces, so a
+        // root drawn below 1x says nothing about the canvas: draw it at the session's scale.
+        let canvas_scale = if canvas_scale.is_finite() && canvas_scale >= 1.0 {
             canvas_scale
         } else {
-            1.0
+            self.scale
         };
         let canvas = (
             (f64::from(main.view.dst.w) * canvas_scale).round() as i32,
