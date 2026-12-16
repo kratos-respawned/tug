@@ -33,6 +33,7 @@ since() { python3 -I -c 'import sys; print(f"{float(sys.argv[2]) - float(sys.arg
 stop_all() { for name in $("$tug" android list --json | python3 -I -c 'import json, sys; print(" ".join(a["name"] for a in json.load(sys.stdin) if a["state"] != "stopped"))'); do "$tug" android stop "$name"; done; kill_spare; }
 boot() { "$here/rt-boot.sh" "$1"; close_settings "$1"; }
 
+[ "$1" = lib ] && return
 case $1 in
 handout)
   stop_all; boot android > "$out/handout-first-boot.txt" 2>&1
@@ -77,7 +78,6 @@ five)
   cgroup_stats 0 >> "$out/five-1-4.txt" 2>&1
   [ "$(free | tr -d %)" -ge 25 ] || { echo "Mac under 25% free, stopped" >> "$out/five-1-4.txt"; exit 0; }
   "$tug" android thaw f2; close_settings f2; settle; sample "two running, three frozen, no spare" android f2 > "$out/five-2-3.txt" 2>&1 ;;
-lib) ;;
 *) echo "usage: rt-phase1d.sh handout|thaw|idle|ksm [relocate]|five" >&2; exit 2 ;;
 esac
 echo "$1 done $(date +%T)" >> "$out/steps.txt"

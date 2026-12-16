@@ -1,0 +1,39 @@
+== one lzo-before, fresh VM
+load { 8.13 7.08 5.52 } free 63%
+load { 8.13 7.08 5.52 } free 63%
+already connected to 127.0.0.1:15665
+android is running, adb at 127.0.0.1:15665
+tug android start returned: 0.06 s
+start to sys.boot_completed: 10.13 s
+start to the first window (Settings): 10.51 s
+load { 7.25 6.93 5.49 } free 61%
+== android idle, no spare
+13:04:40 hostMemoryBytes 1198 MB; footprint 1142 MB; guest resident 1.1G dirty 1.0G swapped 68.2M; Mac compressor 11046 MB stored in 4995 MB; free 62%; load { 3.10 5.39 5.07 }
+load { 3.10 5.39 5.07 }
+Mac hostMemoryBytes 1198 MB; VM used 889 MB
+  android running cgroup 592 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  gold1 stopped cgroup 0 MB
+  android: Total RAM: 5,108,440K (status normal)
+  android:  Free RAM: 4,332,922K (   82,430K cached pss +    75,984K cached kernel + 4,174,508K free)
+  android:  Used RAM:   563,911K (  409,643K used pss +   154,268K kernel)
+MemTotal:        5108440 kB
+MemFree:         4174052 kB
+MemAvailable:    4242928 kB
+Cached:           396696 kB
+AnonPages:        303052 kB
+Shmem:             24580 kB
+Slab:              80196 kB
+PageTables:        23652 kB
+SecPageTables:         0 kB
+pid 105 main ksm_merging_pages 338
+pid 134 surfaceflinger ksm_merging_pages 4323
+pid 284 system_server ksm_merging_pages 909
+ksm run 1
+ksm pages_shared 1312
+ksm pages_sharing 23570
+ksm pages_unshared 18322
+ksm full_scans 43
+ksm general_profit 81979328
+load { 3.10 5.39 5.07 } free 61%

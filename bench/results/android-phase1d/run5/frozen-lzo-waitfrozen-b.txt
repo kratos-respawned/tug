@@ -1,0 +1,56 @@
+== frozen lzo-waitfrozen-b, fresh VM
+load { 1.85 3.18 4.11 } free 60%
+load { 1.85 3.18 4.11 } free 60%
+already connected to 127.0.0.1:15665
+android is running, adb at 127.0.0.1:15665
+tug android start returned: 0.06 s
+start to sys.boot_completed: 10.07 s
+start to the first window (Settings): 10.50 s
+load { 1.96 3.16 4.09 } free 59%
+== android idle, spare frozen
+13:14:07 hostMemoryBytes 1307 MB; footprint 1246 MB; guest resident 1.2G dirty 1.1G swapped 97.9M; Mac compressor 9587 MB stored in 4362 MB; free 62%; load { 1.94 2.70 3.78 }
+load { 1.94 2.70 3.78 }
+Mac hostMemoryBytes 1307 MB; VM used 1009 MB
+  android running cgroup 561 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  gold1 stopped cgroup 0 MB
+  android: Total RAM: 5,108,440K (status normal)
+  android:  Free RAM: 4,197,122K (   66,098K cached pss +    73,908K cached kernel + 4,057,116K free)
+  android:  Used RAM:   503,552K (  303,040K used pss +   200,512K kernel)
+MemTotal:        5108440 kB
+MemFree:         4056968 kB
+MemAvailable:    4126784 kB
+Cached:           388064 kB
+AnonPages:        300556 kB
+Shmem:             16308 kB
+Slab:             104656 kB
+PageTables:        41604 kB
+SecPageTables:         0 kB
+pid 102 main ksm_merging_pages 2831
+pid 133 surfaceflinger ksm_merging_pages 4353
+pid 281 system_server ksm_merging_pages 3247
+ksm run 1
+ksm pages_shared 3796
+ksm pages_sharing 93074
+ksm pages_unshared 14373
+ksm full_scans 25
+ksm general_profit 362464448
+6.18.66-tug
+[lzo-rle] lzo 
+[lzo-rle] lzo 
+zram mm_stat 0 0 0 0 0 0 0 0 0 243625984 58768614 61603840 0 61603840 2499 0 638 638
+slot3 frozen 1 memory.current 74313728 swap 318124032
+anon 21860352 file 2527232 kernel 49926144 kernel_stack 8503296 pagetables 17838080 percpu 15528 sock 0 vmalloc 5648384 shmem 2375680 file_mapped 2154496 unevictable 954368 slab 17897680 
+MemTotal:        5108440 kB
+MemFree:         4037168 kB
+MemAvailable:    4108516 kB
+Cached:           389572 kB
+SwapTotal:       5108436 kB
+SwapFree:        4797768 kB
+AnonPages:        303080 kB
+Shmem:             16268 kB
+Slab:             104864 kB
+PageTables:        41796 kB
+SecPageTables:         0 kB
+load { 1.94 2.70 3.78 } free 62%

@@ -20,12 +20,26 @@ func compressFrozen(i Instance) error {
 		return err
 	}
 	pageOut(i)
-	// The first pass leaves about 20 MB it found recently used, a later one takes them.
-	for range 3 {
-		writeControl(filepath.Join(i.cgroupFiles(), "memory.reclaim"), strconv.FormatInt(memoryUse(i), 10)+" swappiness=max")
+	// Asked for all of memory.current, most of it file pages it may not take, reclaim left about 20 MB of a new
+	// spare's anonymous memory and shmem; asked for what can go to swap, it takes them.
+	for pass := 0; pass < 5 && swappable(i) > 2<<20; pass++ {
+		writeControl(filepath.Join(i.cgroupFiles(), "memory.reclaim"), strconv.FormatInt(swappable(i), 10)+" swappiness=max")
 	}
 	writeControl("/proc/sys/vm/compact_memory", "1")
 	return nil
+}
+
+// swappable is the cgroup's anonymous memory and shmem, which swap can take.
+func swappable(i Instance) int64 {
+	text, _ := os.ReadFile(filepath.Join(i.cgroupFiles(), "memory.stat"))
+	var total int64
+	for _, line := range strings.Split(string(text), "\n") {
+		if name, amount, _ := strings.Cut(line, " "); name == "anon" || name == "shmem" {
+			value, _ := strconv.ParseInt(amount, 10, 64)
+			total += value
+		}
+	}
+	return total
 }
 
 func memoryUse(i Instance) int64 {

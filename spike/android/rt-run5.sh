@@ -9,11 +9,11 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
-. "$here/rt-phase1d.sh" lib
 out=${out:-$root/bench/results/android-phase1d/run5}
-mkdir -p "$out"
+. "$here/rt-phase1d.sh" lib
 
 fresh() {
+  docker --context tug-android-rt info >/dev/null 2>&1 && stop_all >/dev/null 2>&1
   if [ -f "$TUG_HOME/tugd.pid" ] && kill "$(cat "$TUG_HOME/tugd.pid")" 2>/dev/null; then
     while kill -0 "$(cat "$TUG_HOME/tugd.pid")" 2>/dev/null; do sleep 1; done
   fi
@@ -32,7 +32,7 @@ step=$1 file=$1${2:+-$2}
 fresh
 {
   echo "== $step${2:+ $2}, fresh VM"; loadfree
-  vm 'rm -rf /var/lib/tug/android/instances/second /var/lib/tug/android/instances/f[2-5]'
+  vm 'rm -rf /var/lib/tug/android/instances/second /var/lib/tug/android/instances/t1 /var/lib/tug/android/instances/f[2-5]'
   case $step in
   frozen)
     boot android; wait_spare_frozen; settle
