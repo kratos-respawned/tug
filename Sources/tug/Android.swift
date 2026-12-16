@@ -6,6 +6,7 @@ enum Android {
         tug android start | stop | freeze | thaw [<name>]
                tug android list [--json]
                tug android shell [<name>] [-- <command>...]
+               tug android push [<name>] <package> '<FCM HTTP v1 message JSON>'
         """
 
     static func run(_ arguments: [String]) async throws -> Bool {
@@ -17,6 +18,8 @@ enum Android {
         case ("thaw", 1...2): _ = try await ask(.thaw(named(1)))
         case ("list", 1): try await list(json: false)
         case ("list", 2) where arguments[1] == "--json": try await list(json: true)
+        case ("push", 3): try await push(AndroidPush(name: AndroidRequest.defaultName, package: arguments[1], message: arguments[2]))
+        case ("push", 4): try await push(AndroidPush(name: arguments[1], package: arguments[2], message: arguments[3]))
         case ("shell", 1...2): try await shell(named(1), command: [])
         case ("shell", 3...) where arguments[1] == "--": try await shell(AndroidRequest.defaultName, command: Array(arguments[2...]))
         case ("shell", 4...) where arguments[2] == "--": try await shell(arguments[1], command: Array(arguments[3...]))
@@ -40,6 +43,13 @@ enum Android {
         process.arguments = ["connect", android.adbAddress]
         try? process.run()
         process.waitUntilExit()
+    }
+
+    private static func push(_ push: AndroidPush) async throws {
+        guard (try? JSONSerialization.jsonObject(with: Data(push.message.utf8))) is [String: Any] else {
+            throw ControlError.refused("the message is not a JSON object: \(push.message)")
+        }
+        try await ask(.push(push)).notes?.forEach { print($0) }
     }
 
     private static func list(json: Bool) async throws {

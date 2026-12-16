@@ -84,6 +84,11 @@ func serve(conn vsock.Conn, services *services, published *ports) {
 		case words[0] == "android" && len(words) > 2 && words[1] == "shell":
 			android.Shell(strings.TrimSpace(strings.TrimPrefix(line, "android shell")), input, conn)
 			return
+		case words[0] == "android" && len(words) > 2 && words[1] == "push":
+			text, err := android.Push(strings.TrimSpace(strings.TrimPrefix(line, "android push")))
+			replyWith(conn, text, err)
+			io.Copy(io.Discard, input)
+			return
 		case words[0] == "machine" && len(words) == 2 && words[1] == "watch":
 			machines.Watch(conn)
 			return

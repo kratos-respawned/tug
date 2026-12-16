@@ -9,6 +9,7 @@ enum Android {
         switch request {
         case .list: reply.androids = try JSONDecoder().decode([AndroidInfo].self, from: Data(answer.utf8))
         case .start: reply.android = try JSONDecoder().decode(AndroidInfo.self, from: Data(answer.utf8))
+        case .push: reply.notes = [answer]
         case .stop, .freeze, .thaw, .shell: break
         }
         return reply

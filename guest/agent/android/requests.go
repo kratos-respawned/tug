@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 
 	"tug/machines"
@@ -78,20 +79,70 @@ func Shell(request string, fromHost *bufio.Reader, host io.Writer) {
 		if term == "" {
 			term = "xterm-256color"
 		}
-		file, err := os.CreateTemp(runcRoot, "exec-*.json")
-		if err != nil {
-			return nil, nil, err
-		}
-		defer file.Close()
-		spec := struct {
-			process
-			Terminal bool `json:"terminal"`
-		}{process{Args: args, Env: append([]string{"TERM=" + term}, shellEnv...), Cwd: "/",
-			Capabilities: capabilities{androidCapabilities, androidCapabilities, androidCapabilities}}, asked.Terminal}
-		if err := json.NewEncoder(file).Encode(spec); err != nil {
-			return nil, nil, err
-		}
-		command := exec.Command(runc, "--root", runcRoot, "exec", "--process", file.Name(), instance.containerID())
-		return command, func() { os.Remove(file.Name()) }, nil
+		return execIn(instance, args, asked.Terminal, "TERM="+term)
 	})
+}
+
+// execIn runs a program in a running instance as root, with the environment Android's shell would have.
+func execIn(instance Instance, args []string, terminal bool, env ...string) (*exec.Cmd, func(), error) {
+	file, err := os.CreateTemp(runcRoot, "exec-*.json")
+	if err != nil {
+		return nil, nil, err
+	}
+	defer file.Close()
+	spec := struct {
+		process
+		Terminal bool `json:"terminal"`
+	}{process{Args: args, Env: append(env, shellEnv...), Cwd: "/",
+		Capabilities: capabilities{androidCapabilities, androidCapabilities, androidCapabilities}}, terminal}
+	if err := json.NewEncoder(file).Encode(spec); err != nil {
+		os.Remove(file.Name())
+		return nil, nil, err
+	}
+	command := exec.Command(runc, "--root", runcRoot, "exec", "--process", file.Name(), instance.containerID())
+	return command, func() { os.Remove(file.Name()) }, nil
+}
+
+type pushRequest struct {
+	Name    string `json:"name"`
+	Package string `json:"package"`
+	Message string `json:"message"`
+}
+
+var pushReply = regexp.MustCompile(`Broadcast completed: result=(-?\d+)(?:, data="(.*)")?`)
+
+// Push hands an FCM HTTP v1 message body to the Play services stub, which sends the app the
+// com.google.android.c2dm.intent.RECEIVE broadcast Firebase handles (guest/android/gms/push.sh does the same over adb).
+func Push(request string) (string, error) {
+	var asked pushRequest
+	if err := json.Unmarshal([]byte(request), &asked); err != nil {
+		return "", fmt.Errorf("unreadable push request: %w", err)
+	}
+	instance, err := load(asked.Name)
+	if err != nil {
+		return "", err
+	}
+	if err := locked(start, instance.Name); err != nil {
+		return "", err
+	}
+	command, done, err := execIn(instance, []string{"/system/bin/am", "broadcast", "-n", "com.google.android.gms/dev.tug.gms.PushReceiver",
+		"--es", "package", asked.Package, "--es", "message", asked.Message}, false)
+	if err != nil {
+		return "", err
+	}
+	defer done()
+	output, err := command.CombinedOutput()
+	return pushResult(string(output), err)
+}
+
+// pushResult reads the stub's answer: result 0 with "sent to <package>", or the reason nothing was sent.
+func pushResult(output string, ran error) (string, error) {
+	found := pushReply.FindStringSubmatch(output)
+	switch {
+	case found != nil && found[1] == "0":
+		return found[2], nil
+	case found != nil && found[2] != "":
+		return "", fmt.Errorf("push not sent: %s", found[2])
+	}
+	return "", fmt.Errorf("push not sent: %s %v", strings.TrimSpace(output), ran)
 }

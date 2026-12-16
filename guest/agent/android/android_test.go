@@ -159,3 +159,17 @@ func TestIpConfig(t *testing.T) {
 		}
 	}
 }
+
+func TestPushResultReadsTheStubsAnswer(t *testing.T) {
+	sent, err := pushResult("Broadcasting: Intent { flg=0x400000 cmp=com.google.android.gms/dev.tug.gms.PushReceiver (has extras) }\r\nBroadcast completed: result=0, data=\"sent to dev.tug.gmstest\"\r\n", nil)
+	if err != nil || sent != "sent to dev.tug.gmstest" {
+		t.Fatalf("delivered push: %q, %v", sent, err)
+	}
+	_, err = pushResult("Broadcast completed: result=1, data=\"dev.tug.gmstest is force-stopped; open it once, then push again\"\n", nil)
+	if err == nil || err.Error() != "push not sent: dev.tug.gmstest is force-stopped; open it once, then push again" {
+		t.Fatalf("refused push: %v", err)
+	}
+	if _, err = pushResult("Error: Bad component name", nil); err == nil {
+		t.Fatal("output without a broadcast result must fail")
+	}
+}
