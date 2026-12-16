@@ -361,7 +361,8 @@ could not call movable, and those pages were mostly "other": no flags, not mappe
 - Smaller reclaim blocks: in `five-a`, 64, 32 or 16 KiB blocks would have returned at most 144, 263 or 356 MB of
   what the Mac held there; each block costs XNU about 300 bytes over all of guest RAM (`bench/memory-return.md`).
 - Per-CPU free lists (`five-b-pcp-drain.txt`): on the `five-b` VM they held 196 MiB (50 in the DMA zone, 146 in
-  Normal), against 91.5 MiB over both zones on a one-idle VM, read while `one-a` was running (the previous agent's figure; `five-b-pcp-drain.txt` holds only the Normal zone's counts for `one-a`, 9,373 pages, 36.6 MiB). The kernel's limits were `high_min` 3,215 and `high_max`
+  Normal), against 36.6 MiB (9,373 pages) in the Normal zone on the one-idle `one-a` VM; that VM's DMA zone was not
+  recorded. The kernel's limits were `high_min` 3,215 and `high_max`
   23,755 pages per CPU and zone. Writing 10000 to `/proc/sys/vm/percpu_pagelist_high_fraction` at run time cut
   them to 6 MiB within 16 s; `MemFree` rose 185 MB and the Mac went from 2,061 to 1,703 MB in 50 s, 358 MB. The
   map then showed 50 / 26 / 78 MB held beyond used, the level of one idle instance, and smaller blocks would have
