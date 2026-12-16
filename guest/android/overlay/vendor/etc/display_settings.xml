@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<!-- Every new task is freeform, so an app opened on top of another does not hide it and both keep their Mac windows. -->
+<display-settings>
+<config identifier="0" />
+<display name="local:0" windowingMode="5" />
+</display-settings>

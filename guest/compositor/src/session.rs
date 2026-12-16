@@ -171,6 +171,8 @@ pub struct Session {
     pub clients: Arc<AtomicUsize>,
     cursor: CursorImageStatus,
     pub pointer_window: u32,
+    /// Pointer events waiting for Android to raise the app a click just focused, in arrival order.
+    pub held_pointer: Option<Vec<crate::input::HeldPointer>>,
     pastes: VecDeque<OwnedFd>,
     /// Surfaces that asked for a frame callback with nothing new to show.
     pub waiting_callbacks: Vec<WlSurface>,
@@ -298,6 +300,7 @@ impl Session {
             clients: Arc::new(AtomicUsize::new(0)),
             cursor: CursorImageStatus::default_named(),
             pointer_window: 0,
+            held_pointer: None,
             pastes: VecDeque::new(),
             waiting_callbacks: Vec::new(),
             callbacks_armed: false,

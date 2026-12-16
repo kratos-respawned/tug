@@ -1,0 +1,70 @@
+13:31:14.339 VM ready at 192.168.234.2 in 0.62 s
+13:31:18.501 opened tcp 127.0.0.1:15565
+13:31:19.152 window host for Waydroid left to the tester: --session s1
+13:31:28.989 opened tcp 127.0.0.1:15567
+13:31:29.306 window host for Waydroid left to the tester: --session s2
+13:35:15.883 closed tcp 127.0.0.1:15565
+13:35:16.018 opened tcp 127.0.0.1:15565
+13:35:47.586 window host for Waydroid left to the tester: --session s3
+14:17:09.164 guest clock set to the Mac's
+14:17:32.906 closed tcp 127.0.0.1:15565
+14:17:33.043 opened tcp 127.0.0.1:15565
+14:24:21.484 watching /Users/kratos/hehe/tug-android-runtime
+14:35:04.995 watching no Mac folders
+14:35:05.369 watching /Users/kratos/hehe/tug-android-runtime
+14:39:12.884 watching no Mac folders
+14:39:12.967 watching /Users/kratos/hehe/tug-android-runtime
+14:40:19.245 watching no Mac folders
+14:40:32.622 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/rootfs, /Users/kratos/hehe/tug-android-runtime/guest/android, /Users/kratos/hehe/tug-android-runtime/build/android/mesa
+14:40:49.944 watching no Mac folders
+14:41:11.319 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/agent
+14:41:19.865 watching no Mac folders
+14:41:20.060 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/rootfs, /Users/kratos/hehe/tug-android-runtime/guest/android, /Users/kratos/hehe/tug-android-runtime/build/android/mesa
+14:41:32.404 watching no Mac folders
+14:41:42.811 closed tcp 127.0.0.1:15565
+14:41:43.196 closed tcp 127.0.0.1:15567
+14:41:50.121 VM ready at 192.168.234.2 in 0.45 s
+14:41:53.860 opened tcp 127.0.0.1:15565
+14:41:55.511 window host for Waydroid left to the tester: --session s1
+14:42:05.331 opened tcp 127.0.0.1:15566
+14:42:05.783 window host for Waydroid left to the tester: --session s2
+14:45:56.521 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/rootfs, /Users/kratos/hehe/tug-android-runtime/guest/android, /Users/kratos/hehe/tug-android-runtime/build/android/mesa
+14:52:08.047 watching no Mac folders
+14:52:08.131 closed tcp 127.0.0.1:15565
+14:52:08.438 closed tcp 127.0.0.1:15566
+14:52:19.430 VM ready at 192.168.234.2 in 0.26 s
+14:52:19.733 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/rootfs, /Users/kratos/hehe/tug-android-runtime/guest/android, /Users/kratos/hehe/tug-android-runtime/build/android/mesa
+14:53:41.309 watching no Mac folders
+14:53:41.395 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/rootfs, /Users/kratos/hehe/tug-android-runtime/guest/android, /Users/kratos/hehe/tug-android-runtime/build/android/mesa
+14:53:54.161 watching no Mac folders
+14:54:03.432 VM ready at 192.168.234.2 in 0.20 s
+14:54:03.719 opened tcp 127.0.0.1:15565
+14:54:04.203 window host for Waydroid left to the tester: --session s1
+14:54:13.889 opened tcp 127.0.0.1:15566
+14:54:14.251 window host for Waydroid left to the tester: --session s2
+14:55:12.021 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/rootfs, /Users/kratos/hehe/tug-android-runtime/guest/android, /Users/kratos/hehe/tug-android-runtime/build/android/mesa
+14:57:31.254 watching no Mac folders
+14:57:31.376 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/rootfs, /Users/kratos/hehe/tug-android-runtime/guest/android, /Users/kratos/hehe/tug-android-runtime/build/android/mesa
+14:57:47.736 watching no Mac folders
+14:57:47.850 closed tcp 127.0.0.1:15565
+14:57:48.224 closed tcp 127.0.0.1:15566
+14:57:56.962 VM ready at 192.168.234.2 in 0.25 s
+14:57:57.356 opened tcp 127.0.0.1:15565
+14:57:57.859 window host for Waydroid left to the tester: --session s1
+14:58:07.738 opened tcp 127.0.0.1:15566
+14:58:08.105 window host for Waydroid left to the tester: --session s2
+15:00:02.984 watching /Users/kratos/hehe/tug-android-runtime
+15:08:45.844 watching no Mac folders
+15:08:46.388 watching /Users/kratos/hehe/tug-android-runtime
+15:10:51.126 watching no Mac folders
+15:10:51.547 watching /Users/kratos/hehe/tug-android-runtime
+15:11:36.918 watching no Mac folders
+15:11:53.066 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/rootfs, /Users/kratos/hehe/tug-android-runtime/guest/android, /Users/kratos/hehe/tug-android-runtime/build/android/mesa
+15:12:07.768 watching no Mac folders
+15:12:09.372 closed tcp 127.0.0.1:15565
+15:12:09.718 closed tcp 127.0.0.1:15566
+15:12:18.155 VM ready at 192.168.234.2 in 0.25 s
+15:12:18.552 opened tcp 127.0.0.1:15565
+15:12:19.070 window host for Waydroid left to the tester: --session s1
+15:12:28.681 opened tcp 127.0.0.1:15566
+15:12:29.177 window host for Waydroid left to the tester: --session s2

@@ -1,0 +1,12 @@
+ok  	tug/android	0.004s
+ok  	tug/clock	(cached)
+ok  	tug/cmd/tug-agent	(cached)
+?   	tug/cmd/tug-proxy	[no test files]
+ok  	tug/cmd/tug-runc	(cached)
+ok  	tug/gui	(cached)
+?   	tug/hostchange	[no test files]
+?   	tug/labels	[no test files]
+ok  	tug/machines	(cached)
+?   	tug/vsock	[no test files]
+?   	tug/x86	[no test files]
+tug-agent, tug-runc, tug-proxy -> build/guest/

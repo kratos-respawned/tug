@@ -1,0 +1,26 @@
+"main" prio=5 tid=1 Native
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x72226600 self=0xb400ffff1683dc00
+  | sysTid=1157 nice=0 cgrp=default sched=0/0 handle=0xffffb81ab4f8
+  | state=S schedstat=( 10951995 7572042 133 ) utm=0 stm=0 core=1 HZ=100
+  | stack=0xffffdb905000-0xffffdb907000 stackSize=8188KB
+  | held mutexes=
+  native: #00 pc 00000000000db3a8  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+8) (BuildId: df836922f4c5e9f1b5faab9c6c596019)
+  native: #01 pc 000000000009451c  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: df836922f4c5e9f1b5faab9c6c596019)
+  native: #02 pc 000000000005fb9c  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+280) (BuildId: a6cea683c020853f0472c91bb45056fd)
+  native: #03 pc 0000000000060d98  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+72) (BuildId: a6cea683c020853f0472c91bb45056fd)
+  native: #04 pc 0000000000060ae0  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+216) (BuildId: a6cea683c020853f0472c91bb45056fd)
+  native: #05 pc 00000000000588c0  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+248) (BuildId: a6cea683c020853f0472c91bb45056fd)
+  native: #06 pc 000000000004e164  /system/lib64/libmedia.so (android::BpMediaPlayerService::getCodecList() const+308) (BuildId: b9c5b275bd483cf990f58ec672a62449)
+  native: #07 pc 0000000000145d14  /system/lib64/libstagefright.so (android::MediaCodecList::getInstance() (.cfi)+444) (BuildId: d6bc2f533d9dcce722b38a33685c8e7c)
+  native: #08 pc 000000000014691c  /system/lib64/libstagefright.so (android::MediaCodecList::findMatchingCodecs(char const*, bool, unsigned int, android::sp<android::AMessage>, android::Vector<android::AString>*) (.cfi)+148) (BuildId: d6bc2f533d9dcce722b38a33685c8e7c)
+  native: #09 pc 00000000001184d0  /system/lib64/libstagefright.so (android::MediaCodec::CreateByType(android::sp<android::ALooper> const&, android::AString const&, bool, int*, int, unsigned int, android::sp<android::AMessage>) (.cfi)+228) (BuildId: d6bc2f533d9dcce722b38a33685c8e7c)
+  native: #10 pc 00000000001183c4  /system/lib64/libstagefright.so (android::MediaCodec::CreateByType(android::sp<android::ALooper> const&, android::AString const&, bool, int*, int, unsigned int) (.cfi)+36) (BuildId: d6bc2f533d9dcce722b38a33685c8e7c)
+  native: #11 pc 0000000000044cb4  /system/lib64/libmedia_jni.so (android::JMediaCodec::JMediaCodec(_JNIEnv*, _jobject*, char const*, bool, bool, int, int)+460) (BuildId: 2b2e0ca557f84952a3853a928fca33e8)
+  native: #12 pc 000000000004fe3c  /system/lib64/libmedia_jni.so (android_media_MediaCodec_native_setup(_JNIEnv*, _jobject*, _jstring*, unsigned char, unsigned char, int, int)+156) (BuildId: 2b2e0ca557f84952a3853a928fca33e8)
+  at android.media.MediaCodec.native_setup(Native method)
+  at android.media.MediaCodec.<init>(MediaCodec.java:2000)
+  at android.media.MediaCodec.<init>(MediaCodec.java:1978)
+  at android.media.MediaCodec.createDecoderByType(MediaCodec.java:1915)
+  at com.android.providers.media.TranscodeHelperImpl.hasHDRPlugin(TranscodeHelperImpl.java:301)
+  at com.android.providers.media.TranscodeHelperImpl.<init>(TranscodeHelperImpl.java:289)
+  at com.android.providers.media.MediaProvider.onCreate(MediaProvider.java:1140)
