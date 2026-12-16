@@ -136,6 +136,11 @@ func buildLayer() (string, error) {
 	if output, err := exec.Command("cp", "-a", tugLayer+"/overlay/.", layer).CombinedOutput(); err != nil {
 		return "", fmt.Errorf("android layer: %s", output)
 	}
+	if hasGPU() {
+		if output, err := exec.Command("cp", "-a", tugLayer+"/gpu/.", layer).CombinedOutput(); err != nil {
+			return "", fmt.Errorf("android gpu layer: %s", output)
+		}
+	}
 	removed, err := os.ReadFile(filepath.Join(tugLayer, "remove"))
 	if err != nil {
 		return "", err

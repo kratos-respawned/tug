@@ -21,15 +21,13 @@ type binderfsDevice struct {
 
 // Android's /dev as Waydroid binds it, the nodes the VM has of these; binder comes from the instance's binderfs.
 var devices = map[string]string{"null": "/dev/null", "zero": "/dev/zero", "full": "/dev/full", "tty": "/dev/tty",
-	"fuse": "/dev/fuse", "uhid": "/dev/uhid", "tun": "/dev/net/tun", "dma_heap/system": "/dev/dma_heap/system"}
+	"fuse": "/dev/fuse", "uhid": "/dev/uhid", "tun": "/dev/net/tun", "dma_heap/system": "/dev/dma_heap/system",
+	"dri/renderD128": renderNode}
 
 func makeDevices(i Instance) error {
 	folder := filepath.Join(i.runtimeDir(), "dev")
 	os.RemoveAll(folder)
-	if err := os.MkdirAll(filepath.Join(folder, "dma_heap"), 0o755); err != nil {
-		return err
-	}
-	if err := os.Mkdir(filepath.Join(folder, "input"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(folder, "input"), 0o755); err != nil {
 		return err
 	}
 	if err := os.Chown(filepath.Join(folder, "input"), 1000, 1000); err != nil {
@@ -37,8 +35,11 @@ func makeDevices(i Instance) error {
 	}
 	for name, source := range devices {
 		var stat unix.Stat_t
-		if unix.Stat(source, &stat) != nil {
+		if unix.Stat(source, &stat) != nil || (source == renderNode && !hasGPU()) {
 			continue
+		}
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(folder, name)), 0o755); err != nil {
+			return err
 		}
 		if err := unix.Mknod(filepath.Join(folder, name), unix.S_IFCHR|0o666, int(stat.Rdev)); err != nil {
 			return err

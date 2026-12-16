@@ -33,6 +33,25 @@ var baseProps = []string{
 	"ro.adb.secure=0",
 }
 
+// The VM's Venus device, from a tugd started with TUG_GPU=venus.
+const renderNode = "/dev/dri/renderD128"
+
+// hasGPU is true when the VM has Venus and the root disk carries guest/android's gpu layer with Mesa for Android.
+func hasGPU() bool {
+	_, device := os.Stat(renderNode)
+	_, layer := os.Stat(filepath.Join(tugLayer, "gpu"))
+	return device == nil && layer == nil
+}
+
+// Waydroid's props for a render node, with ANGLE on Venus for GLES in place of Mesa's Zink, which gives only GLES 2
+// on KosmicKrisp (bench/android-gpu.md); gralloc still allocates through Mesa's GBM on Zink.
+var gpuProps = []string{
+	"ro.hardware.gralloc=gbm",
+	"gralloc.gbm.device=" + renderNode,
+	"ro.hardware.egl=angle",
+	"ro.hardware.vulkan=virtio",
+}
+
 // props merges property lines, a later key replacing an earlier one in place.
 func props(layers ...[]string) string {
 	var order []string
@@ -62,5 +81,9 @@ func writeProps(path string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, []byte(props(baseProps, strings.Split(string(tugProps), "\n"))), 0o644)
+	var gpu []string
+	if hasGPU() {
+		gpu = gpuProps
+	}
+	return os.WriteFile(path, []byte(props(baseProps, gpu, strings.Split(string(tugProps), "\n"))), 0o644)
 }

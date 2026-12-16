@@ -20,6 +20,7 @@ x86_exit_42='\177ELF\002\001\001\000\000\000\000\000\000\000\000\000\002\000\076
 docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-rootfs}" \
   -v "$here":/in:ro \
   -v "$here/../android":/android:ro \
+  -v "$root/build/android/mesa":/android-mesa:ro \
   -v "$root/build/guest":/out \
   -e SIZE="$size" \
   -e X86_EXIT_42="$x86_exit_42" \
@@ -34,6 +35,10 @@ docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-rootfs}" \
     cp -a /in/files/. /rootfs/
     mkdir -p /rootfs/usr/share/tug/android
     cp -a /android/overlay /android/props /android/remove /rootfs/usr/share/tug/android/
+    if [ -d /android-mesa/vendor ]; then
+      cp -a /android/gpu /rootfs/usr/share/tug/android/
+      cp -a /android-mesa/vendor/. /rootfs/usr/share/tug/android/gpu/vendor/
+    fi
     install -m 755 /out/tug-agent /out/tug-runc /out/tug-proxy /out/qemu-x86_64 /rootfs/usr/bin/
     install -m 755 /out/fex /rootfs/usr/bin/fex
     install -m 755 /out/tug-compositor /out/xwayland-xdg-shell /rootfs/usr/bin/

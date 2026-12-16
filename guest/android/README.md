@@ -8,6 +8,9 @@ What Tug lays over Waydroid's LineageOS 20 images, which stay untouched on disk.
   the overlay's top layer.
 - `overlay/`: files laid over Android's root (`overlay/system/...` over `/system`, `overlay/vendor/...` over
   `/vendor`), as Waydroid's `/var/lib/waydroid/overlay`.
+- `gpu/`: laid over Android's root as well when the VM has Venus (a tugd started with `TUG_GPU=venus`); the rootfs
+  build adds Mesa for Android from `build/android/mesa` (`spike/android/gpu/build-mesa.sh`) and leaves `gpu/` out
+  when that is not built. Android then draws with ANGLE on Venus (`bench/android-gpu.md`).
 - `home/` and `config/`: sources of the two APKs in `overlay/`; `build.sh` builds them with the SDK's aapt2, d8 and
   apksigner and signs them with the debug key.
 - `gms/`: Google Play services as a stub (`bench/android-gms.md`). `gms/build.sh` patches the image's
