@@ -2,7 +2,7 @@
 # KSM over time on the phase 1d dev tugd, every 10 s for the given seconds (default 180): pages merged, the
 # memory saved, ksmd's pace and its CPU over the last 10 s. Usage: rt-ksm-watch.sh [seconds]
 set -eu
-docker --context tug-android-rt run --rm --privileged --pid=host alpine:latest nsenter -t 1 -m -p sh -c '
+docker --context "${TUG_CONTEXT:-tug-android-rt}" run --rm --privileged --pid=host alpine:latest nsenter -t 1 -m -p sh -c '
 cd /sys/kernel/mm/ksm
 ticks() { set -- $(cut -d" " -f14,15 /proc/$(pidof ksmd)/stat); echo $(($1 + $2)); }
 start=$(date +%s); last=$(ticks)

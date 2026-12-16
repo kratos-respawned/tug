@@ -3,7 +3,7 @@
 # and to the first window of Settings opened right after boot. Prints the load average and the Mac's free memory
 # before and after.
 set -eu
-export TUG_HOME=$HOME/.tug-android-rt
+export TUG_HOME=${TUG_HOME:-$HOME/.tug-android-rt}
 root=$(cd "$(dirname "$0")/../.." && pwd)
 tug="$root/build/tug/bin/tug"
 name=${1:-android}

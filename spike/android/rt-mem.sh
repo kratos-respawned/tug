@@ -2,7 +2,7 @@
 # Memory of the phase 1b dev tugd's VM and its Android instances at one moment: the Mac's cost of the VM, each
 # instance's cgroup and Android's own Used RAM, the VM's meminfo and the KSM counters. Usage: rt-mem.sh [instance...]
 set -eu
-export TUG_HOME=$HOME/.tug-android-rt
+export TUG_HOME=${TUG_HOME:-$HOME/.tug-android-rt}
 root=$(cd "$(dirname "$0")/../.." && pwd)
 tug="$root/build/tug/bin/tug"
 echo "load $(sysctl -n vm.loadavg)"

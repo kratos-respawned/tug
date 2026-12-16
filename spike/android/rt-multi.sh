@@ -4,9 +4,9 @@
 # memory to settle, compacts the VM's memory as phase 1a did, then measures with rt-mem.sh.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-export TUG_HOME=$HOME/.tug-android-rt
+export TUG_HOME=${TUG_HOME:-$HOME/.tug-android-rt}
 tug="$here/../../build/tug/bin/tug"
-vm() { docker --context tug-android-rt run --rm --privileged --pid=host alpine:latest nsenter -t 1 -m -p sh -c "$1"; }
+vm() { docker --context "${TUG_CONTEXT:-tug-android-rt}" run --rm --privileged --pid=host alpine:latest nsenter -t 1 -m -p sh -c "$1"; }
 settle() { sleep "${1:-100}"; vm 'echo 1 > /proc/sys/vm/compact_memory'; sleep 15; }
 ksmd_cpu() { vm 'set -- $(cut -d" " -f14,15 /proc/$(pidof ksmd)/stat); a=$(($1 + $2)); sleep 30; set -- $(cut -d" " -f14,15 /proc/$(pidof ksmd)/stat); echo "ksmd CPU over 30 s: $(( ($1 + $2 - a) * 100 / 3000 ))% of one core"'; }
 step() { echo "== $1"; shift; "$here/rt-mem.sh" "$@"; }
