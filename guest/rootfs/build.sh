@@ -5,6 +5,8 @@ root=$(cd "$here/../.." && pwd)
 context=${BUILD_CONTEXT:-orbstack}
 size=${ROOTFS_SIZE:-1G}
 mkdir -p "$root/build/guest"
+# Without it the Play services stub answers SERVICE_INVALID; git ignores the jar because it is built from the image.
+[ -f "$root/guest/android/overlay/system/framework/services.jar" ] || { echo "no patched services.jar: run guest/android/gms/extract-framework.sh, then guest/android/gms/build.sh" >&2; exit 1; }
 
 binfmt=tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
 if [ ! -f "$root/build/guest/qemu-x86_64" ]; then
