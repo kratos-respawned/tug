@@ -174,3 +174,5 @@
 08:30:33.485 window host for Waydroid left to the tester: --session s1
 08:30:43.344 opened tcp 127.0.0.1:15568
 08:30:43.681 window host for Waydroid left to the tester: --session s2
+08:33:25.595 closed tcp 127.0.0.1:15565
+08:33:26.072 closed tcp 127.0.0.1:15568
