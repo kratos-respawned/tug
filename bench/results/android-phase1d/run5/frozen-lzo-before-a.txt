@@ -1,0 +1,62 @@
+== frozen lzo-before, fresh VM
+load { 2.24 3.22 3.98 } free 60%
+load { 2.24 3.22 3.98 } free 60%
+already connected to 127.0.0.1:15665
+android is running, adb at 127.0.0.1:15665
+tug android start returned: 0.05 s
+start to sys.boot_completed: 10.29 s
+start to the first window (Settings): 10.62 s
+load { 2.41 3.21 3.96 } free 60%
+== android idle, spare frozen
+13:01:35 hostMemoryBytes 1324 MB; footprint 1263 MB; guest resident 1.2G dirty 775.0M swapped 448.4M; Mac compressor 10815 MB stored in 4854 MB; free 62%; load { 12.34 7.49 5.57 }
+load { 12.34 7.49 5.57 }
+Mac hostMemoryBytes 1324 MB; VM used 1034 MB
+  android running cgroup 566 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  gold1 stopped cgroup 0 MB
+  android: Total RAM: 5,108,440K (status normal)
+  android:  Free RAM: 4,179,155K (   65,675K cached pss +    83,616K cached kernel + 4,029,864K free)
+  android:  Used RAM:   513,913K (  299,593K used pss +   214,320K kernel)
+MemTotal:        5108440 kB
+MemFree:         4028368 kB
+MemAvailable:    4099156 kB
+Cached:           398808 kB
+AnonPages:        304208 kB
+Shmem:             26444 kB
+Slab:             106948 kB
+PageTables:        42704 kB
+SecPageTables:         0 kB
+pid 105 main ksm_merging_pages 2611
+pid 132 surfaceflinger ksm_merging_pages 4328
+pid 283 system_server ksm_merging_pages 3045
+ksm run 1
+ksm pages_shared 3598
+ksm pages_sharing 91638
+ksm pages_unshared 21032
+ksm full_scans 25
+ksm general_profit 355947648
+    for slot in 3; do cd /sys/fs/cgroup/android/slot$slot; echo slot$slot frozen $(cat cgroup.freeze) memory.current $(cat memory.current) swap $(cat memory.swap.current)
+      grep -E '\''^(anon|file|kernel|kernel_stack|pagetables|slab|shmem|file_mapped|unevictable|percpu|sock|vmalloc) '\'' memory.stat | tr '\''\n'\'' '\'' '\''; echo; done
+    grep -E '\''MemTotal|MemFree|MemAvailable|^Cached|AnonPages|Shmem:|Slab|PageTables|SwapTotal|SwapFree'\'' /proc/meminfo'
+    for slot in 3; do cd /sys/fs/cgroup/android/slot$slot; echo slot$slot frozen $(cat cgroup.freeze) memory.current $(cat memory.current) swap $(cat memory.swap.current)
+      grep -E '\''^(anon|file|kernel|kernel_stack|pagetables|slab|shmem|file_mapped|unevictable|percpu|sock|vmalloc) '\'' memory.stat | tr '\''\n'\'' '\'' '\''; echo; done
+    grep -E '\''MemTotal|MemFree|MemAvailable|^Cached|AnonPages|Shmem:|Slab|PageTables|SwapTotal|SwapFree'\'' /proc/meminfo'
+6.18.66-tug
+[lzo-rle] lzo 
+[lzo-rle] lzo 
+zram mm_stat 0 0 0 0 0 0 0 0 0 250908672 60948205 63668224 0 63668224 2493 0 650 650
+slot3 frozen 1 memory.current 77967360 swap 325263360
+anon 21897216 file 2482176 kernel 53587968 kernel_stack 9043968 pagetables 19423232 percpu 16152 sock 0 vmalloc 5656576 shmem 2383872 file_mapped 2121728 unevictable 962560 slab 19426768 
+MemTotal:        5108440 kB
+MemFree:         4016416 kB
+MemAvailable:    4088472 kB
+Cached:           400116 kB
+SwapTotal:       5108436 kB
+SwapFree:        4790796 kB
+AnonPages:        305440 kB
+Shmem:             26460 kB
+Slab:             106896 kB
+PageTables:        43404 kB
+SecPageTables:         0 kB
+load { 12.34 7.49 5.57 } free 62%

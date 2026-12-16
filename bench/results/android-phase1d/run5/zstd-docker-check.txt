@@ -1,0 +1,7 @@
+load { 2.57 2.55 3.07 } free 62%
+6.18.66-tug
+docker run ok
+[zstd] 
+[zstd] 
+Filename				Type		Size		Used		Priority
+/dev/zram1                              partition	5107992		339420		-2

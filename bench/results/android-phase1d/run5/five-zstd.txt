@@ -1,0 +1,95 @@
+== five zstd, fresh VM
+load { 3.78 3.64 3.58 } free 63%
+load { 3.78 3.64 3.58 } free 63%
+already connected to 127.0.0.1:15665
+android is running, adb at 127.0.0.1:15665
+tug android start returned: 0.06 s
+start to sys.boot_completed: 10.08 s
+start to the first window (Settings): 10.47 s
+load { 3.59 3.60 3.57 } free 63%
+load { 3.47 3.57 3.56 } free 52%
+already connected to 127.0.0.1:15568
+f2 is running, adb at 127.0.0.1:15568
+tug android start returned: 0.07 s
+start to sys.boot_completed: 10.43 s
+start to the first window (Settings): 10.79 s
+load { 4.98 3.90 3.67 } free 54%
+load { 4.74 3.90 3.68 } free 54%
+connected to 127.0.0.1:15571
+f3 is running, adb at 127.0.0.1:15571
+tug android start returned: 1.89 s
+start to sys.boot_completed: 9.98 s
+start to the first window (Settings): 10.31 s
+load { 4.23 3.82 3.65 } free 61%
+load { 4.74 3.95 3.70 } free 58%
+connected to 127.0.0.1:15572
+f4 is running, adb at 127.0.0.1:15572
+tug android start returned: 1.73 s
+start to sys.boot_completed: 10.05 s
+start to the first window (Settings): 10.38 s
+load { 4.36 3.90 3.68 } free 58%
+load { 4.21 3.89 3.68 } free 58%
+connected to 127.0.0.1:15573
+f5 is running, adb at 127.0.0.1:15573
+tug android start returned: 2.10 s
+start to sys.boot_completed: 9.98 s
+start to the first window (Settings): 10.32 s
+load { 4.25 3.90 3.69 } free 57%
+== one running, four frozen, no spare
+13:46:55 hostMemoryBytes 2341 MB; footprint 2225 MB; guest resident 2.1G dirty 1.0G swapped 1.1G; Mac compressor 14800 MB stored in 6990 MB; free 51%; load { 4.38 4.15 3.82 }
+load { 4.38 4.15 3.82 }
+Mac hostMemoryBytes 2333 MB; VM used 2091 MB
+  android running cgroup 591 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  f2 frozen cgroup 52 MB
+  f3 frozen cgroup 54 MB
+  f4 frozen cgroup 57 MB
+  f5 frozen cgroup 53 MB
+  gold1 stopped cgroup 0 MB
+  t2 stopped cgroup 0 MB
+  android: Total RAM: 5,107,996K (status normal)
+  android:  Free RAM: 3,660,527K (   74,487K cached pss +    50,808K cached kernel + 3,535,232K free)
+  android:  Used RAM:   618,206K (  247,502K used pss +   370,704K kernel)
+MemTotal:        5107996 kB
+MemFree:         3535232 kB
+MemAvailable:    3065964 kB
+Cached:           400716 kB
+AnonPages:        302068 kB
+Shmem:             15024 kB
+Slab:             195956 kB
+PageTables:        93112 kB
+SecPageTables:         0 kB
+pid 106 main ksm_merging_pages 1416
+pid 143 surfaceflinger ksm_merging_pages 4337
+pid 284 system_server ksm_merging_pages 1647
+ksm run 1
+ksm pages_shared 2427
+ksm pages_sharing 50078
+ksm pages_unshared 18189
+ksm full_scans 67
+ksm general_profit 191204096
+6.18.66-tug
+[zstd] 
+[zstd] 
+zram mm_stat 0 0 0 0 0 0 0 0 0 1106616320 190281983 198004736 0 244408320 15041 1033 516 1141
+slot3 frozen 1 memory.current 51519488 swap 330272768
+anon 790528 file 622592 kernel 50106368 kernel_stack 8765440 pagetables 17371136 percpu 15528 sock 0 vmalloc 5648384 shmem 163840 file_mapped 618496 unevictable 954368 slab 18283960 
+slot6 frozen 1 memory.current 54345728 swap 311685120
+anon 790528 file 1888256 kernel 51658752 kernel_stack 9027584 pagetables 18149376 percpu 15840 sock 0 vmalloc 5652480 shmem 163840 file_mapped 1888256 unevictable 946176 slab 18791768 
+slot7 frozen 1 memory.current 56582144 swap 296833024
+anon 786432 file 6119424 kernel 49672192 kernel_stack 8470528 pagetables 17375232 percpu 15528 sock 0 vmalloc 5648384 shmem 163840 file_mapped 6115328 unevictable 946176 slab 18138312 
+slot8 frozen 1 memory.current 52985856 swap 320036864
+anon 794624 file 2019328 kernel 50003968 kernel_stack 8601600 pagetables 17547264 percpu 15528 sock 0 vmalloc 5648384 shmem 163840 file_mapped 2015232 unevictable 950272 slab 18168416 
+MemTotal:        5107996 kB
+MemFree:         3533140 kB
+MemAvailable:    3072620 kB
+Cached:           417080 kB
+SwapTotal:       5107992 kB
+SwapFree:        3855196 kB
+AnonPages:        307000 kB
+Shmem:             15020 kB
+Slab:             195380 kB
+PageTables:        94348 kB
+SecPageTables:         0 kB
+load { 4.38 4.15 3.82 } free 49%

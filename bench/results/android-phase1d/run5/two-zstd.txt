@@ -1,0 +1,51 @@
+== two zstd, fresh VM
+load { 3.22 3.61 3.57 } free 62%
+load { 3.22 3.61 3.57 } free 62%
+already connected to 127.0.0.1:15665
+android is running, adb at 127.0.0.1:15665
+tug android start returned: 0.05 s
+start to sys.boot_completed: 10.25 s
+start to the first window (Settings): 10.58 s
+load { 3.32 3.62 3.57 } free 62%
+load { 3.28 3.60 3.56 } free 62%
+already connected to 127.0.0.1:15568
+second is running, adb at 127.0.0.1:15568
+tug android start returned: 0.04 s
+start to sys.boot_completed: 0.09 s
+start to the first window (Settings): 0.43 s
+load { 3.42 3.62 3.57 } free 61%
+== android and second idle, no spare
+13:42:45 hostMemoryBytes 1614 MB; footprint 1539 MB; guest resident 1.5G dirty 1.4G swapped 17.9M; Mac compressor 10887 MB stored in 4650 MB; free 64%; load { 3.94 3.67 3.59 }
+load { 3.94 3.67 3.59 }
+Mac hostMemoryBytes 1614 MB; VM used 1234 MB
+  android running cgroup 579 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  gold1 stopped cgroup 0 MB
+  second running cgroup 220 MB
+  t2 stopped cgroup 0 MB
+  android: Total RAM: 5,107,996K (status normal)
+  android:  Free RAM: 4,025,278K (   66,754K cached pss +    71,360K cached kernel + 3,887,164K free)
+  android:  Used RAM:   517,232K (  289,904K used pss +   227,328K kernel)
+  second: Total RAM: 5,107,996K (status normal)
+  second:  Free RAM: 4,068,756K (  110,384K cached pss +    71,356K cached kernel + 3,887,016K free)
+  second:  Used RAM:   570,227K (  342,903K used pss +   227,324K kernel)
+MemTotal:        5107996 kB
+MemFree:         3883316 kB
+MemAvailable:    3903368 kB
+Cached:           437576 kB
+AnonPages:        401764 kB
+Shmem:             26088 kB
+Slab:             115240 kB
+PageTables:        46512 kB
+SecPageTables:         0 kB
+pid 95 main ksm_merging_pages 4
+pid 119 surfaceflinger ksm_merging_pages 18
+pid 256 system_server ksm_merging_pages 1809
+ksm run 1
+ksm pages_shared 4194
+ksm pages_sharing 88381
+ksm pages_unshared 16356
+ksm full_scans 30
+ksm general_profit 342951808
+load { 3.94 3.67 3.59 } free 63%

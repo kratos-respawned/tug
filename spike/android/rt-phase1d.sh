@@ -7,7 +7,7 @@
 #   cost        the empty VM, then one idle instance with the frozen spare behind it, then without
 #   open        5 x Settings' cold start in a running instance, `am start` to its window
 #   five        one running and four frozen, then two running and three frozen
-# Usage: rt-phase1d.sh <step> [relocate] ; writes into $out (default bench/results/android-phase1d/run4).
+# Usage: rt-phase1d.sh <step> [relocate] (or sourced with lib, for its helpers) ; writes into $out (default bench/results/android-phase1d/run4).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 export TUG_HOME=${TUG_HOME:-$HOME/.tug-android-rt}
@@ -35,6 +35,7 @@ since() { python3 -I -c 'import sys; print(f"{float(sys.argv[2]) - float(sys.arg
 stop_all() { for name in $("$tug" android list --json | python3 -I -c 'import json, sys; print(" ".join(a["name"] for a in json.load(sys.stdin) if a["state"] != "stopped"))'); do "$tug" android stop "$name"; done; kill_spare; }
 boot() { "$here/rt-boot.sh" "$1"; close_settings "$1"; }
 
+[ "$1" = lib ] && return
 case $1 in
 handout)
   stop_all; boot android > "$out/handout-first-boot.txt" 2>&1
