@@ -40,6 +40,8 @@ pub struct Layer<'a> {
     pub place: Area,
     /// The buffer has no alpha channel (`XRGB8888`).
     pub opaque: bool,
+    /// Bytes are R G B A, as Android's buffers are, instead of B G R A.
+    pub rgba: bool,
 }
 
 impl Layer<'_> {
@@ -182,7 +184,11 @@ fn paint_layer(layer: &Layer, rect: Rect, target: &mut [u8], stride: usize, repl
         if unscaled {
             let first = source_column(covered.x).unwrap_or(0) * 4;
             let input = &line[first..first + out.len()];
-            if replace && force_alpha {
+            if layer.rgba {
+                for (pixel, source) in out.chunks_exact_mut(4).zip(input.chunks_exact(4)) {
+                    put(pixel, &bgra(source), replace, force_alpha);
+                }
+            } else if replace && force_alpha {
                 for (pixel, source) in out.chunks_exact_mut(4).zip(input.chunks_exact(4)) {
                     let value = u32::from_le_bytes(source.try_into().unwrap()) | 0xff00_0000;
                     pixel.copy_from_slice(&value.to_le_bytes());
@@ -197,11 +203,20 @@ fn paint_layer(layer: &Layer, rect: Rect, target: &mut [u8], stride: usize, repl
         } else {
             for (x, pixel) in (covered.x..).zip(out.chunks_exact_mut(4)) {
                 if let Some(column) = source_column(x) {
-                    put(pixel, &line[column * 4..column * 4 + 4], replace, force_alpha);
+                    let source = &line[column * 4..column * 4 + 4];
+                    if layer.rgba {
+                        put(pixel, &bgra(source), replace, force_alpha);
+                    } else {
+                        put(pixel, source, replace, force_alpha);
+                    }
                 }
             }
         }
     }
+}
+
+fn bgra(rgba: &[u8]) -> [u8; 4] {
+    [rgba[2], rgba[1], rgba[0], rgba[3]]
 }
 
 /// Source over destination, both premultiplied B G R A.
@@ -272,6 +287,7 @@ mod tests {
                 source: Area::new(0.0, 0.0, 16.0, 8.0),
                 place: Area::new(0.0, 0.0, 16.0, 8.0),
                 opaque: false,
+                rgba: false,
             },
             Layer {
                 pixels: &child,
@@ -279,6 +295,7 @@ mod tests {
                 source: Area::new(0.0, 0.0, 2.0, 2.0),
                 place: Area::new(4.0, 2.0, 2.0, 2.0),
                 opaque: false,
+                rgba: false,
             },
             Layer {
                 pixels: &zoomed,
@@ -286,6 +303,7 @@ mod tests {
                 source: Area::new(0.0, 0.0, 2.0, 2.0),
                 place: Area::new(12.0, 4.0, 4.0, 4.0),
                 opaque: true,
+                rgba: false,
             },
         ];
         let rects = [Rect::new(3, 1, 4, 4), Rect::new(0, 7, 16, 1), Rect::new(11, 3, 5, 5)];
@@ -334,6 +352,7 @@ mod tests {
                 source: Area::new(0.0, 0.0, 8.0, 8.0),
                 place: Area::new(0.0, 0.0, 8.0, 8.0),
                 opaque: false,
+                rgba: false,
             },
             Layer {
                 pixels: &child,
@@ -341,6 +360,7 @@ mod tests {
                 source: Area::new(0.0, 0.0, 2.0, 2.0),
                 place: Area::new(4.0, 2.0, 2.0, 2.0),
                 opaque: false,
+                rgba: false,
             },
         ];
         let changed = layers[1].canvas_damage(Rect::new(0, 0, 2, 2));
@@ -368,6 +388,7 @@ mod tests {
             source: Area::new(0.0, 0.0, 8.0, 4.0),
             place: Area::new(0.0, 0.0, 8.0, 4.0),
             opaque: true,
+            rgba: false,
         };
         assert_eq!(layer.canvas_damage(Rect::new(7, 1, 1, 1)), Rect::new(7, 1, 1, 1));
 
@@ -388,6 +409,38 @@ mod tests {
     }
 
     #[test]
+    fn rgba_layers_come_out_bgra_at_any_scale_and_under_blending() {
+        let android = solid(2, 2, [10, 20, 30, 255]);
+        let layer = Layer {
+            pixels: &android,
+            stride: 8,
+            source: Area::new(0.0, 0.0, 2.0, 2.0),
+            place: Area::new(0.0, 0.0, 2.0, 2.0),
+            opaque: false,
+            rgba: true,
+        };
+        let halved = Layer {
+            place: Area::new(0.0, 0.0, 1.0, 1.0),
+            ..layer
+        };
+        let half_covered = [0u8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        let below = Layer {
+            pixels: &half_covered,
+            stride: 8,
+            source: Area::new(0.0, 0.0, 2.0, 2.0),
+            place: Area::new(0.0, 0.0, 2.0, 2.0),
+            opaque: false,
+            rgba: false,
+        };
+        let rect = Rect::new(0, 0, 2, 2);
+        for layers in [vec![layer], vec![below, halved]] {
+            let mut out = Vec::new();
+            paint(&layers, &[rect], &mut out);
+            assert_eq!(pixel_at(&out, rect, 0, 0), [30, 20, 10, 255]);
+        }
+    }
+
+    #[test]
     fn opaque_layers_get_a_full_alpha_byte_alone_and_flattened() {
         let below = solid(2, 1, [5, 5, 5, 0]);
         let lone = [Layer {
@@ -396,6 +449,7 @@ mod tests {
             source: Area::new(0.0, 0.0, 2.0, 1.0),
             place: Area::new(0.0, 0.0, 2.0, 1.0),
             opaque: true,
+            rgba: false,
         }];
         let rect = Rect::new(0, 0, 2, 1);
         let mut out = Vec::new();
@@ -410,6 +464,7 @@ mod tests {
                 source: Area::new(0.0, 0.0, 1.0, 1.0),
                 place: Area::new(1.0, 0.0, 1.0, 1.0),
                 opaque: false,
+                rgba: false,
             },
             Layer {
                 pixels: &below,
@@ -417,6 +472,7 @@ mod tests {
                 source: Area::new(0.0, 0.0, 2.0, 1.0),
                 place: Area::new(0.0, 0.0, 2.0, 1.0),
                 opaque: true,
+                rgba: false,
             },
         ];
         out.clear();

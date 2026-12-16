@@ -1,0 +1,72 @@
+12-15 17:10:55.236    75   148 D libEGL  : loaded /vendor/lib64/egl/libEGL_angle.so
+12-15 17:10:55.240    75   148 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_angle.so
+12-15 17:10:55.240    75   148 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_angle.so
+12-15 17:10:55.248    75   148 D libEGL  : dlopen (libGLESv2_angle.so) success at 0xc17ca8b6e7e1f089
+12-15 17:10:55.253    96    96 E SurfaceFlinger: Unrecognized RenderEngineType ; ignoring!
+12-15 17:10:55.253    96    96 D RenderEngine: Threaded RenderEngine with SkiaGL Backend
+12-15 17:10:55.253    96   165 W libprocessgroup: Failed to apply SFRenderEnginePolicy task profile: No such file or directory
+12-15 17:10:55.253    96   165 W RenderEngine: Failed to set render-engine task profile!
+12-15 17:10:55.253    96   165 W RenderEngine: Couldn't set SCHED_FIFO
+12-15 17:10:55.255    96   165 D libEGL  : loaded /vendor/lib64/egl/libEGL_angle.so
+12-15 17:10:55.255    96   165 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_angle.so
+12-15 17:10:55.255    96   165 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_angle.so
+12-15 17:10:55.257    96   165 D libEGL  : dlopen (libGLESv2_angle.so) success at 0xd92faf2af987cbb7
+12-15 17:10:55.258    75   148 W libEGL  : ANGLE Warn:RendererVk.cpp:2879 (initFeatures): Unknown GPU architecture
+12-15 17:10:55.261    96   165 W libEGL  : ANGLE Warn:RendererVk.cpp:2879 (initFeatures): Unknown GPU architecture
+12-15 17:10:55.264    96   165 I ANGLE   : Version (2.1.20440 git hash: 353815e0d958), Renderer (Vulkan 1.4.357 (Virtio-GPU Venus (Apple M4 Pro) (0x00000064)))
+12-15 17:10:55.265    75   148 I ANGLE   : Version (2.1.20440 git hash: 353815e0d958), Renderer (Vulkan 1.4.357 (Virtio-GPU Venus (Apple M4 Pro) (0x00000064)))
+12-15 17:10:55.266    96   165 I RenderEngine: Realtime priority unsupported, degrading gracefully to high priority
+12-15 17:10:55.272    96   165 I RenderEngine: OpenGL ES informations:
+12-15 17:10:55.272    96   165 I RenderEngine: vendor    : Google Inc. (Apple)
+12-15 17:10:55.272    96   165 I RenderEngine: renderer  : ANGLE (Apple, Vulkan 1.4.357 (Virtio-GPU Venus (Apple M4 Pro) (0x00000064)), venus-26.99.99)
+12-15 17:10:55.272    96   165 I RenderEngine: version   : OpenGL ES 3.1.0 (ANGLE 2.1.20440 git hash: 353815e0d958)
+12-15 17:10:55.272    96   165 I RenderEngine: extensions: GL_AMD_performance_monitor GL_ANGLE_base_vertex_base_instance GL_ANGLE_base_vertex_base_instance_shader_builtin GL_ANGLE_client_arrays GL_ANGLE_compressed_texture_etc GL_ANGLE_copy_texture_3d GL_ANGLE_depth_texture GL_ANGLE_framebuffer_blit GL_ANGLE_framebuffer_multisample GL_ANGLE_get_image GL_ANGLE_get_serialized_context_string GL_ANGLE_
+12-15 17:10:55.272    96   165 I RenderEngine: GL_MAX_TEXTURE_SIZE = 16384
+12-15 17:10:55.272    96   165 I RenderEngine: GL_MAX_VIEWPORT_DIMS = 16384
+12-15 17:10:55.341   189   200 D libEGL  : loaded /vendor/lib64/egl/libEGL_angle.so
+12-15 17:10:55.341   189   200 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_angle.so
+12-15 17:10:55.341   189   200 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_angle.so
+12-15 17:10:55.343   189   200 D libEGL  : dlopen (libGLESv2_angle.so) success at 0x6b620cd181e3218b
+12-15 17:10:55.346   189   200 W libEGL  : ANGLE Warn:RendererVk.cpp:2879 (initFeatures): Unknown GPU architecture
+12-15 17:10:55.349   189   200 I ANGLE   : Version (2.1.20440 git hash: 353815e0d958), Renderer (Vulkan 1.4.357 (Virtio-GPU Venus (Apple M4 Pro) (0x00000064)))
+12-15 17:10:55.566    72    72 D libEGL  : loaded /vendor/lib64/egl/libEGL_angle.so
+12-15 17:10:55.566    72    72 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_angle.so
+12-15 17:10:55.566    72    72 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_angle.so
+12-15 17:10:55.568    72    72 D libEGL  : dlopen (libGLESv2_angle.so) success at 0x56592c9521b64459
+12-15 17:10:59.779    96   165 D RenderEngine: Shader cache generated 75 shaders in 4495.796875 ms
+12-15 17:10:59.780    96   165 W RenderEngine: Couldn't set SCHED_FIFO for primeCache
+12-15 17:11:00.478   442   442 V GraphicsEnvironment: ANGLE Developer option for 'com.android.networkstack' set to: 'default'
+12-15 17:11:00.479   442   442 V GraphicsEnvironment: ANGLE GameManagerService for com.android.networkstack: false
+12-15 17:11:00.513   479   479 V GraphicsEnvironment: ANGLE Developer option for 'com.android.settings' set to: 'default'
+12-15 17:11:00.513   479   479 V GraphicsEnvironment: ANGLE GameManagerService for com.android.settings: false
+12-15 17:11:00.515   495   495 V GraphicsEnvironment: ANGLE Developer option for 'android.ext.services' set to: 'default'
+12-15 17:11:00.515   495   495 V GraphicsEnvironment: ANGLE GameManagerService for android.ext.services: false
+12-15 17:11:00.530   479   530 D libEGL  : dlopen (libGLESv2_angle.so) success at 0x56592c9521b64459
+12-15 17:11:00.553   479   527 D libEGL  : dlopen (libGLESv2_angle.so) success at 0x56592c9521b64459
+12-15 17:11:00.556   479   527 W libEGL  : ANGLE Warn:RendererVk.cpp:2879 (initFeatures): Unknown GPU architecture
+12-15 17:11:00.558   479   527 I ANGLE   : Version (2.1.20440 git hash: 353815e0d958), Renderer (Vulkan 1.4.357 (Virtio-GPU Venus (Apple M4 Pro) (0x00000064)))
+12-15 17:11:08.402   621   621 V GraphicsEnvironment: ANGLE Developer option for 'org.lineageos.settingsconfig' set to: 'default'
+12-15 17:11:08.402   621   621 V GraphicsEnvironment: ANGLE GameManagerService for org.lineageos.settingsconfig: false
+12-15 17:11:08.423   645   645 V GraphicsEnvironment: ANGLE Developer option for 'org.protonaosp.deviceconfig' set to: 'default'
+12-15 17:11:08.423   645   645 V GraphicsEnvironment: ANGLE GameManagerService for org.protonaosp.deviceconfig: false
+12-15 17:11:08.428   680   680 V GraphicsEnvironment: ANGLE Developer option for 'dev.tug.home' set to: 'default'
+12-15 17:11:08.428   680   680 V GraphicsEnvironment: ANGLE GameManagerService for dev.tug.home: false
+12-15 17:11:08.430   680   708 D libEGL  : dlopen (libGLESv2_angle.so) success at 0x56592c9521b64459
+12-15 17:11:08.436   661   661 V GraphicsEnvironment: ANGLE Developer option for 'com.android.providers.media.module' set to: 'default'
+12-15 17:11:08.436   661   661 V GraphicsEnvironment: ANGLE GameManagerService for com.android.providers.media.module: false
+12-15 17:11:08.438   680   700 D libEGL  : dlopen (libGLESv2_angle.so) success at 0x56592c9521b64459
+12-15 17:11:08.442   699   699 V GraphicsEnvironment: ANGLE Developer option for 'org.lineageos.lineageparts' set to: 'default'
+12-15 17:11:08.442   680   700 W libEGL  : ANGLE Warn:RendererVk.cpp:2879 (initFeatures): Unknown GPU architecture
+12-15 17:11:08.442   699   699 V GraphicsEnvironment: ANGLE GameManagerService for org.lineageos.lineageparts: false
+12-15 17:11:08.444   680   700 I ANGLE   : Version (2.1.20440 git hash: 353815e0d958), Renderer (Vulkan 1.4.357 (Virtio-GPU Venus (Apple M4 Pro) (0x00000064)))
+12-15 17:11:08.469   731   731 V GraphicsEnvironment: ANGLE Developer option for 'com.android.packageinstaller' set to: 'default'
+12-15 17:11:08.470   731   731 V GraphicsEnvironment: ANGLE GameManagerService for com.android.packageinstaller: false
+12-15 17:11:08.471   749   749 V GraphicsEnvironment: ANGLE Developer option for 'com.android.providers.downloads' set to: 'default'
+12-15 17:11:08.471   749   749 V GraphicsEnvironment: ANGLE GameManagerService for com.android.providers.downloads: false
+12-15 17:11:08.472   757   757 V GraphicsEnvironment: ANGLE Developer option for 'com.android.providers.contacts' set to: 'default'
+12-15 17:11:08.472   757   757 V GraphicsEnvironment: ANGLE GameManagerService for com.android.providers.contacts: false
+12-15 17:11:08.496   786   786 V GraphicsEnvironment: ANGLE Developer option for 'com.android.permissioncontroller' set to: 'default'
+12-15 17:11:08.496   786   786 V GraphicsEnvironment: ANGLE GameManagerService for com.android.permissioncontroller: false
+12-15 17:11:08.602    96   581 D libEGL  : dlopen (libGLESv2_angle.so) success at 0xd92faf2af987cbb7
+12-15 17:11:11.426   825   825 V GraphicsEnvironment: ANGLE Developer option for 'com.android.localtransport' set to: 'default'
+12-15 17:11:11.426   825   825 V GraphicsEnvironment: ANGLE GameManagerService for com.android.localtransport: false

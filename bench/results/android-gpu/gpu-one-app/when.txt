@@ -1,0 +1,4 @@
+2026-12-15T17:04:16Z
+load { 3.19 3.25 3.35 }
+System-wide memory free percentage: 59%
+vm.swapusage: total = 5120.00M  used = 4009.50M  free = 1110.50M  (encrypted)

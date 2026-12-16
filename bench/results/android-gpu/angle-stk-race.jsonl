@@ -1,0 +1,1 @@
+{"mode": "idle", "seconds": 10.1, "fps": 60.6, "hostPercent": 4.4, "tugdPercent": 65.3, "guestPercent": {"tug-compositor": 30.1, "surfaceflinger": 2.3, "composer@2.1-se": 1.1, "org.supertuxkart.stk": 8.7}, "load": [2.37, 3.3, 3.58], "android": {}, "stats": {"framesPerSecond": 60, "framesPresented": 614, "keyToFrame": {"count": 0, "median": 0, "p95": 0}}}

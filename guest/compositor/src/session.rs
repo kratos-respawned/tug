@@ -17,6 +17,14 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
 
+use smithay::backend::allocator::Buffer as _;
+use smithay::backend::allocator::Format as DmabufFormat;
+use smithay::backend::allocator::Fourcc;
+use smithay::backend::allocator::Modifier;
+use smithay::backend::allocator::dmabuf::Dmabuf;
+use smithay::backend::allocator::dmabuf::DmabufMapping;
+use smithay::backend::allocator::dmabuf::DmabufMappingMode;
+use smithay::backend::allocator::dmabuf::WeakDmabuf;
 use smithay::backend::renderer::utils::CommitCounter;
 use smithay::backend::renderer::utils::RendererSurfaceStateUserData;
 use smithay::backend::renderer::utils::SurfaceView;
@@ -90,6 +98,11 @@ use smithay::wayland::shell::xdg::XdgShellState;
 use smithay::wayland::shell::xdg::XdgToplevelSurfaceData;
 use smithay::wayland::shell::xdg::decoration::XdgDecorationHandler;
 use smithay::wayland::shell::xdg::decoration::XdgDecorationState;
+use smithay::wayland::dmabuf::DmabufGlobal;
+use smithay::wayland::dmabuf::DmabufHandler;
+use smithay::wayland::dmabuf::DmabufState;
+use smithay::wayland::dmabuf::ImportNotifier;
+use smithay::wayland::dmabuf::get_dmabuf;
 use smithay::wayland::shm;
 use smithay::wayland::shm::ShmHandler;
 use smithay::wayland::shm::ShmState;
@@ -131,6 +144,9 @@ pub struct Session {
     xdg_shell_state: XdgShellState,
     _xdg_decoration_state: XdgDecorationState,
     shm_state: ShmState,
+    dmabuf_state: DmabufState,
+    /// Every LINEAR dmabuf a client sent, mapped once when it arrived, so frames read GPU buffers as they read shm.
+    dmabuf_pixels: HashMap<WeakDmabuf, DmabufMapping>,
     seat_state: SeatState<Session>,
     data_device_state: DataDeviceState,
     activation_state: XdgActivationState,
@@ -258,6 +274,8 @@ impl Session {
             xdg_shell_state: XdgShellState::new::<Session>(&dh),
             _xdg_decoration_state: XdgDecorationState::new::<Session>(&dh),
             shm_state: ShmState::new::<Session>(&dh, Vec::new()),
+            dmabuf_state: linear_dmabufs(&dh),
+            dmabuf_pixels: HashMap::new(),
             data_device_state: DataDeviceState::new::<Session>(&dh),
             activation_state: XdgActivationState::new::<Session>(&dh),
             _viewporter_state: ViewporterState::new::<Session>(&dh),
@@ -569,7 +587,7 @@ impl Session {
         else {
             return;
         };
-        let Ok(main_data) = shm::with_buffer_contents(&main.buffer, |_, _, data| data) else {
+        let Some(main_pixels) = pixels(&main.buffer, &self.dmabuf_pixels) else {
             return;
         };
         let canvas_scale = main.view.src.size.w * f64::from(main.buffer_scale) / f64::from(main.view.dst.w.max(1));
@@ -588,30 +606,27 @@ impl Session {
             width: canvas.0 as u32,
             height: canvas.1 as u32,
             scale: (canvas_scale * wire::SCALE_UNIT).round() as u32,
-            opaque: pieces.len() == 1 && main_data.format == Format::Xrgb8888,
+            opaque: pieces.len() == 1 && main_pixels.opaque,
         };
 
         let mut layers = Vec::with_capacity(pieces.len());
         let window = self.windows.get_mut(&id).unwrap();
         let resized = window.shown.as_ref().and_then(|shown| shown.buffer) != Some(buffer);
         for piece in &pieces {
-            // Smithay keeps the client's pool mapped while the buffer lives, and no client request runs before the
-            // frame is built, so the memory stays valid for these slices.
-            let Ok((pointer, length, data)) =
-                shm::with_buffer_contents(&piece.buffer, |pointer, length, data| (pointer as usize, length, data))
-            else {
+            // Smithay keeps the client's pool mapped while the buffer lives, a dmabuf stays mapped until its buffer is
+            // destroyed, and no client request runs before the frame is built, so the memory stays valid.
+            let Some(data) = pixels(&piece.buffer, &self.dmabuf_pixels) else {
                 continue;
             };
-            let start = data.offset as usize;
-            let size = data.stride as usize * data.height as usize;
-            if start + size > length {
+            let size = data.stride * data.height;
+            if data.offset + size > data.length {
                 continue;
             }
-            let pixels = unsafe { std::slice::from_raw_parts((pointer as *const u8).add(start), size) };
+            let pixels = unsafe { std::slice::from_raw_parts((data.pointer as *const u8).add(data.offset), size) };
             let scale = f64::from(piece.buffer_scale);
             let layer = Layer {
                 pixels,
-                stride: data.stride as usize,
+                stride: data.stride,
                 source: Area::new(
                     piece.view.src.loc.x * scale,
                     piece.view.src.loc.y * scale,
@@ -624,7 +639,8 @@ impl Session {
                     f64::from(piece.view.dst.w) * canvas_scale,
                     f64::from(piece.view.dst.h) * canvas_scale,
                 ),
-                opaque: data.format == Format::Xrgb8888,
+                opaque: data.opaque,
+                rgba: data.rgba,
             };
             if resized || piece.changed {
                 window.damage.add(layer.place_rect(), canvas);
@@ -1148,7 +1164,80 @@ impl Session {
 }
 
 impl BufferHandler for Session {
-    fn buffer_destroyed(&mut self, _buffer: &WlBuffer) {}
+    fn buffer_destroyed(&mut self, buffer: &WlBuffer) {
+        if let Ok(dmabuf) = get_dmabuf(buffer) {
+            self.dmabuf_pixels.remove(&dmabuf.weak());
+        }
+    }
+}
+
+impl DmabufHandler for Session {
+    fn dmabuf_state(&mut self) -> &mut DmabufState {
+        &mut self.dmabuf_state
+    }
+
+    fn dmabuf_imported(&mut self, _global: &DmabufGlobal, dmabuf: Dmabuf, notifier: ImportNotifier) {
+        if dmabuf.num_planes() != 1 {
+            notifier.failed();
+            return;
+        }
+        match dmabuf.map_plane(0, DmabufMappingMode::READ) {
+            Ok(mapping) => {
+                self.dmabuf_pixels.insert(dmabuf.weak(), mapping);
+            }
+            // A buffer created with create_immed cannot fail without killing the client, so it is taken and drawn as
+            // nothing.
+            Err(error) => tracing::warn!("dmabuf {}x{} not mappable: {error:?}", dmabuf.width(), dmabuf.height()),
+        }
+        let _ = notifier.successful::<Session>();
+    }
+}
+
+/// zwp_linux_dmabuf_v1 for 32-bit LINEAR buffers only: GPU clients allocate them host-visible, so the compositor maps
+/// them and reads them like shm.
+fn linear_dmabufs(dh: &DisplayHandle) -> DmabufState {
+    let mut state = DmabufState::new();
+    let formats = [Fourcc::Argb8888, Fourcc::Xrgb8888, Fourcc::Abgr8888, Fourcc::Xbgr8888]
+        .map(|code| DmabufFormat { code, modifier: Modifier::Linear });
+    state.create_global::<Session>(dh, formats);
+    state
+}
+
+/// A buffer's memory and layout, shm or a mapped dmabuf.
+struct Pixels {
+    pointer: usize,
+    length: usize,
+    offset: usize,
+    stride: usize,
+    height: usize,
+    opaque: bool,
+    rgba: bool,
+}
+
+fn pixels(buffer: &WlBuffer, dmabufs: &HashMap<WeakDmabuf, DmabufMapping>) -> Option<Pixels> {
+    if let Ok(dmabuf) = get_dmabuf(buffer) {
+        let mapping = dmabufs.get(&dmabuf.weak())?;
+        let code = dmabuf.format().code;
+        return Some(Pixels {
+            pointer: mapping.ptr() as usize,
+            length: mapping.length(),
+            offset: 0,
+            stride: dmabuf.strides().next()? as usize,
+            height: dmabuf.height() as usize,
+            opaque: matches!(code, Fourcc::Xrgb8888 | Fourcc::Xbgr8888),
+            rgba: matches!(code, Fourcc::Abgr8888 | Fourcc::Xbgr8888),
+        });
+    }
+    shm::with_buffer_contents(buffer, |pointer, length, data| Pixels {
+        pointer: pointer as usize,
+        length,
+        offset: data.offset as usize,
+        stride: data.stride as usize,
+        height: data.height as usize,
+        opaque: data.format == Format::Xrgb8888,
+        rgba: false,
+    })
+    .ok()
 }
 
 impl CompositorHandler for Session {
@@ -1461,6 +1550,7 @@ smithay::delegate_compositor!(Session);
 smithay::delegate_xdg_shell!(Session);
 smithay::delegate_xdg_decoration!(Session);
 smithay::delegate_shm!(Session);
+smithay::delegate_dmabuf!(Session);
 smithay::delegate_seat!(Session);
 smithay::delegate_data_device!(Session);
 smithay::delegate_output!(Session);

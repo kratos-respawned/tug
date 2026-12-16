@@ -20,19 +20,22 @@ if [ ! -e /var/lib/waydroid/waydroid.cfg ]; then
 fi
 python3 - <<'EOF'
 import configparser
+import os
 path = "/var/lib/waydroid/waydroid.cfg"
 cfg = configparser.ConfigParser()
 cfg.read(path)
 if not cfg.has_section("properties"):
     cfg.add_section("properties")
 props = {"persist.waydroid.multi_windows": "true", "ro.debuggable": "1", "ro.adb.secure": "0", "persist.waydroid.suspend": "false"}
-try:
-    for line in open("/android/props"):
-        if "=" in line and not line.startswith("#"):
-            key, value = line.strip().split("=", 1)
-            props[key] = value
-except FileNotFoundError:
-    pass
+gpu = os.environ.get("GPU")
+for props_file in ["/android/props", "/spike/gpu/props" if gpu else "", "/spike/gpu/angle.props" if gpu == "angle" else ""]:
+    try:
+        for line in open(props_file):
+            if "=" in line and not line.startswith("#"):
+                key, value = line.strip().split("=", 1)
+                props[key] = value
+    except FileNotFoundError:
+        pass
 cfg.remove_section("properties")
 cfg.add_section("properties")
 for key, value in props.items():
@@ -54,6 +57,7 @@ if [ -d /android/overlay ]; then
     mknod "/var/lib/waydroid/overlay$path" c 0 0
   done
 fi
+[ -z "${GPU:-}" ] || cp -a /spike/gpu/overlay/. /mesa/. /var/lib/waydroid/overlay/
 
 # Waydroid binds the Wayland socket only when the session's user owns it; Tug's session socket is root's, mode 777.
 chown 1000 "$WAYLAND_DISPLAY"

@@ -1,0 +1,2 @@
+# Venus, Mesa's Vulkan driver for virtio-gpu; Waydroid names no Vulkan driver for virtio_gpu.
+ro.hardware.vulkan=virtio

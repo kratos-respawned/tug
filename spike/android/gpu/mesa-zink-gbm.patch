@@ -1,0 +1,69 @@
+diff --git a/src/gallium/drivers/zink/zink_resource.c b/src/gallium/drivers/zink/zink_resource.c
+index 678f455aff6..a50965823de 100644
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -2117,8 +2117,13 @@ create_image(struct zink_screen *screen, struct zink_resource_object *obj,
+    }
+ 
+    alloc_info->need_dedicated = get_image_memory_requirement(screen, obj, (ici.flags & VK_IMAGE_CREATE_DISJOINT_BIT) ? num_planes : 1, &reqs);
++   bool linear_layout = ici.tiling == VK_IMAGE_TILING_LINEAR || mod == DRM_FORMAT_MOD_LINEAR;
+    if (templ->usage == PIPE_USAGE_STAGING && ici.tiling == VK_IMAGE_TILING_LINEAR)
+       alloc_info->flags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
++   /* A shared LINEAR image on Venus becomes a mappable blob only in host-visible memory, which a compositor that
++    * reads dma-bufs on the CPU needs. */
++   else if (DETECT_OS_ANDROID && linear_layout && (templ->bind & (PIPE_BIND_SHARED | PIPE_BIND_SCANOUT)))
++      alloc_info->flags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+    else
+       alloc_info->flags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+ 
+diff --git a/src/gbm/backends/dri/gbm_dri.c b/src/gbm/backends/dri/gbm_dri.c
+index b031d844878..e2c752907dd 100644
+--- a/src/gbm/backends/dri/gbm_dri.c
++++ b/src/gbm/backends/dri/gbm_dri.c
+@@ -242,7 +242,7 @@ dri_screen_create_for_driver(struct gbm_dri_device *dri, char *driver_name, bool
+    bool swrast = driver_name == NULL; /* If it's pure swrast, not just swkms. */
+    enum dri_screen_type type = DRI_SCREEN_SWRAST;
+    if (!swrast) {
+-      if (!strcmp(driver_name, "zink"))
++      if (!strcmp(driver_name, "zink") && !DETECT_OS_ANDROID)
+          type = DRI_SCREEN_KOPPER;
+       else if (!strcmp(driver_name, "kms_swrast"))
+          type = DRI_SCREEN_KMS_SWRAST;
+diff --git a/src/virtio/vulkan/vn_physical_device.c b/src/virtio/vulkan/vn_physical_device.c
+index 788a8e51e1a..b688194143e 100644
+--- a/src/virtio/vulkan/vn_physical_device.c
++++ b/src/virtio/vulkan/vn_physical_device.c
+@@ -1091,13 +1091,12 @@ vn_physical_device_init_external_memory(
+       physical_dev->external_memory.renderer_handle_type =
+          VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT;
+ 
+-#ifdef VK_USE_PLATFORM_ANDROID_KHR
+       physical_dev->external_memory.supported_handle_types |=
+-         VK_EXTERNAL_MEMORY_HANDLE_TYPE_ANDROID_HARDWARE_BUFFER_BIT_ANDROID;
+-#else
+-      physical_dev->external_memory.supported_handle_types =
+          VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT |
+          VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT;
++#ifdef VK_USE_PLATFORM_ANDROID_KHR
++      physical_dev->external_memory.supported_handle_types |=
++         VK_EXTERNAL_MEMORY_HANDLE_TYPE_ANDROID_HARDWARE_BUFFER_BIT_ANDROID;
+ #endif
+    }
+ }
+@@ -1176,14 +1175,14 @@ vn_physical_device_get_native_extensions(
+       exts->ANDROID_external_memory_android_hardware_buffer = true;
+       exts->ANDROID_native_buffer = true;
+    }
+-#else  /* VK_USE_PLATFORM_ANDROID_KHR */
++#endif /* VK_USE_PLATFORM_ANDROID_KHR */
++   /* Zink's DRM screen, which Android's GBM gralloc uses, needs dma-buf fds as on Linux. */
+    if (physical_dev->external_memory.renderer_handle_type) {
+ #if !DETECT_OS_WINDOWS
+       exts->KHR_external_memory_fd = true;
+       exts->EXT_external_memory_dma_buf = true;
+ #endif /* !DETECT_OS_WINDOWS */
+    }
+-#endif /* VK_USE_PLATFORM_ANDROID_KHR */
+ 
+ #ifdef VN_USE_WSI_PLATFORM
+    exts->KHR_incremental_present = true;

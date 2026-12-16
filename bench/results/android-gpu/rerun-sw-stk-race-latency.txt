@@ -1,0 +1,1 @@
+SurfaceFlinger latency, game window, last 127 frames: fps 17.0 median ms 66.4 p95 ms 83.4 max ms 89.2
