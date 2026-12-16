@@ -16,7 +16,9 @@ use smithay::reexports::wayland_server::Resource;
 use smithay::utils::Logical;
 use smithay::utils::Point;
 use smithay::utils::SERIAL_COUNTER;
+use smithay::wayland::compositor;
 use smithay::wayland::selection::data_device::set_data_device_focus;
+use smithay::wayland::shell::xdg::XdgToplevelSurfaceData;
 
 use crate::session::Session;
 use crate::windows::Role;
@@ -67,6 +69,9 @@ impl Session {
     }
 
     pub fn pointer_button(&mut self, button: wire::Button) {
+        if button.pressed {
+            self.raise_android_app();
+        }
         let pointer = self.seat.get_pointer().unwrap();
         let state = if button.pressed {
             ButtonState::Pressed
@@ -81,6 +86,24 @@ impl Session {
         };
         pointer.button(self, &event);
         pointer.frame(self);
+    }
+
+    /// Every Android app covers the whole display and Android gives a click to its top one, which may not be this
+    /// window's app: Android also raises apps by itself. Focus given again makes Waydroid raise this window's app,
+    /// and the patched services.jar returns from that only once Android's input follows, so the click lands here.
+    fn raise_android_app(&mut self) {
+        let id = self.pointer_window;
+        let Some(Role::Toplevel(toplevel)) = self.windows.get(&id).map(|window| &window.role) else { return };
+        let app_id = compositor::with_states(toplevel.wl_surface(), |states| {
+            let role = states.data_map.get::<XdgToplevelSurfaceData>().unwrap().lock().unwrap();
+            role.app_id.clone()
+        });
+        if !app_id.is_some_and(|app_id| app_id.starts_with("waydroid.")) {
+            return;
+        }
+        let keyboard = self.seat.get_keyboard().unwrap();
+        keyboard.set_focus(self, None, SERIAL_COUNTER.next_serial());
+        self.focus(id, true);
     }
 
     pub fn pointer_axis(&mut self, axis: wire::Axis) {

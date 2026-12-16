@@ -81,7 +81,8 @@ final class SessionConnection {
                     case .frame(let frame):
                         guard helloSeen, let buffers = surfaces[surface] else { continue }
                         buffers.inFlight.wait()
-                        guard let picture = try buffers.draw(frame) else {
+                        // A frame of a window that just closed can name a canvas the guest already removed.
+                        guard let picture = try? buffers.draw(frame) else {
                             buffers.inFlight.signal()
                             continue
                         }

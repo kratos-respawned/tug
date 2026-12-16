@@ -2,6 +2,9 @@
 persist.waydroid.width=540
 persist.waydroid.height=1200
 ro.sf.lcd_density=420
+# Freeform tasks get a caption bar from the framework unless WM Shell draws it; this image has no SystemUI, so with
+# the caption on the shell no app has one.
+persist.wm.debug.caption_on_shell=true
 # Perfetto's tracing daemons, started by this property; off until someone traces.
 persist.traced.enable=0
 # The composer reads its list of apps that get no window once, before Android sets it to the home app; without

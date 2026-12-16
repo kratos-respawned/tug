@@ -1,6 +1,7 @@
 import AppKit
 
-// The menu bar of a Linux app: its name, Edit actions that reach the app as Ctrl shortcuts, and the Window menu.
+// The menu bar of a Linux app: its name, Edit actions that reach the app as Ctrl shortcuts, and the Window menu, whose
+// Close asks the app to close that one window.
 @MainActor
 enum AppMenu {
     static func install(name: String) {
@@ -22,6 +23,7 @@ enum AppMenu {
             item("Select All", #selector(SurfaceView.selectAll(_:)), "a"),
         ]))
         let window = submenu("Window", [
+            item("Close", #selector(ToplevelWindow.askAppToClose(_:)), "w"),
             item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"),
             item("Zoom", #selector(NSWindow.performZoom(_:))),
             item("Enter Full Screen", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),

@@ -1,0 +1,3 @@
+load { 4.89 5.66 5.20 } free 64%
+am start to the window of com.android.settings/.Settings: 0.38 s
+load { 4.89 5.66 5.20 } free 63%

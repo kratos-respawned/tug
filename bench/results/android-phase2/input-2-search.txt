@@ -1,0 +1,12 @@
+== before: wm 14 16 15 | input 14 16 15 13 | focus 14
+== click on the search field of the Settings Suggestions window (task 15), then w i f i
+12-16 15:43:53.932 I/input_interaction(  275): Interaction with: a7fd9d7 com.android.settings/com.android.settings.SubSettings (server), 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:43:53.980 I/wm_task_to_front(  275): [0,15]
+12-16 15:43:53.997 I/wm_focused_root_task(  275): [0,0,15,14,setFocusedTask]
+12-16 15:43:53.997 I/input_focus(  275): [Focus request e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity,reason=UpdateInputWindows]
+12-16 15:43:54.024 I/input_focus(  275): [Focus leaving 42d54c0 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:43:54.024 I/input_focus(  275): [Focus entering e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:43:54.034 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:43:54.044 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), a7fd9d7 com.android.settings/com.android.settings.SubSettings (server), PointerEventDispatcher0 (server), 
+12-16 15:43:54.093 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+== after: wm 15 14 16 | input 15 14 16 13 | focus 15

@@ -1,0 +1,32 @@
+load { 2.48 4.64 4.85 } free 64%
+am start to the window of com.android.settings/.Settings: 0.39 s
+== after app 1
+20:49:57 hostMemoryBytes 1378 MB; footprint 1314 MB; guest resident 1.2G dirty 1.1G swapped 161.6M; Metal resident 0; Mac compressor 9869 MB stored in 4462 MB; free 65%; load { 2.26 4.07 4.62 }
+load { 2.26 4.07 4.62 }
+Mac hostMemoryBytes 1378 MB; VM used 1087 MB
+  android running cgroup 728 MB
+  android: Total RAM: 5,107,996K (status normal)
+  android:  Free RAM: 4,094,827K (   81,423K cached pss +    48,164K cached kernel + 3,965,240K free)
+  android:  Used RAM:   730,779K (  443,291K used pss +   287,488K kernel)
+MemTotal:        5107996 kB
+MemFree:         3965900 kB
+MemAvailable:    4041624 kB
+Cached:           478300 kB
+AnonPages:        363116 kB
+Shmem:             98284 kB
+Slab:             106568 kB
+PageTables:        43404 kB
+SecPageTables:         0 kB
+pid 104 main ksm_merging_pages 355
+pid 132 surfaceflinger ksm_merging_pages 4353
+pid 276 system_server ksm_merging_pages 721
+ksm run 1
+ksm pages_shared 2438
+ksm pages_sharing 33450
+ksm pages_unshared 5787
+ksm full_scans 47
+ksm general_profit 118793088
+window host footprint 42 MB
+SESSION  APP       IN  WINDOW    SIZE      SCALE
+s1       Waydroid      Settings  540x1200  2
+s2       Waydroid

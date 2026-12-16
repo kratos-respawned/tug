@@ -1,0 +1,43 @@
+== new root disk, fresh VM; three apps open: wm 9 8 7 (9 LineageOS logo, 8 Settings Suggestions, 7 Settings)
+== Window > Close (cmd+w) on the LineageOS Settings window, then a click on Network & internet in Settings, then a click on the search field of Settings Suggestions and w i f i
+12-16 15:53:34.074 I/wm_focused_root_task(  262): [0,0,9,7,setFocusedTask]
+12-16 15:53:34.075 I/input_focus(  262): [Focus request 52ca4e9 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity,reason=UpdateInputWindows]
+12-16 15:53:34.076 I/input_focus(  262): [Focus leaving 840a946 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:53:34.076 I/input_focus(  262): [Focus entering 52ca4e9 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-16 15:53:34.164 I/wm_finish_activity(  262): [0,47888790,9,org.lineageos.lineageparts/.logo.PlatLogoActivity,remove-task]
+12-16 15:53:34.168 I/wm_focused_root_task(  262): [0,0,7,9,finish-top adjustFocusToNextFocusableTask]
+12-16 15:53:34.173 I/input_interaction(  262): Interaction with: 52ca4e9 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:53:34.216 I/input_focus(  262): [Focus request 840a946 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-16 15:53:34.268 I/input_focus(  262): [Focus leaving 52ca4e9 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=NO_WINDOW]
+12-16 15:53:34.270 I/input_focus(  262): [Focus entering 840a946 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:53:34.295 I/wm_focused_root_task(  262): [0,0,8,7,setFocusedTask]
+12-16 15:53:34.298 I/input_focus(  262): [Focus request 2ff47ac com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity,reason=UpdateInputWindows]
+12-16 15:53:34.319 I/input_focus(  262): [Focus leaving 840a946 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:53:34.319 I/input_focus(  262): [Focus entering 2ff47ac com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:53:34.388 I/wm_task_removed(  262): [9,removeChild:removeChild last r=ActivityRecord{2dab996 u0 org.lineageos.lineageparts/.logo.PlatLogoActivity} t-1 f}} in t=Task{8e53758 #9 type=standard A=1000:org.lineageos.lineageparts}]
+12-16 15:53:34.388 I/wm_task_removed(  262): [9,removeChild]
+12-16 15:53:39.237 I/input_interaction(  262): Interaction with: 2ff47ac com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:53:39.258 I/wm_focused_root_task(  262): [0,0,7,8,setFocusedTask]
+12-16 15:53:39.258 I/input_focus(  262): [Focus request 840a946 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-16 15:53:39.260 I/input_focus(  262): [Focus leaving 2ff47ac com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:53:39.260 I/input_focus(  262): [Focus entering 840a946 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:53:39.262 I/input_interaction(  262): Interaction with: 840a946 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:53:39.276 I/input_interaction(  262): Interaction with: 840a946 com.android.settings/com.android.settings.Settings (server), 2ff47ac com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:53:39.304 I/input_focus(  262): [Requesting to set focus to null window,reason=UpdateInputWindows]
+12-16 15:53:39.327 I/input_focus(  262): [Focus leaving 840a946 com.android.settings/com.android.settings.Settings (server),reason=Waiting for window because NOT_FOCUSABLE]
+12-16 15:53:39.439 I/input_focus(  262): [Focus request 840a946 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-16 15:53:39.459 I/input_focus(  262): [Focus entering 840a946 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:53:40.601 I/input_interaction(  262): Interaction with: b2a0464 com.android.settings/com.android.settings.SubSettings (server), 840a946 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:53:40.628 I/wm_focused_root_task(  262): [0,0,8,7,setFocusedTask]
+12-16 15:53:40.629 I/input_focus(  262): [Focus request 2ff47ac com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity,reason=UpdateInputWindows]
+12-16 15:53:40.643 I/input_focus(  262): [Focus leaving 840a946 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:53:40.644 I/input_focus(  262): [Focus entering 2ff47ac com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:53:40.649 I/input_interaction(  262): Interaction with: 2ff47ac com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:53:40.649 I/input_interaction(  262): Interaction with: 2ff47ac com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), b2a0464 com.android.settings/com.android.settings.SubSettings (server), PointerEventDispatcher0 (server), 
+12-16 15:53:40.752 I/input_interaction(  262): Interaction with: 2ff47ac com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+== task 9 removed (remove-task), the click on Settings landed in Settings at 15:53:39.262 (it opened Network & internet, SubSettings), the click on Settings Suggestions landed there at 15:53:40.649 and wifi was typed into it (close-1-settings-after.png, close-2-search-after.png)
+== after: wm 8 7 | input 8 7 6 | focus 8
+SESSION  APP       IN  WINDOW                SIZE      SCALE
+s1       Waydroid      Settings              540x1200  2
+s1       Waydroid      Settings Suggestions  540x1200  2
+s2       Waydroid

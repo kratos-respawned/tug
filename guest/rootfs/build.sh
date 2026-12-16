@@ -19,7 +19,7 @@ fi
 # The smallest x86-64 program, exit(42): boot runs it through FEX to see whether FEX works on this Mac.
 x86_exit_42='\177ELF\002\001\001\000\000\000\000\000\000\000\000\000\002\000\076\000\001\000\000\000\170\000\100\000\000\000\000\000\100\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\100\000\070\000\001\000\000\000\000\000\000\000\001\000\000\000\005\000\000\000\000\000\000\000\000\000\000\000\000\000\100\000\000\000\000\000\000\000\100\000\000\000\000\000\204\000\000\000\000\000\000\000\204\000\000\000\000\000\000\000\000\020\000\000\000\000\000\000\277\052\000\000\000\270\074\000\000\000\017\005'
 
-docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-rootfs}" \
+docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-rootfs}" --sysctl net.ipv6.conf.all.disable_ipv6=1 \
   -v "$here":/in:ro \
   -v "$here/../android":/android:ro \
   -v "$root/build/android/mesa":/android-mesa:ro \
