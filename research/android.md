@@ -261,6 +261,8 @@ Second pass, 2026-12-15 (`bench/android-gpu.md`, runs, load 2.3 to 6.5): Android
 
 Third pass, 2026-12-15 (`bench/android-gpu.md` round 2, runs): `ro.hardware.egl=angle` puts ANGLE on Venus under every app and SurfaceFlinger, OpenGL ES 3.1. Settings cold start 52 to 92 ms. SuperTuxKart at ES 3.1 with its full shader set holds 60 fps; Mac 2,192 MB and Metal 609 MB in the race (Zink at ES 2.0: 2,649 and 793). After the game is force-stopped Metal drops to 176 MB at once and tugd's footprint to about 1,190 MB within 60 s. Not done: HWUI on Vulkan, Settings scroll on ANGLE, software and GPU instances in one VM, the compositor's silent dmabuf warning.
 
+Fourth pass, 2026-12-16 (`bench/android-gpu.md` round 3, runs in Tug's runtime, load 2 to 6, 54 to 65 % free): a VM with Venus boots every instance on ANGLE on Venus, apps on Skia over Vulkan; a VM without it boots software as before. Against software on the same build: app open (`am start` to Settings' window) 0.17 s against 0.32 s, under the 300 ms target; spare hand-out 0.34 s against 0.45 s; thaw from zram 0.28 s against 0.37 s. One idle instance costs 145 MB more on the Mac (1,153 against 1,008 MB). A frozen instance costs 377 MB against 128 MB, 297 MB of it Metal memory that zram cannot compress; with apps on Skia over Vulkan 228 MB, 162 MB of it Metal (one run), still twice the 100 MB target. Freeze and thaw work with GPU buffers alive. HWUI on Vulkan holds 125 MB less Metal than on ANGLE and starts Settings 11 to 13 ms faster, with even frame times (three pairs), so it is the default. Next: give a frozen GPU instance's Metal memory back.
+
 ### Phase 6: newer Android (later)
 
 A LineageOS 21 or 22 image, or our own build. Decided after phases 1 to 4 are in daily use.

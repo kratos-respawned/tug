@@ -139,3 +139,114 @@ Metal memory after a game: `after-game.sh` quits SuperTuxKart and samples tugd's
 - The compositor's lost warnings: it has no tracing subscriber, so a failed dmabuf mapping is silent. A one-line `eprintln` would have saved a round here.
 - Zink's ES 2.0 ceiling (`EXT_custom_border_color` in KosmicKrisp) and Metal memory not returned after a game.
 - Zero copy, above.
+
+## Round 3: the GPU in Tug's runtime (2026-12-16)
+
+Branch `feat/android-gpu` on the merged tree (`42e4535`). Dev tugd `TUG_HOME=~/.tug-android-gpu` (4 CPUs,
+4,096 MiB, `TUG_NO_WINDOW_HOSTS=1`), Android from the DAX tree (a clone of `~/.tug-android/android`), the
+`~/.tug-android-rt` dev VM and the installed Tug running beside it. M4 Pro, 24 GB, on mains power. Raw output in
+`bench/results/android-gpu/runtime/`, each file with the load average and memory_pressure's free percent.
+
+### Build
+
+The GPU toolchain was rebuilt out of the session scratchpad into `/Users/kratos/hehe/tug-android-gpu-spike`
+(`SPIKE` and `OUT=$SPIKE/out-fork` for `spike/gpu/build-virglrenderer-fork.sh`, `build-kosmickrisp.sh`,
+`build-libkrun.sh`). pypi timed out over the hotspot, so the two venvs got the old ones' site-packages copied in
+(same Python, same pinned versions). `otool -L` on `libkrun.dylib`, `libvirglrenderer.1.dylib` and
+`libvulkan_kosmickrisp.dylib` names only the new folder, Homebrew's libepoxy and the system; `strings` finds no
+`/private/tmp` in them, and `grep -rl /private/tmp build/` finds only a comment in libkrun's own test source. Then
+`guest/kernel/build.sh` and `build.sh gpu`, agent, compositor, rootfs and `./build.sh`, all with
+`BUILD_CONTEXT=tug-android-gpu`. `build/tug-gpu` is `build/tug` with the GPU `libkrun.dylib` and `Image-gpu`, started
+with `TUG_GPU=venus VKR_VULKAN_DRIVER=$SPIKE/out-fork/lib/libvulkan_kosmickrisp.dylib`. The patched `services.jar`
+(not committed) was copied from `~/hehe/tug-android`, built there from the same tree.
+
+### What the runtime does now (`9adb38c`, `6485df8`)
+
+When the VM has `/dev/dri/renderD128` and the root disk carries `/usr/share/tug/android/gpu`, the agent:
+- adds the render node to each instance's `/dev`;
+- lays `gpu/` over Android's root: Mesa for Android (`build/android/mesa`, put there by the rootfs build when it is
+  built) and the rc that sets `MESA_LOADER_DRIVER_OVERRIDE=zink`, as `GPU=angle spike/android/run.sh` does;
+- writes Waydroid's props for a render node (`ro.hardware.gralloc=gbm`, `gralloc.gbm.device`), with
+  `ro.hardware.egl=angle`, `ro.hardware.vulkan=virtio` and `debug.hwui.renderer=skiavk`.
+
+Without Venus nothing changes: no render node, software props. The choice is per VM, because the props file and the
+layer are shared by every instance. No per-instance switch was added; it would need the props file and the layer per
+instance and a flag through tug, tugd and the agent, more than a few lines. The abort of round 1 (a software
+Android in a GPU VM picking virgl) came from Waydroid binding the render node and choosing Mesa; it cannot happen
+here, because a GPU VM now always boots GPU instances. Not tried: a software instance in a GPU VM.
+
+Checked in the runtime: SurfaceFlinger's `GLES: ... ANGLE (Apple, Vulkan 1.4.357 (Virtio-GPU Venus (Apple M4 Pro)
+...)), OpenGL ES 3.1.0`, `getprop ro.hardware.egl` angle, tugd reported Settings' 540x1200 window. Pixels in a Mac
+window were not looked at in this round (no window host); rounds 1 and 2 saw them through the same compositor path.
+
+### Numbers, GPU against software
+
+Same build, same home, a fresh VM for each column: software is `build/tug-gpu` without `TUG_GPU`, so the VM has no
+GPU device. `spike/android/rt-phase1d.sh` steps `cost`, `open`, `handout`, `thaw`, run by one driver in that
+order. Timings: 5 runs, median and range. The window poll runs every 50 ms.
+
+| | Software | GPU |
+|---|---|---|
+| Empty VM, Mac (`hostMemoryBytes`) | 605 MB (load 3.6, 63 % free) | 645 MB (load 5.9, 56 %) |
+| One idle instance, Mac, after 100 s and a compaction | 1,008 MB (load 4.2, 61 %) | 1,153 MB, Metal 176 MB (load 3.8, 63 %) |
+| The same with the frozen spare behind it | 1,136 MB (load 6.2, 60 %) | 1,530 MB, Metal 473 MB (load 3.0, 62 %) |
+| So one frozen instance costs | 128 MB | 377 MB, of which 297 MB Metal |
+| Frozen spare inside the VM: cgroup, swapped to zram, zram's memory | 68 MB, 311 MB, 59 MB | 74 MB, 147 MB, 38 MB |
+| Cold boot to `sys.boot_completed`, to Settings' window | 10.3 s, 10.7 s | 9.0 to 9.2 s, 9.2 to 9.4 s (3 boots) |
+| App open: `am start` of Settings to its window | 0.32 s (0.31 to 0.33; load 3.2 to 4.0, 61 to 63 %) | 0.17 s (0.16 to 0.25; load 2.4 to 3.4, 59 to 62 %) |
+| Spare hand-out: `tug android start <new>` to Settings' window | 0.45 s (0.43 to 0.49; load 2.7 to 3.8, 58 to 62 %) | 0.34 s (0.30 to 0.35; load 2.0 to 3.9, 55 to 61 %) |
+| Thaw from zram (60 s frozen) to Settings' window | 0.37 s (0.36 to 0.47; load 3.5 to 4.6, 51 to 63 %) | 0.28 s (0.21 to 0.32; load 2.3 to 11.8, 54 to 62 %) |
+
+- **App open meets the 300 ms target on the GPU**: 0.17 s against software's 0.32 s, and every GPU run is under it.
+  The hand-out and the thaw gain about as much, since both end in the same Settings start.
+- **A frozen GPU instance costs three times a software one.** 297 MB of the 377 MB is Metal memory on the Mac:
+  Venus blobs (buffers, images, heaps) the frozen processes still hold. zram cannot compress it and macOS does not
+  page it; the spare's guest pages compress as before (its swapped-out share is smaller because Metal-backed pages
+  are not guest RAM). The frozen spare holds more Metal than the running instance idle (297 against 176 MB
+  over the empty VM); it is frozen right after boot, so what it allocated while booting (the boot animation's
+  surfaces among them, not checked) is still held. This misses phase 1d's 100 MB target for a frozen instance by far.
+- One idle GPU instance costs 145 MB more than software (1,153 against 1,008 MB), as round 1 found under Waydroid
+  (+114 MB); Metal is 176 MB of it.
+- The GPU column ran with HWUI on skiagl, the default then. **With skiavk** (`runtime/gpu-skiavk/`, after the
+  default changed; one run each, on a VM that had booted one instance before, so its empty line of 905 MB is not
+  clean): one idle instance 1,257 MB with Metal 185 MB (load 2.4, 60 %), with the frozen spare 1,485 MB with Metal
+  347 MB (load 2.4, 58 %). **A frozen instance then costs 228 MB, 162 MB of it Metal**, against 377 and 297 MB on
+  skiagl: better, still twice the 100 MB target. App open on skiavk: 0.17 s (0.16 to 0.18; load 2.3 to 2.8, 44 to
+  57 %), the same as on skiagl. Boot to Settings' window 9.6 s.
+
+**Freeze and thaw with GPU buffers alive** (`runtime/gpu/freeze-open.txt`): Settings open, `tug android freeze`,
+30 s, `tug android thaw`, two swipes: the same SurfaceFlinger and Settings processes, 50 frames rendered after the
+thaw, the window still reported by tugd. The thaw step above also froze and thawed five times with SurfaceFlinger's
+buffers alive. `screencap` from the shell segfaults (`virtio_gpu: driver missing`) on this gralloc; not looked into.
+
+### HWUI on Vulkan (`runtime/hwui/`)
+
+`debug.hwui.renderer` set in the running GPU instance, Settings force-stopped, then `spike/android/rt-hwui.sh`: 5 cold
+starts (`am start -W` TotalTime), 10 s of `input swipe` with `dumpsys gfxinfo`, then the Mac after 100 s and a
+compaction. Three pairs on one VM, Settings open at each Mac sample. `gfxinfo` confirmed `Skia (Vulkan)` and
+`Skia (OpenGL)`.
+
+| Pair | Renderer | Cold start, median (range) | Frames 50th / 90th / 99th | Mac, Metal | Load, free |
+|---|---|---|---|---|---|
+| 1 | skiagl | 96 ms (82 to 103) | 5 / 6 / 8 ms, 604 frames | 1,888 MB, 631 MB | 1.8 to 2.1, 58 to 63 % |
+| 1 | skiavk | 83 ms (78 to 379) | 6 / 19 / 24 ms, 560 frames | 1,770 MB, 507 MB | 1.9 to 2.3, 62 to 65 % |
+| 2 | skiagl | 91 ms (88 to 105) | 6 / 7 / 9 ms, 559 frames | 1,899 MB, 630 MB | 2.2 to 3.8, 59 to 62 % |
+| 2 | skiavk | 80 ms (74 to 92) | 5 / 6 / 8 ms, 517 frames | 1,748 MB, 505 MB | 2.1 to 2.3, 61 % |
+| 3 | skiavk | 80 ms (74 to 90) | 5 / 6 / 8 ms, 532 frames | 1,740 MB, 505 MB | 2.6 to 2.7, 57 % |
+| 3 | skiagl | 93 ms (86 to 115) | 6 / 8 / 20 ms, 545 frames | 1,875 MB, 630 MB | 2.6 to 2.8, 61 % |
+
+**skiavk is the default now** (`6485df8`): in every pair it held 125 MB less Metal and 120 to 150 MB less of the Mac,
+and its cold start was 11 to 13 ms faster. Frame times are even: one bad scroll each (skiavk's first, 90th
+percentile 19 ms, and skiagl's last, 99th 20 ms). skiavk's very first start took 379 ms, the first Vulkan start of
+Settings in this instance; whether each new instance pays that once per app was not checked. After the change, a
+fresh GPU VM's instance reads `debug.hwui.renderer` skiavk and Settings reports `Pipeline=Skia (Vulkan)`
+(`runtime/gpu-skiavk/pipeline.txt`).
+
+### Not measured or open
+
+- The frozen GPU instance's Metal memory (162 MB on skiavk, 297 MB on skiagl) is the open item: freeing GPU memory before a freeze (trimming
+  apps, SurfaceFlinger releasing its buffers) or not giving a frozen spare any GPU allocations. Not tried.
+- Pixels in a Mac window, CPU while scrolling (needs a window host's debug socket), games: not rerun in the runtime.
+- A software instance in a GPU VM, and a per-instance switch: not built.
+- `tug android list` reported adb at 15565 in most boots and 15665 in the last one (stepped past a port another home
+  held); adb itself was not used, only `tug android shell`.

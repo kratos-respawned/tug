@@ -1,0 +1,10 @@
+load { 2.45 2.67 3.32 } free 62%
+TotalTime: 80
+load { 2.65 2.71 3.33 } free 62%
+TotalTime: 76
+load { 2.52 2.68 3.31 } free 61%
+TotalTime: 87
+load { 2.48 2.67 3.31 } free 61%
+TotalTime: 74
+load { 2.47 2.66 3.30 } free 62%
+TotalTime: 90
