@@ -59,8 +59,14 @@ func sharedRoot() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	mounted := map[string]string{}
+	mounted, err := trees()
+	if err != nil {
+		return "", err
+	}
 	for _, wanted := range images {
+		if mounted[wanted.kind] != "" {
+			continue
+		}
 		path, err := installed(wanted)
 		if err != nil {
 			return "", err
@@ -79,6 +85,26 @@ func sharedRoot() (string, error) {
 	}
 	rootPath = root
 	return root, nil
+}
+
+// The DAX share "android" (spike/android/tree.sh) lets Android map its files from the Mac's file cache, not guest
+// page cache (bench/android-phase1c.md).
+func trees() (map[string]string, error) {
+	share := filepath.Join(runtime, "tree")
+	if !isMountPoint(share) {
+		os.MkdirAll(share, 0o755)
+		if exec.Command("mount", "-t", "virtiofs", "-o", "ro,dax=always", "android", share).Run() != nil {
+			return map[string]string{}, nil
+		}
+	}
+	mounted := map[string]string{}
+	for _, wanted := range images {
+		if _, err := os.Stat(filepath.Join(share, wanted.kind)); err != nil {
+			return map[string]string{}, unix.Unmount(share, 0)
+		}
+		mounted[wanted.kind] = filepath.Join(share, wanted.kind)
+	}
+	return mounted, nil
 }
 
 func mountOnce(args ...string) error {
