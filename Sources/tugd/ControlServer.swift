@@ -50,6 +50,10 @@ final class ControlServer: Sendable {
                 reply = try await Machines.answer(request, agent: daemon.agent)
             case .app(let request):
                 reply = try await daemon.guiSessions.answer(request)
+            case .android(.shell(let shell)):
+                return Thread.detachNewThread { Machines.relayShell(shell, client: connection, request: "android shell") }
+            case .android(let request):
+                reply = try await Android.answer(request, agent: daemon.agent)
             }
         } catch let error as DecodingError {
             reply = ControlReply(error: Self.describe(error))

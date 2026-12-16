@@ -12,6 +12,7 @@ public struct Status: Codable, Sendable, Equatable {
     public var subnet: String?
     public var settings: Settings?
     public var machines: [MachineInfo]?
+    public var androids: [AndroidInfo]?
 
     public struct Container: Codable, Sendable, Equatable {
         public var name: String

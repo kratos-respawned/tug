@@ -1,0 +1,6 @@
+connected to 127.0.0.1:15566
+android2 is running, adb at 127.0.0.1:15566
+android2 first boot from empty /data: 11 s, load { 3.21 3.62 4.47 }
+connected to 127.0.0.1:15567
+android3 is running, adb at 127.0.0.1:15567
+android3 first boot from empty /data: 11 s, load { 2.88 3.53 4.43 }

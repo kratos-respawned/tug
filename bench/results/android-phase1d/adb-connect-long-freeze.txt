@@ -1,0 +1,17 @@
+== freeze, adb disconnect and connect while frozen, stay frozen 150 s
+disconnected 127.0.0.1:15565
+failed to connect to 127.0.0.1:15565
+List of devices attached
+127.0.0.1:15565	offline
+
+== thaw
+List of devices attached
+127.0.0.1:15565	device
+
+after
+exit 0
+List of devices attached
+127.0.0.1:15565	device
+
+after-20s
+exit 0

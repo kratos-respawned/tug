@@ -59,7 +59,7 @@ var dockerAPI = &http.Client{Transport: &http.Transport{
 var (
 	// Containers from `gui run --image`, waiting for tug-runc to ask for their session.
 	waiting = map[string]chan *Session{}
-	// Machines whose default sockets wait for a first program.
+	// Scopes of machines and Android instances whose default sockets wait for a first program.
 	armed = map[string]bool{}
 )
 
@@ -181,34 +181,44 @@ func freeDisplay(machine string) int {
 // ArmMachine makes a machine's default sockets, wayland-0 and X0. The first program that connects to either
 // starts its session; when that session ends they wait for the next one.
 func ArmMachine(machine string) error {
+	return arm(Session{Name: machine, Machine: machine, scope: MachineScope(machine), rootfs: MachineRoot(machine), cgroup: MachineCgroup(machine)})
+}
+
+// ArmAndroid keeps an Android instance's Wayland socket ready in scope; its composer connects at every boot.
+func ArmAndroid(name, scope, rootfs, cgroup string) error {
+	return arm(Session{Name: name, scope: scope, rootfs: rootfs, cgroup: cgroup})
+}
+
+func arm(template Session) error {
 	mutex.Lock()
 	defer mutex.Unlock()
-	if armed[machine] {
+	if armed[template.scope] {
 		return nil
 	}
-	wayland, x11, err := sockets(MachineScope(machine), 0)
+	wayland, x11, err := sockets(template.scope, 0)
 	if err != nil {
 		return err
 	}
-	armed[machine] = true
-	go activate(machine, wayland, x11)
+	armed[template.scope] = true
+	go activate(template, wayland, x11)
 	return nil
 }
 
-func activate(machine string, wayland, x11 *os.File) {
+func activate(template Session, wayland, x11 *os.File) {
 	ready := []unix.PollFd{{Fd: int32(wayland.Fd()), Events: unix.POLLIN}, {Fd: int32(x11.Fd()), Events: unix.POLLIN}}
 	if _, err := unix.Poll(ready, -1); err != nil && err != unix.EINTR {
 		return
 	}
 	if ready[0].Revents == 0 && ready[1].Revents == 0 {
-		go activate(machine, wayland, x11)
+		go activate(template, wayland, x11)
 		return
 	}
-	session := &Session{ID: newID(), Name: machine, Machine: machine, Command: []string{}, scope: MachineScope(machine),
-		rootfs: MachineRoot(machine), cgroup: MachineCgroup(machine), x11Scale: 1, hidden: true, programsLeft: true, rearm: func() { go activate(machine, wayland, x11) }}
+	session := &Session{ID: newID(), Name: template.Name, Machine: template.Machine, Command: []string{}, scope: template.scope,
+		rootfs: template.rootfs, cgroup: template.cgroup, x11Scale: 1, hidden: true, programsLeft: true,
+		rearm: func() { go activate(template, wayland, x11) }}
 	if err := start(session, wayland, x11); err != nil {
 		time.Sleep(time.Second)
-		go activate(machine, wayland, x11)
+		go activate(template, wayland, x11)
 	}
 }
 

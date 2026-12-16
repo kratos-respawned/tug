@@ -1,0 +1,26 @@
+List of devices attached
+127.0.0.1:15565	device
+127.0.0.1:15585	device
+
+apk /data/app/~~JzCbkwqn-r4KpMbmLVquBg==/org.fdroid.fdroid-MgQGYN0vr_phgSJALaU_qg==/base.apk
+/data/app/~~JzCbkwqn-r4KpMbmLVquBg==/org.fdroid.fdroid-MgQGYN0vr_phgSJALaU_qg==/base.apk: 1 file pulled, 0 skipped. 688.4 MB/s (12774751 bytes in 0.018s)
+pulled
+== freeze 60 s
+List of devices attached
+127.0.0.1:15565	device
+127.0.0.1:15585	device
+
+== thaw
+List of devices attached
+127.0.0.1:15565	device
+127.0.0.1:15585	device
+
+hi
+adb -s $S shell echo hi  0.01s user 0.00s system 57% cpu 0.020 total
+Performing Streamed Install
+Success
+adb -s $S install -r   0.01s user 0.01s system 0% cpu 18.344 total
+List of devices attached
+127.0.0.1:15565	device
+127.0.0.1:15585	device
+

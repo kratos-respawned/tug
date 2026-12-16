@@ -1,0 +1,9 @@
+load { 3.48 3.80 3.78 }
+failed to connect to 127.0.0.1:15569
+gold1 is running, adb at 127.0.0.1:15569
+tug android start returned: 10.14 s
+start to sys.boot_completed: 10.63 s
+start to the first window (Settings): 10.96 s
+load { 3.91 3.88 3.81 }
+12.6M	/var/lib/tug/android/templates/a7806741ea8cb634f6376cd2
+13.2M	/var/lib/tug/android/instances/gold1/data

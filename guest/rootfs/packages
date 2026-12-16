@@ -19,3 +19,4 @@ libxkbcommon
 xauth
 pulseaudio
 pulseaudio-utils
+iproute2

@@ -1,0 +1,24 @@
+load { 3.82 4.08 4.78 }
+Mac hostMemoryBytes 1794 MB; VM used 1346 MB
+  android running cgroup 608 MB
+  android: Total RAM: 5,108,440K (status normal)
+  android:  Free RAM: 4,009,290K (   62,614K cached pss +   223,760K cached kernel + 3,722,916K free)
+  android:  Used RAM:   877,228K (  734,348K used pss +   142,880K kernel)
+MemTotal:        5108440 kB
+MemFree:         3726764 kB
+MemAvailable:    3800320 kB
+Cached:           653852 kB
+AnonPages:        439472 kB
+Shmem:             43620 kB
+Slab:              71124 kB
+PageTables:        25224 kB
+SecPageTables:         0 kB
+pid 91 main ksm_merging_pages 131
+pid 133 surfaceflinger ksm_merging_pages 4310
+pid 249 system_server ksm_merging_pages 0
+ksm run 1
+ksm pages_shared 410
+ksm pages_sharing 7322
+ksm pages_unshared 29660
+ksm full_scans 23
+ksm general_profit 19996096

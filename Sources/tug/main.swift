@@ -11,6 +11,7 @@ let usage = """
            \(VirtualMachines.usage)
            \(Machines.usage)
            \(Apps.usage)
+           \(Android.usage)
 
     <time> is the same as the tug.clock label: -30d, +2h, +90m, +45s,
     2026-01-01T09:00:00 (UTC) or 2026-01-01T09:00:00+05:30. Any running container
@@ -23,6 +24,9 @@ let usage = """
     A machine is a Linux distro with systemd that keeps its packages, runs in Tug's VM, has /Users
     at the same path, and puts the ports it listens on at localhost on the Mac. Images: ubuntu,
     debian, fedora, alpine, archlinux (amd64 only).
+
+    tug android runs Android 13 in Tug's VM, each named instance with its own data and adb port on
+    the Mac's localhost; the name defaults to android. Its app windows open as Mac windows.
 
     status never starts the VM. doctor checks the Mac, the install and the engine,
     and starts the VM to ping Docker if it is stopped.
@@ -48,6 +52,7 @@ do {
     case ("vm", _) where try await VirtualMachines.run(Array(arguments.dropFirst())): break
     case ("machine", _) where try await Machines.run(Array(arguments.dropFirst())): break
     case ("app", _) where try await Apps.run(Array(arguments.dropFirst())): break
+    case ("android", _) where try await Android.run(Array(arguments.dropFirst())): break
     default:
         FileHandle.standardError.write(Data("tug: wrong usage \"\(arguments.joined(separator: " "))\", run tug help for the commands\n".utf8))
         exit(ExitCode.wrongUsage)
