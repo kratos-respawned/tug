@@ -24,6 +24,9 @@ fresh() {
   fi
   TUG_NO_WINDOW_HOSTS=1 nohup "$root/build/tug/bin/tugd" >> "$out/tugd.log" 2>&1 &
   until docker --context tug-android-rt info >/dev/null 2>&1; do sleep 1; done
+  # A tugd stopped from outside keeps its instances marked running and the VM boots them again; the steps
+  # below delete their folders, so stop them first.
+  stop_all >/dev/null 2>&1 || true
 }
 
 frozen_detail() {

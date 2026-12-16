@@ -1,0 +1,2 @@
+global device_provisioned cmd: Can't find service: settings
+secure user_setup_complete cmd: Can't find service: settings

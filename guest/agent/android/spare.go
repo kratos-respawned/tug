@@ -2,6 +2,7 @@ package android
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"os"
 	"os/exec"
@@ -67,10 +68,15 @@ func keepSpare() {
 // afterBoot runs once a cold boot is done: the image's first /data becomes the template, a spare is frozen
 // until it is handed out, and an instance the user started gets a spare booted behind it.
 func afterBoot(instance Instance, found *running, fresh bool) {
+	provisioned := fresh && provision(instance)
 	if !waitFor(instance, "/system/bin/getprop", "sys.boot_completed") {
 		return
 	}
-	makesTemplate := fresh && provision(instance) && !hasTemplate()
+	makesTemplate := provisioned && !hasTemplate()
+	if makesTemplate {
+		// SettingsProvider may put off writing the marks for 2 s, and finishing the boot writes more.
+		time.Sleep(5 * time.Second)
+	}
 	lifecycle.Lock()
 	defer lifecycle.Unlock()
 	state.Lock()
@@ -104,15 +110,16 @@ func keepTemplate(instance Instance, staysFrozen bool) error {
 }
 
 // provision marks a first boot as set up, which the setup wizard would do: until then Settings exits as it opens.
-// SettingsProvider may put off writing that for 2 s, so the template waits longer.
+// It runs as soon as SettingsProvider answers, seconds before sys.boot_completed, so an app opened the moment the
+// boot completes finds the instance set up.
 func provision(instance Instance) bool {
 	for _, setting := range [][]string{{"global", "device_provisioned"}, {"secure", "user_setup_complete"}} {
-		if _, err := runIn(instance, "/system/bin/settings", "put", setting[0], setting[1], "1"); err != nil {
-			log.Printf("Android %s: %v", instance.Name, err)
+		put := fmt.Sprintf("/system/bin/settings put %s %s 1 && echo 1", setting[0], setting[1])
+		if !waitFor(instance, "/system/bin/sh", "-c", put) {
+			log.Printf("Android %s: %s not set", instance.Name, setting[1])
 			return false
 		}
 	}
-	time.Sleep(5 * time.Second)
 	return true
 }
 

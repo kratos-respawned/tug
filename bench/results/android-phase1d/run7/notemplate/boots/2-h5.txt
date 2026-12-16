@@ -1,0 +1,7 @@
+load { 4.04 3.31 3.18 } free 53%
+connected to 127.0.0.1:15569
+h5 is running, adb at 127.0.0.1:15569
+tug android start returned: 0.05 s
+start to sys.boot_completed: 0.10 s
+start to the first window (Settings): 0.43 s
+load { 4.04 3.31 3.18 } free 55%

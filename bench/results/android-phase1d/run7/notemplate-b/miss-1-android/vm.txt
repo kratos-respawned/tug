@@ -1,0 +1,6 @@
+  680     1  1:32   /usr/bin/tug-agent
+ 1642   680  1:28   /usr/bin/tug-compositor s1 android 0 /android/slot0
+ 4191   680  1:13   /usr/bin/tug-compositor s2 .spare 0 /android/slot1
+total 0
+drwxr-xr-x    2 root     root            40 Dec 16 12:40 .
+drwxr-xr-x    7 root     root           200 Dec 16 12:40 ..

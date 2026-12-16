@@ -1,0 +1,20 @@
+17:52:40 round 1 android cold ok 10.59 s
+17:53:09 round 1 f2 cold ok 10.28 s
+17:53:34 round 1 f3 cold ok 10.33 s
+17:54:00 round 1 f4 cold ok 10.21 s
+17:54:12 round 1 h5 handout ok 0.44 s
+17:55:49 round 2 android cold miss 
+17:56:03 round 2 f2 cold ok 10.44 s
+17:56:28 round 2 f3 cold ok 10.35 s
+17:56:54 round 2 f4 cold ok 10.20 s
+17:57:06 round 2 h5 handout ok 0.43 s
+17:57:27 round 3 android cold ok 11.03 s
+17:57:55 round 3 f2 cold ok 10.21 s
+17:58:21 round 3 f3 cold ok 10.42 s
+17:58:47 round 3 f4 cold ok 10.48 s
+17:59:00 round 3 h5 handout ok 0.44 s
+18:00:36 round 4 android cold miss 
+18:00:51 round 4 f2 cold ok 10.53 s
+18:01:16 round 4 f3 cold ok 10.39 s
+18:01:42 round 4 f4 cold ok 10.49 s
+18:01:54 round 4 h5 handout ok 0.50 s
