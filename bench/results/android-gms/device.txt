@@ -1,0 +1,22 @@
+# ro.build.tags, ro.build.type, fingerprint
+test-keys
+userdebug
+waydroid/root/waydroid_arm64_only:13/TQ3A.230901.001/eng.aleast.20260927.082710:userdebug/test-keys
+# pm list permissions | grep
+permission:android.permission.FAKE_PACKAGE_SIGNATURE
+permission:com.google.android.c2dm.permission.SEND
+# oat files for services
+-rw-r--r-- 1 root root    26128 2026-09-27 06:53 apex@com.android.adservices@javalib@service-adservices.jar@classes.odex
+-rw-r--r-- 1 root root      128 2026-09-27 06:53 apex@com.android.adservices@javalib@service-adservices.jar@classes.vdex
+-rw-r--r-- 1 root root    94648 2026-09-27 06:53 apex@com.android.adservices@javalib@service-sdksandbox.jar@classes.odex
+-rw-r--r-- 1 root root      860 2026-09-27 06:53 apex@com.android.adservices@javalib@service-sdksandbox.jar@classes.vdex
+-rw-r--r-- 1 root root  2010584 2026-09-27 06:53 apex@com.android.btservices@javalib@service-bluetooth.jar@classes.odex
+-rw-r--r-- 1 root root    16880 2026-09-27 06:53 apex@com.android.btservices@javalib@service-bluetooth.jar@classes.vdex
+# services.jar
+-rw-r--r-- 1 root root 19024614 2026-12-15 15:27 /system/framework/services.jar
+# system_server maps services
+/system/bin/sh: su: inaccessible or not found
+# platform certificate: framework-res.apk from system.img, against AOSP's build/target/product/security/platform.x509.pem (android13-release)
+Signer #1 certificate DN: EMAILADDRESS=android@android.com, CN=Android, OU=Android, O=Android, L=Mountain View, ST=California, C=US
+Signer #1 certificate SHA-256 digest: c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8
+AOSP platform.x509.pem sha256 Fingerprint=C8:A2:E9:BC:CF:59:7C:2F:B6:DC:66:BE:E2:93:FC:13:F2:FC:47:EC:77:BC:6B:2B:0D:52:C1:1F:51:19:2A:B8

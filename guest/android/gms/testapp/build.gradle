@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' version '8.13.0' }
+
+android {
+    namespace 'dev.tug.gmstest'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'dev.tug.gmstest'
+        minSdk 33
+        targetSdk 33
+        versionCode 1
+        versionName '1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:33.1.2')
+    implementation 'com.google.firebase:firebase-messaging'
+    implementation 'com.google.android.gms:play-services-base:18.5.0'
+    implementation 'com.google.android.gms:play-services-location:21.3.0'
+    implementation 'com.google.android.gms:play-services-maps:19.0.0'
+}

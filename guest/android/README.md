@@ -10,6 +10,11 @@ What Tug lays over Waydroid's LineageOS 20 images, which stay untouched on disk.
   `/vendor`), as Waydroid's `/var/lib/waydroid/overlay`.
 - `home/` and `config/`: sources of the two APKs in `overlay/`; `build.sh` builds them with the SDK's aapt2, d8 and
   apksigner and signs them with the debug key.
+- `gms/`: Google Play services as a stub (`bench/android-gms.md`). `gms/build.sh` patches the image's
+  `services.jar` with restricted signature spoofing (DexPatcher; `gms/extract-framework.sh` copies the jar out of
+  `system.img` first) into `overlay/system/framework/`, where it is not committed, and builds the stubs of
+  `com.google.android.gms` and `com.android.vending` into `overlay/system/priv-app/`, signed with their own key in
+  `build/android/gms-stub.jks`. `gms/push.sh <adb-address> <package> '<json>'` delivers an FCM message.
 
 Mac memory is `hostMemoryBytes` of the VM, idle 100 s after boot, after the guest's memory was compacted, against
 the previous step. Used RAM is Android's own `dumpsys meminfo`.
