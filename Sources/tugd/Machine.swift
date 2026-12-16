@@ -17,8 +17,10 @@ enum Machine {
         // rcu_expedited takes about 0.1 s off every container start, which waits on network namespace setup.
         // Free memory is reported in 128 KiB blocks, the size libkrun gives back (vendor/libkrun patch 0012).
         // virtio devices need no bounce buffer, and the kernel would zero 64 MiB for one at boot.
+        // Per-CPU free page lists stay at the kernel's floor of 4 x batch: grown by the kernel's own tuning they held
+        // 190 MiB of free pages on 4 CPUs, which never merge into blocks to report (bench/android-phase1d.md, section 7).
         let commandLine = "console=hvc0 root=/dev/vda rw rootfstype=ext4 loglevel=4 rcupdate.rcu_expedited=1 "
-            + "page_reporting.page_reporting_order=5 swiotlb=noforce "
+            + "page_reporting.page_reporting_order=5 swiotlb=noforce sysctl.vm.percpu_pagelist_high_fraction=10000 "
             + "tug.address=\(network.guestAddress)/\(network.prefixLength) tug.gateway=\(network.gateway)"
             + (settings.portsOnAllAddresses ? " tug.ports=all" : "")
             + " tug.x86=\(settings.x86.rawValue)"
