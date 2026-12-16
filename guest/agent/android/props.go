@@ -52,8 +52,6 @@ var gpuProps = []string{
 	"ro.hardware.vulkan=virtio",
 	// Skia on Vulkan holds about 125 MB less Metal than on ANGLE and starts apps faster (bench/android-gpu.md).
 	"debug.hwui.renderer=skiavk",
-	// GL's last provoking vertex sends flat-shaded draws through a 128 MB KosmicKrisp heap each process keeps (bench/android-gpu.md).
-	"debug.angle.feature_overrides_disabled=provokingVertex",
 }
 
 // props merges property lines, a later key replacing an earlier one in place.

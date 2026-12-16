@@ -1,0 +1,57 @@
+/var/folders/wt/bjplp_494hzfsbgqdks66k4w0000gn/T/tmp.GUeGONPpUm/flat: 1 file pushed, 0 skipped. 251.1 MB/s (16072 bytes in 0.000s)
+load { 3.01 2.76 2.52 }
+== debug.angle.feature_overrides_disabled='provokingVertex'
+128 MB Metal regions in tugd before: 0
+EGL_VENDOR Android
+GL_RENDERER ANGLE (Apple, Vulkan 1.4.357 (Virtio-GPU Venus (Apple M4 Pro) (0x00000064)), venus-26.99.99)
+GL_VERSION OpenGL ES 3.1.0 (ANGLE 2.1.20440 git hash: 353815e0d958)
+GL_ANGLE_provoking_vertex absent
+loaded /vendor/lib64/hw/vulkan.virtio.so
+loaded /vendor/lib64/egl/libGLESv2_angle.so
+loaded /vendor/lib64/egl/libEGL_angle.so
+loaded /system/lib64/libvulkan.so
+loaded /system/lib64/libGLESv2.so
+loaded /system/lib64/libGLESv1_CM.so
+loaded /vendor/lib64/egl/libGLESv1_CM_angle.so
+loaded /system/lib64/libGLESv3.so
+triangles                  triangle 0 at 16,16: seen 255   0   0 255, GLES wants   0   0 255 255 (blue): first vertex, FAIL
+triangles, indexed 2 0 1   triangle 0 at 48,16: seen   0   0 255 255, GLES wants   0 255   0 255 (green): first vertex, FAIL
+triangle strip             triangle 0 at  8,40: seen 255   0   0 255, GLES wants   0   0 255 255 (blue): first vertex, FAIL
+triangle strip             triangle 1 at 24,56: seen   0 255   0 255, GLES wants 255 255   0 255 (yellow): first vertex, FAIL
+triangle fan               triangle 0 at 56,40: seen   0 255   0 255, GLES wants   0   0 255 255 (blue): first vertex, FAIL
+triangle fan               triangle 1 at 40,56: seen   0   0 255 255, GLES wants 255 255   0 255 (yellow): first vertex, FAIL
+FAIL: 6 of 6 samples wrong
+128 MB Metal regions in tugd while it runs: 1
+exit 1
+prop 'provokingVertex', draw 0 alone: triangles, FAIL: 1 of 1 samples wrong, 128 MB regions while it ran: 0
+prop 'provokingVertex', draw 1 alone: triangles, indexed 2 0 1, FAIL: 1 of 1 samples wrong, 128 MB regions while it ran: 1
+prop 'provokingVertex', draw 2 alone: triangle strip, FAIL: 2 of 2 samples wrong, 128 MB regions while it ran: 0
+prop 'provokingVertex', draw 3 alone: triangle fan, FAIL: 2 of 2 samples wrong, 128 MB regions while it ran: 1
+== debug.angle.feature_overrides_disabled=''
+128 MB Metal regions in tugd before: 0
+EGL_VENDOR Android
+GL_RENDERER ANGLE (Apple, Vulkan 1.4.357 (Virtio-GPU Venus (Apple M4 Pro) (0x00000064)), venus-26.99.99)
+GL_VERSION OpenGL ES 3.1.0 (ANGLE 2.1.20440 git hash: 353815e0d958)
+GL_ANGLE_provoking_vertex absent
+loaded /vendor/lib64/hw/vulkan.virtio.so
+loaded /vendor/lib64/egl/libEGL_angle.so
+loaded /vendor/lib64/egl/libGLESv2_angle.so
+loaded /system/lib64/libvulkan.so
+loaded /system/lib64/libGLESv2.so
+loaded /system/lib64/libGLESv1_CM.so
+loaded /vendor/lib64/egl/libGLESv1_CM_angle.so
+loaded /system/lib64/libGLESv3.so
+triangles                  triangle 0 at 16,16: seen   0   0 255 255, GLES wants   0   0 255 255 (blue): last vertex, PASS
+triangles, indexed 2 0 1   triangle 0 at 48,16: seen   0 255   0 255, GLES wants   0 255   0 255 (green): last vertex, PASS
+triangle strip             triangle 0 at  8,40: seen   0   0 255 255, GLES wants   0   0 255 255 (blue): last vertex, PASS
+triangle strip             triangle 1 at 24,56: seen 255 255   0 255, GLES wants 255 255   0 255 (yellow): last vertex, PASS
+triangle fan               triangle 0 at 56,40: seen   0   0 255 255, GLES wants   0   0 255 255 (blue): last vertex, PASS
+triangle fan               triangle 1 at 40,56: seen 255 255   0 255, GLES wants 255 255   0 255 (yellow): last vertex, PASS
+PASS: 0 of 6 samples wrong
+128 MB Metal regions in tugd while it runs: 1
+exit 0
+prop '', draw 0 alone: triangles, PASS: 0 of 1 samples wrong, 128 MB regions while it ran: 1
+prop '', draw 1 alone: triangles, indexed 2 0 1, PASS: 0 of 1 samples wrong, 128 MB regions while it ran: 1
+prop '', draw 2 alone: triangle strip, PASS: 0 of 2 samples wrong, 128 MB regions while it ran: 1
+prop '', draw 3 alone: triangle fan, PASS: 0 of 2 samples wrong, 128 MB regions while it ran: 1
+prop put back: 'provokingVertex'

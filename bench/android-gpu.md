@@ -343,3 +343,121 @@ switching the running instance's renderer, with no cache for the new one.
 - Display off and trim memory: Metal only, on a thawed spare; whole Mac cost and thaw time not measured.
 - The 36 to 39 MB of Metal still held by a frozen instance and the 14 MB over the 100 MB aim.
 - Games and several instances with the prop: not run.
+
+## Round 5: flat shading without `provokingVertex` (2026-12-16)
+
+Round 4's prop turned ANGLE's `provokingVertex` off for every process. This round checked what that does to pixels,
+and found it breaks GLES flat shading, so the override now goes to SurfaceFlinger alone. Same setup as round 4 (dev
+tugd `TUG_HOME=~/.tug-android-gpu` from `build/tug-gpu`, `TUG_GPU=venus`, `TUG_NO_WINDOW_HOSTS=1`; windows only
+through Stage). Raw output in `bench/results/android-gpu/flat/`.
+
+### The test (`spike/android/gpu/flat/`)
+
+`flat.c` is a native arm64 binary (NDK 27, API 33): an EGL pbuffer of 64x64, a GLES 3.0 context, and a `flat`
+varying that is red, green, blue and yellow on vertices 0 to 3. It draws four primitives, each in its own quarter:
+a triangle, a triangle indexed 2 0 1 with byte indices, a strip of two triangles and a fan of two triangles. Then
+`glReadPixels`, and each of the six samples is printed against the colour GLES requires (the last vertex of each
+triangle), with the vertex it actually came from. It exits 1 when any sample is wrong. `run.sh` builds it, pushes it
+with adb and runs it once with the instance's prop and once with the prop emptied by `setprop` (each run a new
+process, since ANGLE reads the prop at start), then each primitive alone, counting tugd's 128 MB Metal regions while
+the test holds its context. How to build and run is in `run.sh`'s header.
+
+**Native GLES loads ANGLE** (`as-shipped.txt`): Android's EGL loader, `GL_RENDERER` `ANGLE (Apple, Vulkan 1.4.357
+(Virtio-GPU Venus (Apple M4 Pro) ...))`, `OpenGL ES 3.1.0 (ANGLE 2.1.20440)`, and the process maps
+`/vendor/lib64/egl/libEGL_angle.so`, `libGLESv2_angle.so` and `/vendor/lib64/hw/vulkan.virtio.so`.
+
+### Pixels (`as-shipped.txt`, the round 4 root disk)
+
+| Draw | GLES wants (last vertex) | Prop `provokingVertex` (round 4) | Prop empty |
+|---|---|---|---|
+| Triangle 0 1 2 | 0 0 255 255 (blue) | 255 0 0 255, red, first vertex | 0 0 255 255 |
+| Triangle indexed 2 0 1 | 0 255 0 255 (green) | 0 0 255 255, blue, first index | 0 255 0 255 |
+| Strip, triangle 0 | 0 0 255 255 (blue) | 255 0 0 255, red | 0 0 255 255 |
+| Strip, triangle 1 | 255 255 0 255 (yellow) | 0 255 0 255, green | 255 255 0 255 |
+| Fan, triangle 0 | 0 0 255 255 (blue) | 0 255 0 255, green | 0 0 255 255 |
+| Fan, triangle 1 | 255 255 0 255 (yellow) | 0 0 255 255, blue | 255 255 0 255 |
+| | | **6 of 6 wrong** | **6 of 6 right** |
+
+- **Without `provokingVertex`, every flat-shaded GLES draw takes its first vertex.** ANGLE has no other way to get
+  GL's rule here, so round 4's prop broke flat shading for every GLES app and game.
+- The override really took effect: the same binary flips between the two columns with only the prop changed, and a
+  plain triangle draw made the 128 MB heap only with the prop empty (0 regions with it, 1 without).
+- Byte indices and fans made the heap with the prop as well (1 region each): Metal has neither, so KosmicKrisp unrolls
+  them whatever the provoking vertex. A GLES app that draws them pays the 128 MB while it runs, prop or not.
+- `GL_ANGLE_provoking_vertex` was absent from the extension string both ways, so it does not show the feature's state.
+
+### Option (a) is not possible on Android 13 (`renderengine-skiavk.txt`)
+
+The brief's first option was to restore `provokingVertex` everywhere and move SurfaceFlinger's RenderEngine to Skia
+on Vulkan. With `debug.renderengine.backend=skiavk` and the framework restarted, RenderEngine came up on ANGLE GLES
+again. Android 13's `surfaceflinger` has no Vulkan RenderEngine (`SkiaGLRenderEngine` and `REThreaded` only, no
+`skiavk` string); that backend came with Android 14.
+
+### What went in: SurfaceFlinger alone without `provokingVertex`
+
+ANGLE on Android also takes the override from the environment variable `ANGLE_FEATURE_OVERRIDES_DISABLED`
+(`env-override.txt`: with the prop empty, the test with the variable drew first-vertex colours and without it the
+right ones), and init can set a variable for one service. So:
+- `guest/agent/android/props.go` drops `debug.angle.feature_overrides_disabled` from the GPU props: apps get GL's
+  last vertex again.
+- `guest/android/gpu/system/etc/init/surfaceflinger.rc` is the image's rc with
+  `setenv ANGLE_FEATURE_OVERRIDES_DISABLED provokingVertex` added, laid over `/system` by the GPU layer.
+
+That is two lines of config and no driver change, so option (b) (a KosmicKrisp heap that grows on demand) was not
+started. The rc is a copy: a new image whose `surfaceflinger.rc` changes needs the copy redone.
+
+Checked on the rebuilt root disk: the prop reads empty and SurfaceFlinger's `/proc/<pid>/environ` holds the variable
+(`sf-env-1/override.txt`); the test draws 6 of 6 right, and so does each primitive alone (`sf-only.txt`); tugd has no
+128 MB region with an idle instance and the frozen spare, one while the test runs, none after it exits
+(`sf-only.txt`, `sf-env-2/heaps.txt`); Settings' window shows through Stage (`settings-new-build.png`).
+
+### System UI pixels
+
+On Tug, SurfaceFlinger composes app windows on the device: `dumpsys SurfaceFlinger` shows
+`usesDeviceComposition=true` and the app layer as `DEVICE`, so the Mac window holds Settings' own buffer (HWUI on
+Skia over Vulkan) and RenderEngine does not draw it. Stage screenshots of Settings with SurfaceFlinger with and
+without `provokingVertex` decode to the same pixels, 0 of 2,592,000 bytes different (`settings-sf-provoking-on.png`,
+`settings-sf-provoking-off.png`). Forcing client composition (`service call SurfaceFlinger 1008 i32 1`) took the
+window off tugd's list, so RenderEngine's own output could not be looked at.
+
+### Mac cost and times
+
+Cost of one frozen instance by round 4's method (`rt-phase1d.sh cost`, a fresh VM each, 100 s idle and a compaction):
+
+| | Round 4, run 1 | Round 4, run 2 | Round 5, run 1 (`sf-env-1`) | Round 5, run 2 (`sf-env-2`) |
+|---|---|---|---|---|
+| Empty VM, Mac | 730 MB | 736 MB | 734 MB (load 3.6, 63 % free) | 735 MB (load 4.5, 63 %) |
+| One idle instance, Mac, Metal | 1,034 MB, 44.7 MB | 1,028 MB, 46.4 MB | 1,003 MB, 33.7 MB (load 2.7, 65 %) | 1,022 MB, 38.6 MB (load 2.6, 61 %) |
+| With the frozen spare, Mac, Metal | 1,148 MB, 83.4 MB | 1,143 MB, 82.5 MB | 1,149 MB, 77.0 MB (load 2.6, 64 %) | 1,135 MB, 72.7 MB (load 2.2, 61 %) |
+| **One frozen instance costs** | **114 MB, 38.7 MB Metal** | **115 MB, 36.1 MB Metal** | **146 MB, 43.3 MB Metal** | **113 MB, 34.1 MB Metal** |
+| Frozen spare in the VM: cgroup, zram swap, zram memory | 81, 181, 48 MB | 66, 189, 51 MB | 52, 206, 57 MB | 52, 211, 58 MB |
+
+- **The memory saving holds.** The frozen instance's Metal stays at 34 to 43 MB, nowhere near the 128 MB heap, and
+  the totals with the frozen spare (1,149 and 1,135 MB) sit where round 4's did (1,148 and 1,143).
+- Run 1's 146 MB comes from its idle-alone sample, 19 to 31 MB lower than the other three (1,003 MB); its sample with
+  the spare matches. Not explained; run 2 gives 113 MB.
+
+Timings from `sf-env-1`, 5 runs each, median and range, same fresh VM as its cost run:
+
+| | Round 4, after | Round 5 |
+|---|---|---|
+| Thaw from zram (60 s frozen) to Settings' window | 0.21 s (0.20 to 0.21; load 2.5 to 3.7, 62 to 63 %) | 0.22 s (0.21 to 0.23; load 2.2 to 3.2, 59 to 62 %) |
+| Spare hand-out to Settings' window | 0.32 s (0.30 to 0.33; load 2.2 to 3.4, 62 to 64 %) | 0.32 s (0.29 to 0.36; load 2.7 to 3.4, 59 to 64 %) |
+| App open, `am start` of Settings to its window | 0.16 s (0.16 to 0.17; load 2.4 to 2.7, 61 to 63 %) | 0.16 s (0.16 to 0.17; load 2.3 to 2.6, 64 to 65 %) |
+
+All three are within 10 % of round 4 (thaw +5 %).
+
+### Not checked or open
+
+- A real GLES app or game: only the test. Apps on HWUI are on Skia over Vulkan and do not use ANGLE.
+- RenderEngine's own pixels with the first vertex: where it draws (client composition, screenshots, the screen-off
+  ColorFade) was not looked at. It has run this way since round 4.
+- A GLES app that draws flat-shaded, fans or byte indices holds a 128 MB heap while it runs, and keeps it if frozen
+  alive. Option (b), a heap that grows on demand, would remove that; not tried.
+- Which wins when the prop and the variable disagree; the build sets no prop.
+- The boot animation runs with `provokingVertex` on now. No 128 MB region was left after boot; whether it made one
+  while it ran was not measured.
+- Once, after a hand `stop`/`start` of the framework with SurfaceFlinger back on `provokingVertex`, tugd's Metal read
+  967 MB. Not looked into; the measured runs use fresh VMs.
+- The heap check after run 2 waited for a new frozen spare that the agent does not make after the cost step kills the
+  spare; it was stopped and read the idle instance alone instead (0 regions, Metal 38.6 MB).

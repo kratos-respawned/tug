@@ -1,0 +1,2 @@
+debug.angle.feature_overrides_disabled=[]
+ANGLE_FEATURE_OVERRIDES_DISABLED=provokingVertex
