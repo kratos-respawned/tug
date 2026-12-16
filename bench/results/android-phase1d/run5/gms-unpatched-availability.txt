@@ -1,0 +1,9 @@
+$ pm path com.google.android.gms
+package:/system/priv-app/TugGms/TugGms.apk
+$ spoofed signature seen by apps
+  Permission [android.permission.FAKE_PACKAGE_SIGNATURE] (f09bc76):
+    perm=PermissionInfo{7d56277 android.permission.FAKE_PACKAGE_SIGNATURE}
+    versionCode=252432000 minSdk=33 targetSdk=33
+    signatures=PackageSignatures{90b8550 version:3, signatures:[809bde55], past signatures:[]}
+      android.permission.FAKE_PACKAGE_SIGNATURE: prot=signature|privileged, INSTALLED
+$ logcat GooglePlayServicesUtil

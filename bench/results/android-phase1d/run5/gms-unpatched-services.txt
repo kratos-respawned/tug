@@ -1,0 +1,34 @@
+instance android, adb 127.0.0.1:15565, marker rt5-gms
+load { 3.62 3.30 3.31 } free 62%
+installed
+
+## 13:58:33 before
+13:58:33 stub pid: 
+
+## 13:58:33 getToken: start the app, wait up to 60 s for the token line
+TotalTime: 195
+waited 1 s
+12-16 08:28:33.600  2432  2432 I TugGmsTest: availability: 9 ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+12-16 08:28:33.869  2432  2432 I TugGmsTest: token: tug:dev.tug.gmstest:5a4df2db5a2dfb80047eabb6419ab075
+12-16 08:28:33.869  2432  2505 I TugGmsTest: onNewToken: tug:dev.tug.gmstest:5a4df2db5a2dfb80047eabb6419ab075
+
+## 13:58:34 the stub's process after the call
+13:58:36 stub pid: 2467
+13:58:39 stub pid: 
+13:58:44 stub pid: 
+13:58:49 stub pid: 
+13:58:54 stub pid: 
+13:59:05 stub pid: 
+12-16 08:28:38.878   335   708 I ActivityManager: Process com.google.android.gms (pid 2467) has died: cch+5 CEM 
+
+## 13:59:05 push to the app with its process killed (kill -9, not force-stopped)
+app pid after kill: 
+sent to dev.tug.gmstest
+push exit 0
+12-16 08:29:07.249  2662  2662 I TugGms  : sent to dev.tug.gmstest
+12-16 08:29:07.288  2677  2701 E FirebaseMessaging: Failed to start service while in background: android.app.BackgroundServiceStartNotAllowedException: Not allowed to start service Intent { act=com.google.firebase.MESSAGING_EVENT pkg=dev.tug.gmstest cmp=dev.tug.gmstest/.Messages (has extras) }: app is in background uid UidRecord{37b2a2 u0a90 RCVR idle change:idle|uncached|procstate|procadj procs:0 seq(831,831)}
+12-16 08:29:07.290  2677  2711 W FirebaseMessaging: Missing Default Notification Channel metadata in AndroidManifest. Default value will be used.
+notifications posted by dev.tug.gmstest:
+    NotificationRecord(0x0513a27f: pkg=dev.tug.gmstest user=UserHandle{0} id=0 tag=FCM-Notification:416501 importance=3 key=0|dev.tug.gmstest|0|FCM-Notification:416501|10090: Notification(channel=fcm_fallback_notification_channel shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0x00000000 vis=PRIVATE))
+      icon=Icon(typ=RESOURCE pkg=dev.tug.gmstest id=0x01080093)
+load { 3.14 3.20 3.27 } free 61%
