@@ -5,7 +5,7 @@
 #   idle        the Mac's cost of an extra idle instance (two idle against one, the frozen spare in both)
 #   ksm         KSM with two idle instances and a frozen spare; run as `ksm relocate` for the run without -Xnorelocate
 #   five        one running and four frozen, then two running and three frozen
-# Usage: rt-phase1d.sh <step> [relocate] ; writes into $out (default bench/results/android-phase1d/run4).
+# Usage: rt-phase1d.sh <step> [relocate] (or sourced with lib, for its helpers) ; writes into $out (default bench/results/android-phase1d/run4).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 export TUG_HOME=$HOME/.tug-android-rt
@@ -77,6 +77,7 @@ five)
   cgroup_stats 0 >> "$out/five-1-4.txt" 2>&1
   [ "$(free | tr -d %)" -ge 25 ] || { echo "Mac under 25% free, stopped" >> "$out/five-1-4.txt"; exit 0; }
   "$tug" android thaw f2; close_settings f2; settle; sample "two running, three frozen, no spare" android f2 > "$out/five-2-3.txt" 2>&1 ;;
+lib) ;;
 *) echo "usage: rt-phase1d.sh handout|thaw|idle|ksm [relocate]|five" >&2; exit 2 ;;
 esac
 echo "$1 done $(date +%T)" >> "$out/steps.txt"
