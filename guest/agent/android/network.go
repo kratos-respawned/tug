@@ -82,6 +82,9 @@ func writeAddress(i Instance) error {
 		os.Chown(path, 1000, 1000)
 	}
 	path := filepath.Join(folder, "ipconfig.txt")
+	// Android 13 reads its own copy in the tethering module's folder, made from this file when missing; a copy from
+	// the golden /data holds the template's address.
+	os.Remove(filepath.Join(i.directory(), "data", "misc", "apexdata", "com.android.tethering", "misc", "ethernet", "ipconfig.txt"))
 	if err := os.WriteFile(path, ipConfig(i.address(), gateway, nameserver()), 0o600); err != nil {
 		return err
 	}
