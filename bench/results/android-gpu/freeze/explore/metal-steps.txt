@@ -1,0 +1,35 @@
+Exploration on one GPU VM (TUG_GPU=venus), 2026-12-16 about 13:50 to 14:10, load 3.3 to 3.9, 53 to 61 % free.
+Instance "android" in slot0 idle, the frozen spare in slot1. Metal = vmmap --summary of tugd, IOAccelerator (graphics)
+resident. dmabufs = virtio_gpu entries in /sys/kernel/debug/dma_buf/bufinfo, hostvis = used bytes in
+/sys/kernel/debug/dri/0/virtio-gpu-host-visible-mm, clients = /sys/kernel/debug/dri/0/clients. Readings 5 s after each act.
+Copied from the terminal output of each step.
+
+One idle instance after boot, Settings open                    Metal 186.0M
+Same, Settings closed, spare frozen                             Metal 338.6M
+Spare thawed (cgroup.freeze 0)                                  Metal 338.6M dmabufs 12 hostvis 197 MB
+Spare: input keyevent KEYCODE_SLEEP (display off)               Metal 477.1M dmabufs 14 hostvis 255 MB
+  15 s later                                                    Metal 477.1M
+  new DRM clients: system_server x3, surfaceflinger +2 (ColorFade); GraphicBufferAllocator adds ColorFade#0 (10 MB)
+Spare: am send-trim-memory dev.tug.home and com.android.settings COMPLETE   Metal 471.1M clients 14
+Spare: am force-stop com.android.settings                       Metal 471.1M
+Spare: am force-stop dev.tug.home (restarts as home)            Metal 471.4M
+Spare killed (runc kill --all)                                  Metal 177.6M (and 177.6M 20 s later)
+
+slot0 alone, launcher shown                                     Metal 177.6M dmabufs 6 hostvis 93 MB clients 5
+  Settings opened (am start -W)                                 Metal 190.2M dmabufs 7 hostvis 116 MB clients 6
+  Settings force-stopped                                        Metal 177.6M dmabufs 6 hostvis 93 MB clients 5
+  launcher kill -9, restarted by the system                     Metal 177.6M
+  setprop debug.renderengine.backend skiavkthreaded, kill -9 SurfaceFlinger (framework restarts), 20 s
+                                                                Metal 166.4M; dumpsys still shows RenderEngine on ANGLE GLES,
+                                                                so Android 13 ignored the value; the prop stayed set below
+  stop (zygote, system_server, apps, SurfaceFlinger)            Metal 17.1M dmabufs 0 clients 3 (composer, allocator x2)
+  stop vendor.hwcomposer-2-1 too                                Metal 2784K clients 2
+  start vendor.hwcomposer-2-1                                   Metal 13.1M
+  start surfaceflinger (boot animation runs)                    Metal 547.4M dmabufs 8
+  stop bootanim, SurfaceFlinger alone                           Metal 160.1M dmabufs 4 hostvis 63 MB; 20 s later the same
+  vmmap regions of IOAccelerator (graphics): one 128.0M region, fully resident; the rest 16K to 1M
+
+ANGLE feature overrides (setprop debug.angle.feature_overrides_disabled, then stop; start; 30 s):
+  supportsIndexTypeUint8:provokingVertex                        Metal 33.3M, 128 MB regions 0
+  provokingVertex                                               Metal 40.7M, 128 MB regions 0
+  supportsIndexTypeUint8                                        Metal 168.1M, 128 MB regions 1

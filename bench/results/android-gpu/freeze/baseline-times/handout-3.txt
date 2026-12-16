@@ -1,0 +1,9 @@
+zram 190312448 48969324 51449856 0 51449856 26 0 366 799
+slot2 memory.current 72196096 swap 189939712
+load { 3.27 2.99 3.29 } free 65%
+already connected to 127.0.0.1:15567
+hand3 is running, adb at 127.0.0.1:15567
+tug android start returned: 0.03 s
+start to sys.boot_completed: 0.09 s
+start to the first window (Settings): 0.29 s
+load { 3.27 2.99 3.29 } free 63%
