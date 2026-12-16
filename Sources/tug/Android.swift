@@ -30,6 +30,7 @@ enum Android {
 
     private static func start(_ name: String) async throws {
         guard let android = try await ask(.start(name)).android else { throw ControlError.unreadable }
+        guard android.adbPort != 0 else { return print("\(android.name) is \(android.state), with no adb: the Mac gave none of its ports") }
         print("\(android.name) is \(android.state), adb at \(android.adbAddress)")
         connectAdb(android)
     }

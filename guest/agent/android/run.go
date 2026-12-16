@@ -23,6 +23,8 @@ import (
 const (
 	runc     = "/usr/bin/runc"
 	runcRoot = "/run/tug/android/runc"
+	// Long enough for tugd to answer every port try; a start replies with the port adb can reach.
+	adbPublishWait = 15 * time.Second
 	// PR_SET_MEMORY_MERGE from linux/prctl.h, Linux 6.4.
 	setMemoryMerge = 67
 )
@@ -35,10 +37,12 @@ type Forwards interface {
 type running struct {
 	pid      int
 	exited   chan struct{}
-	adb      net.Listener
-	pipes    []*os.File
-	forward  int
-	forwards Forwards
+	adb       net.Listener
+	adbPort   int
+	published chan struct{}
+	pipes     []*os.File
+	forward   int
+	forwards  Forwards
 }
 
 var (
@@ -187,8 +191,7 @@ func adopt(instance Instance) error {
 	if err != nil {
 		return err
 	}
-	found := &running{pid: runcState.Pid, exited: make(chan struct{})}
-	found.adb = relayAdb(instance)
+	found := &running{pid: runcState.Pid, exited: make(chan struct{}), published: make(chan struct{})}
 	state.Lock()
 	instances[instance.Name] = found
 	state.Unlock()
@@ -206,9 +209,9 @@ func adopt(instance Instance) error {
 	return nil
 }
 
-// relayAdb relays the VM's 127.0.0.1 at the instance's port to adbd in Android.
-func relayAdb(instance Instance) net.Listener {
-	listener, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(instance.AdbPort()))
+// relayAdb relays the VM's 127.0.0.1 at port to adbd in Android.
+func relayAdb(instance Instance, port int) net.Listener {
+	listener, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(port))
 	if err != nil {
 		log.Printf("Android %s: adb: %v", instance.Name, err)
 		return nil
@@ -225,22 +228,53 @@ func relayAdb(instance Instance) net.Listener {
 	return listener
 }
 
-// publishAdb asks tugd for the port on the Mac's 127.0.0.1, which tugd relays to the VM's loopback. Not under the
+// publishAdb relays a port of the VM's 127.0.0.1 to adbd and asks tugd for the same port on the Mac's 127.0.0.1.
+// Another Tug on this Mac may hold the slot's port, so it steps up until the Mac grants one. Not under the
 // lifecycle lock: tugd answers only once it is connected, which an agent started with the VM waits for.
 func publishAdb(instance Instance, found *running) {
-	id, ok := forwards.Open("tcp", "127.0.0.1", strconv.Itoa(instance.AdbPort()))
-	if !ok {
+	defer close(found.published)
+	for try := 0; try < adbPortTries; try++ {
+		port := instance.AdbPort() + try*adbPortStep
+		listener := relayAdb(instance, port)
+		if listener == nil {
+			continue
+		}
+		id, ok := forwards.Open("tcp", "127.0.0.1", strconv.Itoa(port))
+		if !ok {
+			listener.Close()
+			continue
+		}
+		state.Lock()
+		_, current := nameOf(found)
+		if current {
+			found.adb, found.adbPort, found.forward = listener, port, id
+		}
+		state.Unlock()
+		if !current {
+			listener.Close()
+			forwards.Close(id)
+		}
 		return
 	}
+	log.Printf("Android %s: the Mac publishes none of its adb ports", instance.Name)
+}
+
+// publishedAdbPort waits a while for a running instance's adb port; 0 when it has none.
+func publishedAdbPort(name string) int {
 	state.Lock()
-	_, current := nameOf(found)
-	if current {
-		found.forward = id
-	}
+	found := instances[name]
 	state.Unlock()
-	if !current {
-		forwards.Close(id)
+	if found == nil || found.published == nil {
+		return 0
 	}
+	select {
+	case <-found.published:
+	case <-time.After(adbPublishWait):
+		return 0
+	}
+	state.Lock()
+	defer state.Unlock()
+	return found.adbPort
 }
 
 // nameOf finds a running instance's name, which a spare's hand-out changes. The caller holds state.
@@ -279,7 +313,7 @@ func forget(found *running) {
 		delete(instances, name)
 	}
 	stayStopped := current && !halting
-	forward, pipes := found.forward, found.pipes
+	forward, pipes, adb := found.forward, found.pipes, found.adb
 	state.Unlock()
 	if !current {
 		return
@@ -289,8 +323,8 @@ func forget(found *running) {
 		log.Printf("Android %s: %v", name, err)
 		return
 	}
-	if found.adb != nil {
-		found.adb.Close()
+	if adb != nil {
+		adb.Close()
 	}
 	closeAll(pipes)
 	if forward != 0 {

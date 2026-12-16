@@ -22,6 +22,8 @@ const (
 	runtime = "/run/tug/android"
 	// The Mac's adb ports start here, clear of the emulator's 5554 to 5585.
 	firstAdbPort = 15565
+	adbPortStep  = 100
+	adbPortTries = 8
 	adbdPort     = 5555
 	DefaultName  = "android"
 )
@@ -126,6 +128,7 @@ func (i Instance) info() Info {
 	info := Info{Name: i.Name, State: "stopped", Address: i.address(), AdbPort: i.AdbPort()}
 	if _, ok := runningPid(i.Name); ok {
 		info.State = "running"
+		info.AdbPort = publishedAdbPort(i.Name)
 		if frozen, _ := os.ReadFile(filepath.Join(i.cgroupFiles(), "cgroup.freeze")); strings.TrimSpace(string(frozen)) == "1" {
 			info.State = "frozen"
 		}
