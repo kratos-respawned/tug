@@ -1,0 +1,35 @@
+load { 3.50 3.01 3.19 } free 68%
+already connected to 127.0.0.1:15565
+android is running, adb at 127.0.0.1:15565
+tug android start returned: 0.05 s
+start to sys.boot_completed: 10.12 s
+start to the first window (Settings): 10.49 s
+load { 3.58 3.04 3.20 } free 68%
+load { 3.89 3.14 3.23 } free 68%
+already connected to 127.0.0.1:15568
+f2 is running, adb at 127.0.0.1:15568
+tug android start returned: 0.07 s
+start to sys.boot_completed: 9.96 s
+start to the first window (Settings): 10.30 s
+load { 3.66 3.11 3.22 } free 68%
+load { 3.77 3.17 3.24 } free 68%
+already connected to 127.0.0.1:15570
+f3 is running, adb at 127.0.0.1:15570
+tug android start returned: 0.06 s
+start to sys.boot_completed: 9.87 s
+start to the first window (Settings): 10.21 s
+load { 3.26 3.08 3.21 } free 67%
+load { 3.44 3.13 3.22 } free 67%
+connected to 127.0.0.1:15571
+f4 is running, adb at 127.0.0.1:15571
+tug android start returned: 1.63 s
+start to sys.boot_completed: 10.13 s
+start to the first window (Settings): 10.47 s
+load { 3.74 3.20 3.25 } free 66%
+load { 3.28 3.13 3.22 } free 66%
+connected to 127.0.0.1:15572
+f5 is running, adb at 127.0.0.1:15572
+tug android start returned: 2.15 s
+start to sys.boot_completed: 9.96 s
+start to the first window (Settings): 10.29 s
+load { 3.09 3.09 3.21 } free 66%

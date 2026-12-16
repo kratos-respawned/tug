@@ -1,0 +1,35 @@
+== one running, four frozen, no spare
+12:17:20 hostMemoryBytes 2874 MB; footprint 2741 MB; guest resident 2.6G dirty 2.5G swapped 139.0M; Mac compressor 9183 MB stored in 4028 MB; free 66%; load { 2.80 3.04 3.17 }
+load { 2.80 3.04 3.17 }
+Mac hostMemoryBytes 2874 MB; VM used 4006 MB
+  android running cgroup 581 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  f2 frozen cgroup 199 MB
+  f3 frozen cgroup 86 MB
+  f4 frozen cgroup 124 MB
+  f5 frozen cgroup 90 MB
+  gold1 stopped cgroup 0 MB
+  android: Total RAM: 5,108,440K (status normal)
+  android:  Free RAM: 3,465,304K (   44,804K cached pss +   448,784K cached kernel + 2,971,716K free)
+  android:  Used RAM:   736,599K (  260,739K used pss +   475,860K kernel)
+MemTotal:        5108440 kB
+MemFree:         2971696 kB
+MemAvailable:    1202576 kB
+Cached:           665520 kB
+AnonPages:        366200 kB
+Shmem:            103188 kB
+Slab:             203420 kB
+PageTables:        95188 kB
+SecPageTables:         0 kB
+pid 106 main ksm_merging_pages 2761
+pid 140 surfaceflinger ksm_merging_pages 4332
+pid 284 system_server ksm_merging_pages 3119
+ksm run 1
+ksm pages_shared 3686
+ksm pages_sharing 182734
+ksm pages_unshared 16450
+ksm full_scans 571
+ksm general_profit 716958400
+zram 890286080 226333205 233287680 0 283074560 116 7481 2397 16180
+slot0 memory.current 597647360 swap 0

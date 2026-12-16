@@ -1,0 +1,14 @@
+load { 2.54 2.78 3.41 } free 71%
+already connected to 127.0.0.1:15565
+android is running, adb at 127.0.0.1:15565
+tug android start returned: 0.05 s
+start to sys.boot_completed: 10.11 s
+start to the first window (Settings): 10.49 s
+load { 3.20 2.91 3.45 } free 70%
+load { 3.20 2.91 3.45 } free 70%
+connected to 127.0.0.1:15569
+gold1 is running, adb at 127.0.0.1:15569
+tug android start returned: 1.92 s
+start to sys.boot_completed: 10.35 s
+start to the first window (Settings): 10.67 s
+load { 3.17 2.92 3.45 } free 66%
