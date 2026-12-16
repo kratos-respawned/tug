@@ -1,6 +1,7 @@
 #!/bin/sh
 # Times `tug android start <name>` on the phase 1b dev tugd: to the start command's return, to sys.boot_completed,
-# and to the first window of Settings opened right after boot. Prints the load average before and after.
+# and to the first window of Settings opened right after boot. Prints the load average and the Mac's free memory
+# before and after.
 set -eu
 export TUG_HOME=$HOME/.tug-android-rt
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -9,7 +10,7 @@ name=${1:-android}
 now() { python3 -I -c 'import time; print(f"{time.time():.2f}")'; }
 since() { python3 -I -c 'import sys; print(f"{float(sys.argv[2]) - float(sys.argv[1]):.2f}")' "$1" "$(now)"; }
 windows() { "$tug" app windows --json | python3 -I -c 'import json, sys; print(sum(len(s["windows"]) for s in json.load(sys.stdin)))'; }
-echo "load $(sysctl -n vm.loadavg)"
+echo "load $(sysctl -n vm.loadavg) free $(memory_pressure | sed -n 's/.*free percentage: //p')"
 before=$(windows)
 start=$(now)
 "$tug" android start "$name"
@@ -25,4 +26,4 @@ until [ "$(windows)" -gt "$before" ]; do
   sleep 0.1; tries=$((tries + 1)); [ $tries -lt 600 ] || { echo "no window after 60 s"; exit 1; }
 done
 echo "start to the first window (Settings): $(since "$start") s"
-echo "load $(sysctl -n vm.loadavg)"
+echo "load $(sysctl -n vm.loadavg) free $(memory_pressure | sed -n 's/.*free percentage: //p')"

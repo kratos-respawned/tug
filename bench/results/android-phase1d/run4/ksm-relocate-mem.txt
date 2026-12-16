@@ -1,0 +1,36 @@
+== android and gold1 idle, spare frozen, relocate
+12:27:47 hostMemoryBytes 2371 MB; footprint 2261 MB; guest resident 2.2G dirty 2.1G swapped 67.9M; Mac compressor 8645 MB stored in 3871 MB; free 67%; load { 2.04 2.32 2.69 }
+load { 2.04 2.32 2.69 }
+Mac hostMemoryBytes 2371 MB; VM used 3832 MB
+  android running cgroup 376 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  f2 stopped cgroup 0 MB
+  f3 stopped cgroup 0 MB
+  f4 stopped cgroup 0 MB
+  f5 stopped cgroup 0 MB
+  gold1 running cgroup 341 MB
+  android: Total RAM: 5,108,440K (status normal)
+  android:  Free RAM: 3,680,477K (   47,345K cached pss +   122,524K cached kernel + 3,510,608K free)
+  android:  Used RAM:   518,398K (  223,990K used pss +   294,408K kernel)
+  gold1: Total RAM: 5,108,440K (status normal)
+  gold1:  Free RAM: 3,680,308K (   48,292K cached pss +   121,536K cached kernel + 3,510,480K free)
+  gold1:  Used RAM:   520,794K (  226,326K used pss +   294,468K kernel)
+MemTotal:        5108440 kB
+MemFree:         3510480 kB
+MemAvailable:    1378440 kB
+Cached:           233912 kB
+AnonPages:        538376 kB
+Shmem:             30156 kB
+Slab:             157644 kB
+PageTables:        62764 kB
+SecPageTables:         0 kB
+pid 107 main ksm_merging_pages 874
+pid 126 surfaceflinger ksm_merging_pages 4755
+pid 273 system_server ksm_merging_pages 1452
+ksm run 1
+ksm pages_shared 3618
+ksm pages_sharing 66240
+ksm pages_unshared 19266
+ksm full_scans 609
+ksm general_profit 237909504

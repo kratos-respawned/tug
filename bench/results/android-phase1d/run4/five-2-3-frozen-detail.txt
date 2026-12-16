@@ -1,0 +1,17 @@
+f3 slot5 current 84910080 swap 286502912
+anon 12079104 file 22650880 kernel 50077696 pagetables 17702912 shmem 22515712 file_mapped 1548288 slab 18020112 
+f4 slot6 current 88551424 swap 283717632
+anon 11923456 file 24702976 kernel 51924992 pagetables 18427904 shmem 22515712 file_mapped 3047424 slab 18829360 
+f5 slot7 current 86831104 swap 283103232
+anon 12107776 file 22827008 kernel 51896320 pagetables 18419712 shmem 22507520 file_mapped 1720320 slab 18839960 
+       0        0        0        0        0        0        0        0        0
+799887360 200315196 206798848        0 283074560      116    11355     2326    16180
+MemFree:         3263040 kB
+MemAvailable:    1307004 kB
+Cached:           286360 kB
+SwapCached:         4896 kB
+Unevictable:        7744 kB
+Mlocked:            7744 kB
+Shmem:             93216 kB
+45056
+1969

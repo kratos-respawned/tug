@@ -1,0 +1,9 @@
+zram 243605504 52014489 54534144 0 54534144 7423 0 526 1649
+slot5 memory.current 272855040 swap 294080512
+load { 6.42 5.46 3.76 } free 64%
+failed to connect to 127.0.0.1:15570
+hand2 is running, adb at 127.0.0.1:15570
+tug android start returned: 10.05 s
+start to sys.boot_completed: 10.12 s
+start to the first window (Settings): 10.48 s
+load { 6.94 5.61 3.84 } free 62%
