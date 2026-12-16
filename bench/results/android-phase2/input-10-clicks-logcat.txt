@@ -1,0 +1,80 @@
+12-16 15:44:48.294 I/input_interaction(  275): Interaction with: 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.337 I/wm_task_to_front(  275): [0,15]
+12-16 15:44:48.340 I/wm_focused_root_task(  275): [0,0,15,14,setFocusedTask]
+12-16 15:44:48.344 I/input_focus(  275): [Focus request e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity,reason=UpdateInputWindows]
+12-16 15:44:48.349 I/input_focus(  275): [Focus leaving 42d54c0 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:44:48.350 I/input_focus(  275): [Focus entering e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:44:48.372 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.375 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.453 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.491 I/wm_task_to_front(  275): [0,16]
+12-16 15:44:48.493 I/wm_focused_root_task(  275): [0,0,16,15,setFocusedTask]
+12-16 15:44:48.493 I/input_focus(  275): [Focus request a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity,reason=UpdateInputWindows]
+12-16 15:44:48.513 I/input_focus(  275): [Focus leaving e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:44:48.513 I/input_focus(  275): [Focus entering a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-16 15:44:48.513 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.514 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.619 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.673 I/wm_task_to_front(  275): [0,14]
+12-16 15:44:48.677 I/wm_focused_root_task(  275): [0,0,14,16,setFocusedTask]
+12-16 15:44:48.683 I/input_focus(  275): [Focus request 42d54c0 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-16 15:44:48.699 I/input_focus(  275): [Focus leaving a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-16 15:44:48.699 I/input_focus(  275): [Focus entering 42d54c0 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:44:48.710 I/input_interaction(  275): Interaction with: 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.711 I/input_interaction(  275): Interaction with: 42d54c0 com.android.settings/com.android.settings.Settings (server), a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.790 I/input_interaction(  275): Interaction with: 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.812 I/wm_task_to_front(  275): [0,15]
+12-16 15:44:48.813 I/wm_focused_root_task(  275): [0,0,15,14,setFocusedTask]
+12-16 15:44:48.814 I/input_focus(  275): [Focus request e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity,reason=UpdateInputWindows]
+12-16 15:44:48.833 I/input_focus(  275): [Focus leaving 42d54c0 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:44:48.833 I/input_focus(  275): [Focus entering e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:44:48.834 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.836 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.956 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:48.978 I/wm_task_to_front(  275): [0,14]
+12-16 15:44:48.985 I/wm_focused_root_task(  275): [0,0,14,15,setFocusedTask]
+12-16 15:44:48.986 I/input_focus(  275): [Focus request 42d54c0 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-16 15:44:49.016 I/input_interaction(  275): Interaction with: 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.021 I/input_interaction(  275): Interaction with: 42d54c0 com.android.settings/com.android.settings.Settings (server), e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.032 I/input_focus(  275): [Focus leaving e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:44:49.032 I/input_focus(  275): [Focus entering 42d54c0 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:44:49.117 I/input_interaction(  275): Interaction with: 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.135 I/wm_task_to_front(  275): [0,16]
+12-16 15:44:49.137 I/wm_focused_root_task(  275): [0,0,16,14,setFocusedTask]
+12-16 15:44:49.137 I/input_focus(  275): [Focus request a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity,reason=UpdateInputWindows]
+12-16 15:44:49.140 I/input_focus(  275): [Focus leaving 42d54c0 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:44:49.140 I/input_focus(  275): [Focus entering a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-16 15:44:49.153 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.166 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.268 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.301 I/wm_task_to_front(  275): [0,15]
+12-16 15:44:49.302 I/wm_focused_root_task(  275): [0,0,15,16,setFocusedTask]
+12-16 15:44:49.303 I/input_focus(  275): [Focus request e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity,reason=UpdateInputWindows]
+12-16 15:44:49.317 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.319 I/input_focus(  275): [Focus leaving a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-16 15:44:49.319 I/input_focus(  275): [Focus entering e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:44:49.320 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.437 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.465 I/wm_task_to_front(  275): [0,16]
+12-16 15:44:49.471 I/wm_focused_root_task(  275): [0,0,16,15,setFocusedTask]
+12-16 15:44:49.473 I/input_focus(  275): [Focus request a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity,reason=UpdateInputWindows]
+12-16 15:44:49.483 I/input_focus(  275): [Focus leaving e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:44:49.483 I/input_focus(  275): [Focus entering a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-16 15:44:49.486 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.486 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.596 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.629 I/wm_task_to_front(  275): [0,14]
+12-16 15:44:49.632 I/wm_focused_root_task(  275): [0,0,14,16,setFocusedTask]
+12-16 15:44:49.633 I/input_focus(  275): [Focus request 42d54c0 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-16 15:44:49.652 I/input_focus(  275): [Focus leaving a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-16 15:44:49.652 I/input_focus(  275): [Focus entering 42d54c0 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:44:49.658 I/input_interaction(  275): Interaction with: 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.659 I/input_interaction(  275): Interaction with: 42d54c0 com.android.settings/com.android.settings.Settings (server), a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.766 I/input_interaction(  275): Interaction with: 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.802 I/wm_task_to_front(  275): [0,15]
+12-16 15:44:49.804 I/wm_focused_root_task(  275): [0,0,15,14,setFocusedTask]
+12-16 15:44:49.804 I/input_focus(  275): [Focus request e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity,reason=UpdateInputWindows]
+12-16 15:44:49.828 I/input_focus(  275): [Focus leaving 42d54c0 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:44:49.828 I/input_focus(  275): [Focus entering e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:44:49.846 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:49.847 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), 42d54c0 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 

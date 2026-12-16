@@ -12,7 +12,7 @@ rm -rf "$root/build/$smithay"
 curl -fsSL "https://static.crates.io/crates/smithay/$smithay.crate" | tar -xz -C "$root/build"
 for patch in "$here"/patches/*.patch; do patch -s -p1 -d "$root/build/$smithay" < "$patch"; done
 
-docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-compositor}" \
+docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-compositor}" --sysctl net.ipv6.conf.all.disable_ipv6=1 \
   -v "$root":/src:ro \
   -v tugbuild-cargo:/usr/local/cargo/registry \
   -v tugbuild-cache:/cache \

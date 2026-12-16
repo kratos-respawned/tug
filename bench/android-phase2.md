@@ -1,4 +1,4 @@
-# Android phase 2, first part: several apps at once, each in its own Mac window
+# Android phase 2: several apps at once, each in its own Mac window
 
 Branch `feat/android-runtime`, 2026-12-16, from `c3d7925`. Dev tugd with `TUG_HOME=~/.tug-android-rt` (4 CPUs,
 5,120 MiB, `TUG_NO_WINDOW_HOSTS=1`), the installed Tug running beside it, M4 Pro on mains power. The window host is
@@ -63,14 +63,14 @@ Every new task is freeform and fills the display, with no caption, from a plain 
   `ActivityOptions.setLaunchBounds`, worked for Settings and Settings search but not for an app that starts its own
   next task: Files' `LauncherActivity` starts `FilesActivity` in a second task, which got the default 577x1080 at
   `[364,810][941,1890]`. The patch covers every task, so the activity was removed.
-- The compositor (`guest/compositor/src/input.rs`): a click in a window that does not have keyboard focus gives it
-  focus first, which makes Waydroid's composer call `setFocusedTask`, and holds that click and the pointer events
-  after it for 100 ms before passing them on. Android took 41 ms from `setFocusedTask` to moving input focus
-  (`click-race-oldbuild.txt`).
+- Clicks follow the window (second part, below): two more wraps in the patched `services.jar` and a click rule in the
+  compositor for Waydroid windows.
 
 Building the root disk needed `--sysctl net.ipv6.conf.all.disable_ipv6=1` on the build containers: Alpine's mirrors
 now resolve to IPv6 first and the dev VM has no IPv6 route, so `apk add` hung. The hotspot also dropped package
-downloads, so several builds took two or three tries. The build scripts are unchanged.
+downloads, so several builds took two or three tries. Every build script that runs `apk add` in a container now passes
+the flag (agent, vmtools, kernel, mesa, compositor, root disk); the compositor and root disk builds of the second part
+ran with them as they are, on the dev tugd's context.
 
 ## Results
 
@@ -84,20 +84,6 @@ window of 540x1200 points, all three open at once, with no caption and nothing a
 on open in this image: its main thread waits in `MediaProvider.onCreate`, on `MediaCodec.createDecoderByType` asking
 the media service for its codec list (`files-main-thread.txt`), so its activity never draws. That is not phase 2's
 doing; it also hung in the route 1 spike.
-
-Clicks and typing (do not work yet). Android sends a click to the top app at that spot, and every app covers the
-whole display, so the window you click only gets the click if its app is on top in SurfaceFlinger. Two things stop
-that:
-- `setFocusedTask` moves the task to the front in the window manager (`wm_task_to_front`) but SurfaceFlinger's layer
-  order does not follow. After a click on the logo window: window manager order Task 6, 5, 4; SurfaceFlinger z
-  task 5 = 3, task 6 = 2, task 4 = 1; input order the same as SurfaceFlinger's. `am start -f 0x20000`
-  (reorder to front) does update SurfaceFlinger. So the held click still lands on the old top app, and Android then
-  raises that app because it was touched (`click-race-oldbuild.txt`; the same on the new compositor).
-- The compositor's keyboard focus goes stale when Android raises an app on its own (a touch, an `am start`). A click
-  on the window the compositor thinks is focused then sends no focus change at all, so nothing raises its app.
-
-Keys go to Android's focused window, which is the top app, so typing "wifi" in the search window reached the logo app
-(`type-2-search-oldbuild.png`). `click-1-settings.png` shows a click on Network & internet that did not open it.
 
 Open time and memory, on the new disk, one run each (`after/`). Settings' cold start, `am start` to its Mac window:
 0.38 to 0.39 s in 5 runs. Phase 1d measured 0.32 s on the old disk with a fullscreen task, on another day; I did not
@@ -114,20 +100,83 @@ after each app opened:
 Each extra app cost the Mac 140 to 237 MB in total. The window host's 108 MB step with the logo app is not explained
 yet; the logo is a full-screen animation and the host may keep more buffers for it.
 
+## Second part: clicks and typing reach the window you use
+
+Same day, same dev tugd and host; the runs below are on the second part's build, the last ones on a root disk built
+from this commit (`services.jar` and compositor identical by md5 to the ones swapped into the running VM before).
+
+### Why clicks went to the wrong app
+
+Every app covers the whole display, so Android sends a click to its top app in SurfaceFlinger's layer order, which is
+the order Android's input dispatcher hit-tests in. Two causes, both confirmed:
+- `setFocusedTask` (what Waydroid calls when a window gets keyboard focus, also `am task focus`) moved the task to the
+  front in the window manager but never changed the layers. `spike/android/rt-order.sh` prints both orders: after
+  `am task focus 4` the window manager had 4 6 5 and input still 6 5 4, also 2 s later; SurfaceFlinger's task layers
+  kept z 3, 2, 1 for tasks 6, 5, 4. The cause is in Android 13 itself: `DisplayContent.layoutAndAssignWindowLayersIfNeeded`
+  assigns layers only when focus did not move, and `updateFocusedWindowLocked` assigns them on a focus move only when
+  the input method's target changes; a reorder normally gets its layers from an app transition, which `setFocusedTask`
+  does not start. That is why `am start -f 0x20000` (a reorder with a transition) fixed the order and focus did not.
+- The compositor's keyboard focus goes stale when Android raises an app by itself, so a click on the window it
+  believed focused sent no focus change.
+
+### What was built
+
+- `guest/android/gms/spoof/patch/com/android/server/wm/DisplayContent.java`: a wrap that assigns the layers before
+  `layoutAndAssignWindowLayersIfNeeded`, so every reorder gets them, a raise from a touch included. Cheaper existing
+  paths were checked first: `moveTaskToFront` and the reorder start fix the layers only through an app transition,
+  which waits for windows to draw; this wrap adds one walk of the window tree to a reorder.
+- `.../ActivityTaskManagerService.java`: `setFocusedTask(int)` returns, when it moved the top task, only after Android's
+  input has the new order (`WindowManagerService.syncInputTransactions`, the call tests use to sync injected input).
+  Waydroid's composer calls `setFocusedTask` through its task HAL, a synchronous HIDL call, from its Wayland thread in
+  the keyboard enter handler, and handles the click after it on the same thread, so the click waits exactly as long as
+  Android needs.
+- The compositor (`guest/compositor/src/input.rs`): a press in a Waydroid window (app id `waydroid.<package>`) first
+  gives that window keyboard focus again, leave then enter, so Waydroid raises its app even when the compositor
+  believed it focused. When the app is already on top, Android returns at once (`setFocusedTask-alreadyTop`). The
+  100 ms hold of the first part is gone; other sessions' clicks are as before phase 2.
+- The window host: Window > Close (cmd+w) asks the app to close that one window; `performClose` refused Android's
+  windows because they have no close button. Two host bugs this hit are fixed: a frame of a window that just closed
+  named a canvas the guest had removed, which ended the whole session connection, and the host then crashed in
+  `SurfaceBuffers.deinit` (libdispatch traps on a semaphore freed below its starting value, the crash the first part
+  saw at session end).
+
+### Results
+
+Three apps open (Settings, Settings search, the LineageOS logo), each its own Mac window, clicks through Stage.
+
+- A click in each window, in turn, landed in that app, each while another app was on top: the Settings back arrow went
+  back to the Settings list (`input-1-settings.png`, `.txt`), the search field of Settings search took the caret
+  (`input-2-search.txt`), the logo changed colour (`input-3-lineage.png`, `.txt`). Each `.txt` has the logcat
+  lines: `wm_task_to_front`, `wm_focused_root_task ... setFocusedTask`, input focus moving, then the press
+  (`input_interaction`) in the clicked app, and both orders before and after.
+- Typing: w, i, f, i pressed into the search window showed "wifi" and its results there (`input-2-search-typed.png`).
+  Stage's `type` tool put "aaaa" in the field instead; `press` of each key typed the right letters. Not looked into.
+- 10 clicks in a row, each into a different window than the one before (search, logo, Settings, ... about 150 ms
+  apart): 10 of 10 landed in the window clicked (`input-10-clicks.txt`, checked by `spike/android/rt-clicks.py` from
+  `input-10-clicks-logcat.txt`). From the raise to the press: 15 to 42 ms, against the fixed 100 ms hold before.
+- Stale focus: the last click was in the search window, then Android raised Settings by itself
+  (`am start -f 0x20000`); a click in the search window raised search and landed there (`input-stale-focus.txt`).
+- A Linux app session still gets its click with no hold: `wev` in a container on the same compositor
+  (`linux-click-wev.txt`) got motion then press 19 ms and 17 ms apart, Stage's own spacing of the two events.
+- Closing one Mac window (Window > Close, cmd+w): on the logo window, Android removed the logo task (`remove-task`),
+  the other two windows stayed, and a click in Settings then a click and "wifi" in search landed in each
+  (`close-one-window.txt`, `close-1-settings-after.png`, `close-2-search-after.png`). Stage's `press cmd+w` did not
+  reach the menu, as the host is kept from taking the front, so the run used Stage's `menu`.
+
+Seen once, not explained: before the host fixes, after the host crashed and an app was opened with no host attached,
+the compositor closed Waydroid's connection; Waydroid's composer aborted ("Wayland client was disconnected"),
+Android's display stack restarted, and the new composer had no task service (no app names in titles, closing a
+window did nothing). Not seen again on the fixed host; not retried.
+
 ## Not done or not checked
 
-- Clicks and typing per window, above. Next step: a second wrap in the patched `services.jar`, on
-  `ActivityTaskManagerService.setFocusedTask(int, ActivityRecord)`, that applies the new layer order after the move
-  (`assignWindowLayers` on the task's display and a traversal), then check SurfaceFlinger's z against the window
-  manager's order; and in the compositor, send keyboard leave and enter again on a click in the focused window, so
-  Android raises its app even after it moved focus on its own.
-- Closing one Mac window while the others stay. Not tried. Stage's `close` quits the whole host, so it needs
-  `cmd+w` or a close of one window.
-- Spare hand-out and thaw times on the new disk, and a run of the old disk (`build/guest/rootfs-before.img`) on the
-  same day for the before numbers.
-- Freeze and thaw with three windows open.
-- The GPU VM run (`build/tug-gpu` with `TUG_GPU=venus` is prepared, with the new root disk).
+- Settings' cold open, new disk against `build/guest/rootfs-before.img` the same day: not run. The 0.38 s against
+  phase 1d's 0.32 s is still not tied to freeform.
+- Spare hand-out and thaw times on the new disk: not run.
+- Freeze and thaw with three windows open: not run.
+- The GPU VM run (`build/tug-gpu` with `TUG_GPU=venus` is prepared, with the new root disk): not run.
+- Keys follow the Mac key window's last click, not a raise Android makes by itself afterwards (an app that brings
+  another app's existing task forward): typing then reaches the raised app until the next click.
+- Scroll and hover over a background window still go to Android's top app; giving focus on scroll would take the
+  keys from the key window.
 - Non-resizeable apps: Android may still open them fullscreen, which hides every other app. Not tried.
-- Hover and scroll over a background window go to Android's top app, like clicks.
-- Known host bug: the window host crashed when its session ended (`EXC_BREAKPOINT` in `SurfaceBuffers.deinit`,
-  "Semaphore object deallocated while in use") after an instance restart.

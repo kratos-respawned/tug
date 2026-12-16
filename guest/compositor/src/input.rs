@@ -12,20 +12,18 @@ use smithay::input::keyboard::FilterResult;
 use smithay::input::pointer::AxisFrame;
 use smithay::input::pointer::ButtonEvent;
 use smithay::input::pointer::MotionEvent;
-use smithay::reexports::calloop::timer::TimeoutAction;
-use smithay::reexports::calloop::timer::Timer;
 use smithay::reexports::wayland_server::Resource;
 use smithay::utils::Logical;
 use smithay::utils::Point;
 use smithay::utils::SERIAL_COUNTER;
+use smithay::wayland::compositor;
 use smithay::wayland::selection::data_device::set_data_device_focus;
+use smithay::wayland::shell::xdg::XdgToplevelSurfaceData;
 
 use crate::session::Session;
 use crate::windows::Role;
 use crate::wire;
 
-/// Android took 41 ms from Waydroid raising an app to routing input to it (bench/android-phase2.md).
-const RAISE_DELAY: std::time::Duration = std::time::Duration::from_millis(100);
 const KEY_LEFTSHIFT: u32 = 42;
 const KEY_LEFTCTRL: u32 = 29;
 const KEY_LEFTALT: u32 = 56;
@@ -34,18 +32,8 @@ const KEY_CAPSLOCK: u32 = 58;
 /// evdev codes are X11 key codes minus 8; xkb counts in X11 codes.
 const XKB_OFFSET: u32 = 8;
 
-pub enum HeldPointer {
-    Motion(u32, wire::Motion),
-    Button(wire::Button),
-    Axis(wire::Axis),
-}
-
 impl Session {
     pub fn pointer_motion(&mut self, id: u32, motion: wire::Motion) {
-        if let Some(held) = &mut self.held_pointer {
-            held.push(HeldPointer::Motion(id, motion));
-            return;
-        }
         let Some(window) = self.windows.get(&id) else { return };
         let root = window.surface().clone();
         let (origin, _) = self.origin(id);
@@ -81,19 +69,8 @@ impl Session {
     }
 
     pub fn pointer_button(&mut self, button: wire::Button) {
-        if let Some(held) = &mut self.held_pointer {
-            held.push(HeldPointer::Button(button));
-            return;
-        }
-        if button.pressed && self.focus_clicked_toplevel() {
-            self.held_pointer = Some(vec![HeldPointer::Button(button)]);
-            self.handle
-                .insert_source(Timer::from_duration(RAISE_DELAY), |_, _, session| {
-                    session.replay_held_pointer();
-                    TimeoutAction::Drop
-                })
-                .ok();
-            return;
+        if button.pressed {
+            self.raise_android_app();
         }
         let pointer = self.seat.get_pointer().unwrap();
         let state = if button.pressed {
@@ -111,35 +88,25 @@ impl Session {
         pointer.frame(self);
     }
 
-    /// Waydroid stacks every Android app over the whole display and raises one only when its window gets keyboard
-    /// focus, which the host reports once the Mac app is active, so a click focuses first or lands in the top app.
-    fn focus_clicked_toplevel(&mut self) -> bool {
+    /// Every Android app covers the whole display and Android gives a click to its top one, which may not be this
+    /// window's app: Android also raises apps by itself. Focus given again makes Waydroid raise this window's app,
+    /// and the patched services.jar returns from that only once Android's input follows, so the click lands here.
+    fn raise_android_app(&mut self) {
         let id = self.pointer_window;
-        let Some(Role::Toplevel(toplevel)) = self.windows.get(&id).map(|window| &window.role) else { return false };
+        let Some(Role::Toplevel(toplevel)) = self.windows.get(&id).map(|window| &window.role) else { return };
+        let app_id = compositor::with_states(toplevel.wl_surface(), |states| {
+            let role = states.data_map.get::<XdgToplevelSurfaceData>().unwrap().lock().unwrap();
+            role.app_id.clone()
+        });
+        if !app_id.is_some_and(|app_id| app_id.starts_with("waydroid.")) {
+            return;
+        }
         let keyboard = self.seat.get_keyboard().unwrap();
-        if keyboard.current_focus().as_ref() == Some(toplevel.wl_surface()) {
-            return false;
-        }
+        keyboard.set_focus(self, None, SERIAL_COUNTER.next_serial());
         self.focus(id, true);
-        true
-    }
-
-    fn replay_held_pointer(&mut self) {
-        for event in self.held_pointer.take().unwrap_or_default() {
-            match event {
-                HeldPointer::Motion(id, motion) => self.pointer_motion(id, motion),
-                HeldPointer::Button(button) => self.pointer_button(button),
-                HeldPointer::Axis(axis) => self.pointer_axis(axis),
-            }
-        }
-        self.dh.flush_clients().ok();
     }
 
     pub fn pointer_axis(&mut self, axis: wire::Axis) {
-        if let Some(held) = &mut self.held_pointer {
-            held.push(HeldPointer::Axis(axis));
-            return;
-        }
         let source = match (axis.source.as_str(), axis.momentum) {
             ("wheel", _) => AxisSource::Wheel,
             (_, true) => AxisSource::Continuous,

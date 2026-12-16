@@ -13,7 +13,7 @@ if command -v go >/dev/null; then
   cd "$here"
   out="$root/build/guest" sh -euc "$steps"
 else
-  docker --context "${BUILD_CONTEXT:-orbstack}" run --rm --name "${BUILD_NAME:-tugbuild-vmtools}" \
+  docker --context "${BUILD_CONTEXT:-orbstack}" run --rm --name "${BUILD_NAME:-tugbuild-vmtools}" --sysctl net.ipv6.conf.all.disable_ipv6=1 \
     -v tugbuild-cache:/cache -v "$here":/src -v "$root/build/guest":/out \
     alpine:latest sh -euc "
       apk add -q go

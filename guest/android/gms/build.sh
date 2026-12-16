@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds Play services for Android on Tug into ../overlay: services.jar from the image with restricted signature
-# spoofing and a full-display default freeform size patched in (spoof/patch), and the stub of com.google.android.gms.
-# Needs the image's services.jar (extract-framework.sh).
+# spoofing, a full-display default freeform size and clicks that follow a raised app patched in (spoof/patch), and the
+# stub of com.google.android.gms. Needs the image's services.jar (extract-framework.sh).
 set -eu
 cd "$(dirname "$0")"
 here=$(pwd)

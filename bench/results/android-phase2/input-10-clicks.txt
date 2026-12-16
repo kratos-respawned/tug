@@ -1,0 +1,14 @@
+before: wm 14 16 15 | input 14 16 15 13 | focus 14 (14 Settings, 15 Settings Suggestions, 16 LineageOS logo)
+10 Stage clicks, one step after another, into the windows of: Q L S Q S L Q L S Q
+click  1  raised task 15  at 12-16 15:44:48.340  press at 12-16 15:44:48.372  wanted com.android.settings.intelligence      got com.android.settings.intelligence      ok
+click  2  raised task 16  at 12-16 15:44:48.493  press at 12-16 15:44:48.513  wanted org.lineageos.lineageparts             got org.lineageos.lineageparts             ok
+click  3  raised task 14  at 12-16 15:44:48.677  press at 12-16 15:44:48.710  wanted com.android.settings                   got com.android.settings                   ok
+click  4  raised task 15  at 12-16 15:44:48.813  press at 12-16 15:44:48.834  wanted com.android.settings.intelligence      got com.android.settings.intelligence      ok
+click  5  raised task 14  at 12-16 15:44:48.985  press at 12-16 15:44:49.016  wanted com.android.settings                   got com.android.settings                   ok
+click  6  raised task 16  at 12-16 15:44:49.137  press at 12-16 15:44:49.153  wanted org.lineageos.lineageparts             got org.lineageos.lineageparts             ok
+click  7  raised task 15  at 12-16 15:44:49.302  press at 12-16 15:44:49.317  wanted com.android.settings.intelligence      got com.android.settings.intelligence      ok
+click  8  raised task 16  at 12-16 15:44:49.471  press at 12-16 15:44:49.486  wanted org.lineageos.lineageparts             got org.lineageos.lineageparts             ok
+click  9  raised task 14  at 12-16 15:44:49.632  press at 12-16 15:44:49.658  wanted com.android.settings                   got com.android.settings                   ok
+click 10  raised task 15  at 12-16 15:44:49.804  press at 12-16 15:44:49.846  wanted com.android.settings.intelligence      got com.android.settings.intelligence      ok
+10 of 10 clicks landed in the window clicked; 10 raises in the log
+after: wm 15 14 16 | input 15 14 16 13 | focus 15

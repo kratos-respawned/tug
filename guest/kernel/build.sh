@@ -9,7 +9,7 @@ suffix=${variant:+-$variant}
 tree=${KERNEL_TREE:-linux-$version}
 mkdir -p "$root/build/guest"
 
-docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-kernel}" \
+docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-kernel}" --sysctl net.ipv6.conf.all.disable_ipv6=1 \
   -v tugbuild-cache:/cache \
   -v "$here":/in:ro \
   -v "$root/build/guest":/out \
