@@ -12,7 +12,7 @@ TUG_PREFIX=${TUG_PREFIX:-$root/build/tug}
 tugd_bin=$TUG_PREFIX/bin/tugd
 tug=$TUG_PREFIX/bin/tug
 procmem=$root/bench/tmp/procmem
-[ -x "$procmem" ] || cc -O1 -o "$procmem" "$here/procmem.c"
+[ -x "$procmem" ] || { mkdir -p "$(dirname "$procmem")"; cc -O1 -o "$procmem" "$here/procmem.c" ; }
 PG=core_pg_db
 KAFKA=kafka
 tugd_pid() { cat "$TUG_HOME/tugd.pid" 2>/dev/null; }

@@ -22,7 +22,7 @@ Every number below comes from a run unless it says otherwise.
 | App open: Settings' cold start, `am start` to its window | | 0.33 to 0.43 s | under 300 ms |
 
 Run 4 (2026-12-16) is in `run4/`; its numbers are in sections 1, 2, 4 and 6. Run 5 (2026-12-16, the merged tree) is
-in `run5/` and section 6. Every timing and memory line in the raw
+in `run5/` and section 6. Run 6 (2026-12-16, per-CPU free lists) is in `run6/` and section 7. Every timing and memory line in the raw
 files carries the load average and the Mac's free memory.
 
 ## 1. Frozen instances give their memory back
@@ -307,19 +307,153 @@ answered `unknown request android`. Nothing was changed there. Also `adb` on 155
 the first gms try, right after this home's tugd took 15565 back from the other agent's tugd. The only log line that
 try printed came from my own push, so it reached this instance; it is set aside all the same.
 
+## 7. Run 6: the freed memory the Mac kept was on per-CPU free lists
+
+Run 5 found that with one running and four frozen instances the Mac paid about 410 MB more than the instances held.
+Run 6 found where it sat. Linux keeps a short list of freed pages for each CPU (one per CPU and memory zone), so the
+next allocation on that CPU does not take the zone's lock. Since Linux 6.7 the kernel sizes these lists itself and
+grows them after a burst of frees, up to 93 MiB per CPU and zone in this VM. Freezing an instance (its memory goes
+to zram) and killing a spare each free hundreds of MB at once, so the lists grew to about 190 MiB on 4 CPUs and stayed
+there. A page on such a list is not free as far as the buddy allocator, `MemFree` or free page reporting can tell: it
+never merges with its free neighbours, so the 128 KiB block around it is never reported and the Mac keeps all of it.
+Capping the lists at the kernel's own floor of 4 x batch (252 pages, 1 MiB per CPU and zone) took the Mac's cost of
+one running and four frozen from 2,105 to 2,277 MB down to 1,655 MB (1,619 MB when the frozen instances were handed-out spares), and one idle instance from 1,226 to 1,308 MB down to
+1,140 to 1,149 MB. Thaw and hand-out stay under 0.5 s, and Docker is not slower in what was measured (below). The change is one setting on the kernel command line
+(`sysctl.vm.percpu_pagelist_high_fraction=10000` in `Sources/tugd/Machine.swift`).
+
+Branch `feat/android-runtime` at `40f7cac` plus this change. Dev home `~/.tug-android-rt` made fresh (4 CPUs,
+5,120 MiB, subnet 192.168.234.0), images copied from `~/hehe/tug-android/build/android/images` with the release JSON
+from `build/android-seed`. Script `spike/android/rt-run6.sh`, which restarts the dev tugd before every setup like run 5,
+and the same metric: 100 s idle, one compaction, 15 s, then Tug's `hostMemoryBytes` (the line "Mac hostMemoryBytes" in
+each file). Another agent's GPU dev VM ran on the Mac the whole time, and from 16:40 the Mac's free memory fell from
+about 62 to 49 to 57 %.
+
+**A map of what the Mac holds.** `spike/android/rt-blocks.sh` takes one snapshot: `rt-blocks.py guest` reads
+`/proc/kpageflags` in the VM and sorts each 128 KiB block of guest RAM by its pages (free, anon, file, slab, page
+table, reserved, other); then `vmmap -v` of tugd gives the resident size of each block, since patch 0015 maps every
+block as its own purgeable region (40,960 regions of 128 KiB at 0x7000000000 for guest address 0x80000000). The join
+says how much the Mac holds of each block beyond the pages the guest uses in it. Free pages are counted from each
+buddy head over as many pages as its address alignment allows; the count matches `MemFree` within 20 MB.
+
+**Reproduced** (before the change, fresh VM per row):
+
+| Setup | Mac | Mac holds beyond guest used: whole free blocks / partly free, only anon and file / partly free, with kernel pages | Load, free |
+|---|---|---|---|
+| One idle (`one-a.txt`) | 1,308 MB | 14 / 23 / 111 MB | 2.40, 64 % |
+| One idle (`one-b.txt`) | 1,226 MB | 69 / 4 / 45 MB | 2.22, 62 % |
+| One running, four frozen (`five-a.txt`) | 2,277 MB | 61 / 103 / 347 MB | 2.58, 64 % |
+| One running, four frozen (`five-b.txt`) | 2,105 MB | 49 / 25 / 274 MB | 2.72, 63 % |
+
+Four frozen instances cost 969 and 879 MB against the paired one-idle runs, 220 to 242 MB each (run 5: 266). In
+`five-a`, against `one-a`, the 969 MB split into 598 MB more guest pages in use, 363 MB more free guest memory the
+Mac still held, and 8 MB elsewhere. The free memory it held sat almost all in blocks that also had a page the scan
+could not call movable, and those pages were mostly "other": no flags, not mapped, in no memory cgroup.
+
+**Telling the candidates apart.**
+- Outside the mapped guest RAM (Hypervisor.framework's own memory, stage-2 tables, tugd): the guest RAM blocks
+  account for all but 15 to 90 MB of the footprint in every snapshot, one instance or five (vmmap rounds the
+  footprint to 0.1 GB, so this is coarse), so nothing there grows with frozen instances.
+- The double count of `bench/memory-return.md` section 1: each block's resident size is what the footprint charges
+  (the per-region sizes add up to it), and patch 0015 already charges a page once.
+- Page cache, slab, zram: `drop_caches` and a compaction on the five VM (`five-a.txt`, `five-b.txt`, second
+  sample) moved the Mac by 19 MB and 16 MB. Compaction took the movable-only blocks (103 to 9 MB in `five-a`) but
+  the blocks with kernel pages grew (347 to 435 MB): dropped cache left more holes next to kernel pages.
+- Smaller reclaim blocks: in `five-a`, 64, 32 or 16 KiB blocks would have returned at most 144, 263 or 356 MB of
+  what the Mac held there; each block costs XNU about 300 bytes over all of guest RAM (`bench/memory-return.md`).
+- Per-CPU free lists (`five-b-pcp-drain.txt`): on the `five-b` VM they held 196 MiB (50 in the DMA zone, 146 in
+  Normal), against 91.5 MiB over both zones on a one-idle VM, read while `one-a` was running (the previous agent's figure; `five-b-pcp-drain.txt` holds only the Normal zone's counts for `one-a`, 9,373 pages, 36.6 MiB). The kernel's limits were `high_min` 3,215 and `high_max`
+  23,755 pages per CPU and zone. Writing 10000 to `/proc/sys/vm/percpu_pagelist_high_fraction` at run time cut
+  them to 6 MiB within 16 s; `MemFree` rose 185 MB and the Mac went from 2,061 to 1,703 MB in 50 s, 358 MB. The
+  map then showed 50 / 26 / 78 MB held beyond used, the level of one idle instance, and smaller blocks would have
+  returned at most 87 MB more.
+
+So the 410 MB was mostly free pages parked on per-CPU lists and the free memory around them. The lists also explain
+part of run 5's `MemFree` drop: pages on them are not counted as free.
+
+**The change** (`Sources/tugd/Machine.swift`): `sysctl.vm.percpu_pagelist_high_fraction=10000` on the kernel
+command line. With a fraction set, the kernel sizes each list as the zone's pages over the fraction and the CPUs,
+and never below 4 x batch, a floor the kernel applies itself (before Linux 5.14 the default was 6 x batch). 10000 lands on that floor for any VM Tug makes. In
+the VM: `percpu_pagelist_high_fraction` reads 10000, `high` 252 pages, lists 1.6 and 2.6 MiB.
+
+**After, fresh VM per row:**
+
+| Setup | Mac | Held beyond used | Load, free |
+|---|---|---|---|
+| One idle (`one-c.txt`) | 1,140 MB | 77 / 0 / 49 MB | 2.39, 62 % |
+| One idle (`one-d.txt`) | 1,149 MB | 83 / 0 / 46 MB | 3.03, 51 % |
+| One running, four frozen (`five-c.txt`) | no sample | | |
+| One running, four frozen (`five-d.txt`) | 1,655 MB | 77 / 0 / 62 MB | 4.58, 54 % |
+| The same, each frozen instance a handed-out spare (`handout-after.txt`) | 1,619 MB | 79 / 1 / 65 MB | 4.21, 57 % |
+
+`five-c.txt` stops after the third instance booted, so it has no sample; why it stopped was not recorded, and it is
+not counted. Against the one-idle runs above, one running plus four frozen costs 506 to 515 MB more (`five-d` against
+`one-d` and `one-c`), 127 to 129 MB per frozen instance, and 470 to 479 MB with handed-out spares, 118 to 120 MB each.
+Before the change it was 969 and 879 MB, 220 to 242 MB each. Thaw to Settings' window: median 0.45 s before
+(0.44 to 0.47), 0.46 s after (0.37 to 0.49). Hand-out to Settings' window: median 0.44 s before (0.44 to 0.46), 0.47 s
+after (0.46 to 0.49) (`thaw-before`, `thaw-after`, `handout-time-before`, `handout-time-after`). The "after" runs
+ran while another agent's GPU VM used the Mac, so the hand-out difference needed the A/B below.
+
+**Docker, checked after the change** (`alloc-twice.txt`, `bench/scripts/tug/mem/alloc_twice.sh`, fresh VM with
+`percpu_pagelist_high_fraction` reading 10000, 4 CPUs, 5,120 MiB). A container writes 3 GiB into a 4 GiB tmpfs, deletes
+it, waits, and does it again. Every 2 s the script prints the VM process's footprint, in MB:
+
+| | First fill | After the first delete | Second fill | After the second delete |
+|---|---|---|---|---|
+| Footprint | 4,925 to 4,933 | under 3,000 after 8 s, under 2,000 after 14 s, 1,777 to 1,794 at 60 s | 4,860 to 4,865 | under 3,000 after 8 s, under 2,000 after 14 s, 1,789 to 1,796 at 60 s |
+
+The container ran, the memory went back to the Mac in about 14 s, and the second fill grew the footprint by the same
+amount as the first. The idle footprint before the first fill was still settling (2,814 falling to 1,872 over 10 s);
+it ended 80 to 95 MB under that. The earlier Tug result (`bench/memory-return.md`, "Fill 3 GiB, free it, fill it again", 8 GiB VM, before this
+setting) was 1,773 before, 4,861 and 4,778 on the fills, and 1,758 to 1,781 about 13 s after each delete, so the
+return is as fast as before. During the run the Mac itself was short of memory (free 91 to 2,090 MB, the compressor
+holding 5.1 to 5.8 GB). A first attempt on a VM that a killed run had filled is not used (the script cannot build
+`bench/tmp/procmem` when `bench/tmp` does not exist; `env.sh` now creates it).
+
+**What the setting costs Docker** (`pcp-cost.txt`, `spike/android/rt-pcp-cost.sh`; one VM, six rounds, the setting
+switched at run time between 0, the kernel's own sizing, and 10000, the floor, with the order alternating each round).
+Each line times 20 x `docker run --rm alpine true` (median of the 20), then 2 GiB written into a tmpfs by one process,
+then 4 x 512 MiB by four at once. The script had never run; I added the per-round range of the 20 starts and the
+alternating order. Median of the six rounds, with the lowest to highest round:
+
+| Measure | Off (0) | On (10000) | On against off |
+|---|---|---|---|
+| Container start, median of 20 | 0.1145 s (0.113 to 0.117) | 0.1145 s (0.114 to 0.118) | 0 % |
+| 2 GiB fill, one process | 0.426 s (0.399 to 0.434) | 0.410 s (0.389 to 0.432) | -3.8 % |
+| 4 x 512 MiB fill, four at once | 0.179 s (0.165 to 0.239) | 0.185 s (0.169 to 0.202) | +3.6 % |
+
+Nothing is over 5 %, and every difference sits inside the spread between rounds (the off range of the four-way fill
+includes one 0.239 s round, the first). Each timing includes `docker exec`, about 0.1 s of the four-way figure, so a
+small allocation cost would show less than its real size here. Mac load was 2.4 to 3.3 and the Mac's free memory was
+not recorded per round. The fills time only the allocation side; the free side is covered by the footprint run above.
+
+**Hand-out with the setting off and on** (`handout-ab.txt`, `rt-run6.sh handout-ab`; one VM, eight hand-outs, the
+setting switched before each, the previous hand-out's instance stopped and deleted, spare frozen 60 s first). To the
+first window of Settings: off 0.50, 0.47, 0.48, 0.49 s, median 0.485 s; on 0.46, 0.51, 0.45, 0.49 s, median 0.475 s.
+Load 2.35 to 3.40, 62 to 64 % free. The setting does not change the hand-out. The 0.44 s median before and 0.47 s
+after in the runs above was not reproduced with the setting off (0.47 to 0.50 s here), so the gap follows the run or
+the Mac, not the setting; I did not isolate which. Four runs per setting is too few to see less than about 0.03 s.
+
+**Not checked.** The Mac's memory with more than five instances. Whether 10000 is right for a VM with more CPUs or
+a different size (the floor is set per zone and CPU, so the lists total about 2 MiB per CPU here; a VM with many CPUs
+holds more). The effect on a database container's allocation (`bench/final-benchmarks.md` workloads were not rerun).
+The map's scan of `/proc/kpageflags` was not repeated for the Docker VM. The raw per-block files are in
+`raw-blocks.tar.xz` (27 files, `*.guest` and `*.vmmap`).
+
 ## Where this stopped, and what is next
 
 Run 5 (2026-12-16) built the merged tree, checked the adb port step, and brought a frozen instance to 84 to 103 MB
 inside the VM and 66 and 114 MB on the Mac (two paired runs) with the reclaim fix (`122973a`) and zstd (`8ad2ae1`).
-Thaw is unchanged at 0.39 s. Open, in order:
+Thaw is unchanged at 0.39 s. Run 6 (2026-12-16) found the extra cost of several frozen instances and removed most of it
+(item 2). Open, in order:
 1. The Mac's cost of a frozen instance is at the 100 MB target, not safely under: the two paired runs straddle it.
    What is left inside the VM is about 50 MB of kernel memory per instance (page tables, slab, kernel stacks), which
    zram cannot take, and about 50 MB in zram. Next cuts to try: fewer processes in a frozen instance (kill cached
    app processes before the freeze, so fewer page tables and stacks), and more paired runs to narrow the figure.
-2. With several frozen instances the Mac pays far more than their contents: 266 MB per frozen instance with one
-   running and four frozen, against about 104 MB each inside the VM. The likely cause is free guest memory
-   in pieces smaller than the 128 KiB blocks free page reporting returns; not checked block by block. Worth a look
-   at where each instance's kernel memory lands, or a compaction pass after each freeze and kill.
+2. Answered in run 6 (section 7). The extra Mac cost of several frozen instances was freed guest pages parked on the
+   kernel's per-CPU free lists, not pieces too small for free page reporting. With the lists held at the kernel's
+   floor, one running and four frozen costs the Mac 118 to 129 MB per frozen instance (266 in run 5), against about
+   104 MB each inside the VM. The 14 to 25 MB left over was not traced. Not done: more than five instances, and a VM
+   with more CPUs than 4.
 3. App open is 0.33 to 0.43 s for Settings' cold start, over the 300 ms target (run 4; not looked at in run 5).
 4. The golden /data is keyed on `images/*.json`; a home that boots only from the DAX tree keys it on nothing. A fix
    (key on the tree's `system.manifest` and `vendor.manifest` when a JSON file is missing) is a few lines but needs a
