@@ -1,0 +1,28 @@
+[
+  {
+    "appId" : "",
+    "command" : [
+
+    ],
+    "host" : "waiting",
+    "id" : "s1",
+    "name" : "Waydroid",
+    "startedAt" : "2026-12-16T12:24:22Z",
+    "windows" : [
+
+    ]
+  },
+  {
+    "appId" : "",
+    "command" : [
+
+    ],
+    "host" : "waiting",
+    "id" : "s2",
+    "name" : "Waydroid",
+    "startedAt" : "2026-12-16T12:24:37Z",
+    "windows" : [
+
+    ]
+  }
+]

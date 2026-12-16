@@ -22,8 +22,9 @@ Every number below comes from a run unless it says otherwise.
 | App open: Settings' cold start, `am start` to its window | | 0.33 to 0.43 s | under 300 ms |
 
 Run 4 (2026-12-16) is in `run4/`; its numbers are in sections 1, 2, 4 and 6. Run 5 (2026-12-16, the merged tree) is
-in `run5/` and section 6. Run 6 (2026-12-16, per-CPU free lists) is in `run6/` and section 7. Every timing and memory line in the raw
-files carries the load average and the Mac's free memory.
+in `run5/` and section 6. Run 6 (2026-12-16, per-CPU free lists) is in `run6/` and section 7. Run 7 (2026-12-16,
+Settings with no window after a boot) is in `run7/` and section 8. Every timing and memory line in the raw files
+carries the load average and the Mac's free memory.
 
 ## 1. Frozen instances give their memory back
 
@@ -386,8 +387,8 @@ the VM: `percpu_pagelist_high_fraction` reads 10000, `high` 252 pages, lists 1.6
 | One running, four frozen (`five-d.txt`) | 1,655 MB | 77 / 0 / 62 MB | 4.58, 54 % |
 | The same, each frozen instance a handed-out spare (`handout-after.txt`) | 1,619 MB | 79 / 1 / 65 MB | 4.21, 57 % |
 
-`five-c.txt` stops after the third instance booted, so it has no sample; why it stopped was not recorded, and it is
-not counted. Against the one-idle runs above, one running plus four frozen costs 506 to 515 MB more (`five-d` against
+`five-c.txt` stops after the third instance booted, so it has no sample, and it is not counted; tugd was stopped
+under it (section 8). Against the one-idle runs above, one running plus four frozen costs 506 to 515 MB more (`five-d` against
 `one-d` and `one-c`), 127 to 129 MB per frozen instance, and 470 to 479 MB with handed-out spares, 118 to 120 MB each.
 Before the change it was 969 and 879 MB, 220 to 242 MB each. Thaw to Settings' window: median 0.45 s before
 (0.44 to 0.47), 0.46 s after (0.37 to 0.49). Hand-out to Settings' window: median 0.44 s before (0.44 to 0.46), 0.47 s
@@ -439,6 +440,70 @@ a different size (the floor is set per zone and CPU, so the lists total about 2 
 holds more). The effect on a database container's allocation (`bench/final-benchmarks.md` workloads were not rerun).
 The map's scan of `/proc/kpageflags` was not repeated for the Docker VM. The raw per-block files are in
 `raw-blocks.tar.xz` (27 files, `*.guest` and `*.vmmap`).
+
+## 8. Run 7: Settings with no window after a boot
+
+In run 6, twice, Settings opened right after `sys.boot_completed` got no window within 60 s: `run6/one-warmup.txt`,
+and the console of the `five-c` run. Run 7 looked for the layer that dropped it. `spike/android/rt-window-loop.sh`
+boots instances as run 6 did, each round on a fresh VM: `android` cold, `f2` to `f4` cold with the one before frozen
+and the spare killed first, then `h5` handed the frozen spare. Each boot is `rt-boot.sh` with `rt-window-watch.py`
+logging every change of `tug app windows`. On a miss the loop saves the window list, `dumpsys activity activities`,
+`dumpsys window windows`, logcat, the two setup settings and the tugd and console logs before anything stops
+(`miss-<round>-<name>/`, logcat and console log compressed with xz).
+
+**Cause: Settings opened before the agent marked an image's first boot as set up.** An instance made from the golden
+/data (section 3) is set up already. The first boot of an image has no template, so its /data starts empty, and the
+agent set `device_provisioned` and `user_setup_complete` only after it saw `sys.boot_completed`. Settings opened in
+that gap closes itself. Moving the template aside before each round makes every round's `android` such a boot:
+
+| Loop (agent before the fix) | Boots | Misses |
+|---|---|---|
+| Template present (`template/`) | 35: 28 cold, 7 hand-outs | 0 |
+| Template moved aside (`notemplate/`, `notemplate-b/`) | 22, of them 5 first boots | 3, all first boots |
+
+All three misses have the same logcat: `am start` 108 to 157 ms after `sys.boot_completed`, then
+`SettingsHomepageActivity: Device is not provisioned, exiting Settings` 6 to 10 ms later. Read after the 60 s, both
+settings were 1. `one-warmup.txt` was such a boot: run 6 imported the images at 10:19:20 UTC, its first boot started
+at about 10:22:26, and the template on the data disk is dated 10:22:36 (its /data) and 10:22:41 (the copy).
+(`notemplate-b/` is a run meant for after the fix that still booted the old root disk; its first boot is counted
+here.) Cold boot to Settings' window with the template: 10.28 to 10.81 s, median 10.48 s; hand-outs 0.42 to 0.45 s.
+
+**Fix** (`guest/agent/android/spare.go`): the agent sets the two settings as soon as SettingsProvider answers,
+retrying every 250 ms as it does for the boot, instead of after `sys.boot_completed`. The template copy still waits
+5 s after the boot completes. After the fix:
+
+| Loop (agent after the fix) | Boots | Misses |
+|---|---|---|
+| Template moved aside, the same five boots a round (`after-notemplate/`) | 30, of them 6 first boots | 0 |
+| Template moved aside, only the first boot (`after-first/`, `rt-window-loop.sh 12 first`) | 12 first boots | 0 |
+
+So 0 of 18 first boots missed, against 3 of 5 before. Start to Settings' window after the fix: first boots 10.37 to
+11.03 s (median 10.67 s), all 36 cold boots 10.23 to 11.03 s, hand-outs 0.42 to 0.46 s. In `after-first` round 8 the
+VM stood still for about 3 minutes (tugd then logged `guest clock set to the Mac's`); that round passed.
+
+**`five-c` did not stop on a miss.** `five-c.txt` ends with f3's window at 11:36:56 UTC. tugd's log then has the dev
+tugd shutting down at 11:37:00 (the spare, android, f2 and f3 closed in name order, 0.12 s apart, as the agent's
+shutdown does), and at the next start, 11:38:22, the VM booted android, f2 and f3 again by itself, because a shutdown
+keeps instances marked running. `nohup tugd &` leaves tugd in the script's process group, so stopping the script's
+group stops tugd: run 7 did that once by accident, stopping a loop, and the dev tugd went with it. Whatever printed
+"no window after 60 s" ran on that VM between 11:38:22 and 11:42:03, and nothing recorded it. One way the bench goes
+wrong there was found: `rt-run6.sh`'s `fresh` stopped the instances only if tugd was already up, then deleted every
+named instance's folder, so after a tugd stopped from outside it deleted the /data of running instances. Replayed
+once (`harness/`): 2 of 2 boots never reached `sys.boot_completed` ("no boot after 180 s"). `fresh` now stops the
+instances again after tugd starts. No earlier number moves: a miss aborts its run, and the rows in sections 6 and 7
+come from runs that finished.
+
+**Not a cause: the slot's old app session.** A cold boot usually lands in the slot of the spare killed 3 to 4 s
+before, while that slot's app session is waiting out its 3 s with no client. In 29 of the 33 cold boots after a
+killed spare the new Android joined that session, in 4 it got a new one; no miss either way. `rt-slot-reuse.sh`
+aims at the hand-over by stepping the gap from 2.5 to 5.5 s in 0.25 s steps (`reuse/`, after the fix): 13 boots, 4
+joined the old session, 9 got a new one, 0 misses. A new connection accepted by the ending session's compositor just
+as it exits would still be lost; that window is milliseconds wide and was not hit.
+
+**Seen, not fixed:** an instance frozen right after `am force-stop com.android.settings` can keep Settings' window in
+`tug app windows`: 13 of the 33 frozen instances in the two loops before the fix did,
+likely frozen before Android removed the surface (not traced). It only raised the count, so it caused no miss.
+Whether a thaw removes it was not checked.
 
 ## Where this stopped, and what is next
 

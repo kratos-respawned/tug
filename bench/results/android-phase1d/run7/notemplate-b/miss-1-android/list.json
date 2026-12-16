@@ -1,0 +1,9 @@
+[
+  {
+    "adbPort" : 15665,
+    "address" : "192.168.240.2",
+    "memoryBytes" : 704491520,
+    "name" : "android",
+    "state" : "running"
+  }
+]

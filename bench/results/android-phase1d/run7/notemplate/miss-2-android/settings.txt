@@ -1,0 +1,2 @@
+global device_provisioned 1
+secure user_setup_complete 1

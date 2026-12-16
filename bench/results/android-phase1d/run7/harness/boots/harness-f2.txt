@@ -1,0 +1,5 @@
+load { 5.35 4.86 4.01 } free 60%
+already connected to 127.0.0.1:15566
+f2 is running, adb at 127.0.0.1:15566
+tug android start returned: 0.11 s
+no boot after 180 s

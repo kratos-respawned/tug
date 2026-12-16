@@ -1,0 +1,82 @@
+13:00:09.769 VM ready at 192.168.234.2 in 0.28 s
+13:00:13.493 refused tcp 127.0.0.1:15565: Bind for 127.0.0.1:15565 failed: port is already allocated
+13:00:13.493 opened tcp 127.0.0.1:15665
+13:00:14.003 window host for Waydroid left to the tester: --session s1
+13:00:23.619 opened tcp 127.0.0.1:15566
+13:00:23.989 window host for Waydroid left to the tester: --session s2
+13:00:35.104 closed tcp 127.0.0.1:15566
+13:00:38.101 opened tcp 127.0.0.1:15566
+13:00:47.954 opened tcp 127.0.0.1:15567
+13:00:48.297 window host for Waydroid left to the tester: --session s3
+13:00:59.601 closed tcp 127.0.0.1:15567
+13:01:02.709 closed tcp 127.0.0.1:15566
+13:01:06.063 opened tcp 127.0.0.1:15566
+13:01:15.934 opened tcp 127.0.0.1:15567
+13:01:16.421 window host for Waydroid left to the tester: --session s4
+13:01:27.485 closed tcp 127.0.0.1:15567
+13:01:30.586 closed tcp 127.0.0.1:15566
+13:01:34.156 opened tcp 127.0.0.1:15566
+13:01:34.481 window host for Waydroid left to the tester: --session s5
+13:01:44.019 opened tcp 127.0.0.1:15567
+13:01:44.397 window host for Waydroid left to the tester: --session s6
+13:01:55.506 closed tcp 127.0.0.1:15567
+13:01:58.620 closed tcp 127.0.0.1:15566
+13:02:02.464 opened tcp 127.0.0.1:15566
+13:02:02.787 window host for Waydroid left to the tester: --session s7
+13:02:12.335 opened tcp 127.0.0.1:15567
+13:02:12.713 window host for Waydroid left to the tester: --session s8
+13:02:23.981 closed tcp 127.0.0.1:15567
+13:02:27.071 closed tcp 127.0.0.1:15566
+13:02:31.163 opened tcp 127.0.0.1:15566
+13:02:41.050 opened tcp 127.0.0.1:15567
+13:02:41.458 window host for Waydroid left to the tester: --session s9
+13:02:52.743 closed tcp 127.0.0.1:15567
+13:02:55.832 closed tcp 127.0.0.1:15566
+13:03:00.170 opened tcp 127.0.0.1:15566
+13:03:00.483 window host for Waydroid left to the tester: --session s10
+13:03:10.046 opened tcp 127.0.0.1:15567
+13:03:10.463 window host for Waydroid left to the tester: --session s11
+13:03:21.536 closed tcp 127.0.0.1:15567
+13:03:24.608 closed tcp 127.0.0.1:15566
+13:03:29.206 opened tcp 127.0.0.1:15566
+13:03:29.522 window host for Waydroid left to the tester: --session s12
+13:03:39.071 opened tcp 127.0.0.1:15567
+13:03:39.459 window host for Waydroid left to the tester: --session s13
+13:03:50.673 closed tcp 127.0.0.1:15567
+13:03:54.103 closed tcp 127.0.0.1:15566
+13:03:59.305 opened tcp 127.0.0.1:15566
+13:03:59.823 window host for Waydroid left to the tester: --session s14
+13:04:09.431 opened tcp 127.0.0.1:15567
+13:04:09.763 window host for Waydroid left to the tester: --session s15
+13:04:21.038 closed tcp 127.0.0.1:15567
+13:04:24.166 closed tcp 127.0.0.1:15566
+13:04:29.283 opened tcp 127.0.0.1:15566
+13:04:29.632 window host for Waydroid left to the tester: --session s16
+13:04:39.179 opened tcp 127.0.0.1:15567
+13:04:39.531 window host for Waydroid left to the tester: --session s17
+13:04:50.692 closed tcp 127.0.0.1:15567
+13:04:53.769 closed tcp 127.0.0.1:15566
+13:04:59.137 opened tcp 127.0.0.1:15566
+13:04:59.488 window host for Waydroid left to the tester: --session s18
+13:05:09.271 opened tcp 127.0.0.1:15567
+13:05:09.701 window host for Waydroid left to the tester: --session s19
+13:05:20.747 closed tcp 127.0.0.1:15567
+13:05:23.858 closed tcp 127.0.0.1:15566
+13:05:29.445 opened tcp 127.0.0.1:15566
+13:05:29.772 window host for Waydroid left to the tester: --session s20
+13:05:39.303 opened tcp 127.0.0.1:15567
+13:05:39.660 window host for Waydroid left to the tester: --session s21
+13:05:50.906 closed tcp 127.0.0.1:15567
+13:05:54.010 closed tcp 127.0.0.1:15566
+13:05:59.829 opened tcp 127.0.0.1:15566
+13:06:00.268 window host for Waydroid left to the tester: --session s22
+13:06:09.940 opened tcp 127.0.0.1:15567
+13:06:10.362 window host for Waydroid left to the tester: --session s23
+13:06:21.410 closed tcp 127.0.0.1:15567
+13:06:24.515 closed tcp 127.0.0.1:15566
+13:06:27.334 opened tcp 127.0.0.1:15566
+13:06:37.222 opened tcp 127.0.0.1:15567
+13:06:37.583 window host for Waydroid left to the tester: --session s24
+13:06:52.631 closed tcp 127.0.0.1:15665
+13:06:52.768 closed tcp 127.0.0.1:15566
+13:06:53.072 closed tcp 127.0.0.1:15567

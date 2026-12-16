@@ -1,0 +1,12 @@
+18:23:31 round 1 android cold ok 10.56 s
+18:23:50 round 2 android cold ok 10.58 s
+18:24:09 round 3 android cold ok 10.37 s
+18:24:28 round 4 android cold ok 10.73 s
+18:24:47 round 5 android cold ok 10.71 s
+18:25:07 round 6 android cold ok 10.77 s
+18:25:26 round 7 android cold ok 10.51 s
+18:28:40 round 8 android cold ok 10.75 s
+18:28:59 round 9 android cold ok 10.90 s
+18:29:19 round 10 android cold ok 10.69 s
+18:29:38 round 11 android cold ok 10.67 s
+18:29:57 round 12 android cold ok 10.67 s

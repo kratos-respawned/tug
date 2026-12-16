@@ -1,0 +1,67 @@
+[
+  {
+    "appId" : "",
+    "command" : [
+
+    ],
+    "host" : "waiting",
+    "id" : "s4",
+    "name" : "Waydroid",
+    "startedAt" : "2026-12-16T12:32:14Z",
+    "windows" : [
+
+    ]
+  },
+  {
+    "appId" : "",
+    "command" : [
+
+    ],
+    "host" : "waiting",
+    "id" : "s1",
+    "name" : "Waydroid",
+    "startedAt" : "2026-12-16T12:32:14Z",
+    "windows" : [
+
+    ]
+  },
+  {
+    "appId" : "",
+    "command" : [
+
+    ],
+    "host" : "waiting",
+    "id" : "s3",
+    "name" : "Waydroid",
+    "startedAt" : "2026-12-16T12:32:14Z",
+    "windows" : [
+
+    ]
+  },
+  {
+    "appId" : "",
+    "command" : [
+
+    ],
+    "host" : "waiting",
+    "id" : "s2",
+    "name" : "Waydroid",
+    "startedAt" : "2026-12-16T12:32:14Z",
+    "windows" : [
+
+    ]
+  },
+  {
+    "appId" : "",
+    "command" : [
+
+    ],
+    "host" : "waiting",
+    "id" : "s5",
+    "name" : "Waydroid",
+    "startedAt" : "2026-12-16T12:32:16Z",
+    "windows" : [
+
+    ]
+  }
+]
