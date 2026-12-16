@@ -1,0 +1,87 @@
+== frozen zstd-paired-a, fresh VM
+load { 3.08 3.84 3.72 } free 57%
+load { 3.08 3.84 3.72 } free 57%
+already connected to 127.0.0.1:15665
+android is running, adb at 127.0.0.1:15665
+tug android start returned: 0.06 s
+start to sys.boot_completed: 10.33 s
+start to the first window (Settings): 10.66 s
+load { 3.02 3.78 3.70 } free 55%
+== android idle, spare frozen
+13:50:02 hostMemoryBytes 1323 MB; footprint 1262 MB; guest resident 1.2G dirty 1.1G swapped 96.9M; Mac compressor 12665 MB stored in 5855 MB; free 57%; load { 2.56 3.39 3.56 }
+load { 2.56 3.39 3.56 }
+Mac hostMemoryBytes 1323 MB; VM used 981 MB
+  android running cgroup 578 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  gold1 stopped cgroup 0 MB
+  t2 stopped cgroup 0 MB
+  android: Total RAM: 5,107,996K (status normal)
+  android:  Free RAM: 4,216,501K (   70,077K cached pss +    90,648K cached kernel + 4,055,776K free)
+  android:  Used RAM:   494,844K (  299,204K used pss +   195,640K kernel)
+MemTotal:        5107996 kB
+MemFree:         4055028 kB
+MemAvailable:    4155280 kB
+Cached:           415696 kB
+AnonPages:        287988 kB
+Shmem:             14140 kB
+Slab:             101304 kB
+PageTables:        41668 kB
+SecPageTables:         0 kB
+pid 104 main ksm_merging_pages 330
+pid 125 surfaceflinger ksm_merging_pages 4320
+pid 296 system_server ksm_merging_pages 836
+ksm run 1
+ksm pages_shared 1322
+ksm pages_sharing 23594
+ksm pages_unshared 18495
+ksm full_scans 46
+ksm general_profit 82054144
+6.18.66-tug
+[zstd] 
+[zstd] 
+zram mm_stat 0 0 0 0 0 0 0 0 0 318558208 47485917 49991680 0 49991680 14842 0 129 129
+slot3 frozen 1 memory.current 53321728 swap 353411072
+anon 794624 file 1052672 kernel 51474432 kernel_stack 8830976 pagetables 18247680 percpu 15840 sock 0 vmalloc 5652480 shmem 163840 file_mapped 921600 unevictable 958464 slab 18705376 
+MemTotal:        5107996 kB
+MemFree:         4038800 kB
+MemAvailable:    4139440 kB
+Cached:           415604 kB
+SwapTotal:       5107992 kB
+SwapFree:        4762864 kB
+AnonPages:        289172 kB
+Shmem:             14140 kB
+Slab:             101904 kB
+PageTables:        42052 kB
+SecPageTables:         0 kB
+== the same VM, spare killed
+13:52:04 hostMemoryBytes 1209 MB; footprint 1153 MB; guest resident 1.1G dirty 683.1M swapped 429.8M; Mac compressor 10981 MB stored in 5223 MB; free 60%; load { 1.94 2.96 3.37 }
+load { 1.94 2.96 3.37 }
+Mac hostMemoryBytes 1209 MB; VM used 889 MB
+  android running cgroup 564 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  gold1 stopped cgroup 0 MB
+  t2 stopped cgroup 0 MB
+  android: Total RAM: 5,107,996K (status normal)
+  android:  Free RAM: 4,321,269K (   86,417K cached pss +    61,884K cached kernel + 4,172,968K free)
+  android:  Used RAM:   546,470K (  399,774K used pss +   146,696K kernel)
+MemTotal:        5107996 kB
+MemFree:         4172820 kB
+MemAvailable:    4243476 kB
+Cached:           390472 kB
+AnonPages:        288484 kB
+Shmem:             14060 kB
+Slab:              83196 kB
+PageTables:        23660 kB
+SecPageTables:         0 kB
+pid 104 main ksm_merging_pages 330
+pid 125 surfaceflinger ksm_merging_pages 4320
+pid 296 system_server ksm_merging_pages 625
+ksm run 1
+ksm pages_shared 1325
+ksm pages_sharing 23625
+ksm pages_unshared 13037
+ksm full_scans 56
+ksm general_profit 81680768
+load { 1.94 2.96 3.37 } free 61%

@@ -1,7 +1,8 @@
 #!/bin/sh
 # Phase 1d run 5: each setup on a fresh VM (the dev tugd restarted), because hostMemoryBytes keeps pages the guest
 # touched earlier in its life.
-#   frozen     one idle instance and the frozen spare, then its detail: what the spare's cgroup and zram hold
+#   frozen     one idle instance and the frozen spare, its detail (what the spare's cgroup and zram hold), then the
+#              same VM with the spare killed
 #   one        one idle instance, the spare killed
 #   two        two idle instances, the spare killed
 #   five       one running and four frozen, the spare killed
@@ -36,7 +37,8 @@ fresh
   case $step in
   frozen)
     boot android; wait_spare_frozen; settle
-    sample "android idle, spare frozen" android; frozen_detail "$(spare_slot)" ;;
+    sample "android idle, spare frozen" android; frozen_detail "$(spare_slot)"
+    kill_spare; settle; sample "the same VM, spare killed" android ;;
   one)
     boot android; wait_spare_frozen; kill_spare; settle
     sample "android idle, no spare" android ;;
