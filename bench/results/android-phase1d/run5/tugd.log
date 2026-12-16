@@ -66,3 +66,31 @@
 07:48:14.457 window host for Waydroid left to the tester: --session s1
 07:48:24.115 opened tcp 127.0.0.1:15568
 07:48:24.449 window host for Waydroid left to the tester: --session s2
+07:50:56.130 closed tcp 127.0.0.1:15665
+07:50:56.410 closed tcp 127.0.0.1:15568
+07:51:00.808 VM ready at 192.168.234.2 in 0.24 s
+07:51:01.284 refused tcp 127.0.0.1:15565: Bind for 127.0.0.1:15565 failed: port is already allocated
+07:51:01.285 opened tcp 127.0.0.1:15665
+07:51:01.765 window host for Waydroid left to the tester: --session s1
+07:51:11.447 opened tcp 127.0.0.1:15568
+07:51:11.789 window host for Waydroid left to the tester: --session s2
+07:53:47.115 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/kernel
+07:54:07.778 watching no Mac folders
+07:54:29.815 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/vmtools
+07:54:36.062 watching no Mac folders
+07:54:36.869 closed tcp 127.0.0.1:15665
+07:54:37.162 closed tcp 127.0.0.1:15568
+07:54:42.247 VM ready at 192.168.234.2 in 0.30 s
+07:54:42.674 refused tcp 127.0.0.1:15565: Bind for 127.0.0.1:15565 failed: port is already allocated
+07:54:42.674 opened tcp 127.0.0.1:15665
+07:54:43.225 window host for Waydroid left to the tester: --session s1
+07:54:52.844 opened tcp 127.0.0.1:15568
+07:54:53.168 window host for Waydroid left to the tester: --session s2
+07:57:03.408 closed tcp 127.0.0.1:15665
+07:57:03.697 closed tcp 127.0.0.1:15568
+07:57:08.128 VM ready at 192.168.234.2 in 0.27 s
+07:57:08.537 refused tcp 127.0.0.1:15565: Bind for 127.0.0.1:15565 failed: port is already allocated
+07:57:08.538 opened tcp 127.0.0.1:15665
+07:57:09.031 window host for Waydroid left to the tester: --session s1
+07:57:18.681 opened tcp 127.0.0.1:15568
+07:57:19.105 window host for Waydroid left to the tester: --session s2

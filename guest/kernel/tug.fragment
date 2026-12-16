@@ -89,3 +89,7 @@ CONFIG_DMABUF_HEAPS=y
 CONFIG_DMABUF_HEAPS_SYSTEM=y
 # Android names its anonymous memory (heaps, stacks, GPU buffers) with prctl, so dumpsys meminfo can say where memory goes.
 CONFIG_ANON_VMA_NAME=y
+# Frozen Android instances go to zram, and zstd packs them tighter than lzo-rle.
+CONFIG_ZRAM_BACKEND_ZSTD=y
+CONFIG_ZRAM_DEF_COMP_ZSTD=y
+# CONFIG_ZRAM_DEF_COMP_LZORLE is not set
