@@ -1,0 +1,5 @@
+== empty VM
+14:13:37 hostMemoryBytes 735 MB; footprint 701 MB; guest resident 632.7M dirty 632.7M swapped 0K; Metal resident 2032K; Mac compressor 9770 MB stored in 4462 MB; free 61%; load { 3.88 3.07 3.04 }
+load { 3.88 3.07 3.04 }
+Mac hostMemoryBytes 735 MB; VM used 496 MB
+  android stopped cgroup 0 MB

@@ -250,3 +250,96 @@ fresh GPU VM's instance reads `debug.hwui.renderer` skiavk and Settings reports 
 - A software instance in a GPU VM, and a per-instance switch: not built.
 - `tug android list` reported adb at 15565 in most boots and 15665 in the last one (stepped past a port another home
   held); adb itself was not used, only `tug android shell`.
+
+## Round 4: the frozen GPU instance's Metal memory (2026-12-16)
+
+Branch `feat/android-gpu`, dev tugd `TUG_HOME=~/.tug-android-gpu` from `build/tug-gpu` with `TUG_GPU=venus` and
+`TUG_NO_WINDOW_HOSTS=1`, apps on Skia over Vulkan. The `~/.tug-android-rt` dev VM and the installed Tug ran beside it.
+Raw output in `bench/results/android-gpu/freeze/`; every file carries the load average and memory_pressure's free percent.
+
+### Who held it
+
+Found on one VM by acting on the instances and reading tugd's Metal (`vmmap`, `IOAccelerator (graphics)` resident)
+after each act (`freeze/explore/metal-steps.txt`, dumps beside it):
+- **SurfaceFlinger holds nearly all of it, and it is not window buffers.** With zygote, system_server and the apps
+  stopped, Metal fell from 177.6 to 17.1 MB (composer and allocator, 13 MB of it composer); SurfaceFlinger started
+  again on its own, boot animation stopped, held 160.1 MB. Opening Settings added 12.6 MB and closing it gave it back;
+  restarting the launcher changed nothing.
+- **One 128.0 MB region, fully resident**, sits among tugd's Metal regions; the rest are 16 KB to 1 MB. It is
+  KosmicKrisp's geometry heap (`kk_init_heap` in `kk_cmd_draw.c`): 128 MB per Vulkan device, made on the first draw
+  KosmicKrisp has to unroll, kept until the device goes. One cause of an unroll is a fragment shader with flat
+  varyings when the last vertex is the provoking one (`requires_unroll_flatshade`); Metal has only the first. ANGLE
+  asks for GL's last vertex through `VK_EXT_provoking_vertex` (its `provokingVertex` feature), so SurfaceFlinger's
+  RenderEngine pays the 128 MB. With `debug.angle.feature_overrides_disabled=provokingVertex` and the framework
+  restarted, the region is gone and Metal reads 40.7 MB; disabling `supportsIndexTypeUint8` alone leaves it (168.1 MB).
+- What a booted instance draws with, from the thawed spare's `dumpsys`: SurfaceFlinger's three 1080x2400
+  `FramebufferSurface` buffers (30 MB), the launcher's window (BLAST) buffers and a 9.9 MB Skia scratch surface, and
+  Settings' process from `FallbackHome` with a 48 KB GPU cache. In the VM: 15 dma-bufs of 10.4 MB for two instances.
+
+### What each idea did
+
+| Idea | Metal | Whole Mac cost of the frozen spare | Thaw to window | Kept |
+|---|---|---|---|---|
+| Display off before the freeze (`input keyevent KEYCODE_SLEEP` on the thawed spare) | +138.5 MB (338.6 to 477.1), not given back after 15 s | not measured | not measured | no |
+| `am send-trim-memory` COMPLETE to the launcher and Settings | -6.0 MB (477.1 to 471.1) | not measured | not measured | no |
+| ANGLE without `provokingVertex` (a prop for every GPU instance) | frozen spare 38.7 and 36.1 MB, from 175.2 | 114 and 115 MB, from 239 MB | see below | yes |
+
+Display off runs the screen-off ColorFade: system_server opens three render-node clients and SurfaceFlinger two more,
+and they keep a screenshot buffer and a GL context, most likely with a 128 MB heap of their own (+138.5 MB). Trimming
+frees only HWUI caches, which hold almost nothing in an idle instance. Both were stopped at the Metal reading, taken on
+the thawed spare of the exploration VM, so their whole Mac cost and thaw time were not measured.
+
+### The fix (`guest/agent/android/props.go`)
+
+`debug.angle.feature_overrides_disabled=provokingVertex` joins the GPU props, so ANGLE in SurfaceFlinger and in every
+GLES app leaves Vulkan's first-vertex convention on. Nothing changed in freeze, thaw or `compress.go`. Cost of one
+frozen instance by the phase 1b method (`rt-phase1d.sh cost`, a fresh VM each, 100 s idle and one compaction):
+
+| | Before (`freeze/baseline`) | After, run 1 (`freeze/no-provoking`) | After, run 2 (`freeze/no-provoking-2`) |
+|---|---|---|---|
+| Empty VM, Mac | 735 MB (load 3.9, 61 % free) | 730 MB (load 3.4, 56 %) | 736 MB (load 5.8, 58 %) |
+| One idle instance, Mac, Metal | 1,146 MB, 161.1 MB (load 3.9, 62 %) | 1,034 MB, 44.7 MB (load 4.0, 61 %) | 1,028 MB, 46.4 MB (load 4.9, 50 %) |
+| With the frozen spare behind it, Metal | 1,385 MB, 336.3 MB (load 3.2, 62 %) | 1,148 MB, 83.4 MB (load 4.9, 59 %) | 1,143 MB, 82.5 MB (load 3.9, 56 %) |
+| **So one frozen instance costs** | **239 MB, 175.2 MB of it Metal** | **114 MB, 38.7 MB Metal** | **115 MB, 36.1 MB Metal** |
+| Frozen spare in the VM: cgroup, swapped to zram, zram's memory | 54, 156, 42 MB | 81, 181, 48 MB | 66, 189, 51 MB |
+
+- **A frozen GPU instance now costs 114 to 115 MB, under the software instance's 128 MB of round 3** (another day; not
+  rerun here) and 14 MB over the 100 MB aim. The idle instance gains as much: 292 to 304 MB over the empty VM against
+  411 MB before.
+- The Mac was busier in the two runs after the fix: macOS had compressed 98 to 489 MB of tugd's guest memory
+  (`swapped` in each line), none in the run before. `hostMemoryBytes` moved by 5 to 6 MB between the two runs after.
+- The 36 to 39 MB of Metal left are, by size, about SurfaceFlinger's three framebuffers (30 MB); not checked further,
+  and freeing them before a freeze was not tried.
+
+Timings, 5 runs each, median and range, before (`freeze/baseline-times`, the old root disk, prop absent) and after
+(`freeze/no-provoking-2` and `-3`, prop read back as `provokingVertex`), each from a fresh VM:
+
+| | Before | After |
+|---|---|---|
+| Thaw from zram (60 s frozen) to Settings' window | 0.21 s (0.21 to 0.22; load 2.9 to 4.4, 57 to 63 %) | 0.21 s (0.20 to 0.21; load 2.5 to 3.7, 62 to 63 %) |
+| Spare hand-out to Settings' window | 0.31 s (0.29 to 0.34; load 2.1 to 3.5, 62 to 65 %) | 0.32 s (0.30 to 0.33; load 2.2 to 3.4, 62 to 64 %) |
+| App open, `am start` of Settings to its window | 0.17 s (0.16 to 0.17; load 2.2 to 2.8, 61 to 64 %) | 0.16 s (0.16 to 0.17; load 2.4 to 2.7, 61 to 63 %) |
+
+The fix costs no time. The first after-run of open and hand-out (`no-provoking-2`) gave 0.21 s (0.20 to 0.44) and
+0.36 s (0.31 to 0.39) at load 3.5 to 6.1 and 45 to 50 % free; at the before-run's load (`no-provoking-3`) they match it.
+
+### First Vulkan start in a handed-out instance
+
+`freeze/no-provoking-2/first-start.txt`: a new name takes the spare, then six cold starts of Settings (`am force-stop`,
+`am start -W`): 87, 87, 76, 94, 85, 104 ms TotalTime (load 2.5 to 2.7, 63 to 64 % free). The first is no slower, so
+nothing was carried in the golden /data. Settings' process already runs in the spare (`FallbackHome` draws during
+boot), which may be why; an app the spare never drew was not tried. Round 3's 379 ms was Settings' first start after
+switching the running instance's renderer, with no cache for the new one.
+
+### Not measured or open
+
+- Pixels: no Mac window this round (`TUG_NO_WINDOW_HOSTS=1`); tugd reported Settings' window in every timed run.
+  Without `provokingVertex`, ANGLE draws GL flat-shaded varyings from the first vertex instead of the last. Android's
+  UI was not looked at; a GLES app or game that relies on the last vertex would draw wrong colours.
+  No game was run. The other way out is in KosmicKrisp: a smaller heap (Asahi's Honeykrisp reads its size from
+  drirc) or one that grows on demand; the heap aborts the GPU when it overflows, so a fixed smaller size needs care.
+- skiagl against skiavk: round 3's 125 MB less Metal for skiavk is about this heap's size, so with the prop ANGLE apps
+  may cost the same as Vulkan ones. Not measured.
+- Display off and trim memory: Metal only, on a thawed spare; whole Mac cost and thaw time not measured.
+- The 36 to 39 MB of Metal still held by a frozen instance and the 14 MB over the 100 MB aim.
+- Games and several instances with the prop: not run.
