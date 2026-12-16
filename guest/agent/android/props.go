@@ -50,6 +50,8 @@ var gpuProps = []string{
 	"gralloc.gbm.device=" + renderNode,
 	"ro.hardware.egl=angle",
 	"ro.hardware.vulkan=virtio",
+	// Skia on Vulkan holds about 125 MB less Metal than on ANGLE and starts apps faster (bench/android-gpu.md).
+	"debug.hwui.renderer=skiavk",
 }
 
 // props merges property lines, a later key replacing an earlier one in place.
