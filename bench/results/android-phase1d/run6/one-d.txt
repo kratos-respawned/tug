@@ -1,0 +1,52 @@
+== one d, fresh VM
+load { 3.77 3.69 3.37 } free 59%
+load { 3.77 3.69 3.37 } free 59%
+already connected to 127.0.0.1:15665
+android is running, adb at 127.0.0.1:15665
+tug android start returned: 0.13 s
+start to sys.boot_completed: 10.37 s
+start to the first window (Settings): 10.69 s
+load { 4.26 3.80 3.41 } free 59%
+== android idle, no spare
+16:43:02 hostMemoryBytes 1148 MB; footprint 1095 MB; guest resident 1.0G dirty 901.1M swapped 154.9M; Metal resident 0; Mac compressor 16869 MB stored in 7821 MB; free 51%; load { 3.03 3.55 3.37 }
+load { 3.03 3.55 3.37 }
+Mac hostMemoryBytes 1149 MB; VM used 857 MB
+  android running cgroup 579 MB
+  android: Total RAM: 5,107,996K (status normal)
+  android:  Free RAM: 4,391,874K (  125,874K cached pss +    65,572K cached kernel + 4,200,428K free)
+  android:  Used RAM:   545,815K (  375,223K used pss +   170,592K kernel)
+MemTotal:        5107996 kB
+MemFree:         4201964 kB
+MemAvailable:    4266872 kB
+Cached:           401232 kB
+AnonPages:        301516 kB
+Shmem:             32572 kB
+Slab:              88248 kB
+PageTables:        26124 kB
+SecPageTables:         0 kB
+pid 104 main ksm_merging_pages 329
+pid 131 surfaceflinger ksm_merging_pages 4324
+pid 281 system_server ksm_merging_pages 581
+ksm run 1
+ksm pages_shared 1401
+ksm pages_sharing 24849
+ksm pages_unshared 20447
+ksm full_scans 40
+ksm general_profit 84721600
+== blocks: one
+footprint 1288 MB; guest RAM blocks held by the Mac 1218 MB (40960 blocks); outside guest RAM 71 MB
+guest pages by kind, MB: free 4280, anon 323, file 425, slab 85, pagetable 27, reserved 138, other 91; MemFree 4286
+blocks                              count  Mac holds  guest used  guest free  Mac beyond used  kernel pages
+whole free                          32289       83MB         0MB      4232MB             83MB           0MB
+partly free, only anon and file         3        0MB         0MB         0MB              0MB           0MB
+partly free, kernel pages in it       739       96MB        50MB        47MB             46MB          47MB
+no free                              7929     1038MB      1039MB         0MB              0MB         295MB
+in partly free blocks, free in wholly free 64/32/16 KiB pieces: 17/32/45 MB; of what the Mac holds there beyond used, at most 17/31/44 MB
+meminfo MemFree:         4185568 kB
+meminfo Slab:              88592 kB
+meminfo KernelStack:       12128 kB
+meminfo PageTables:        26128 kB
+meminfo VmallocUsed:       44412 kB
+buddyinfo Node 0, zone      DMA    134     95     94     80     72     60     42     23     14      6    487
+buddyinfo Node 0, zone   Normal    220    239    762    396    202     76     22      9      7     76    464
+load { 3.19 3.57 3.38 } free 42%

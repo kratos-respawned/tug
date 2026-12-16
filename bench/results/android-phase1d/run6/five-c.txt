@@ -1,0 +1,23 @@
+== five c, fresh VM
+load { 3.31 3.41 3.57 } free 59%
+load { 3.31 3.41 3.57 } free 59%
+already connected to 127.0.0.1:15665
+android is running, adb at 127.0.0.1:15665
+tug android start returned: 0.12 s
+start to sys.boot_completed: 10.38 s
+start to the first window (Settings): 10.73 s
+load { 4.00 3.55 3.62 } free 50%
+load { 3.76 3.52 3.60 } free 56%
+connected to 127.0.0.1:15566
+f2 is running, adb at 127.0.0.1:15566
+tug android start returned: 2.09 s
+start to sys.boot_completed: 9.91 s
+start to the first window (Settings): 10.32 s
+load { 3.87 3.55 3.61 } free 54%
+load { 5.31 3.93 3.75 } free 50%
+connected to 127.0.0.1:15567
+f3 is running, adb at 127.0.0.1:15567
+tug android start returned: 1.88 s
+start to sys.boot_completed: 10.56 s
+start to the first window (Settings): 10.92 s
+load { 5.74 4.06 3.80 } free 51%

@@ -1,0 +1,8 @@
+== one warmup, fresh VM
+load { 2.85 2.75 2.54 } free 66%
+load { 2.85 2.75 2.54 } free 66%
+connected to 127.0.0.1:15665
+android is running, adb at 127.0.0.1:15665
+tug android start returned: 2.97 s
+start to sys.boot_completed: 10.21 s
+no window after 60 s
