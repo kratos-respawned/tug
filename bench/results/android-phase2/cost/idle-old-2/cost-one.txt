@@ -1,0 +1,27 @@
+== android idle, no spare
+13:52:13 hostMemoryBytes 1193 MB; footprint 1138 MB; guest resident 1.1G dirty 646.8M swapped 451.2M; Metal resident 0; Mac compressor 19253 MB stored in 9753 MB; free 44%; load { 3.93 4.36 4.87 }
+load { 3.93 4.36 4.87 }
+Mac hostMemoryBytes 1193 MB; VM used 1034 MB
+  android running cgroup 359 MB
+  fresh stopped cgroup 0 MB
+  android: Total RAM: 5,107,996K (status normal)
+  android:  Free RAM: 4,349,634K (   97,174K cached pss +    71,544K cached kernel + 4,180,916K free)
+  android:  Used RAM:   587,247K (  422,215K used pss +   165,032K kernel)
+MemTotal:        5107996 kB
+MemFree:         4182632 kB
+MemAvailable:    4094936 kB
+Cached:           428256 kB
+AnonPages:        298712 kB
+Shmem:             32404 kB
+Slab:              90560 kB
+PageTables:        23832 kB
+SecPageTables:         0 kB
+pid 104 main ksm_merging_pages 367
+pid 141 surfaceflinger ksm_merging_pages 4336
+pid 277 system_server ksm_merging_pages 943
+ksm run 1
+ksm pages_shared 1378
+ksm pages_sharing 24902
+ksm pages_unshared 14422
+ksm full_scans 76
+ksm general_profit 86767104

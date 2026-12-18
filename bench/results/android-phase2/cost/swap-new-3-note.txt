@@ -1,0 +1,1 @@
+swap-new-3.txt was cut by a closed pipe after the md5 line; the disk was checked afterwards: /vendor/etc/display_settings.xml present (new disk), md5 b0437abf695dc805db447fab94a07ffa

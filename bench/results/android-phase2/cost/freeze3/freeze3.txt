@@ -1,0 +1,84 @@
+load { 5.58 5.25 5.17 } free 35%
+cat: can't open '/var/lib/tug/android/instances/.spare/instance.json': No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json, sys; print(json.load(sys.stdin)["slot"])
+                            ~~~~~~~~~^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 306, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook,
+        array_hook=array_hook, **kw)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 371, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 358, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 376, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+time="2026-12-18T08:05:07Z" level=error msg="container does not exist"
+== frozen idle, no spare
+13:37:10 hostMemoryBytes 826 MB; footprint 788 MB; guest resident 744.2M dirty 251.2M swapped 493.0M; Metal resident 0; Mac compressor 20797 MB stored in 10623 MB; free 38%; load { 5.40 5.38 5.23 }
+load { 5.40 5.38 5.23 }
+Mac hostMemoryBytes 826 MB; VM used 810 MB
+  android frozen cgroup 61 MB
+  fresh stopped cgroup 0 MB
+zram 269262848 54274295 56991744 0 56991744 118 0 152 275
+slot0 memory.current 61120512 swap 259977216
+== running, three apps open
+13:43:53 hostMemoryBytes 1254 MB; footprint 1196 MB; guest resident 1.1G dirty 559.9M swapped 590.9M; Metal resident 0; Mac compressor 19977 MB stored in 10251 MB; free 41%; load { 6.36 5.69 5.44 }
+load { 6.36 5.69 5.44 }
+Mac hostMemoryBytes 1251 MB; VM used 1210 MB
+  android running cgroup 571 MB
+  fresh stopped cgroup 0 MB
+  android: Total RAM: 5,107,996K (status normal)
+  android:  Free RAM: 4,211,832K (   46,804K cached pss +      -136K cached kernel + 4,165,164K free)
+  android:  Used RAM:   952,516K (  658,020K used pss +   294,496K kernel)
+MemTotal:        5107996 kB
+MemFree:         4165668 kB
+MemAvailable:    3914632 kB
+Cached:           405500 kB
+AnonPages:        304488 kB
+Shmem:            164484 kB
+Slab:              75256 kB
+PageTables:        27020 kB
+SecPageTables:         0 kB
+pid 117 main ksm_merging_pages 11
+pid 155 surfaceflinger ksm_merging_pages 25
+pid 308 system_server ksm_merging_pages 322
+ksm run 1
+ksm pages_shared 2124
+ksm pages_sharing 23925
+ksm pages_unshared 8908
+ksm full_scans 866
+ksm general_profit 91718400
+SESSION  APP       IN  WINDOW                SIZE      SCALE
+s3       Waydroid      Settings              540x1200  2
+s3       Waydroid      Settings Suggestions  540x1200  2
+s3       Waydroid      LineageOS Settings    540x1200  2
+wm 51 49 50 | input 51 49 50 47 | focus 51
+freeze command: 0.99 s
+== frozen, three apps open, no spare
+13:45:54 hostMemoryBytes 816 MB; footprint 770 MB; guest resident 725.5M dirty 219.6M swapped 506.0M; Metal resident 0; Mac compressor 20684 MB stored in 10505 MB; free 38%; load { 4.05 5.03 5.21 }
+load { 4.05 5.03 5.21 }
+Mac hostMemoryBytes 807 MB; VM used 798 MB
+  android frozen cgroup 100 MB
+  fresh stopped cgroup 0 MB
+zram 571146240 72783742 76820480 0 76820480 1000 3330 194 326
+slot0 memory.current 100253696 swap 562446336
+SESSION  APP       IN  WINDOW                SIZE      SCALE
+s3       Waydroid      Settings              540x1200  2
+s3       Waydroid      Settings Suggestions  540x1200  2
+s3       Waydroid      LineageOS Settings    540x1200  2
+load { 4.05 5.03 5.21 } free 36%
+thaw command: 0.03 s
+SESSION  APP       IN  WINDOW                SIZE      SCALE
+s3       Waydroid      Settings              540x1200  2
+s3       Waydroid      Settings Suggestions  540x1200  2
+s3       Waydroid      LineageOS Settings    540x1200  2
+windows 3
+wm 51 49 50 | input 51 49 50 47 | focus 51
+load { 4.05 5.03 5.21 } free 36%

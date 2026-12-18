@@ -1,0 +1,211 @@
+07:13:24.571 VM ready at 192.168.234.2 in 0.49 s
+07:13:24.613 watching /Users/kratos
+07:13:24.678 opened tcp 127.0.0.1:15565
+07:13:25.391 window host for Waydroid left to the tester: --session s1
+07:13:35.324 opened tcp 127.0.0.1:15567
+07:13:35.731 window host for Waydroid left to the tester: --session s2
+07:17:17.253 watching no Mac folders
+07:17:17.301 closed tcp 127.0.0.1:15567
+07:17:17.434 closed tcp 127.0.0.1:15565
+07:17:19.544 VM ready at 192.168.234.2 in 0.26 s
+07:17:19.605 watching /Users/kratos
+07:17:19.673 opened tcp 127.0.0.1:15565
+07:17:30.346 opened tcp 127.0.0.1:15567
+07:17:31.339 wrote the launcher Files.app for com.android.documentsui/com.android.documentsui.LauncherActivity in android
+07:17:31.386 wrote the launcher Settings.app for com.android.settings/com.android.settings.Settings in android
+07:17:31.432 wrote the launcher GMS test.app for dev.tug.gmstest/dev.tug.gmstest.MainActivity in android
+07:17:32.861 window host for Waydroid left to the tester: --session s1
+07:17:52.960 window host for Waydroid left to the tester: --session s1
+07:18:03.512 window host for Waydroid left to the tester: --session s1
+07:18:14.049 window host for Waydroid left to the tester: --session s1
+07:18:24.614 window host for Waydroid left to the tester: --session s1
+07:18:35.092 window host for Waydroid left to the tester: --session s1
+07:18:41.478 closed tcp 127.0.0.1:15567
+07:18:41.549 watching no Mac folders
+07:18:41.609 closed tcp 127.0.0.1:15565
+07:18:41.718 removed the launcher Files.app
+07:18:41.718 removed the launcher GMS test.app
+07:18:41.719 removed the launcher Settings.app
+07:18:43.640 VM ready at 192.168.234.2 in 0.25 s
+07:18:43.678 watching /Users/kratos
+07:18:43.757 opened tcp 127.0.0.1:15565
+07:18:44.319 window host for Waydroid left to the tester: --session s1
+07:18:54.146 opened tcp 127.0.0.1:15567
+07:18:54.504 window host for Waydroid left to the tester: --session s2
+07:20:09.962 closed tcp 127.0.0.1:15567
+07:20:10.038 watching no Mac folders
+07:20:10.087 closed tcp 127.0.0.1:15565
+07:20:12.135 VM ready at 192.168.234.2 in 0.25 s
+07:20:12.181 watching /Users/kratos
+07:20:12.244 opened tcp 127.0.0.1:15565
+07:20:22.610 opened tcp 127.0.0.1:15567
+07:20:23.625 wrote the launcher Files.app for com.android.documentsui/com.android.documentsui.LauncherActivity in android
+07:20:23.667 wrote the launcher Settings.app for com.android.settings/com.android.settings.Settings in android
+07:20:23.707 wrote the launcher GMS test.app for dev.tug.gmstest/dev.tug.gmstest.MainActivity in android
+07:20:25.487 window host for Waydroid left to the tester: --session s1
+07:20:28.363 closed tcp 127.0.0.1:15565
+07:20:28.470 removed the launcher Files.app
+07:20:28.471 removed the launcher GMS test.app
+07:20:28.471 removed the launcher Settings.app
+07:20:28.747 closed tcp 127.0.0.1:15567
+07:20:31.913 opened tcp 127.0.0.1:15565
+07:20:41.862 opened tcp 127.0.0.1:15567
+07:20:42.135 window host for Waydroid left to the tester: --session s1
+07:20:42.708 wrote the launcher Files.app for com.android.documentsui/com.android.documentsui.LauncherActivity in android
+07:20:42.748 wrote the launcher Settings.app for com.android.settings/com.android.settings.Settings in android
+07:20:42.788 wrote the launcher GMS test.app for dev.tug.gmstest/dev.tug.gmstest.MainActivity in android
+07:21:53.919 opened tcp 127.0.0.1:15568
+07:21:54.330 window host for Waydroid left to the tester: --session s3
+07:21:54.534 closed tcp 127.0.0.1:15567
+07:23:06.349 opened tcp 127.0.0.1:15567
+07:23:06.767 window host for Waydroid left to the tester: --session s4
+07:23:07.027 closed tcp 127.0.0.1:15568
+07:24:18.694 opened tcp 127.0.0.1:15568
+07:24:19.078 window host for Waydroid left to the tester: --session s5
+07:24:19.306 closed tcp 127.0.0.1:15567
+07:25:30.950 opened tcp 127.0.0.1:15567
+07:25:31.327 window host for Waydroid left to the tester: --session s6
+07:25:31.429 closed tcp 127.0.0.1:15568
+07:26:43.017 opened tcp 127.0.0.1:15568
+07:26:43.374 window host for Waydroid left to the tester: --session s7
+07:26:43.456 closed tcp 127.0.0.1:15567
+07:29:12.395 closed tcp 127.0.0.1:15565
+07:29:12.526 removed the launcher Files.app
+07:29:12.528 removed the launcher GMS test.app
+07:29:12.528 removed the launcher Settings.app
+07:29:13.231 closed tcp 127.0.0.1:15568
+07:29:17.018 opened tcp 127.0.0.1:15565
+07:29:47.414 opened tcp 127.0.0.1:15567
+07:29:47.712 window host for Waydroid left to the tester: --session s9
+07:29:48.189 wrote the launcher Files.app for com.android.documentsui/com.android.documentsui.LauncherActivity in android
+07:29:48.294 wrote the launcher Settings.app for com.android.settings/com.android.settings.Settings in android
+07:29:48.346 wrote the launcher GMS test.app for dev.tug.gmstest/dev.tug.gmstest.MainActivity in android
+07:31:34.387 window host for Waydroid left to the tester: --session s9
+07:32:55.462 window host for Waydroid left to the tester: --session s9
+07:34:16.486 window host for Waydroid left to the tester: --session s9
+07:35:37.714 window host for Waydroid left to the tester: --session s9
+07:36:58.817 window host for Waydroid left to the tester: --session s9
+07:37:30.890 closed tcp 127.0.0.1:15567
+07:37:30.946 watching no Mac folders
+07:37:31.032 closed tcp 127.0.0.1:15565
+07:37:31.139 removed the launcher Files.app
+07:37:31.140 removed the launcher GMS test.app
+07:37:31.140 removed the launcher Settings.app
+07:37:33.199 VM ready at 192.168.234.2 in 0.28 s
+07:37:33.232 watching /Users/kratos
+07:37:33.327 opened tcp 127.0.0.1:15565
+07:37:35.038 window host for Waydroid left to the tester: --session s1
+07:37:45.031 opened tcp 127.0.0.1:15567
+07:37:45.380 window host for Waydroid left to the tester: --session s2
+07:37:50.396 closed tcp 127.0.0.1:15565
+07:37:50.763 closed tcp 127.0.0.1:15567
+07:37:53.918 opened tcp 127.0.0.1:15565
+07:37:54.260 window host for Waydroid left to the tester: --session s3
+07:38:04.106 opened tcp 127.0.0.1:15567
+07:38:04.561 window host for Waydroid left to the tester: --session s4
+07:39:16.112 opened tcp 127.0.0.1:15568
+07:39:16.570 window host for Waydroid left to the tester: --session s5
+07:39:16.605 closed tcp 127.0.0.1:15567
+07:40:28.452 opened tcp 127.0.0.1:15567
+07:40:28.909 window host for Waydroid left to the tester: --session s6
+07:40:28.926 closed tcp 127.0.0.1:15568
+07:41:40.559 opened tcp 127.0.0.1:15568
+07:41:41.022 closed tcp 127.0.0.1:15567
+07:41:41.078 window host for Waydroid left to the tester: --session s7
+07:42:53.178 opened tcp 127.0.0.1:15567
+07:42:53.916 closed tcp 127.0.0.1:15568
+07:42:53.916 window host for Waydroid left to the tester: --session s8
+07:44:06.099 opened tcp 127.0.0.1:15568
+07:44:06.593 window host for Waydroid left to the tester: --session s9
+07:44:06.737 closed tcp 127.0.0.1:15567
+07:44:07.131 closed tcp 127.0.0.1:15565
+07:44:07.491 closed tcp 127.0.0.1:15568
+07:44:10.630 opened tcp 127.0.0.1:15565
+07:44:10.982 window host for Waydroid left to the tester: --session s10
+07:44:20.782 opened tcp 127.0.0.1:15567
+07:44:21.158 window host for Waydroid left to the tester: --session s11
+07:52:14.596 closed tcp 127.0.0.1:15565
+07:52:14.967 closed tcp 127.0.0.1:15567
+07:53:07.910 opened tcp 127.0.0.1:15565
+07:53:08.537 window host for Waydroid left to the tester: --session s12
+07:53:18.514 opened tcp 127.0.0.1:15567
+07:53:18.987 window host for Waydroid left to the tester: --session s13
+07:55:30.082 closed tcp 127.0.0.1:15567
+07:57:47.935 watching no Mac folders
+07:57:47.957 closed tcp 127.0.0.1:15565
+07:57:50.206 VM ready at 192.168.234.2 in 0.32 s
+07:57:50.248 watching /Users/kratos
+07:57:50.331 opened tcp 127.0.0.1:15565
+07:58:01.108 opened tcp 127.0.0.1:15567
+07:58:02.041 wrote the launcher Files.app for com.android.documentsui/com.android.documentsui.LauncherActivity in android
+07:58:02.093 wrote the launcher Settings.app for com.android.settings/com.android.settings.Settings in android
+07:58:02.141 wrote the launcher GMS test.app for dev.tug.gmstest/dev.tug.gmstest.MainActivity in android
+07:58:06.353 removed the launcher Files.app
+07:58:06.354 removed the launcher GMS test.app
+07:58:06.387 closed tcp 127.0.0.1:15565
+07:58:06.493 removed the launcher Settings.app
+07:58:06.828 closed tcp 127.0.0.1:15567
+07:58:59.657 opened tcp 127.0.0.1:15565
+07:59:10.149 opened tcp 127.0.0.1:15567
+07:59:10.216 window host for Waydroid left to the tester: --session s3
+07:59:10.998 wrote the launcher Files.app for com.android.documentsui/com.android.documentsui.LauncherActivity in android
+07:59:11.042 wrote the launcher Settings.app for com.android.settings/com.android.settings.Settings in android
+07:59:11.084 wrote the launcher GMS test.app for dev.tug.gmstest/dev.tug.gmstest.MainActivity in android
+08:01:21.764 closed tcp 127.0.0.1:15567
+08:07:17.122 window host for Waydroid left to the tester: --session s3
+08:12:34.674 window host for Waydroid left to the tester: --session s3
+08:12:35.136 window host for Waydroid left to the tester: --session s3
+08:16:38.492 closed tcp 127.0.0.1:15565
+08:16:38.533 watching no Mac folders
+08:16:38.606 removed the launcher Files.app
+08:16:38.607 removed the launcher GMS test.app
+08:16:38.608 removed the launcher Settings.app
+08:16:40.880 VM ready at 192.168.234.2 in 0.49 s
+08:16:40.924 watching /Users/kratos
+08:16:40.998 opened tcp 127.0.0.1:15565
+08:16:41.740 window host for Waydroid left to the tester: --session s1
+08:16:51.797 opened tcp 127.0.0.1:15567
+08:16:52.139 window host for Waydroid left to the tester: --session s2
+08:16:56.890 closed tcp 127.0.0.1:15565
+08:16:57.315 closed tcp 127.0.0.1:15567
+08:17:50.337 opened tcp 127.0.0.1:15565
+08:17:50.815 window host for Waydroid left to the tester: --session s3
+08:18:00.791 opened tcp 127.0.0.1:15567
+08:18:01.177 window host for Waydroid left to the tester: --session s4
+08:20:12.339 closed tcp 127.0.0.1:15567
+08:22:18.172 closed tcp 127.0.0.1:15565
+08:22:18.250 watching no Mac folders
+08:22:20.343 VM ready at 192.168.234.2 in 0.32 s
+08:22:20.404 watching /Users/kratos
+08:22:20.480 opened tcp 127.0.0.1:15565
+08:22:31.265 opened tcp 127.0.0.1:15567
+08:22:32.181 wrote the launcher Files.app for com.android.documentsui/com.android.documentsui.LauncherActivity in android
+08:22:32.226 wrote the launcher Settings.app for com.android.settings/com.android.settings.Settings in android
+08:22:32.273 wrote the launcher GMS test.app for dev.tug.gmstest/dev.tug.gmstest.MainActivity in android
+08:22:33.637 window host for Waydroid left to the tester: --session s1
+08:22:36.509 closed tcp 127.0.0.1:15565
+08:22:36.616 removed the launcher Files.app
+08:22:36.617 removed the launcher GMS test.app
+08:22:36.618 removed the launcher Settings.app
+08:22:36.927 closed tcp 127.0.0.1:15567
+08:23:29.633 opened tcp 127.0.0.1:15565
+08:23:40.250 opened tcp 127.0.0.1:15567
+08:23:40.333 window host for Waydroid left to the tester: --session s3
+08:23:41.052 wrote the launcher Files.app for com.android.documentsui/com.android.documentsui.LauncherActivity in android
+08:23:41.097 wrote the launcher Settings.app for com.android.settings/com.android.settings.Settings in android
+08:23:41.137 wrote the launcher GMS test.app for dev.tug.gmstest/dev.tug.gmstest.MainActivity in android
+08:25:52.218 closed tcp 127.0.0.1:15567
+08:28:18.249 closed tcp 127.0.0.1:15565
+08:28:18.362 removed the launcher Files.app
+08:28:18.363 removed the launcher GMS test.app
+08:28:18.363 removed the launcher Settings.app
+08:30:24.325 watching no Mac folders
+08:30:26.553 VM ready at 192.168.234.2 in 0.44 s
+08:30:26.592 watching /Users/kratos
+08:30:27.134 opened tcp 127.0.0.1:15565
+08:30:27.834 window host for Waydroid left to the tester: --session s1
+08:30:37.867 opened tcp 127.0.0.1:15567
+08:30:38.201 window host for Waydroid left to the tester: --session s2
+08:30:43.667 closed tcp 127.0.0.1:15565
+08:30:44.129 closed tcp 127.0.0.1:15567
+08:34:18.019 watching no Mac folders
