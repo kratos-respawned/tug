@@ -1,0 +1,31 @@
+connected to 127.0.0.1:15555
+List of devices attached
+127.0.0.1:15555        device product:root model:WayDroid_arm64_only_Device device:waydroid_arm64_only transport_id:2
+
+13
+1
+Performing Streamed Install
+Success
+$adb -s 127.0.0.1:15555 install build/android/apk/F-Droid.apk  0.01s user 0.01s system 3% cpu 0.558 total
+Starting: Intent { cmp=org.fdroid.fdroid/org.fdroid.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.android.permissioncontroller/.permission.ui.GrantPermissionsActivity
+TotalTime: 186
+WaitTime: 187
+Complete
+12-15 12:22:12.345  1887  1913 D o.f.r.RepoUpdateListener: [DefaultDispatcher-worker-3] Downloading https://f-droid.org/repo (2600/-1)
+12-15 12:22:12.347  1887  1913 D o.f.d.Downloader: [DefaultDispatcher-worker-3] onProgress: 2600/2600
+12-15 12:22:12.347  1887  1913 D o.f.r.RepoUpdateListener: [DefaultDispatcher-worker-3] Downloading https://f-droid.org/repo (2600/-1)
+12-15 12:22:12.351  1887  1913 D o.f.d.HttpManager: [DefaultDispatcher-worker-3] HEAD https://f-droid.org/repo/index-v2.json
+12-15 12:22:12.708  1887  1913 D o.f.d.HttpDownloader: [DefaultDispatcher-worker-3] Downloading /index-v2.json (is resumable: false)
+12-15 12:22:12.709  1887  1913 D o.f.d.HttpManager: [DefaultDispatcher-worker-3] GET https://f-droid.org/repo/index-v2.json
+12-15 12:22:12.746   253   274 I system_server: Explicit concurrent copying GC freed 179481(8152KB) AllocSpace objects, 12(276KB) LOS objects, 68% free, 10MB/34MB, paused 19us,18us total 16.409ms
+12-15 12:22:12.747   253   266 W System  : A resource failed to call release. 
+12-15 12:22:12.747   253   266 W System  : A resource failed to call HardwareBuffer.close. 
+12-15 12:22:12.747   253   266 W System  : A resource failed to call HardwareBuffer.close. 
+12-15 12:22:12.747   253   266 W System  : A resource failed to call HardwareBuffer.close. 
+12-15 12:22:12.748   253   266 W System  : A resource failed to call HardwareBuffer.close. 
+12-15 12:22:12.806     0     0 D pps0    : PPS event at 1797337332.805994706
+12-15 12:22:12.806     0     0 D pps0    : capture assert seq #167
+12-15 12:22:13.024     0     0 I logd    : logdr: UID=2000 GID=2000 PID=1974 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

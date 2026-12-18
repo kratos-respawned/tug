@@ -1,0 +1,70 @@
+17:39:45 round 1 android cold ok 10.64 s
+spike/android/rt-window-loop.sh: line 43: 41232 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:40:09 round 1 f2 cold ok 10.33 s
+spike/android/rt-window-loop.sh: line 43: 41752 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:40:35 round 1 f3 cold ok 10.34 s
+spike/android/rt-window-loop.sh: line 43: 42267 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:41:00 round 1 f4 cold ok 10.30 s
+spike/android/rt-window-loop.sh: line 43: 42791 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:41:12 round 1 h5 handout ok 0.44 s
+spike/android/rt-window-loop.sh: line 43: 43262 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:41:33 round 2 android cold ok 10.81 s
+spike/android/rt-window-loop.sh: line 43: 43424 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:41:57 round 2 f2 cold ok 10.28 s
+spike/android/rt-window-loop.sh: line 43: 43978 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:42:23 round 2 f3 cold ok 10.53 s
+spike/android/rt-window-loop.sh: line 43: 44510 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:42:48 round 2 f4 cold ok 10.36 s
+spike/android/rt-window-loop.sh: line 43: 45058 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:43:01 round 2 h5 handout ok 0.42 s
+spike/android/rt-window-loop.sh: line 43: 45575 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:43:20 round 3 android cold ok 10.59 s
+spike/android/rt-window-loop.sh: line 43: 45734 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:43:45 round 3 f2 cold ok 10.47 s
+spike/android/rt-window-loop.sh: line 43: 46278 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:44:12 round 3 f3 cold ok 10.49 s
+spike/android/rt-window-loop.sh: line 43: 46821 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:44:37 round 3 f4 cold ok 10.36 s
+spike/android/rt-window-loop.sh: line 43: 47376 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:44:49 round 3 h5 handout ok 0.42 s
+spike/android/rt-window-loop.sh: line 43: 47910 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:45:09 round 4 android cold ok 10.57 s
+spike/android/rt-window-loop.sh: line 43: 48066 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:45:34 round 4 f2 cold ok 10.29 s
+spike/android/rt-window-loop.sh: line 43: 48639 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:46:00 round 4 f3 cold ok 10.48 s
+spike/android/rt-window-loop.sh: line 43: 49242 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:46:25 round 4 f4 cold ok 10.36 s
+spike/android/rt-window-loop.sh: line 43: 49818 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:46:37 round 4 h5 handout ok 0.43 s
+spike/android/rt-window-loop.sh: line 43: 50328 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:46:58 round 5 android cold ok 10.80 s
+spike/android/rt-window-loop.sh: line 43: 50507 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:47:22 round 5 f2 cold ok 10.31 s
+spike/android/rt-window-loop.sh: line 43: 51059 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:47:48 round 5 f3 cold ok 10.55 s
+spike/android/rt-window-loop.sh: line 43: 51599 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:48:14 round 5 f4 cold ok 10.61 s
+spike/android/rt-window-loop.sh: line 43: 52161 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:48:26 round 5 h5 handout ok 0.44 s
+spike/android/rt-window-loop.sh: line 43: 52661 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:48:46 round 6 android cold ok 10.59 s
+spike/android/rt-window-loop.sh: line 43: 52831 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:49:11 round 6 f2 cold ok 10.55 s
+spike/android/rt-window-loop.sh: line 43: 53388 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:49:36 round 6 f3 cold ok 10.31 s
+spike/android/rt-window-loop.sh: line 43: 53934 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:50:02 round 6 f4 cold ok 10.37 s
+spike/android/rt-window-loop.sh: line 43: 54488 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:50:14 round 6 h5 handout ok 0.45 s
+spike/android/rt-window-loop.sh: line 43: 54962 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:50:34 round 7 android cold ok 10.78 s
+spike/android/rt-window-loop.sh: line 43: 55136 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:50:59 round 7 f2 cold ok 10.52 s
+spike/android/rt-window-loop.sh: line 43: 55700 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:51:25 round 7 f3 cold ok 10.52 s
+spike/android/rt-window-loop.sh: line 43: 56302 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:51:51 round 7 f4 cold ok 10.32 s
+spike/android/rt-window-loop.sh: line 43: 56863 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1
+17:52:03 round 7 h5 handout ok 0.43 s
+spike/android/rt-window-loop.sh: line 43: 57342 Terminated: 15          python3 -I "$here/rt-window-watch.py" "$tug" > "$file.windows" 2>&1

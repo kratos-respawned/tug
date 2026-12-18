@@ -1,0 +1,8 @@
+load { 4.11 5.15 4.90 }
+Session:	STOPPED
+Vendor type:	MAINLINE
+docker run to sys.boot_completed: 20.12 s; session start to it: 11.95 s
+docker run to the first Android window in the compositor: 20.23 s
+load { 3.81 5.01 4.85 }
+SESSION  APP    IN                  WINDOW    SIZE      SCALE
+s1       sleep  container waydroid  Waydroid  1440x900  2

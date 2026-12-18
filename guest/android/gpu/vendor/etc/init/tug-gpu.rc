@@ -1,0 +1,3 @@
+# Mesa's own driver for virtio-gpu is virgl, which Tug's Venus-only GPU refuses; Zink draws GL on Venus instead.
+on early-init
+    export MESA_LOADER_DRIVER_OVERRIDE zink

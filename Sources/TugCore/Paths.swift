@@ -29,6 +29,10 @@ public enum Paths {
     public static let frames = FileManager.default.temporaryDirectory
         .appending(path: isInstalledHome ? "tug-frames" : "tug-frames-\(home.lastPathComponent.trimmingPrefix("."))")
 
+    // Android's system and vendor trees, which the guest maps through a DAX share so their pages stay in the Mac's
+    // file cache instead of guest memory.
+    public static let androidTree = home.appending(path: "android")
+
     // A hand-started home installs as its own agent and context, named after its folder, beside the installed ones.
     public static let dockerContext = isInstalledHome ? "tug" : String(home.lastPathComponent.trimmingPrefix("."))
     public static let launchAgentLabel = isInstalledHome ? "dev.tug.daemon" : "dev.tug.daemon.\(dockerContext)"

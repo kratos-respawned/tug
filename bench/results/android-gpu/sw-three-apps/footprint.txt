@@ -1,0 +1,39 @@
+======================================================================
+tugd [52733]: 64-bit    Footprint: 1224 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+1184 MB        0 B          0 B      32784    Untagged
+  28 MB        0 B          0 B          1    Malloc Large
+4976 KB        0 B          0 B         10    Malloc Small
+2596 KB        0 B          0 B          1    page table
+1824 KB        0 B          0 B         68    Stack
+ 631 KB        0 B          0 B        398    __DATA_DIRTY
+ 608 KB        0 B          0 B         10    Malloc Metadata
+ 388 KB        0 B          0 B        461    __DATA
+ 208 KB      32 KB          0 B        457    __DATA_CONST
+ 198 KB        0 B          0 B       1352    unused dyld shared cache area
+ 176 KB        0 B          0 B          1    Malloc Tiny
+ 128 KB        0 B          0 B          8    VM_MEMORY_28
+  64 KB        0 B          0 B          2    Malloc Nano
+  64 KB        0 B          0 B          4    __TPRO_CONST
+  47 KB        0 B          0 B          1    __OBJC_RW
+  32 KB        0 B          0 B          1    Activity Tracing
+  16 KB        0 B          0 B        257    __AUTH
+  16 KB        0 B          0 B          1    Deferred Reclaim
+  16 KB        0 B          0 B          1    OS Alloc Once
+    0 B    2752 KB          0 B        529    __TEXT
+    0 B     304 KB          0 B          4    mapped file
+    0 B     128 KB          0 B          5    __LINKEDIT
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B        453    __AUTH_CONST
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    __OBJC_RO
+    ---        ---          ---        ---    ---
+1224 MB    3216 KB          0 B      36814    TOTAL
+
+Auxiliary data:
+    phys_footprint: 1224 MB
+    phys_footprint_peak: 2194 MB
+

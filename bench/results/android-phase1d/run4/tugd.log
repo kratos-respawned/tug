@@ -1,0 +1,140 @@
+05:51:26.922 VM ready at 192.168.234.2 in 0.61 s
+05:51:27.009 opened tcp 127.0.0.1:15565
+05:51:27.026 opened tcp 127.0.0.1:15569
+05:51:27.703 window host for Waydroid left to the tester: --session s1
+05:51:27.706 window host for Waydroid left to the tester: --session s2
+05:51:38.049 opened tcp 127.0.0.1:15568
+05:51:38.367 window host for Waydroid left to the tester: --session s3
+05:53:12.119 closed tcp 127.0.0.1:15565
+05:53:12.255 closed tcp 127.0.0.1:15569
+05:53:12.593 closed tcp 127.0.0.1:15568
+05:53:15.776 opened tcp 127.0.0.1:15565
+05:53:16.322 window host for Waydroid left to the tester: --session s4
+05:53:26.226 opened tcp 127.0.0.1:15568
+05:53:26.616 window host for Waydroid left to the tester: --session s5
+05:54:38.165 opened tcp 127.0.0.1:15570
+05:54:38.660 closed tcp 127.0.0.1:15568
+05:54:38.784 window host for Waydroid left to the tester: --session s6
+05:55:50.693 opened tcp 127.0.0.1:15568
+05:55:51.211 window host for Waydroid left to the tester: --session s7
+05:56:01.160 closed tcp 127.0.0.1:15570
+05:57:02.320 opened tcp 127.0.0.1:15570
+05:57:02.782 closed tcp 127.0.0.1:15568
+05:57:02.846 window host for Waydroid left to the tester: --session s8
+05:58:14.582 opened tcp 127.0.0.1:15568
+05:58:15.016 closed tcp 127.0.0.1:15570
+05:58:15.091 window host for Waydroid left to the tester: --session s9
+05:59:26.990 opened tcp 127.0.0.1:15570
+05:59:28.055 window host for Waydroid left to the tester: --session s10
+05:59:28.320 closed tcp 127.0.0.1:15568
+06:00:16.126 opened tcp 127.0.0.1:15568
+06:00:16.560 window host for Waydroid left to the tester: --session s11
+06:01:54.980 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/agent
+06:02:02.991 watching no Mac folders
+06:02:05.264 watching /Users/kratos/hehe/tug-android-runtime/build/guest, /Users/kratos/hehe/tug-android-runtime/guest/rootfs, /Users/kratos/hehe/tug-android-runtime/guest/android
+06:02:16.110 watching no Mac folders
+06:02:24.086 closed tcp 127.0.0.1:15565
+06:02:24.254 closed tcp 127.0.0.1:15570
+06:02:24.415 closed tcp 127.0.0.1:15568
+06:02:32.008 VM ready at 192.168.234.2 in 0.28 s
+06:02:49.568 opened tcp 127.0.0.1:15565
+06:02:50.202 window host for Waydroid left to the tester: --session s1
+06:03:00.004 opened tcp 127.0.0.1:15568
+06:03:00.375 window host for Waydroid left to the tester: --session s2
+06:04:11.910 opened tcp 127.0.0.1:15570
+06:04:12.329 closed tcp 127.0.0.1:15568
+06:04:12.426 window host for Waydroid left to the tester: --session s3
+06:05:24.135 opened tcp 127.0.0.1:15568
+06:05:24.560 closed tcp 127.0.0.1:15570
+06:05:24.628 window host for Waydroid left to the tester: --session s4
+06:06:36.190 opened tcp 127.0.0.1:15570
+06:06:36.618 closed tcp 127.0.0.1:15568
+06:06:36.687 window host for Waydroid left to the tester: --session s5
+06:07:48.392 opened tcp 127.0.0.1:15568
+06:07:48.865 closed tcp 127.0.0.1:15570
+06:07:48.933 window host for Waydroid left to the tester: --session s6
+06:09:00.813 opened tcp 127.0.0.1:15570
+06:09:01.251 closed tcp 127.0.0.1:15568
+06:09:01.339 window host for Waydroid left to the tester: --session s7
+06:11:56.069 closed tcp 127.0.0.1:15565
+06:11:56.456 closed tcp 127.0.0.1:15570
+06:11:59.604 opened tcp 127.0.0.1:15565
+06:12:10.060 opened tcp 127.0.0.1:15568
+06:12:10.401 window host for Waydroid left to the tester: --session s8
+06:16:31.776 closed tcp 127.0.0.1:15565
+06:16:36.159 closed tcp 127.0.0.1:15568
+06:16:39.400 opened tcp 127.0.0.1:15565
+06:16:39.907 window host for Waydroid left to the tester: --session s9
+06:16:49.777 opened tcp 127.0.0.1:15568
+06:16:50.129 window host for Waydroid left to the tester: --session s10
+06:18:01.786 opened tcp 127.0.0.1:15570
+06:18:02.232 closed tcp 127.0.0.1:15568
+06:18:02.311 window host for Waydroid left to the tester: --session s11
+06:19:13.748 opened tcp 127.0.0.1:15568
+06:19:14.116 window host for Waydroid left to the tester: --session s12
+06:19:14.226 closed tcp 127.0.0.1:15570
+06:20:25.646 opened tcp 127.0.0.1:15570
+06:20:25.987 window host for Waydroid left to the tester: --session s13
+06:20:26.084 closed tcp 127.0.0.1:15568
+06:21:37.612 opened tcp 127.0.0.1:15568
+06:21:38.034 closed tcp 127.0.0.1:15570
+06:21:38.111 window host for Waydroid left to the tester: --session s14
+06:22:49.634 opened tcp 127.0.0.1:15570
+06:22:50.046 closed tcp 127.0.0.1:15568
+06:22:50.107 window host for Waydroid left to the tester: --session s15
+06:22:50.384 closed tcp 127.0.0.1:15565
+06:22:50.662 closed tcp 127.0.0.1:15570
+06:22:53.842 opened tcp 127.0.0.1:15565
+06:23:03.748 opened tcp 127.0.0.1:15568
+06:23:04.115 window host for Waydroid left to the tester: --session s16
+06:32:47.673 closed tcp 127.0.0.1:15565
+06:32:47.975 closed tcp 127.0.0.1:15568
+06:32:51.180 opened tcp 127.0.0.1:15565
+06:33:01.344 opened tcp 127.0.0.1:15568
+06:33:01.673 window host for Waydroid left to the tester: --session s17
+06:33:01.787 opened tcp 127.0.0.1:15569
+06:33:02.236 window host for Waydroid left to the tester: --session s18
+06:35:12.162 closed tcp 127.0.0.1:15569
+06:37:10.922 closed tcp 127.0.0.1:15565
+06:37:11.220 closed tcp 127.0.0.1:15568
+06:37:14.517 opened tcp 127.0.0.1:15565
+06:37:15.014 window host for Waydroid left to the tester: --session s19
+06:37:24.719 opened tcp 127.0.0.1:15568
+06:37:25.050 window host for Waydroid left to the tester: --session s20
+06:37:25.273 opened tcp 127.0.0.1:15569
+06:37:25.642 window host for Waydroid left to the tester: --session s21
+06:43:13.769 closed tcp 127.0.0.1:15565
+06:43:13.900 closed tcp 127.0.0.1:15569
+06:43:14.366 closed tcp 127.0.0.1:15568
+06:43:17.553 opened tcp 127.0.0.1:15565
+06:43:18.048 window host for Waydroid left to the tester: --session s22
+06:43:27.724 opened tcp 127.0.0.1:15568
+06:43:28.049 window host for Waydroid left to the tester: --session s23
+06:43:39.301 closed tcp 127.0.0.1:15568
+06:43:42.454 opened tcp 127.0.0.1:15568
+06:43:52.343 opened tcp 127.0.0.1:15570
+06:43:52.722 window host for Waydroid left to the tester: --session s24
+06:44:04.441 closed tcp 127.0.0.1:15570
+06:44:07.591 opened tcp 127.0.0.1:15570
+06:44:17.444 opened tcp 127.0.0.1:15571
+06:44:17.809 window host for Waydroid left to the tester: --session s25
+06:44:29.442 closed tcp 127.0.0.1:15571
+06:44:32.571 opened tcp 127.0.0.1:15571
+06:44:42.707 opened tcp 127.0.0.1:15572
+06:44:43.145 window host for Waydroid left to the tester: --session s26
+06:44:54.608 closed tcp 127.0.0.1:15572
+06:44:57.769 opened tcp 127.0.0.1:15572
+06:45:07.627 opened tcp 127.0.0.1:15573
+06:45:07.955 window host for Waydroid left to the tester: --session s27
+06:45:19.613 closed tcp 127.0.0.1:15573
+06:51:45.733 closed tcp 127.0.0.1:15565
+06:51:45.874 closed tcp 127.0.0.1:15568
+06:51:46.031 closed tcp 127.0.0.1:15570
+06:51:46.173 closed tcp 127.0.0.1:15571
+06:51:46.318 closed tcp 127.0.0.1:15572
+06:51:49.930 opened tcp 127.0.0.1:15565
+06:51:50.401 window host for Waydroid left to the tester: --session s28
+06:52:00.095 opened tcp 127.0.0.1:15573
+06:52:00.424 opened tcp 127.0.0.1:15569
+06:52:00.460 window host for Waydroid left to the tester: --session s29
+06:52:00.914 window host for Waydroid left to the tester: --session s30

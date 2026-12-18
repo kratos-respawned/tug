@@ -50,6 +50,7 @@ Exits 0 when no check fails, 1 when one does. It starts the VM if it is stopped,
 | `tug app list [--json]` | one row per Mac launcher of a machine's app, or a JSON array of `{"id","machine","name","path"}` | no |
 | `tug app windows [--json]` | one row per window, or a JSON array of sessions | yes, if stopped |
 | `tug app stop <session>` | nothing | yes, if stopped |
+| `tug android open [<instance>] <url>` | `opened <url>`, or exits 1 with `tug: no app in Android <instance> opens <url>`; starts or thaws the instance (default `android`) | yes, if stopped |
 | `tug install` / `tug uninstall` | what was added or removed | no |
 | `tug help` | usage | no |
 

@@ -1,0 +1,14 @@
+== before: wm 16 15 14 | input 16 15 14 13 | focus 16
+== click on the back arrow of the Settings window (task 14), which showed Network & internet: back to the Settings list
+12-16 15:44:28.824 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:28.836 I/wm_task_to_front(  275): [0,14]
+12-16 15:44:28.842 I/wm_focused_root_task(  275): [0,0,14,16,setFocusedTask]
+12-16 15:44:28.843 I/input_focus(  275): [Focus request a7fd9d7 com.android.settings/com.android.settings.SubSettings,reason=UpdateInputWindows]
+12-16 15:44:28.870 I/input_focus(  275): [Focus leaving a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-16 15:44:28.870 I/input_focus(  275): [Focus entering a7fd9d7 com.android.settings/com.android.settings.SubSettings (server),reason=setFocusedWindow]
+12-16 15:44:28.891 I/input_interaction(  275): Interaction with: a7fd9d7 com.android.settings/com.android.settings.SubSettings (server), PointerEventDispatcher0 (server), 
+12-16 15:44:28.894 I/input_interaction(  275): Interaction with: a7fd9d7 com.android.settings/com.android.settings.SubSettings (server), a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:29.003 I/input_focus(  275): [Focus request 42d54c0 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-16 15:44:29.027 I/input_focus(  275): [Focus leaving a7fd9d7 com.android.settings/com.android.settings.SubSettings (server),reason=setFocusedWindow]
+12-16 15:44:29.027 I/input_focus(  275): [Focus entering 42d54c0 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+== after: wm 14 16 15 | input 14 16 15 13 | focus 14

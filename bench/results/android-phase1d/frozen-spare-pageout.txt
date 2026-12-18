@@ -1,0 +1,68 @@
+== android idle, spare frozen: pageOut, reclaim passes (one by hand), LZO-RLE; 100 s settle, compacted
+22:06:22 hostMemoryBytes 1396 MB; footprint 1332 MB; guest resident 1.3G dirty 1.2G swapped 109.0M; Mac compressor 12306 MB stored in 5813 MB; free 59%; load { 4.31 3.65 3.87 }
+load { 4.31 3.65 3.87 }
+Mac hostMemoryBytes 1395 MB; VM used 1020 MB
+  android running cgroup 656 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  android: Total RAM: 5,108,440K (status normal)
+  android:  Free RAM: 4,240,264K (   65,132K cached pss +   227,532K cached kernel + 3,947,600K free)
+  android:  Used RAM:   508,156K (  304,976K used pss +   203,180K kernel)
+MemTotal:        5108440 kB
+MemFree:         3947452 kB
+MemAvailable:    4117612 kB
+Cached:           482540 kB
+AnonPages:        294112 kB
+Shmem:             23508 kB
+Slab:              99608 kB
+PageTables:        41312 kB
+SecPageTables:         0 kB
+pid 104 main ksm_merging_pages 335
+pid 124 surfaceflinger ksm_merging_pages 4340
+pid 279 system_server ksm_merging_pages 2505
+ksm run 1
+ksm pages_shared 2980
+ksm pages_sharing 40829
+ksm pages_unshared 9633
+ksm full_scans 39
+ksm general_profit 153033856
+zram mm_stat 254173184 63720526 66568192        0 66568192     2578        0      651      651
+spare memory.current 59162624
+anon 7540736
+file 544768
+kernel 50425856
+kernel_stack 8585216
+pagetables 17997824
+vmalloc 5648384
+shmem 163840
+file_mapped 184320
+slab 18158088
+== spare stopped (runc kill), 100 s settle, compacted
+22:08:21 hostMemoryBytes 1113 MB; footprint 1061 MB; guest resident 1.0G dirty 933.4M swapped 89.1M; Mac compressor 11857 MB stored in 5567 MB; free 60%; load { 3.37 3.47 3.76 }
+load { 3.37 3.47 3.76 }
+Mac hostMemoryBytes 1113 MB; VM used 902 MB
+  android running cgroup 470 MB
+  android2 stopped cgroup 0 MB
+  android3 stopped cgroup 0 MB
+  android: Total RAM: 5,108,440K (status normal)
+  android:  Free RAM: 4,478,984K (   64,348K cached pss +   149,804K cached kernel + 4,264,832K free)
+  android:  Used RAM:   431,093K (  276,853K used pss +   154,240K kernel)
+MemTotal:        5108440 kB
+MemFree:         4260892 kB
+MemAvailable:    4224164 kB
+Cached:           291116 kB
+AnonPages:        297068 kB
+Shmem:             23428 kB
+Slab:              82476 kB
+PageTables:        23868 kB
+SecPageTables:         0 kB
+pid 104 main ksm_merging_pages 338
+pid 124 surfaceflinger ksm_merging_pages 4340
+pid 279 system_server ksm_merging_pages 2512
+ksm run 1
+ksm pages_shared 2981
+ksm pages_sharing 40810
+ksm pages_unshared 9667
+ksm full_scans 46
+ksm general_profit 152936064
+zram mm_stat 10805248  3619761  5140480        0 66568192        0      639       12      651

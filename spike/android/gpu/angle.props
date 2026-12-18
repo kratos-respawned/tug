@@ -1,0 +1,2 @@
+# ANGLE on Venus as the GLES driver of every process, SurfaceFlinger too: GLES 3 for apps, which Zink cannot give here.
+ro.hardware.egl=angle

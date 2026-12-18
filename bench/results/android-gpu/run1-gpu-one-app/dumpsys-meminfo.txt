@@ -1,0 +1,332 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 752017 Realtime: 752017
+
+
+Total RSS by process:
+    222,728K: system (pid 239)
+    182,388K: com.android.settings (pid 1168 / activities)
+    108,788K: com.android.providers.media.module (pid 1266)
+    104,688K: dev.tug.home (pid 686 / activities)
+    100,900K: com.android.permissioncontroller (pid 812)
+     96,436K: zygote64 (pid 73)
+     92,064K: com.android.networkstack.process (pid 476)
+     91,168K: com.android.keychain (pid 886)
+     89,244K: com.android.localtransport (pid 844)
+     88,952K: android.process.acore (pid 748)
+     88,796K: com.android.shell (pid 907)
+     86,212K: org.lineageos.lineageparts (pid 723)
+     83,776K: android.process.media (pid 775)
+     81,204K: android.ext.services (pid 524)
+     77,144K: com.android.packageinstaller (pid 766)
+     76,572K: org.protonaosp.deviceconfig (pid 685)
+     76,132K: org.lineageos.settingsconfig (pid 642)
+     71,252K: webview_zygote (pid 498)
+     54,512K: surfaceflinger (pid 94)
+     16,140K: android.hardware.graphics.composer@2.1-service (pid 77)
+     10,872K: android.hardware.graphics.allocator@4.0-service.minigbm_gbm_mesa (pid 85)
+     10,856K: audioserver (pid 92)
+     10,412K: media.extractor (pid 116)
+      9,956K: mediaserver (pid 118)
+      8,600K: netd (pid 72)
+      7,184K: keystore2 (pid 37)
+      6,944K: init (pid 1)
+      6,652K: media.swcodec (pid 121)
+      6,288K: vold (pid 25)
+      6,196K: adbd (pid 110)
+      5,492K: logd (pid 16)
+      5,240K: hwservicemanager (pid 19)
+      5,212K: statsd (pid 71)
+      5,148K: media.metrics (pid 117)
+      5,132K: installd (pid 115)
+      5,104K: android.hardware.audio.service (pid 76)
+      5,004K: wificond (pid 119)
+      4,928K: idmap2d (pid 114)
+      4,916K: gpuservice (pid 93)
+      4,904K: gatekeeperd (pid 122)
+      4,660K: servicemanager (pid 18)
+      4,660K: android.system.suspend@1.0-service (pid 36)
+      4,452K: dumpsys (pid 1320)
+      4,344K: vendor.waydroid.task@1.0-service (pid 78)
+      4,072K: android.hardware.configstore@1.1-service (pid 79)
+      4,016K: lmkd (pid 17)
+      3,980K: android.hardware.light@2.0-service.waydroid (pid 87)
+      3,968K: ueventd (pid 5)
+      3,916K: adb_root (pid 120)
+      3,860K: android.hidl.allocator@1.0-service (pid 75)
+      3,824K: android.hardware.memtrack@1.0-service (pid 88)
+      3,820K: android.hardware.power@1.0-service.waydroid (pid 89)
+      3,796K: mdnsd (pid 134)
+      3,748K: prng_seeder (pid 13)
+      3,668K: android.hardware.keymaster@4.0-service (pid 38)
+      3,616K: android.hardware.health@2.0-service.waydroid (pid 86)
+      3,548K: android.hardware.gatekeeper@1.0-service (pid 80)
+      3,464K: android.hardware.sensors@1.0-service.waydroid (pid 90)
+      3,420K: vndservicemanager (pid 20)
+      3,376K: android.hardware.vibrator@1.0-service.waydroid (pid 91)
+      3,212K: ip6tables-restore (pid 562)
+      3,208K: iptables-restore (pid 560)
+      3,184K: tombstoned (pid 43)
+      2,976K: init (pid 3)
+
+Total RSS by OOM adjustment:
+    464,168K: Native
+         96,436K: zygote64 (pid 73)
+         71,252K: webview_zygote (pid 498)
+         54,512K: surfaceflinger (pid 94)
+         16,140K: android.hardware.graphics.composer@2.1-service (pid 77)
+         10,872K: android.hardware.graphics.allocator@4.0-service.minigbm_gbm_mesa (pid 85)
+         10,856K: audioserver (pid 92)
+         10,412K: media.extractor (pid 116)
+          9,956K: mediaserver (pid 118)
+          8,600K: netd (pid 72)
+          7,184K: keystore2 (pid 37)
+          6,944K: init (pid 1)
+          6,652K: media.swcodec (pid 121)
+          6,288K: vold (pid 25)
+          6,196K: adbd (pid 110)
+          5,492K: logd (pid 16)
+          5,240K: hwservicemanager (pid 19)
+          5,212K: statsd (pid 71)
+          5,148K: media.metrics (pid 117)
+          5,132K: installd (pid 115)
+          5,104K: android.hardware.audio.service (pid 76)
+          5,004K: wificond (pid 119)
+          4,928K: idmap2d (pid 114)
+          4,916K: gpuservice (pid 93)
+          4,904K: gatekeeperd (pid 122)
+          4,660K: servicemanager (pid 18)
+          4,660K: android.system.suspend@1.0-service (pid 36)
+          4,452K: dumpsys (pid 1320)
+          4,344K: vendor.waydroid.task@1.0-service (pid 78)
+          4,072K: android.hardware.configstore@1.1-service (pid 79)
+          4,016K: lmkd (pid 17)
+          3,980K: android.hardware.light@2.0-service.waydroid (pid 87)
+          3,968K: ueventd (pid 5)
+          3,916K: adb_root (pid 120)
+          3,860K: android.hidl.allocator@1.0-service (pid 75)
+          3,824K: android.hardware.memtrack@1.0-service (pid 88)
+          3,820K: android.hardware.power@1.0-service.waydroid (pid 89)
+          3,796K: mdnsd (pid 134)
+          3,748K: prng_seeder (pid 13)
+          3,668K: android.hardware.keymaster@4.0-service (pid 38)
+          3,616K: android.hardware.health@2.0-service.waydroid (pid 86)
+          3,548K: android.hardware.gatekeeper@1.0-service (pid 80)
+          3,464K: android.hardware.sensors@1.0-service.waydroid (pid 90)
+          3,420K: vndservicemanager (pid 20)
+          3,376K: android.hardware.vibrator@1.0-service.waydroid (pid 91)
+          3,212K: ip6tables-restore (pid 562)
+          3,208K: iptables-restore (pid 560)
+          3,184K: tombstoned (pid 43)
+          2,976K: init (pid 3)
+    314,792K: Persistent
+        222,728K: system (pid 239)
+         92,064K: com.android.networkstack.process (pid 476)
+    108,788K: Persistent Service
+        108,788K: com.android.providers.media.module (pid 1266)
+    182,388K: Foreground
+        182,388K: com.android.settings (pid 1168 / activities)
+     81,204K: Visible
+         81,204K: android.ext.services (pid 524)
+    104,688K: Home
+        104,688K: dev.tug.home (pid 686 / activities)
+    858,896K: Cached
+        100,900K: com.android.permissioncontroller (pid 812)
+         91,168K: com.android.keychain (pid 886)
+         89,244K: com.android.localtransport (pid 844)
+         88,952K: android.process.acore (pid 748)
+         88,796K: com.android.shell (pid 907)
+         86,212K: org.lineageos.lineageparts (pid 723)
+         83,776K: android.process.media (pid 775)
+         77,144K: com.android.packageinstaller (pid 766)
+         76,572K: org.protonaosp.deviceconfig (pid 685)
+         76,132K: org.lineageos.settingsconfig (pid 642)
+
+Total RSS by category:
+    653,160K: .so mmap
+    361,500K: .art mmap
+    259,760K: .jar mmap
+    195,084K: Dalvik
+    169,748K: .oat mmap
+    161,180K: Native
+     70,188K: Dalvik Other
+     65,912K: Other mmap
+     60,600K: .apk mmap
+     51,584K: .dex mmap
+     36,328K: Unknown
+     16,560K: Other dev
+     12,700K: Stack
+        620K: .ttf mmap
+          0K: Cursor
+          0K: Ashmem
+          0K: Gfx dev
+          0K: EGL mtrack
+          0K: GL mtrack
+          0K: Other mtrack
+
+Total PSS by process:
+    118,107K: system (pid 239)
+     74,105K: com.android.settings (pid 1168 / activities)
+     44,474K: surfaceflinger (pid 94)
+     20,586K: com.android.providers.media.module (pid 1266)
+     18,751K: com.android.permissioncontroller (pid 812)
+     16,851K: dev.tug.home (pid 686 / activities)
+     13,624K: com.android.networkstack.process (pid 476)
+     11,842K: android.process.acore (pid 748)
+     10,408K: zygote64 (pid 73)
+      9,728K: com.android.keychain (pid 886)
+      9,004K: android.hardware.graphics.composer@2.1-service (pid 77)
+      8,884K: org.lineageos.lineageparts (pid 723)
+      8,722K: com.android.shell (pid 907)
+      8,436K: com.android.localtransport (pid 844)
+      8,362K: android.process.media (pid 775)
+      7,676K: android.ext.services (pid 524)
+      7,183K: webview_zygote (pid 498)
+      6,903K: com.android.packageinstaller (pid 766)
+      6,715K: org.protonaosp.deviceconfig (pid 685)
+      6,602K: org.lineageos.settingsconfig (pid 642)
+      5,460K: audioserver (pid 92)
+      4,257K: mediaserver (pid 118)
+      4,182K: init (pid 1)
+      4,103K: media.extractor (pid 116)
+      3,923K: android.hardware.graphics.allocator@4.0-service.minigbm_gbm_mesa (pid 85)
+      3,061K: netd (pid 72)
+      2,467K: keystore2 (pid 37)
+      2,178K: logd (pid 16)
+      2,138K: vold (pid 25)
+      2,117K: media.swcodec (pid 121)
+      1,929K: statsd (pid 71)
+      1,913K: adbd (pid 110)
+      1,740K: android.hardware.audio.service (pid 76)
+      1,644K: ueventd (pid 5)
+      1,574K: media.metrics (pid 117)
+      1,400K: hwservicemanager (pid 19)
+      1,389K: gpuservice (pid 93)
+      1,279K: installd (pid 115)
+      1,263K: servicemanager (pid 18)
+      1,220K: idmap2d (pid 114)
+      1,138K: android.system.suspend@1.0-service (pid 36)
+      1,130K: wificond (pid 119)
+      1,116K: android.hardware.configstore@1.1-service (pid 79)
+      1,099K: init (pid 3)
+      1,079K: mdnsd (pid 134)
+      1,034K: dumpsys (pid 1320)
+      1,009K: gatekeeperd (pid 122)
+      1,002K: android.hardware.keymaster@4.0-service (pid 38)
+        964K: android.hardware.gatekeeper@1.0-service (pid 80)
+        937K: lmkd (pid 17)
+        936K: android.hardware.light@2.0-service.waydroid (pid 87)
+        921K: android.hardware.power@1.0-service.waydroid (pid 89)
+        908K: android.hardware.memtrack@1.0-service (pid 88)
+        900K: vendor.waydroid.task@1.0-service (pid 78)
+        874K: android.hardware.health@2.0-service.waydroid (pid 86)
+        858K: prng_seeder (pid 13)
+        826K: vndservicemanager (pid 20)
+        793K: android.hardware.sensors@1.0-service.waydroid (pid 90)
+        789K: android.hardware.vibrator@1.0-service.waydroid (pid 91)
+        781K: adb_root (pid 120)
+        747K: ip6tables-restore (pid 562)
+        743K: iptables-restore (pid 560)
+        733K: android.hidl.allocator@1.0-service (pid 75)
+        690K: tombstoned (pid 43)
+
+Total PSS by OOM adjustment:
+    142,313K: Native
+         44,474K: surfaceflinger (pid 94)
+         10,408K: zygote64 (pid 73)
+          9,004K: android.hardware.graphics.composer@2.1-service (pid 77)
+          7,183K: webview_zygote (pid 498)
+          5,460K: audioserver (pid 92)
+          4,257K: mediaserver (pid 118)
+          4,182K: init (pid 1)
+          4,103K: media.extractor (pid 116)
+          3,923K: android.hardware.graphics.allocator@4.0-service.minigbm_gbm_mesa (pid 85)
+          3,061K: netd (pid 72)
+          2,467K: keystore2 (pid 37)
+          2,178K: logd (pid 16)
+          2,138K: vold (pid 25)
+          2,117K: media.swcodec (pid 121)
+          1,929K: statsd (pid 71)
+          1,913K: adbd (pid 110)
+          1,740K: android.hardware.audio.service (pid 76)
+          1,644K: ueventd (pid 5)
+          1,574K: media.metrics (pid 117)
+          1,400K: hwservicemanager (pid 19)
+          1,389K: gpuservice (pid 93)
+          1,279K: installd (pid 115)
+          1,263K: servicemanager (pid 18)
+          1,220K: idmap2d (pid 114)
+          1,138K: android.system.suspend@1.0-service (pid 36)
+          1,130K: wificond (pid 119)
+          1,116K: android.hardware.configstore@1.1-service (pid 79)
+          1,099K: init (pid 3)
+          1,079K: mdnsd (pid 134)
+          1,034K: dumpsys (pid 1320)
+          1,009K: gatekeeperd (pid 122)
+          1,002K: android.hardware.keymaster@4.0-service (pid 38)
+            964K: android.hardware.gatekeeper@1.0-service (pid 80)
+            937K: lmkd (pid 17)
+            936K: android.hardware.light@2.0-service.waydroid (pid 87)
+            921K: android.hardware.power@1.0-service.waydroid (pid 89)
+            908K: android.hardware.memtrack@1.0-service (pid 88)
+            900K: vendor.waydroid.task@1.0-service (pid 78)
+            874K: android.hardware.health@2.0-service.waydroid (pid 86)
+            858K: prng_seeder (pid 13)
+            826K: vndservicemanager (pid 20)
+            793K: android.hardware.sensors@1.0-service.waydroid (pid 90)
+            789K: android.hardware.vibrator@1.0-service.waydroid (pid 91)
+            781K: adb_root (pid 120)
+            747K: ip6tables-restore (pid 562)
+            743K: iptables-restore (pid 560)
+            733K: android.hidl.allocator@1.0-service (pid 75)
+            690K: tombstoned (pid 43)
+    131,731K: Persistent
+        118,107K: system (pid 239)
+         13,624K: com.android.networkstack.process (pid 476)
+     20,586K: Persistent Service
+         20,586K: com.android.providers.media.module (pid 1266)
+     74,105K: Foreground
+         74,105K: com.android.settings (pid 1168 / activities)
+      7,676K: Visible
+          7,676K: android.ext.services (pid 524)
+     16,851K: Home
+         16,851K: dev.tug.home (pid 686 / activities)
+     94,945K: Cached
+         18,751K: com.android.permissioncontroller (pid 812)
+         11,842K: android.process.acore (pid 748)
+          9,728K: com.android.keychain (pid 886)
+          8,884K: org.lineageos.lineageparts (pid 723)
+          8,722K: com.android.shell (pid 907)
+          8,436K: com.android.localtransport (pid 844)
+          8,362K: android.process.media (pid 775)
+          6,903K: com.android.packageinstaller (pid 766)
+          6,715K: org.protonaosp.deviceconfig (pid 685)
+          6,602K: org.lineageos.settingsconfig (pid 642)
+
+Total PSS by category:
+    109,166K: Native
+     94,614K: .so mmap
+     43,358K: .jar mmap
+     41,976K: .apk mmap
+     41,868K: .dex mmap
+     40,211K: Dalvik
+     33,205K: .art mmap
+     24,445K: Unknown
+     18,894K: Dalvik Other
+     13,152K: .oat mmap
+     13,012K: Other mmap
+     12,480K: Stack
+      1,394K: Other dev
+        432K: .ttf mmap
+          0K: Cursor
+          0K: Ashmem
+          0K: Gfx dev
+          0K: EGL mtrack
+          0K: GL mtrack
+          0K: Other mtrack
+
+Total RAM: 4,083,552K (status normal)
+ Free RAM: 3,348,833K (   94,945K cached pss +    85,768K cached kernel + 3,168,120K free)
+      GPU:         0K
+ Used RAM:   485,846K (  393,262K used pss +    92,584K kernel)
+ Lost RAM:   248,873K
+   Tuning: 192 (large 512), oom   322,560K, restore limit   107,520K (high-end-gfx)

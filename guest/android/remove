@@ -1,0 +1,56 @@
+# Paths in Android's root that the overlay hides, one per line: each becomes an overlayfs whiteout.
+# Lever 2: SystemUI. Its status bar, navigation bar and wallpaper have no use in a Mac window.
+/system/system_ext/priv-app/SystemUI
+# Lever 3: launcher3, replaced by the empty home in overlay/system/system_ext/priv-app/TugHome.
+/system/system_ext/priv-app/TrebuchetQuickStep
+# Lever 4: apps a development device never uses. Removed rather than disabled: persistent ones come back at boot.
+/system/priv-app/TeleService
+/system/priv-app/Telecom
+/system/priv-app/TelephonyProvider
+/system/priv-app/MmsService
+/system/app/SecureElement
+/system/app/NfcNci
+/system/app/SimAppDialog
+/system/system_ext/app/WAPPushManager
+/system/priv-app/CalendarProvider
+/system/priv-app/ManagedProvisioning
+/system/priv-app/DynamicSystemInstallationService
+/system/priv-app/LiveWallpapersPicker
+/system/priv-app/BuiltInPrintService
+/system/priv-app/MtpService
+/system/priv-app/BackupRestoreConfirmation
+/system/priv-app/SharedStorageBackup
+/system/priv-app/StatementService
+/system/app/BasicDreams
+/system/app/BookmarkProvider
+/system/app/CameraExtensionsProxy
+/system/app/EasterEgg
+/system/app/PrintRecommendationService
+/system/app/PrintSpooler
+/system/app/WallpaperBackup
+/system/product/app/Aperture
+/system/product/app/ApertureLensLauncher
+/system/product/app/Backgrounds
+/system/product/app/DeskClock
+/system/product/app/Etar
+/system/product/app/ExactCalculator
+/system/product/app/Gallery2
+/system/product/app/Jelly
+/system/product/app/LatinIME
+/system/product/app/LocalContactsBackup
+/system/product/app/PhotoTable
+/system/product/app/Recorder
+/system/product/app/ThemesStub
+/system/product/priv-app/Contacts
+/system/product/priv-app/Eleven
+/system/product/priv-app/OneTimeInitializer
+/system/system_ext/priv-app/EmergencyInfo
+/system/system_ext/priv-app/QuickAccessWallet
+/system/system_ext/priv-app/Seedvault
+/system/system_ext/priv-app/ThemePicker
+/system/system_ext/priv-app/WaydroidUpdater
+/system/system_ext/app/Profiles
+# Play services (gms/): services.jar is patched for signature spoofing, so its precompiled code no longer matches.
+/system/framework/oat/arm64/services.art
+/system/framework/oat/arm64/services.odex
+/system/framework/oat/arm64/services.vdex

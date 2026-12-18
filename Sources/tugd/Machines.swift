@@ -51,12 +51,12 @@ enum Machines {
     }
 
     // tugd hangs up on the guest first, after the client has, because libkrun spins a core when the guest closes first.
-    static func relayShell(_ shell: MachineShell, client: Int32) {
+    static func relayShell(_ shell: MachineShell, client: Int32, request kind: String = "machine shell") {
         guard let guest = try? AgentConnections.open() else {
             close(client)
             return
         }
-        let request = Array("machine shell \(String(decoding: try! JSONEncoder().encode(shell), as: UTF8.self))\n".utf8)
+        let request = Array("\(kind) \(String(decoding: try! JSONEncoder().encode(shell), as: UTF8.self))\n".utf8)
         if request.withUnsafeBytes({ Relay.writeAll(guest, $0) }) {
             let finished = DispatchSemaphore(value: 0)
             Thread.detachNewThread {

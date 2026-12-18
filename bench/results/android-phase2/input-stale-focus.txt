@@ -1,0 +1,11 @@
+== stale focus: the compositor's keyboard focus was on Settings Suggestions (task 15, the last click), then Android raised Settings by itself (am start -f 0x20000 of com.android.settings/.Settings): wm 14 15 16 | input 14 15 16 13 | focus 14
+== one click on the search field of Settings Suggestions
+12-16 15:45:18.959 I/wm_task_to_front(  275): [0,15]
+12-16 15:45:18.960 I/wm_focused_root_task(  275): [0,0,15,14,setFocusedTask]
+12-16 15:45:18.961 I/input_focus(  275): [Focus request e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity,reason=UpdateInputWindows]
+12-16 15:45:18.982 I/input_focus(  275): [Focus leaving 42d54c0 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-16 15:45:18.982 I/input_focus(  275): [Focus entering e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:45:18.994 I/input_interaction(  275): Interaction with: e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+click  1  raised task 15  at 12-16 15:45:18.960  press at 12-16 15:45:18.994  wanted com.android.settings.intelligence      got com.android.settings.intelligence      ok
+1 of 1 clicks landed in the window clicked; 1 raises in the log
+== after: wm 15 14 16 | input 15 14 16 13 | focus 15

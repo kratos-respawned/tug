@@ -1,0 +1,36 @@
+docker run to sys.boot_completed: 19.37 s; session start to it: 11.37 s
+== stock
+  Dalvik Heap    11628    11172        0        0    19324    33001     8425    24576
+    .jar mmap    14117        0     7144        0    41768                           
+    .oat mmap     1763        0      320        0    13100                           
+    .art mmap     9348     8360       32        0    25568                           
+                Code:    69704                         185264
+           TOTAL PSS:   131804            TOTAL RSS:   255652      TOTAL SWAP (KB):        0
+ Used RAM:   629,310K (  497,198K used pss +   132,112K kernel)
+docker run to sys.boot_completed: 18.89 s; session start to it: 11.02 s
+== patched
+  Dalvik Heap    24517    24060        0        0    32220    34732    10156    24576
+    .jar mmap    27020        0    19556        0    55560                           
+    .oat mmap     1682        0      140        0    13296                           
+    .art mmap     3879     2944        0        0    19780                           
+                Code:    38780                         155028
+           TOTAL PSS:   117378            TOTAL RSS:   240116      TOTAL SWAP (KB):        0
+ Used RAM:   593,636K (  460,800K used pss +   132,836K kernel)
+docker run to sys.boot_completed: 18.87 s; session start to it: 10.90 s
+== stock2
+  Dalvik Heap    20405    19948        0        0    28108    33191     8615    24576
+    .jar mmap    18688        0    11492        0    47168                           
+    .oat mmap     1684        0      140        0    13304                           
+    .art mmap     9285     8328        0        0    25536                           
+                Code:    75032                         190548
+           TOTAL PSS:   150051            TOTAL RSS:   273744      TOTAL SWAP (KB):        0
+ Used RAM:   634,790K (  501,886K used pss +   132,904K kernel)
+docker run to sys.boot_completed: 20.32 s; session start to it: 12.35 s
+== patched2
+  Dalvik Heap    12852    12396        0        0    20552    34567     9991    24576
+    .jar mmap    26776        0    19276        0    55604                           
+    .oat mmap     1852        0      324        0    13368                           
+    .art mmap     3880     2944        0        0    19784                           
+                Code:    42868                         154868
+           TOTAL PSS:   108126            TOTAL RSS:   228292      TOTAL SWAP (KB):        0
+ Used RAM:   595,159K (  461,831K used pss +   133,328K kernel)

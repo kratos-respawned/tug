@@ -1,0 +1,7 @@
+TID:15#dev.tug.home/dev.tug.home.Home#54
+Display #2 (activities from top to bottom):
+  * Task{511514 #17 type=standard A=10055:com.android.documentsui U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+      rootOfTask=true task=Task{511514 #17 type=standard A=10055:com.android.documentsui}
+  * Task{60b48d8 #16 type=standard A=10055:com.android.documentsui U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+      rootOfTask=true task=Task{60b48d8 #16 type=standard A=10055:com.android.documentsui}
+Display #0 (activities from top to bottom):

@@ -1,0 +1,1 @@
+18:55:08 after the cost step, android idle and no spare: 128 MB Metal regions in tugd 0, Metal 38.6M

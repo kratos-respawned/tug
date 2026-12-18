@@ -75,6 +75,7 @@ Every message is a 12 byte header followed by `length` bytes of payload. All int
 | 63 | `drag_motion` | host to guest | JSON |
 | 64 | `drag_leave` | host to guest | empty |
 | 65 | `drop` | host to guest | empty |
+| 66 | `pinch` | host to guest | JSON |
 
 Types 1 to 15 mean the same in both directions. 16 to 47 are reserved for guest to host, 48 to 79 for host to guest. A message received in the wrong direction is skipped like an unknown type.
 
@@ -346,6 +347,12 @@ Empty payload. The drag left the session's windows or was cancelled; the guest e
 
 Empty payload. The user let go. The guest drops; the app then reads the data it chose from `drag_enter`.
 
+### `pinch` (66), surface = the surface under the pointer
+
+`{"magnification":0.04,"end":false}`. A trackpad pinch, as AppKit reports it: each message scales the gap between two
+fingers by `1 + magnification`; `end` true closes it. Only an Android session uses it: it puts two touches down around
+the pointer and moves them apart or together. Other sessions skip it.
+
 ## Clipboard
 
 Text only in the first version of version 1; the types now carried are listed below. MIME type names follow Wayland. Each side offers what it has; the other side asks for one type; requests are answered in the order they were asked, so they carry no serial.
@@ -437,3 +444,6 @@ A container labelled `tug.gui=true`, or a program in a machine that connects to 
 - 2026-12-08, new messages `text_input` (27), `text_commit` (60) and `text_preedit` (61), and an exception to `key`: while the focused client has a text input enabled, the host sends the text the Mac's input method gives instead of the keys that typed it. Reason: Japanese and Chinese input, dead keys and the press-and-hold accent menu are made by the Mac's input methods, which xkb cannot do. Text goes as commits only, never as keys, because GTK applies commits at once but queues keys, which put a replaced letter's BackSpace after its replacement.
 - 2026-12-08, new messages `drag_enter` (62), `drag_motion` (63), `drag_leave` (64), `drop` (65) and `drag_status` (28): files dragged from Finder, under `/Users` only, and text dragged from Mac apps. Reason: the VM sees `/Users` at the same path, so a dropped file opens where it is.
 - 2026-12-08, the clipboard carries `text/html`, `image/png` and `text/uri-list` besides text, and the host no longer asks for the guest's clipboard when it is offered, only when a Mac app pastes (except `text/uri-list`). Reason: an image can be tens of megabytes, which should cross only when someone pastes it.
+- 2026-12-18, Android apps as Mac apps: the host's `hello` takes `claim`, an app id. Several hosts may attach to one session: at most one without a claim and one per claimed app id, and a new host replaces only the one with the same claim (`bye` with `another host attached`). A toplevel goes to the host that claimed its app id, else to the host without a claim, else to none; its popups go with it. When a host comes or goes, or a toplevel's app id changes, the windows that change host get `remove` on the old one and `toplevel` with a full frame on the new one. The session ends 30 s after its last host left. Session messages follow the window they are about (`cursor`, `text_input`, `move_request`, `resize_request`, `state_request`); `clipboard_offer` and `drag_status` go to every host, a paste asks the first host, and `clipboard_data` answers the host that asked. In "Agent requests", a session has `android` (the instance whose apps draw in it) and `claims` (the app ids its hosts claimed), and each window has `appId`. An Android app is in `gui apps` with `android: true`, `machine` the instance, `id` the activity's `package/class`, `wmClass` its Waydroid app id `waydroid.<package>` and `icon` a hash of its PNG; `gui icon` answers `png`. `android open <instance> <package/class>` boots the instance if needed, replies with its session and runs `am start` once a host claims the app id, or after 5 s. tugd opens a host with a claim for each Waydroid app id that has a window and no host. Reason: each Android app gets its own Dock icon and menu bar name while the instance keeps one Wayland connection (research/android.md, phase 2).
+- 2026-12-18, new message `pinch` (66), and in an Android session (the agent starts its compositor with `TUG_ANDROID=1`) the seat has a touch device: a `pointer_axis` that is not from a wheel moves one touch, put down at the pointer at the first event and lifted at `stop`, at the first momentum event, or after 250 ms without one, and `pinch` moves two. On an Android window the pointer stays out of Waydroid while another app holds the keyboard, and a `key` to an Android window gives it the keyboard first. Linux sessions are as before. Reason: Android scrolls, flings and zooms from touches, and its wheel steps are 64 dp jumps (research/android.md, phase 4).
+- 2026-12-18, for an Android session the agent reads `keyboard` from each host's `hello` and sets Android's layout for its keyboard to the matching one of Android's own (`guest/agent/android/keyboard.go`). Reason: Android maps evdev keys with its own key character map and ignores the xkb keymap.

@@ -1,0 +1,33 @@
+12:22:26.009 VM ready at 192.168.234.2 in 0.35 s
+12:22:29.767 refused tcp 127.0.0.1:15565: Bind for 127.0.0.1:15565 failed: port is already allocated
+12:22:29.767 opened tcp 127.0.0.1:15665
+12:22:30.270 window host for Waydroid left to the tester: --session s1
+12:22:45.017 opened tcp 127.0.0.1:15566
+12:22:45.329 window host for Waydroid left to the tester: --session s2
+12:22:55.850 closed tcp 127.0.0.1:15566
+12:22:59.066 opened tcp 127.0.0.1:15566
+12:22:59.388 window host for Waydroid left to the tester: --session s3
+12:23:08.939 opened tcp 127.0.0.1:15567
+12:23:09.338 window host for Waydroid left to the tester: --session s4
+12:23:21.377 closed tcp 127.0.0.1:15567
+12:23:24.530 opened tcp 127.0.0.1:15567
+12:23:34.402 opened tcp 127.0.0.1:15568
+12:23:34.865 window host for Waydroid left to the tester: --session s5
+12:23:46.822 closed tcp 127.0.0.1:15568
+12:23:49.975 opened tcp 127.0.0.1:15568
+12:23:59.831 opened tcp 127.0.0.1:15569
+12:24:00.163 window host for Waydroid left to the tester: --session s6
+12:24:11.995 opened tcp 127.0.0.1:15570
+12:24:12.403 window host for Waydroid left to the tester: --session s7
+12:24:12.564 closed tcp 127.0.0.1:15665
+12:24:12.714 closed tcp 127.0.0.1:15566
+12:24:12.901 closed tcp 127.0.0.1:15567
+12:24:13.054 closed tcp 127.0.0.1:15568
+12:24:13.192 closed tcp 127.0.0.1:15569
+12:24:13.532 closed tcp 127.0.0.1:15570
+12:24:17.986 VM ready at 192.168.234.2 in 0.36 s
+12:24:21.838 refused tcp 127.0.0.1:15565: Bind for 127.0.0.1:15565 failed: port is already allocated
+12:24:21.838 opened tcp 127.0.0.1:15665
+12:24:22.339 window host for Waydroid left to the tester: --session s1
+12:24:37.268 opened tcp 127.0.0.1:15566
+12:24:37.615 window host for Waydroid left to the tester: --session s2

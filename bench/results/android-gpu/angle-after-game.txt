@@ -1,0 +1,11 @@
+load { 2.45 3.29 3.57 }; System-wide memory free percentage: 52%
+race s  Metal 609 MB  footprint 2047 MB
+0 s  Metal 176 MB  footprint 1474 MB
+15 s  Metal 179 MB  footprint 1284 MB
+30 s  Metal 179 MB  footprint 1284 MB
+45 s  Metal 179 MB  footprint 1283 MB
+60 s  Metal 179 MB  footprint 1177 MB
+75 s  Metal 179 MB  footprint 1189 MB
+90 s  Metal 179 MB  footprint 1189 MB
+105 s  Metal 179 MB  footprint 1196 MB
+120 s  Metal 179 MB  footprint 1196 MB

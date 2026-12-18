@@ -1,0 +1,7 @@
+before wired_MiB=3903 file_backed_MiB=4578
+mapped and read 512 MiB (16669819)
+mapped wired_MiB=4099 file_backed_MiB=4695
+after wired_MiB=4194 file_backed_MiB=4194
+round 1 unmapped: wired_MiB=4166 wired_MiB=4166 wired_MiB=4386 | mapped: wired_MiB=4151 wired_MiB=4165 wired_MiB=4175 | unmapped: wired_MiB=4191 wired_MiB=4191 wired_MiB=4344
+round 2 unmapped: wired_MiB=4344 wired_MiB=4278 wired_MiB=4200 | mapped: wired_MiB=4282 wired_MiB=4289 wired_MiB=4297 | unmapped: wired_MiB=4208 wired_MiB=4208 wired_MiB=4208
+round 3 unmapped: wired_MiB=4208 wired_MiB=4208 wired_MiB=4230 | mapped: wired_MiB=4227 wired_MiB=4465 wired_MiB=4268 | unmapped: wired_MiB=4204 wired_MiB=4225 wired_MiB=4225

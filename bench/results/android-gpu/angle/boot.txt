@@ -1,0 +1,4 @@
+docker run to the first Android window in the compositor: 17.57 s
+load { 3.04 3.82 3.79 }
+SESSION  APP    IN                  WINDOW    SIZE      SCALE
+s3       sleep  container waydroid  Waydroid  540x1200  2

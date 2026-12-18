@@ -1,0 +1,91 @@
+326032 com.android.launcher3
+282412 system_server
+253776 com.android.systemui
+155672 surfaceflinger
+155092 com.android.settings
+134380 zygote64
+122684 org.fdroid.fdroid
+117332 com.android.phone
+112860 com.android.inputmethod.latin
+112492 com.android.deskclock
+107092 android.process.acore
+107068 com.android.networkstack.process
+104696 org.lineageos.eleven
+104536 com.stevesoltys.seedvault
+103088 com.android.providers.media.module
+ 99836 com.android.permissioncontroller
+ 98860 com.android.statementservice
+ 98800 android.process.media
+ 97704 org.lineageos.lineageparts
+ 95884 com.android.providers.calendar
+ 94464 com.android.contacts
+ 94444 com.android.keychain
+ 92492 com.android.managedprovisioning
+ 92324 android.ext.services
+ 90912 com.android.printspooler
+ 90660 com.android.packageinstaller
+ 90100 com.android.se
+ 90080 com.android.localtransport
+ 89212 com.android.dynsystem:dynsystem
+ 88584 com.android.shell
+ 88436 org.protonaosp.deviceconfig
+ 88252 com.android.smspush
+ 88148 com.android.onetimeinitializer
+ 87964 com.android.dynsystem
+ 87760 org.lineageos.waydroidupdater
+ 87324 org.lineageos.settingsconfig
+ 87152 org.calyxos.backup.contacts
+ 82224 webview_zygote
+ 32832 android.hardware.graphics.composer@2.1-service
+ 13132 media.extractor
+ 12464 mediaserver
+ 12256 audioserver
+ 11808 cameraserver
+ 10316 keystore2
+  9620 netd
+  8608 media.swcodec
+  8092 init
+  8084 idmap2d
+  6992 vold
+  6800 adbd
+  6336 android.hardware.audio.service
+  6132 gpuservice
+  6004 installd
+  5996 ueventd
+  5964 media.metrics
+  5784 credstore
+  5624 gatekeeperd
+  5620 logd
+  5544 wificond
+  5524 init
+  5408 hwservicemanager
+  5372 incidentd
+  5328 statsd
+  4936 ps
+  4924 storaged
+  4628 android.system.suspend@1.0-service
+  4572 vendor.waydroid.task@1.0-service
+  4572 servicemanager
+  4428 android.hardware.cas@1.2-service
+  4384 android.hardware.keymaster@4.0-service
+  4384 android.hardware.graphics.allocator@2.0-service
+  4304 prng_seeder
+  4292 android.hardware.memtrack@1.0-service
+  4280 android.hardware.health@2.0-service.waydroid
+  4228 android.hardware.power@1.0-service.waydroid
+  4228 android.hardware.light@2.0-service.waydroid
+  4204 android.hardware.gatekeeper@1.0-service
+  4168 android.hardware.configstore@1.1-service
+  4140 android.hardware.sensors@1.0-service.waydroid
+  4128 android.hardware.vibrator@1.0-service.waydroid
+  4100 adb_root
+  3696 lmkd
+  3688 android.hidl.allocator@1.0-service
+  3632 mdnsd
+  3592 vndservicemanager
+  3408 ip6tables-restore
+  3384 iptables-restore
+  3260 traced
+  3132 traced_probes
+  2980 tombstoned
+   RSS NAME                       

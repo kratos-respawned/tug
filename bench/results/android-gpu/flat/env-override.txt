@@ -1,0 +1,13 @@
+Does ANGLE on Android take the feature override from the environment as well as from the prop? Round 4 root disk,
+prop emptied with setprop, 2026-12-16 about 15:51, copied from the terminal output.
+
+getprop debug.angle.feature_overrides_disabled                                   (empty)
+ANGLE_FEATURE_OVERRIDES_DISABLED=provokingVertex /data/local/tmp/flat            FAIL: 6 of 6 samples wrong
+/data/local/tmp/flat                                                             PASS: 0 of 6 samples wrong
+
+So a process started with ANGLE_FEATURE_OVERRIDES_DISABLED=provokingVertex gets Vulkan's first vertex, and one
+without it gets GL's last. Round 5 gives only SurfaceFlinger that variable (setenv in its rc). Which one wins when the
+prop and the variable disagree was not tried; the round 5 build sets no prop.
+
+Round 5 root disk (sf-only.txt and sf-env-1/override.txt): the prop is empty and SurfaceFlinger's /proc/<pid>/environ
+holds ANGLE_FEATURE_OVERRIDES_DISABLED=provokingVertex.

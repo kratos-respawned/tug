@@ -1,0 +1,4 @@
+load { 3.99 4.12 3.70 } free 63%
+am start returned: 0.04 s
+am start to Settings window: 0.32 s
+load { 3.99 4.12 3.70 } free 62%

@@ -20,7 +20,9 @@ final class SurfaceBuffers {
     private var size = Size(width: 0, height: 0)
     private var scale = 0.0
     private var scratch: [UInt8] = []
-    let inFlight = DispatchSemaphore(value: 2)
+    // Raised from 0 to 2: libdispatch traps on freeing a semaphore below its starting value, as when a window closes
+    // with a frame in flight.
+    let inFlight = DispatchSemaphore(value: 0)
 
     private static let device = MTLCreateSystemDefaultDevice()!
     private static let queue = device.makeCommandQueue()!
@@ -29,6 +31,8 @@ final class SurfaceBuffers {
         self.session = session
         self.surface = surface
         self.canvasFolder = canvasFolder
+        inFlight.signal()
+        inFlight.signal()
     }
 
     func draw(_ frame: Frame) throws -> Picture? {
@@ -268,6 +272,7 @@ final class SurfaceView: NSView {
     override func otherMouseDown(with event: NSEvent) { input.button(in: self, event, pressed: true) }
     override func otherMouseUp(with event: NSEvent) { input.button(in: self, event, pressed: false) }
     override func scrollWheel(with event: NSEvent) { input.scroll(in: self, event) }
+    override func magnify(with event: NSEvent) { input.pinch(in: self, event) }
     override func cursorUpdate(with event: NSEvent) { input.cursors.current.set() }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { input.drops.entered(sender, in: self) }

@@ -7,7 +7,7 @@ root=$(cd "$here/../.." && pwd)
 context=${BUILD_CONTEXT:-orbstack}
 mkdir -p "$root/build/guest"
 
-docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-mesa}" \
+docker --context "$context" run --rm --name "${BUILD_NAME:-tugbuild-mesa}" --sysctl net.ipv6.conf.all.disable_ipv6=1 \
   -v tugbuild-cache:/cache \
   -v "$root/build/guest":/out \
   alpine:latest sh -euc '

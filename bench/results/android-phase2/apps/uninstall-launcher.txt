@@ -1,0 +1,7 @@
+Success
+uninstall returned 0.06 s, launcher gone 2.11 s after uninstall start
+Files.app
+Foot Client.app
+Foot Server.app
+Foot.app
+Settings.app

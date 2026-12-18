@@ -1,0 +1,14 @@
+18:30:23 round reuse android cold ok 10.53 s
+18:30:48 round reuse-1-2.75 r1 cold ok 10.20 s
+18:31:16 round reuse-2-3.0 r2 cold ok 10.16 s
+18:31:44 round reuse-3-3.25 r3 cold ok 10.17 s
+18:32:12 round reuse-4-3.5 r4 cold ok 10.36 s
+18:32:41 round reuse-5-3.75 r5 cold ok 10.41 s
+18:33:10 round reuse-6-4.0 r6 cold ok 10.14 s
+18:33:39 round reuse-7-4.25 r7 cold ok 10.21 s
+18:34:09 round reuse-8-4.5 r8 cold ok 10.49 s
+18:34:39 round reuse-9-4.75 r9 cold ok 10.25 s
+18:35:09 round reuse-10-5.0 r10 cold ok 10.41 s
+18:35:39 round reuse-11-5.25 r11 cold ok 10.20 s
+18:36:10 round reuse-12-5.5 r12 cold ok 10.38 s
+18:36:37 round reuse-13-2.5 r13 cold ok 10.36 s

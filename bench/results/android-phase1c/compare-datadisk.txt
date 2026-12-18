@@ -1,0 +1,6 @@
+== datadisk
+docker run to sys.boot_completed: 19.23 s; session start to it: 11.04 s
+load { 3.46 3.45 3.29 }
+t=0 mac=3024 used=931 free=4556 cache=680 scattered=135 compact_isolated=391502
+t=16 mac=1724 used=853 free=4625 cache=688 scattered=160 compact_isolated=391502
+t=32 mac=1714 used=859 free=4575 cache=732 scattered=109 compact_isolated=391502

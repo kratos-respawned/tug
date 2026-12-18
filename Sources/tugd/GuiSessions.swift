@@ -7,6 +7,9 @@ final class GuiSessions: Sendable {
     private struct State {
         var hosted: Set<String> = []
         var waiting: [AppSession] = []
+        // Android app ids, as "<session>/<app id>", given a host of their own; kept while the app has a window, so a
+        // host the user quit is not opened again.
+        var claiming: Set<String> = []
         // While a launcher starts its app, the waiting sessions of the watch may include the one it will host itself.
         var launching = 0
     }
@@ -64,11 +67,13 @@ final class GuiSessions: Sendable {
                 while let line = await reader.line() {
                     guard line.hasPrefix("gui "), let sessions = try? decode([AppSession].self, String(line.dropFirst(4))) else { continue }
                     idleStop.guiSessionsRunning(sessions.count)
-                    state.withLock { state in
+                    let unclaimed = state.withLock { state in
                         state.hosted.formIntersection(sessions.map(\.id))
-                        state.waiting = sessions.filter(\.isWaitingForHost)
+                        state.waiting = sessions.filter { $0.isWaitingForHost && $0.android == nil }
+                        return Self.unclaimedApps(in: sessions, claiming: &state.claiming)
                     }
                     openWaitingHosts()
+                    for (session, appId) in unclaimed { openHost(for: session, claim: appId) }
                 }
                 close(connection)
             } catch {
@@ -84,13 +89,33 @@ final class GuiSessions: Sendable {
         for session in opening { openHost(for: session) }
     }
 
+    // Each Android app's windows get a host of their own, so each app has its own Dock icon.
+    private static func unclaimedApps(in sessions: [AppSession], claiming: inout Set<String>) -> [(AppSession, String)] {
+        var shown: Set<String> = []
+        var unclaimed: [(AppSession, String)] = []
+        for session in sessions where session.android != nil {
+            for appId in Set(session.windows.compactMap(\.appId)) where appId.hasPrefix("waydroid.") {
+                let key = "\(session.id)/\(appId)"
+                shown.insert(key)
+                if !(session.claims ?? []).contains(appId) && claiming.insert(key).inserted { unclaimed.append((session, appId)) }
+            }
+        }
+        claiming.formIntersection(shown)
+        return unclaimed
+    }
+
     // In the app's own launcher when it has one, so its windows sit under that app's Dock icon.
-    private func openHost(for session: AppSession) {
-        let app = session.machine.flatMap { shims.launcher(machine: $0, appId: session.appId) } ?? Self.hostApp
+    private func openHost(for session: AppSession, claim: String? = nil) {
+        // Tests drive hosts on a hidden display, so a hand-started tugd can leave opening them to the tester.
+        if !Paths.isInstalledHome && ProcessInfo.processInfo.environment["TUG_NO_WINDOW_HOSTS"] == "1" {
+            log("window host for \(session.name) left to the tester: --session \(session.id)")
+            return
+        }
+        let app = (session.machine ?? session.android).flatMap { shims.launcher(machine: $0, appId: claim ?? session.appId) } ?? Self.hostApp
         let process = Process()
         process.executableURL = URL(filePath: "/usr/bin/open")
         process.arguments = ["-n", "-a", app.path] + (Paths.isInstalledHome ? [] : ["--env", "TUG_HOME=\(Paths.home.path)"])
-            + ["--args", "--session", session.id]
+            + ["--args", "--session", session.id] + (claim.map { ["--claim", $0] } ?? [])
         do {
             try process.run()
         } catch {

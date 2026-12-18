@@ -1,0 +1,27 @@
+cat: can't open '/var/lib/tug/android/instances/.spare/instance.json': No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json, sys; print(json.load(sys.stdin)["slot"])
+                            ~~~~~~~~~^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 306, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook,
+        array_hook=array_hook, **kw)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 371, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 358, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 376, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+time="2026-12-18T08:28:18Z" level=error msg="container does not exist"
+== empty VM, settled 100 s
+14:00:20 hostMemoryBytes 644 MB; footprint 614 MB; guest resident 570.3M dirty 319.2M swapped 251.1M; Metal resident 0; Mac compressor 19262 MB stored in 9937 MB; free 43%; load { 3.68 4.14 4.60 }
+load { 3.68 4.14 4.60 }
+Mac hostMemoryBytes 644 MB; VM used 584 MB
+  android stopped cgroup 0 MB
+  fresh stopped cgroup 0 MB

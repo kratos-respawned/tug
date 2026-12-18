@@ -128,6 +128,11 @@ final class WindowHost {
 final class ToplevelWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+
+    // performClose refuses a window with no close button, as when the app draws its own frame, like Android's.
+    @objc func askAppToClose(_ sender: Any?) {
+        _ = delegate?.windowShouldClose?(self)
+    }
 }
 
 final class PopupPanel: NSPanel {

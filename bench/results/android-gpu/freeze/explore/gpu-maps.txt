@@ -1,0 +1,357 @@
+## 891 init slot0
+## 933 init slot0
+## 3187 init slot1
+## 3248 init slot1
+## 1078 adbd slot0
+## 1085 binder:142_2 slot0
+## 1092 binder:149_2 slot0
+## 935 ueventd slot0
+## 959 binder:43_2 slot0
+## 1041 binder:98_4 slot0
+## 1564 iptables-restor slot0
+## 1566 ip6tables-resto slot0
+## 1042 main slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 1241 system_server slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 1043 allocator@1.0-s slot0
+## 1044 binder:101_2 slot0
+## 1048 composer@2.1-se slot0
+ffff16750000-ffff16850000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffffb0658000-ffffb0679000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+## 1049 task@1.0-servic slot0
+## 3014 os.lineageparts slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 1050 configstore@1.1 slot0
+## 1051 gatekeeper@1.0- slot0
+## 1052 allocator@4.0-s slot0
+ffff06d72000-ffff06e72000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff8fa0e000-ffff8fa2f000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+## 1060 health@2.0-serv slot0
+## 1062 light@2.0-servi slot0
+## 1063 memtrack@1.0-se slot0
+## 3800 .localtransport slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 1064 power@1.0-servi slot0
+## 1065 sensors@1.0-ser slot0
+## 1066 vibrator@1.0-se slot0
+## 1069 surfaceflinger slot0
+fffefe300000-fffefe400000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+fffefe400000-fffefe800000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff00c00000-ffff01400000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff01400000-ffff01800000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff0a54b000-ffff0a64b000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96d54000-ffff96d64000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96d64000-ffff96d68000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96d68000-ffff96d6c000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96d6c000-ffff96d70000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96d70000-ffff96d74000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96d74000-ffff96d78000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96d78000-ffff96d7c000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96d7c000-ffff96d80000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96d80000-ffff96d84000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96d84000-ffff96d88000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96dac000-ffff96db0000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96db0000-ffff96db4000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96e2e000-ffff96e32000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96e44000-ffff96e65000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96eef000-ffff96ef3000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff96f3d000-ffff96f41000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff970b2000-ffff970b3000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffff98203000-ffff98204000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+## 4817 ndroid.keychain slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 1095 gatekeeperd slot0
+## 948 servicemanager slot0
+## 949 hwservicemanage slot0
+## 950 vndservicemanag slot0
+## 967 suspend@1.0-ser slot0
+## 969 keymaster@4.0-s slot0
+## 3079 d.process.acore slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3054 d.process.media slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3049 ackageinstaller slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 2978 sp.deviceconfig slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 2993 dev.tug.home slot0
+fffef694f000-fffef714f000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+fffef778d000-fffef788d000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+fffefd7df000-fffefd800000 rw-s 00000000 00:1f 122                        /dev/dri/renderD128
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 2911 .settingsconfig slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3098 ssioncontroller slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 4867 rs.media.module slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 1612 id.ext.services slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 1091 wificond slot0
+## 1087 mediametrics slot0
+## 1088 mediaserver slot0
+ffff8f982000-ffff8f98b000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8f98b000-ffff8f996000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8f996000-ffff8f997000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8f997000-ffff8f998000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 968 binder:52_2 slot0
+## 946 logd slot0
+## 1086 mediaextractor slot0
+ffff8a486000-ffff8a48f000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8a48f000-ffff8a49a000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8a49a000-ffff8a49b000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8a49b000-ffff8a49c000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 1067 audioserver slot0
+## 1093 mediaswcodec slot0
+ffff96b89000-ffff96b92000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff96b92000-ffff96b9d000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff96b9d000-ffff96b9e000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff96b9e000-ffff96b9f000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 1594 webview_zygote slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 974 tombstoned slot0
+## 947 lmkd slot0
+## 1068 binder:125_2 slot0
+aaaae5a97000-aaaae5a98000 r--p 00000000 00:23 127253363                  /system/bin/gpuservice
+aaaae5a98000-aaaae5a99000 r-xp 00001000 00:23 127253363                  /system/bin/gpuservice
+aaaae5a99000-aaaae5a9a000 r--p 00002000 00:23 127253363                  /system/bin/gpuservice
+ffff7b146000-ffff7b14b000 r--p 00000000 00:23 127252343                  /system/lib64/libgpuwork.so
+ffff7b14b000-ffff7b151000 r-xp 00005000 00:23 127252343                  /system/lib64/libgpuwork.so
+ffff7b151000-ffff7b152000 r--p 0000b000 00:23 127252343                  /system/lib64/libgpuwork.so
+ffff7b3aa000-ffff7b3ae000 r--p 00000000 00:23 127252006                  /system/lib64/libgpumem.so
+ffff7b3ae000-ffff7b3b2000 r-xp 00004000 00:23 127252006                  /system/lib64/libgpumem.so
+ffff7b3b2000-ffff7b3b3000 r--p 00008000 00:23 127252006                  /system/lib64/libgpumem.so
+ffff7eb9f000-ffff7eba3000 r--p 00000000 00:23 127252547                  /system/lib64/libgpuservice.so
+ffff7eba3000-ffff7eba6000 r-xp 00004000 00:23 127252547                  /system/lib64/libgpuservice.so
+ffff7eba6000-ffff7eba7000 r--p 00007000 00:23 127252547                  /system/lib64/libgpuservice.so
+ffff7eba7000-ffff7eba8000 rw-p 00007000 00:23 127252547                  /system/lib64/libgpuservice.so
+ffff82ec8000-ffff82ee1000 r--p 00000000 00:23 127252127                  /system/lib64/libgpumemtracer.so
+ffff82ee1000-ffff82f71000 r-xp 00019000 00:23 127252127                  /system/lib64/libgpumemtracer.so
+ffff82f71000-ffff82f76000 r--p 000a9000 00:23 127252127                  /system/lib64/libgpumemtracer.so
+ffff82f76000-ffff82f77000 rw-p 000ad000 00:23 127252127                  /system/lib64/libgpumemtracer.so
+## 1569 rkstack.process slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 943 prng_seeder slot0
+## 4835 m.android.shell slot0
+ffffb2087000-ffffb2090000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb2090000-ffffb209b000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209b000-ffffb209c000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffb209c000-ffffb209d000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3424 adbd slot1
+## 3445 binder:139_2 slot1
+## 3455 binder:149_2 slot1
+## 3251 ueventd slot1
+## 3296 binder:39_2 slot1
+## 3381 binder:91_4 slot1
+## 3948 iptables-restor slot1
+## 3949 ip6tables-resto slot1
+## 3382 main slot1
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3566 system_server slot1
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3401 allocator@4.0-s slot1
+fffef9407000-fffef9507000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffff85fc2000-ffff85fe3000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+## 3402 health@2.0-serv slot1
+## 3403 light@2.0-servi slot1
+## 3404 memtrack@1.0-se slot1
+## 3408 power@1.0-servi slot1
+## 3409 sensors@1.0-ser slot1
+## 3410 vibrator@1.0-se slot1
+## 3413 surfaceflinger slot1
+ffff17f00000-ffff18000000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffff18000000-ffff18400000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffff19800000-ffff1a000000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffff1a000000-ffff1a400000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffff22f90000-ffff23090000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9d5c000-ffffb9d6c000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9d6c000-ffffb9d70000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9d70000-ffffb9d74000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9d74000-ffffb9d78000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9d78000-ffffb9d7c000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9d7c000-ffffb9d80000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9d80000-ffffb9d84000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9da7000-ffffb9dab000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9dab000-ffffb9daf000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9daf000-ffffb9db3000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9db3000-ffffb9db7000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9db7000-ffffb9dbb000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9dce000-ffffb9dd2000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9e55000-ffffb9e76000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9f1f000-ffffb9f23000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffb9f44000-ffffb9f48000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffba0b3000-ffffba0b4000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffffbb20a000-ffffbb20b000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+## 3444 binder:138_2 slot1
+## 3457 gatekeeperd slot1
+## 3289 servicemanager slot1
+## 3290 hwservicemanage slot1
+## 3291 vndservicemanag slot1
+## 3873 ndroid.settings slot1
+fffe6d800000-fffe6e000000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+fffe703f6000-fffe704f6000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+fffec9a0c000-fffec9a8c000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+fffec9c59000-fffec9c7a000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3308 suspend@1.0-ser slot1
+## 3310 keymaster@4.0-s slot1
+## 3384 allocator@1.0-s slot1
+## 3385 binder:94_3 slot1
+## 3386 composer@2.1-se slot1
+fffef8214000-fffef8314000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffff88479000-ffff8849a000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+## 3387 task@1.0-servic slot1
+## 3388 configstore@1.1 slot1
+## 3389 gatekeeper@1.0- slot1
+## 4730 d.process.acore slot1
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 4732 d.process.media slot1
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 4679 oid.documentsui slot1
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 4637 sp.deviceconfig slot1
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 4696 dev.tug.home slot1
+fffe75200000-fffe75a00000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+fffec9ab1000-fffec9bb1000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+fffed5e15000-fffed5e36000 rw-s 00000000 00:1f 539                        /dev/dri/renderD128
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 4612 .settingsconfig slot1
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 4660 rs.media.module slot1
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3874 id.ext.services slot1
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3454 wificond slot1
+## 3452 mediametrics slot1
+## 3453 mediaserver slot1
+ffffaa6ce000-ffffaa6d7000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffaa6d7000-ffffaa6e2000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffaa6e2000-ffffaa6e3000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffffaa6e3000-ffffaa6e4000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3309 binder:51_2 slot1
+## 3287 logd slot1
+## 3451 mediaextractor slot1
+ffff93056000-ffff9305f000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff9305f000-ffff9306a000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff9306a000-ffff9306b000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff9306b000-ffff9306c000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3411 audioserver slot1
+## 3456 mediaswcodec slot1
+ffff8c193000-ffff8c19c000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8c19c000-ffff8c1a7000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8c1a7000-ffff8c1a8000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8c1a8000-ffff8c1a9000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3861 webview_zygote slot1
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3319 tombstoned slot1
+## 3288 lmkd slot1
+## 3412 binder:121_2 slot1
+aaaac8c49000-aaaac8c4a000 r--p 00000000 00:23 127253363                  /system/bin/gpuservice
+aaaac8c4a000-aaaac8c4b000 r-xp 00001000 00:23 127253363                  /system/bin/gpuservice
+aaaac8c4b000-aaaac8c4c000 r--p 00002000 00:23 127253363                  /system/bin/gpuservice
+ffffa5f65000-ffffa5f69000 r--p 00000000 00:23 127252006                  /system/lib64/libgpumem.so
+ffffa5f69000-ffffa5f6d000 r-xp 00004000 00:23 127252006                  /system/lib64/libgpumem.so
+ffffa5f6d000-ffffa5f6e000 r--p 00008000 00:23 127252006                  /system/lib64/libgpumem.so
+ffffa614d000-ffffa6152000 r--p 00000000 00:23 127252343                  /system/lib64/libgpuwork.so
+ffffa6152000-ffffa6158000 r-xp 00005000 00:23 127252343                  /system/lib64/libgpuwork.so
+ffffa6158000-ffffa6159000 r--p 0000b000 00:23 127252343                  /system/lib64/libgpuwork.so
+ffffa622e000-ffffa6247000 r--p 00000000 00:23 127252127                  /system/lib64/libgpumemtracer.so
+ffffa6247000-ffffa62d7000 r-xp 00019000 00:23 127252127                  /system/lib64/libgpumemtracer.so
+ffffa62d7000-ffffa62dc000 r--p 000a9000 00:23 127252127                  /system/lib64/libgpumemtracer.so
+ffffa62dc000-ffffa62dd000 rw-p 000ad000 00:23 127252127                  /system/lib64/libgpumemtracer.so
+ffffa9d25000-ffffa9d29000 r--p 00000000 00:23 127252547                  /system/lib64/libgpuservice.so
+ffffa9d29000-ffffa9d2c000 r-xp 00004000 00:23 127252547                  /system/lib64/libgpuservice.so
+ffffa9d2c000-ffffa9d2d000 r--p 00007000 00:23 127252547                  /system/lib64/libgpuservice.so
+ffffa9d2d000-ffffa9d2e000 rw-p 00007000 00:23 127252547                  /system/lib64/libgpuservice.so
+## 3837 rkstack.process slot1
+ffff84025000-ffff8402e000 r--p 00000000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8402e000-ffff84039000 r-xp 00009000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff84039000-ffff8403a000 r--p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+ffff8403a000-ffff8403b000 rw-p 00014000 00:23 127252551                  /system/lib64/libdmabufheap.so
+## 3259 prng_seeder slot1

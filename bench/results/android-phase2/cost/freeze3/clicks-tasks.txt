@@ -1,0 +1,3 @@
+task 49 com.android.settings.root
+task 50 com.android.settings.intelligence
+task 51 org.lineageos.lineageparts

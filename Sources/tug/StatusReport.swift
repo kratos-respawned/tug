@@ -29,6 +29,9 @@ enum StatusReport {
         if let machines = status.machines, !machines.isEmpty {
             print("Machines    \(machines.filter(\.isRunning).count) running of \(machines.count), see tug machine list")
         }
+        if let androids = status.androids, !androids.isEmpty {
+            print("Android     \(androids.filter { $0.state != "stopped" }.count) running of \(androids.count), see tug android list")
+        }
         guard !status.containers.isEmpty else { return }
 
         let width = max(status.containers.map(\.name.count).max() ?? 0, 4) + 2

@@ -17,6 +17,14 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
 
+use smithay::backend::allocator::Buffer as _;
+use smithay::backend::allocator::Format as DmabufFormat;
+use smithay::backend::allocator::Fourcc;
+use smithay::backend::allocator::Modifier;
+use smithay::backend::allocator::dmabuf::Dmabuf;
+use smithay::backend::allocator::dmabuf::DmabufMapping;
+use smithay::backend::allocator::dmabuf::DmabufMappingMode;
+use smithay::backend::allocator::dmabuf::WeakDmabuf;
 use smithay::backend::renderer::utils::CommitCounter;
 use smithay::backend::renderer::utils::RendererSurfaceStateUserData;
 use smithay::backend::renderer::utils::SurfaceView;
@@ -90,6 +98,11 @@ use smithay::wayland::shell::xdg::XdgShellState;
 use smithay::wayland::shell::xdg::XdgToplevelSurfaceData;
 use smithay::wayland::shell::xdg::decoration::XdgDecorationHandler;
 use smithay::wayland::shell::xdg::decoration::XdgDecorationState;
+use smithay::wayland::dmabuf::DmabufGlobal;
+use smithay::wayland::dmabuf::DmabufHandler;
+use smithay::wayland::dmabuf::DmabufState;
+use smithay::wayland::dmabuf::ImportNotifier;
+use smithay::wayland::dmabuf::get_dmabuf;
 use smithay::wayland::shm;
 use smithay::wayland::shm::ShmHandler;
 use smithay::wayland::shm::ShmState;
@@ -131,6 +144,9 @@ pub struct Session {
     xdg_shell_state: XdgShellState,
     _xdg_decoration_state: XdgDecorationState,
     shm_state: ShmState,
+    dmabuf_state: DmabufState,
+    /// Every LINEAR dmabuf a client sent, mapped once when it arrived, so frames read GPU buffers as they read shm.
+    dmabuf_pixels: HashMap<WeakDmabuf, DmabufMapping>,
     seat_state: SeatState<Session>,
     data_device_state: DataDeviceState,
     activation_state: XdgActivationState,
@@ -145,7 +161,8 @@ pub struct Session {
     pub windows: BTreeMap<u32, Window>,
     ids: HashMap<WlSurface, u32>,
     next_id: u32,
-    pub host: Option<Host>,
+    /// Every attached host: at most one claims no app id, and at most one claims each app id.
+    pub hosts: Vec<Host>,
     /// Host connections so far, numbering each.
     pub connections: u64,
     /// Hosts that were sent `bye`, read until they hang up.
@@ -155,6 +172,9 @@ pub struct Session {
     pub clients: Arc<AtomicUsize>,
     cursor: CursorImageStatus,
     pub pointer_window: u32,
+    /// Where the pointer is in `pointer_window`, for a motion sent again after an Android app is raised.
+    pub pointer_at: Point<f64, Logical>,
+    pub touches: Option<crate::input::Touches>,
     pastes: VecDeque<OwnedFd>,
     /// Surfaces that asked for a frame callback with nothing new to show.
     pub waiting_callbacks: Vec<WlSurface>,
@@ -240,6 +260,10 @@ impl Session {
         seat.add_keyboard(Default::default(), 500, 30)
             .expect("the default keymap compiles");
         seat.add_pointer();
+        // Android scrolls, flings and zooms from touches; Linux sessions keep a seat without a touch device.
+        if std::env::var_os("TUG_ANDROID").is_some() {
+            seat.add_touch();
+        }
         let output = Output::new(
             "tug".into(),
             PhysicalProperties {
@@ -258,6 +282,8 @@ impl Session {
             xdg_shell_state: XdgShellState::new::<Session>(&dh),
             _xdg_decoration_state: XdgDecorationState::new::<Session>(&dh),
             shm_state: ShmState::new::<Session>(&dh, Vec::new()),
+            dmabuf_state: linear_dmabufs(&dh),
+            dmabuf_pixels: HashMap::new(),
             data_device_state: DataDeviceState::new::<Session>(&dh),
             activation_state: XdgActivationState::new::<Session>(&dh),
             _viewporter_state: ViewporterState::new::<Session>(&dh),
@@ -272,7 +298,7 @@ impl Session {
             windows: BTreeMap::new(),
             ids: HashMap::new(),
             next_id: 1,
-            host: None,
+            hosts: Vec::new(),
             connections: 0,
             leaving: Vec::new(),
             detached_at: None,
@@ -280,6 +306,8 @@ impl Session {
             clients: Arc::new(AtomicUsize::new(0)),
             cursor: CursorImageStatus::default_named(),
             pointer_window: 0,
+            pointer_at: Point::default(),
+            touches: None,
             pastes: VecDeque::new(),
             waiting_callbacks: Vec::new(),
             callbacks_armed: false,
@@ -466,6 +494,63 @@ impl Session {
         }
     }
 
+    /// The app id of the toplevel a window belongs to.
+    fn window_app_id(&self, id: u32) -> Option<String> {
+        let mut window = self.windows.get(&id)?;
+        while let Some(parent) = window.parent() {
+            window = self.windows.get(&parent)?;
+        }
+        let Role::Toplevel(toplevel) = &window.role else {
+            return None;
+        };
+        compositor::with_states(toplevel.wl_surface(), |states| {
+            states
+                .data_map
+                .get::<XdgToplevelSurfaceData>()
+                .unwrap()
+                .lock()
+                .unwrap()
+                .app_id
+                .clone()
+        })
+    }
+
+    /// The host that shows a window: the one that claimed its app id, else the one that claimed none.
+    fn owner(&self, id: u32) -> u64 {
+        let app_id = self.window_app_id(id);
+        let claimed = self
+            .hosts
+            .iter()
+            .find(|host| host.claim.is_some() && host.claim == app_id);
+        claimed
+            .or_else(|| self.hosts.iter().find(|host| host.claim.is_none()))
+            .map_or(0, |host| host.serial)
+    }
+
+    /// Gives each window to the host that should show it now, after a host came or went or an app id changed.
+    fn rehome(&mut self) {
+        let ids: Vec<u32> = self.windows.keys().copied().collect();
+        for id in ids {
+            let owner = self.owner(id);
+            let window = self.windows.get_mut(&id).unwrap();
+            if window.owner == owner {
+                continue;
+            }
+            let before = std::mem::replace(&mut window.owner, owner);
+            window.waiting_for_host = false;
+            window.committed = true;
+            if window.shown.take().is_some() {
+                if let Some(host) = find(&mut self.hosts, before) {
+                    wire::empty(host.out(), wire::kind::REMOVE, id);
+                }
+            }
+        }
+    }
+
+    fn owner_of(&self, id: u32) -> u64 {
+        self.windows.get(&id).map_or(0, |window| window.owner)
+    }
+
     /// The first toplevel's app id, for `hello` and the agent.
     pub fn app_id(&self) -> String {
         self.windows
@@ -534,10 +619,7 @@ impl Session {
 
     /// Sends the host what changed in each window, as far as the link has room.
     pub fn send_windows(&mut self) {
-        let Some(host) = &self.host else { return };
-        if host.closed {
-            return;
-        }
+        self.rehome();
         let ids: Vec<u32> = self
             .windows
             .iter()
@@ -545,12 +627,13 @@ impl Session {
             .map(|(id, _)| *id)
             .collect();
         for id in ids {
-            if self.host.as_ref().is_none_or(|host| host.backlog() > BACKLOG_LIMIT) {
-                break;
+            let owner = self.owner_of(id);
+            if find(&mut self.hosts, owner).is_none_or(|host| host.backlog() > BACKLOG_LIMIT) {
+                continue;
             }
             self.send_window(id);
         }
-        if let Some(host) = &mut self.host {
+        for host in &mut self.hosts {
             host.flush();
         }
     }
@@ -569,14 +652,16 @@ impl Session {
         else {
             return;
         };
-        let Ok(main_data) = shm::with_buffer_contents(&main.buffer, |_, _, data| data) else {
+        let Some(main_pixels) = pixels(&main.buffer, &self.dmabuf_pixels) else {
             return;
         };
         let canvas_scale = main.view.src.size.w * f64::from(main.buffer_scale) / f64::from(main.view.dst.w.max(1));
-        let canvas_scale = if canvas_scale.is_finite() && canvas_scale > 0.0 {
+        // Waydroid's root surface is a 1x1 buffer stretched to the window, with Android's layers as subsurfaces, so a
+        // root drawn below 1x says nothing about the canvas: draw it at the session's scale.
+        let canvas_scale = if canvas_scale.is_finite() && canvas_scale >= 1.0 {
             canvas_scale
         } else {
-            1.0
+            self.scale
         };
         let canvas = (
             (f64::from(main.view.dst.w) * canvas_scale).round() as i32,
@@ -586,30 +671,27 @@ impl Session {
             width: canvas.0 as u32,
             height: canvas.1 as u32,
             scale: (canvas_scale * wire::SCALE_UNIT).round() as u32,
-            opaque: pieces.len() == 1 && main_data.format == Format::Xrgb8888,
+            opaque: pieces.len() == 1 && main_pixels.opaque,
         };
 
         let mut layers = Vec::with_capacity(pieces.len());
         let window = self.windows.get_mut(&id).unwrap();
         let resized = window.shown.as_ref().and_then(|shown| shown.buffer) != Some(buffer);
         for piece in &pieces {
-            // Smithay keeps the client's pool mapped while the buffer lives, and no client request runs before the
-            // frame is built, so the memory stays valid for these slices.
-            let Ok((pointer, length, data)) =
-                shm::with_buffer_contents(&piece.buffer, |pointer, length, data| (pointer as usize, length, data))
-            else {
+            // Smithay keeps the client's pool mapped while the buffer lives, a dmabuf stays mapped until its buffer is
+            // destroyed, and no client request runs before the frame is built, so the memory stays valid.
+            let Some(data) = pixels(&piece.buffer, &self.dmabuf_pixels) else {
                 continue;
             };
-            let start = data.offset as usize;
-            let size = data.stride as usize * data.height as usize;
-            if start + size > length {
+            let size = data.stride * data.height;
+            if data.offset + size > data.length {
                 continue;
             }
-            let pixels = unsafe { std::slice::from_raw_parts((pointer as *const u8).add(start), size) };
+            let pixels = unsafe { std::slice::from_raw_parts((data.pointer as *const u8).add(data.offset), size) };
             let scale = f64::from(piece.buffer_scale);
             let layer = Layer {
                 pixels,
-                stride: data.stride as usize,
+                stride: data.stride,
                 source: Area::new(
                     piece.view.src.loc.x * scale,
                     piece.view.src.loc.y * scale,
@@ -622,7 +704,8 @@ impl Session {
                     f64::from(piece.view.dst.w) * canvas_scale,
                     f64::from(piece.view.dst.h) * canvas_scale,
                 ),
-                opaque: data.format == Format::Xrgb8888,
+                opaque: data.opaque,
+                rgba: data.rgba,
             };
             if resized || piece.changed {
                 window.damage.add(layer.place_rect(), canvas);
@@ -643,8 +726,10 @@ impl Session {
             self.waiting_callbacks.push(root);
             return;
         }
-        let Some(host) = self.host.as_mut() else { return };
         let Some(window) = self.windows.get_mut(&id) else {
+            return;
+        };
+        let Some(host) = find(&mut self.hosts, window.owner) else {
             return;
         };
         if let Some(folder) = &self.frames {
@@ -695,7 +780,9 @@ impl Session {
                 });
                 let now = self.describe(toplevel, &requested);
                 let window = self.windows.get_mut(&id).unwrap();
-                let host = self.host.as_mut().unwrap();
+                let Some(host) = find(&mut self.hosts, window.owner) else {
+                    return;
+                };
                 match &mut window.shown {
                     None => {
                         wire::json(host.out(), wire::kind::TOPLEVEL, id, &now);
@@ -748,7 +835,9 @@ impl Session {
                 let window = self.windows.get_mut(&id).unwrap();
                 window.position = position;
                 if window.shown.as_ref().and_then(|shown| shown.popup) != Some(popup) {
-                    let host = self.host.as_mut().unwrap();
+                    let Some(host) = find(&mut self.hosts, window.owner) else {
+                        return;
+                    };
                     wire::json(host.out(), wire::kind::POPUP, id, &popup);
                     match &mut window.shown {
                         Some(shown) => shown.popup = Some(popup),
@@ -771,7 +860,7 @@ impl Session {
             return;
         };
         if window.shown.take().is_some() {
-            if let Some(host) = &mut self.host {
+            if let Some(host) = find(&mut self.hosts, window.owner) {
                 wire::empty(host.out(), wire::kind::REMOVE, id);
             }
         }
@@ -799,7 +888,7 @@ impl Session {
         if let Some(id) = self.ids.get(surface).copied() {
             if let Some(window) = self.windows.remove(&id) {
                 if window.shown.is_some() {
-                    if let Some(host) = &mut self.host {
+                    if let Some(host) = find(&mut self.hosts, window.owner) {
                         wire::empty(host.out(), wire::kind::REMOVE, id);
                     }
                 }
@@ -810,19 +899,12 @@ impl Session {
 
     /// After `hello`, everything the host needs to draw the session from nothing.
     pub fn send_everything(&mut self) {
-        for window in self.windows.values_mut() {
-            window.shown = None;
-            window.committed = true;
-        }
-        let ids: Vec<u32> = self.windows.keys().copied().collect();
-        for id in ids {
-            self.send_window(id);
-        }
+        self.send_windows();
         let cursor = self.cursor.clone();
         self.send_cursor(&cursor);
         self.text_shown = None;
         self.tell_host_text_input();
-        if let Some(host) = &mut self.host {
+        for host in &mut self.hosts {
             host.flush();
         }
     }
@@ -878,7 +960,10 @@ impl Session {
 
     fn send_cursor(&mut self, status: &CursorImageStatus) {
         let window = self.pointer_window;
-        let Some(host) = &mut self.host else { return };
+        let owner = self.owner_of(window);
+        let Some(host) = find(&mut self.hosts, owner) else {
+            return;
+        };
         match status {
             CursorImageStatus::Hidden => {
                 wire::json(host.out(), wire::kind::CURSOR, window, &wire::Shape { shape: "none" })
@@ -938,11 +1023,12 @@ impl Session {
 
     /// Sends the agent the session as `gui list` reports it, when it changed.
     pub fn report(&mut self) {
-        let host = match (&self.host, self.detached_at) {
-            (Some(_), _) => "attached",
-            (None, Some(_)) => "detached",
-            (None, None) => "waiting",
+        let host = match (self.hosts.is_empty(), self.detached_at) {
+            (false, _) => "attached",
+            (true, Some(_)) => "detached",
+            (true, None) => "waiting",
         };
+        let claims: Vec<&String> = self.hosts.iter().filter_map(|host| host.claim.as_ref()).collect();
         let windows: Vec<serde_json::Value> = self
             .windows
             .values()
@@ -963,6 +1049,7 @@ impl Session {
                 Some(serde_json::json!({
                     "id": window.id,
                     "title": now.title.unwrap_or_default(),
+                    "appId": now.app_id.unwrap_or_default(),
                     "width": geometry.width,
                     "height": geometry.height,
                     "scale": scale,
@@ -972,6 +1059,7 @@ impl Session {
         let state = serde_json::json!({
             "appId": self.app_id(),
             "host": host,
+            "claims": claims,
             "clients": self.clients.load(Ordering::SeqCst),
             "windows": windows,
         })
@@ -1061,12 +1149,12 @@ impl Session {
     }
 
     /// The host asks for the Linux clipboard: read it from the app that owns it, off the event loop.
-    pub fn clipboard_request(&mut self, request: wire::Request) {
+    pub fn clipboard_request(&mut self, serial: u64, request: wire::Request) {
         let Ok((reader, writer)) = rustix::pipe::pipe() else {
             return;
         };
         if request_data_device_client_selection(&self.seat, request.mime.clone(), writer).is_err() {
-            if let Some(host) = &mut self.host {
+            if let Some(host) = find(&mut self.hosts, serial) {
                 wire::clipboard_data(host.out(), &request.mime, &[]);
             }
             return;
@@ -1081,14 +1169,14 @@ impl Session {
         let mime = request.mime;
         let inserted = self.handle.insert_source(channel, move |event, _, session| {
             if let smithay::reexports::calloop::channel::Event::Msg(data) = event {
-                if let Some(host) = &mut session.host {
+                if let Some(host) = find(&mut session.hosts, serial) {
                     wire::clipboard_data(host.out(), &mime, &data);
                     host.flush();
                 }
             }
         });
         if inserted.is_err() {
-            if let Some(host) = &mut self.host {
+            if let Some(host) = find(&mut self.hosts, serial) {
                 wire::clipboard_data(host.out(), "", &[]);
             }
         }
@@ -1139,14 +1227,88 @@ impl Session {
         let Some(id) = self.ids.get(toplevel.wl_surface()).copied() else {
             return;
         };
-        if let Some(host) = &mut self.host {
+        let owner = self.owner_of(id);
+        if let Some(host) = find(&mut self.hosts, owner) {
             wire::json(host.out(), wire::kind::STATE_REQUEST, id, &wire::StateRequest { state });
         }
     }
 }
 
 impl BufferHandler for Session {
-    fn buffer_destroyed(&mut self, _buffer: &WlBuffer) {}
+    fn buffer_destroyed(&mut self, buffer: &WlBuffer) {
+        if let Ok(dmabuf) = get_dmabuf(buffer) {
+            self.dmabuf_pixels.remove(&dmabuf.weak());
+        }
+    }
+}
+
+impl DmabufHandler for Session {
+    fn dmabuf_state(&mut self) -> &mut DmabufState {
+        &mut self.dmabuf_state
+    }
+
+    fn dmabuf_imported(&mut self, _global: &DmabufGlobal, dmabuf: Dmabuf, notifier: ImportNotifier) {
+        if dmabuf.num_planes() != 1 {
+            notifier.failed();
+            return;
+        }
+        match dmabuf.map_plane(0, DmabufMappingMode::READ) {
+            Ok(mapping) => {
+                self.dmabuf_pixels.insert(dmabuf.weak(), mapping);
+            },
+            // A buffer created with create_immed cannot fail without killing the client, so it is taken and drawn as
+            // nothing.
+            Err(error) => tracing::warn!("dmabuf {}x{} not mappable: {error:?}", dmabuf.width(), dmabuf.height()),
+        }
+        let _ = notifier.successful::<Session>();
+    }
+}
+
+/// zwp_linux_dmabuf_v1 for 32-bit LINEAR buffers only: GPU clients allocate them host-visible, so the compositor maps
+/// them and reads them like shm.
+fn linear_dmabufs(dh: &DisplayHandle) -> DmabufState {
+    let mut state = DmabufState::new();
+    let formats = [Fourcc::Argb8888, Fourcc::Xrgb8888, Fourcc::Abgr8888, Fourcc::Xbgr8888]
+        .map(|code| DmabufFormat { code, modifier: Modifier::Linear });
+    state.create_global::<Session>(dh, formats);
+    state
+}
+
+/// A buffer's memory and layout, shm or a mapped dmabuf.
+struct Pixels {
+    pointer: usize,
+    length: usize,
+    offset: usize,
+    stride: usize,
+    height: usize,
+    opaque: bool,
+    rgba: bool,
+}
+
+fn pixels(buffer: &WlBuffer, dmabufs: &HashMap<WeakDmabuf, DmabufMapping>) -> Option<Pixels> {
+    if let Ok(dmabuf) = get_dmabuf(buffer) {
+        let mapping = dmabufs.get(&dmabuf.weak())?;
+        let code = dmabuf.format().code;
+        return Some(Pixels {
+            pointer: mapping.ptr() as usize,
+            length: mapping.length(),
+            offset: 0,
+            stride: dmabuf.strides().next()? as usize,
+            height: dmabuf.height() as usize,
+            opaque: matches!(code, Fourcc::Xrgb8888 | Fourcc::Xbgr8888),
+            rgba: matches!(code, Fourcc::Abgr8888 | Fourcc::Xbgr8888),
+        });
+    }
+    shm::with_buffer_contents(buffer, |pointer, length, data| Pixels {
+        pointer: pointer as usize,
+        length,
+        offset: data.offset as usize,
+        stride: data.stride as usize,
+        height: data.height as usize,
+        opaque: data.format == Format::Xrgb8888,
+        rgba: false,
+    })
+    .ok()
 }
 
 impl CompositorHandler for Session {
@@ -1275,7 +1437,8 @@ impl XdgShellHandler for Session {
         let Some(id) = self.ids.get(surface.wl_surface()).copied() else {
             return;
         };
-        if let Some(host) = &mut self.host {
+        let owner = self.owner_of(id);
+        if let Some(host) = find(&mut self.hosts, owner) {
             wire::empty(host.out(), wire::kind::MOVE_REQUEST, id);
             host.flush();
         }
@@ -1301,7 +1464,8 @@ impl XdgShellHandler for Session {
             xdg_toplevel::ResizeEdge::BottomLeft => "bottom-left",
             _ => "bottom-right",
         };
-        if let Some(host) = &mut self.host {
+        let owner = self.owner_of(id);
+        if let Some(host) = find(&mut self.hosts, owner) {
             wire::json(host.out(), wire::kind::RESIZE_REQUEST, id, &wire::Edges { edges });
         }
     }
@@ -1414,8 +1578,13 @@ impl SelectionHandler for Session {
             return;
         }
         let types = source.map(|source| source.mime_types()).unwrap_or_default();
-        if let Some(host) = &mut self.host {
-            wire::json(host.out(), wire::kind::CLIPBOARD_OFFER, 0, &wire::Offer { types });
+        for host in &mut self.hosts {
+            wire::json(
+                host.out(),
+                wire::kind::CLIPBOARD_OFFER,
+                0,
+                &wire::Offer { types: types.clone() },
+            );
         }
     }
 
@@ -1423,7 +1592,9 @@ impl SelectionHandler for Session {
         if target != SelectionTarget::Clipboard {
             return;
         }
-        let Some(host) = &mut self.host else { return };
+        let Some(host) = self.hosts.iter_mut().find(|host| !host.closed) else {
+            return;
+        };
         wire::json(host.out(), wire::kind::CLIPBOARD_REQUEST, 0, &wire::Request { mime });
         self.pastes.push_back(fd);
     }
@@ -1459,6 +1630,7 @@ smithay::delegate_compositor!(Session);
 smithay::delegate_xdg_shell!(Session);
 smithay::delegate_xdg_decoration!(Session);
 smithay::delegate_shm!(Session);
+smithay::delegate_dmabuf!(Session);
 smithay::delegate_seat!(Session);
 smithay::delegate_data_device!(Session);
 smithay::delegate_output!(Session);
@@ -1466,3 +1638,7 @@ smithay::delegate_viewporter!(Session);
 smithay::delegate_fractional_scale!(Session);
 smithay::delegate_cursor_shape!(Session);
 smithay::delegate_xdg_activation!(Session);
+
+pub fn find(hosts: &mut [Host], serial: u64) -> Option<&mut Host> {
+    hosts.iter_mut().find(|host| host.serial == serial && !host.closed)
+}

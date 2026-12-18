@@ -1,0 +1,3 @@
+before: 13:58:17 Now drawing from 'Battery Power'  -InternalBattery-0 (id=23003235) 35%; discharging; 0:49 remaining present: true  load { 3.60 4.43 4.77 } free 42%
+after: 14:00:21 Now drawing from 'Battery Power'  -InternalBattery-0 (id=23003235) 34%; discharging; 0:52 remaining present: true  load { 3.68 4.14 4.60 } free 43%
+exit 0

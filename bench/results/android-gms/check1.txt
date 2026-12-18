@@ -1,0 +1,57 @@
+
+## 21:02:08 before: Play services at rest
+no com.google.android.gms process
+
+## 21:02:08 Firebase path: availability and FirebaseMessaging.getToken()
+TotalTime: 207
+stub during the call:
+  Native Heap     1191     1032        0        0     4232     4640     4269      370
+  Dalvik Heap      839      408        0        0     9716    10075     1883     8192
+           Java Heap:      600                          29396
+         Native Heap:     1032                           4232
+                Code:      152                          48984
+           TOTAL PSS:     6616            TOTAL RSS:    88996      TOTAL SWAP (KB):        0
+12-15 15:32:08.490  1000  1000 I TugGmsTest: availability: 0 ConnectionResult{statusCode=SUCCESS, resolution=null, message=null}
+12-15 15:32:08.680  1000  1000 I TugGmsTest: token: tug:dev.tug.gmstest:5a4df2db5a2dfb80047eabb6419ab075
+12-15 15:32:08.681  1000  1079 I TugGmsTest: onNewToken: tug:dev.tug.gmstest:5a4df2db5a2dfb80047eabb6419ab075
+
+## 21:02:11 10 s after the call
+no com.google.android.gms process
+
+## 21:02:18 bare token requests: TOKEN_REQUEST broadcast and REGISTER startService
+
+## 21:02:22 push to the force-stopped app
+no com.google.android.gms process
+Broadcasting: Intent { flg=0x400000 cmp=com.google.android.gms/dev.tug.gms.PushReceiver (has extras) }
+Broadcast completed: result=0
+12-15 15:33:08.374  1227  1227 W TugGms  : app went away before its token
+12-15 15:33:08.374  1227  1227 W TugGms  : android.os.DeadObjectException
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at android.os.BinderProxy.transactNative(Native Method)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at android.os.IMessenger$Stub$Proxy.send(IMessenger.java:118)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at android.os.Messenger.send(Messenger.java:59)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at dev.tug.gms.IntentRequest.answer(IntentRequest.java:30)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at dev.tug.gms.TokenRequestReceiver.onReceive(TokenRequestReceiver.java:10)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at android.app.ActivityThread.handleReceiver(ActivityThread.java:4307)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at android.app.ActivityThread.-$$Nest$mhandleReceiver(Unknown Source:0)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2153)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at android.os.Looper.loopOnce(Looper.java:201)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at android.os.Looper.loop(Looper.java:288)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at java.lang.reflect.Method.invoke(Native Method)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-15 15:33:08.374  1227  1227 W TugGms  : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:937)
+12-15 15:33:08.375  1227  1227 I TugGms  : pushed google.delivered_priority,google.sent_time,google.original_priority,from,note,title,google.message_id to dev.tug.gmstest
+12-15 15:33:08.445  1243  1303 I TugGmsTest: onMessageReceived from tug id 0:1797348788374%tug: {note=it's "quoted", with spaces, title=hello from tug}
+
+## 21:03:11 location and maps
+12-15 15:33:11.928  1323  1323 E DynamiteModule: Invalid GmsCore APK, remote loading disabled.
+12-15 15:33:11.928  1323  1323 W DynamiteModule: Local module descriptor class for com.google.android.gms.maps_core_dynamite not found.
+12-15 15:33:11.928  1323  1323 I DynamiteModule: Considering local module com.google.android.gms.maps_core_dynamite:0 and remote module com.google.android.gms.maps_core_dynamite:0
+12-15 15:33:11.928  1323  1323 E DynamiteModule: Invalid GmsCore APK, remote loading disabled.
+12-15 15:33:11.928  1323  1323 W DynamiteModule: Local module descriptor class for com.google.android.gms.maps_dynamite not found.
+12-15 15:33:11.928  1323  1323 I DynamiteModule: Considering local module com.google.android.gms.maps_dynamite:0 and remote module com.google.android.gms.maps_dynamite:0
+
+## 21:03:16 10 s later
+no com.google.android.gms process

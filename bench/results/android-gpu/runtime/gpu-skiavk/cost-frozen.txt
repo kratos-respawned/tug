@@ -1,0 +1,28 @@
+== android idle, spare frozen
+13:54:43 hostMemoryBytes 1485 MB; footprint 1397 MB; guest resident 979.7M dirty 793.5M swapped 186.1M; Metal resident 346.5M; Mac compressor 12382 MB stored in 5664 MB; free 58%; load { 2.42 2.71 3.19 }
+load { 2.42 2.71 3.19 }
+Mac hostMemoryBytes 1485 MB; VM used 1107 MB
+  android running cgroup 265 MB
+  android: Total RAM: 4,083,552K (status normal)
+  android:  Free RAM: 3,209,241K (   75,053K cached pss +  -122,448K cached kernel + 3,256,636K free)
+  android:  Used RAM:   443,505K (  219,141K used pss +   224,364K kernel)
+MemTotal:        4083552 kB
+MemFree:         3256388 kB
+MemAvailable:    2995196 kB
+Cached:           122224 kB
+AnonPages:        293136 kB
+Shmem:             39752 kB
+Slab:             107812 kB
+PageTables:        49760 kB
+SecPageTables:         0 kB
+pid 105 main ksm_merging_pages 3982
+pid 124 surfaceflinger ksm_merging_pages 706
+pid 267 system_server ksm_merging_pages 4356
+ksm run 1
+ksm pages_shared 4847
+ksm pages_sharing 112970
+ksm pages_unshared 677
+ksm full_scans 80
+ksm general_profit 446420928
+zram 180441088 45563916 47915008 0 47915008 7 0 238 427
+slot1 memory.current 80809984 swap 182996992

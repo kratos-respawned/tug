@@ -14,13 +14,15 @@ final class SessionConnection {
     }
 
     private let session: String
+    private let claim: String?
     private let onEvent: (Event) -> Void
     private let writes = DispatchQueue(label: "gui writes")
     private var socket: MessageSocket?
     private var lostAt: ContinuousClock.Instant?
 
-    init(session: String, onEvent: @escaping (Event) -> Void) {
+    init(session: String, claim: String?, onEvent: @escaping (Event) -> Void) {
         self.session = session
+        self.claim = claim
         self.onEvent = onEvent
     }
 
@@ -30,7 +32,7 @@ final class SessionConnection {
             self.socket = socket
             lostAt = nil
             send(.hello(HostHello(session: session, scale: Double(NSScreen.main?.backingScaleFactor ?? 2), screen: Self.screenSize,
-                                  keyboard: KeyboardLayout.current, sharedFrames: Self.canMapCanvases ? true : nil)))
+                                  keyboard: KeyboardLayout.current, sharedFrames: Self.canMapCanvases ? true : nil, claim: claim)))
             read(socket)
         } catch {
             retry()
@@ -81,7 +83,8 @@ final class SessionConnection {
                     case .frame(let frame):
                         guard helloSeen, let buffers = surfaces[surface] else { continue }
                         buffers.inFlight.wait()
-                        guard let picture = try buffers.draw(frame) else {
+                        // A frame of a window that just closed can name a canvas the guest already removed.
+                        guard let picture = try? buffers.draw(frame) else {
                             buffers.inFlight.signal()
                             continue
                         }

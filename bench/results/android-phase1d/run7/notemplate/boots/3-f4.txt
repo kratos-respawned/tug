@@ -1,0 +1,7 @@
+load { 4.98 3.82 3.39 } free 55%
+connected to 127.0.0.1:15568
+f4 is running, adb at 127.0.0.1:15568
+tug android start returned: 1.48 s
+start to sys.boot_completed: 10.13 s
+start to the first window (Settings): 10.48 s
+load { 4.76 3.83 3.40 } free 55%

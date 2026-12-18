@@ -84,7 +84,7 @@ impl Session {
             return;
         }
         self.drag.told_host = Some(accepted);
-        if let Some(host) = &mut self.host {
+        for host in &mut self.hosts {
             wire::json(host.out(), wire::kind::DRAG_STATUS, 0, &wire::DragStatus { accepted });
             host.flush();
         }

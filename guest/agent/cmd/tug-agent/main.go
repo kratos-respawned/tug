@@ -7,11 +7,13 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"os"
 	"strconv"
 	"strings"
 
 	"golang.org/x/sys/unix"
 
+	"tug/android"
 	"tug/gui"
 	"tug/machines"
 	"tug/vsock"
@@ -20,6 +22,9 @@ import (
 const port = 1024
 
 func main() {
+	if os.Args[0] == android.MergingInit {
+		android.BecomeInit(os.Args[1])
+	}
 	log.SetFlags(0)
 	log.SetPrefix("tug-agent: ")
 	keepStoppedContainersDown("/var/lib/docker/containers")
@@ -28,6 +33,7 @@ func main() {
 	go published.listenForProxies()
 	go keepHandingBack()
 	machines.Begin(machinePorts{published})
+	android.Begin(machinePorts{published})
 	gui.Begin()
 	listener, err := vsock.Listen(port)
 	if err != nil {
@@ -75,6 +81,14 @@ func serve(conn vsock.Conn, services *services, published *ports) {
 		case words[0] == "machine" && len(words) > 2 && words[1] == "shell":
 			machines.Shell(strings.TrimSpace(strings.TrimPrefix(line, "machine shell")), input, conn)
 			return
+		case words[0] == "android" && len(words) > 2 && words[1] == "shell":
+			android.Shell(strings.TrimSpace(strings.TrimPrefix(line, "android shell")), input, conn)
+			return
+		case words[0] == "android" && len(words) > 2 && words[1] == "push":
+			text, err := android.Push(strings.TrimSpace(strings.TrimPrefix(line, "android push")))
+			replyWith(conn, text, err)
+			io.Copy(io.Discard, input)
+			return
 		case words[0] == "machine" && len(words) == 2 && words[1] == "watch":
 			machines.Watch(conn)
 			return
@@ -118,6 +132,9 @@ func answer(conn vsock.Conn, words []string, services *services) {
 		watchRunning(conn)
 	case words[0] == "machine" && len(words) > 1:
 		text, err := machines.Answer(words[1:])
+		replyWith(conn, text, err)
+	case words[0] == "android" && len(words) > 1:
+		text, err := android.Answer(words[1:])
 		replyWith(conn, text, err)
 	case words[0] == "gui" && len(words) == 2 && words[1] == "list":
 		text, err := json.Marshal(gui.List())

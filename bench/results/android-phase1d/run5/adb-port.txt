@@ -1,0 +1,29 @@
+load { 4.13 6.36 5.13 } free 62%
+$ lsof 15565 before start
+COMMAND   PID   USER   FD   TYPE            DEVICE SIZE/OFF NODE NAME
+tugd    63857 kratos  184u  IPv4 <dev>      0t0  TCP 127.0.0.1:15565 (LISTEN)
+(held by the ~/.tug-android-gpu tugd, pid 63857)
+$ nc -l 127.0.0.1 15565
+nc: Address already in use
+nc exited: port already taken
+$ tug android start
+connected to 127.0.0.1:15665
+android is running, adb at 127.0.0.1:15665
+$ tug android list
+android  running  adb 127.0.0.1:15665  1.37 GB
+android2  stopped  adb 127.0.0.1:15566
+android3  stopped  adb 127.0.0.1:15567
+f2  stopped  adb 127.0.0.1:15568
+f3  stopped  adb 127.0.0.1:15570
+f4  stopped  adb 127.0.0.1:15571
+f5  stopped  adb 127.0.0.1:15572
+gold1  stopped  adb 127.0.0.1:15569
+$ tug android shell android -- setprop debug.tug.mark rt5-1797405202
+$ adb -s 127.0.0.1:15665 shell getprop debug.tug.mark
+rt5-1797405202
+$ adb -s 127.0.0.1:15665 shell ip -4 addr show eth0 | grep inet
+    inet 192.168.240.2/24 brd 192.168.240.255 scope global eth0
+$ lsof 15665
+COMMAND   PID   USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+tugd    65411 kratos  140u  IPv4 <dev>      0t0  TCP 127.0.0.1:15665 (LISTEN)
+pid of this home's tugd: 65411

@@ -1,0 +1,54 @@
+== empty VM, patched libkrun (0026), no Android
+users /spike virtiofs ro,relatime 0 0
+frames /mnt/frames virtiofs rw,relatime,dax=always 0 0
+users /mnt/users virtiofs rw,relatime 0 0
+== before, DAX
+hostMemoryBytes MiB 454
+    phys_footprint: 454 MB
+Physical footprint:         454.2M
+mapped file                       34.8M     304K       0K       0K       0K       0K       0K        3 
+TOTAL                            394.6G   802.3M   454.2M       0K       0K   418.8M       0K    51977 
+TOTAL, minus reserved VM space   394.6G   802.3M   454.2M       0K       0K   418.8M       0K    51977 
+MemFree:         5857624 kB Cached:           133196 kB Mapped:           110116 kB 
+mapped and read 512 MiB (16669819)
+== mapped and read through the DAX share
+hostMemoryBytes MiB 458
+    phys_footprint: 459 MB
+Physical footprint:         458.7M
+mapped file                      546.8M     304K       0K       0K       0K       0K       0K      259 
+TOTAL                            395.1G   772.3M   203.6M   255.1M       0K   422.9M       0K    52239 
+TOTAL                              53.3M      2464K      2464K      1392K       2811      7188K         0K      0%      20
+MemFree:         5844580 kB Cached:           141416 kB Mapped:           638428 kB 
+== after unmapping, DAX
+hostMemoryBytes MiB 460
+    phys_footprint: 461 MB
+Physical footprint:         460.6M
+mapped file                      546.8M     304K       0K       0K       0K       0K       0K      259 
+TOTAL                            395.1G   732.8M   215.7M   244.9M       0K   424.7M       0K    52233 
+TOTAL, minus reserved VM space   395.1G   732.8M   215.7M   244.9M       0K   424.7M       0K    52233 
+MemFree:         5844536 kB Cached:           141412 kB Mapped:           109968 kB 
+== before, /Users share
+hostMemoryBytes MiB 461
+    phys_footprint: 461 MB
+Physical footprint:         461.5M
+mapped file                      546.8M     304K       0K       0K       0K       0K       0K      259 
+TOTAL                            395.1G   733.6M   224.3M   237.2M       0K   425.4M       0K    52233 
+TOTAL, minus reserved VM space   395.1G   733.6M   224.3M   237.2M       0K   425.4M       0K    52233 
+MemFree:         5847492 kB Cached:           141412 kB Mapped:           109984 kB 
+mapped and read 512 MiB (16663531)
+== mapped and read through the /Users share
+hostMemoryBytes MiB 976
+    phys_footprint: 976 MB
+Physical footprint:         976.2M
+mapped file                      546.8M     304K       0K       0K       0K       0K       0K      259 
+TOTAL                            395.1G     1.2G   229.3M   746.9M       0K   939.5M       0K    52241 
+TOTAL, minus reserved VM space   395.1G     1.2G   229.3M   746.9M       0K   939.5M       0K    52241 
+MemFree:         5303208 kB Cached:           666556 kB Mapped:           638660 kB 
+== after unmapping, /Users share
+hostMemoryBytes MiB 980
+    phys_footprint: 981 MB
+Physical footprint:         980.8M
+mapped file                      546.8M     304K       0K       0K       0K       0K       0K      259 
+TOTAL                            395.1G     1.2G   243.8M   737.1M       0K   944.1M       0K    52233 
+TOTAL, minus reserved VM space   395.1G     1.2G   243.8M   737.1M       0K   944.1M       0K    52233 
+MemFree:         5309536 kB Cached:           666552 kB Mapped:           110260 kB 

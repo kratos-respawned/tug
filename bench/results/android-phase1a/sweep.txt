@@ -1,0 +1,186 @@
+load { 3.12 3.50 3.60 }
+Session:	STOPPED
+Vendor type:	MAINLINE
+docker run to sys.boot_completed: 22.83 s; session start to it: 14.59 s
+load { 3.54 3.56 3.61 }
+SESSION  APP    IN                  WINDOW  SIZE  SCALE
+s2       sleep  container waydroid
+2026-12-15T13:24:53Z
+load { 2.06 3.10 3.43 }
+tug status hostMemoryBytes 2007702152 guest used 1278160896
+tugd [16593]: 64-bit    Footprint: 1915 MB (16384 bytes per page)
+    phys_footprint: 1915 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T13:25:35Z
+load { 2.23 3.01 3.38 }
+tug status hostMemoryBytes 2091883144 guest used 1289916416
+tugd [16593]: 64-bit    Footprint: 1995 MB (16384 bytes per page)
+    phys_footprint: 1995 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T13:26:37Z
+load { 2.43 2.94 3.33 }
+tug status hostMemoryBytes 1889048648 guest used 1355436032
+tugd [16593]: 64-bit    Footprint: 1802 MB (16384 bytes per page)
+    phys_footprint: 1802 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T13:27:19Z
+load { 2.60 2.91 3.30 }
+tug status hostMemoryBytes 1743476688 guest used 1340882944
+tugd [16593]: 64-bit    Footprint: 1663 MB (16384 bytes per page)
+    phys_footprint: 1663 MB
+    phys_footprint_peak: 6139 MB
+load { 2.79 2.95 3.31 }
+Session:	STOPPED
+Vendor type:	MAINLINE
+docker run to sys.boot_completed: 20.23 s; session start to it: 12.13 s
+load { 3.21 3.02 3.33 }
+SESSION  APP    IN                  WINDOW  SIZE  SCALE
+s3       sleep  container waydroid
+2026-12-15T13:29:23Z
+load { 5.10 3.73 3.57 }
+tug status hostMemoryBytes 2271551072 guest used 1114677248
+tugd [16593]: 64-bit    Footprint: 2166 MB (16384 bytes per page)
+    phys_footprint: 2166 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T13:30:06Z
+load { 6.71 4.36 3.81 }
+tug status hostMemoryBytes 1896603088 guest used 1119612928
+tugd [16593]: 64-bit    Footprint: 1809 MB (16384 bytes per page)
+    phys_footprint: 1809 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T13:31:08Z
+load { 4.16 4.06 3.73 }
+tug status hostMemoryBytes 1938464184 guest used 1196339200
+tugd [16593]: 64-bit    Footprint: 1849 MB (16384 bytes per page)
+    phys_footprint: 1849 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T13:31:50Z
+load { 3.59 3.92 3.70 }
+tug status hostMemoryBytes 1815354040 guest used 1202044928
+tugd [16593]: 64-bit    Footprint: 1731 MB (16384 bytes per page)
+    phys_footprint: 1731 MB
+    phys_footprint_peak: 6139 MB
+load { 3.38 3.88 3.68 }
+Session:	STOPPED
+Vendor type:	MAINLINE
+docker run to sys.boot_completed: 18.94 s; session start to it: 10.83 s
+load { 3.69 3.90 3.69 }
+SESSION  APP    IN                  WINDOW  SIZE  SCALE
+s4       sleep  container waydroid
+2026-12-15T13:33:53Z
+load { 3.02 3.58 3.58 }
+tug status hostMemoryBytes 1453333416 guest used 989859840
+tugd [16593]: 64-bit    Footprint: 1386 MB (16384 bytes per page)
+    phys_footprint: 1386 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T13:34:35Z
+load { 2.81 3.45 3.53 }
+tug status hostMemoryBytes 1502533920 guest used 993144832
+tugd [16593]: 64-bit    Footprint: 1433 MB (16384 bytes per page)
+    phys_footprint: 1433 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T13:37:53Z
+load { 4.10 3.68 3.61 }
+tug status hostMemoryBytes 1510086416 guest used 1071288320
+tugd [16593]: 64-bit    Footprint: 1440 MB (16384 bytes per page)
+    phys_footprint: 1440 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T13:39:34Z
+load { 3.58 3.59 3.58 }
+tug status hostMemoryBytes 1466570392 guest used 1078644736
+tugd [16593]: 64-bit    Footprint: 1399 MB (16384 bytes per page)
+    phys_footprint: 1399 MB
+    phys_footprint_peak: 6139 MB
+load { 3.58 3.59 3.58 }
+Session:	STOPPED
+Vendor type:	MAINLINE
+docker run to sys.boot_completed: 94.35 s; session start to it: 81.44 s
+load { 22.10 8.23 5.27 }
+SESSION  APP    IN                  WINDOW  SIZE  SCALE
+s5       sleep  container waydroid
+2026-12-15T14:09:06Z
+load { 6.22 6.68 4.99 }
+tug status hostMemoryBytes 1531336968 guest used 927256576
+tugd [16593]: 64-bit    Footprint: 1460 MB (16384 bytes per page)
+    phys_footprint: 1460 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T14:09:48Z
+load { 5.04 6.31 4.95 }
+tug status hostMemoryBytes 1544361792 guest used 924196864
+tugd [16593]: 64-bit    Footprint: 1473 MB (16384 bytes per page)
+    phys_footprint: 1473 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T14:10:50Z
+load { 3.98 5.79 4.84 }
+tug status hostMemoryBytes 1530975968 guest used 1008209920
+tugd [16593]: 64-bit    Footprint: 1460 MB (16384 bytes per page)
+    phys_footprint: 1460 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T14:11:32Z
+load { 2.97 5.26 4.70 }
+tug status hostMemoryBytes 1423005360 guest used 1018478592
+tugd [16593]: 64-bit    Footprint: 1357 MB (16384 bytes per page)
+    phys_footprint: 1357 MB
+    phys_footprint_peak: 6139 MB
+load { 2.97 5.26 4.70 }
+Session:	STOPPED
+Vendor type:	MAINLINE
+docker run to sys.boot_completed: 19.43 s; session start to it: 11.23 s
+load { 2.99 5.12 4.66 }
+SESSION  APP    IN                  WINDOW  SIZE  SCALE
+s6       sleep  container waydroid
+2026-12-15T14:13:36Z
+load { 3.75 4.77 4.57 }
+tug status hostMemoryBytes 1462705304 guest used 808034304
+tugd [16593]: 64-bit    Footprint: 1395 MB (16384 bytes per page)
+    phys_footprint: 1395 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T14:14:18Z
+load { 8.47 5.62 4.88 }
+tug status hostMemoryBytes 1337940280 guest used 826011648
+tugd [16593]: 64-bit    Footprint: 1276 MB (16384 bytes per page)
+    phys_footprint: 1276 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T14:15:20Z
+load { 5.33 5.22 4.78 }
+tug status hostMemoryBytes 1438521512 guest used 963350528
+tugd [16593]: 64-bit    Footprint: 1372 MB (16384 bytes per page)
+    phys_footprint: 1372 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T14:16:02Z
+load { 7.62 5.86 5.03 }
+tug status hostMemoryBytes 1472534720 guest used 961835008
+tugd [16593]: 64-bit    Footprint: 1404 MB (16384 bytes per page)
+    phys_footprint: 1404 MB
+    phys_footprint_peak: 6139 MB
+load { 7.41 5.84 5.03 }
+Session:	STOPPED
+Vendor type:	MAINLINE
+docker run to sys.boot_completed: 19.01 s; session start to it: 11.08 s
+load { 6.85 5.80 5.03 }
+SESSION  APP    IN                  WINDOW  SIZE  SCALE
+s7       sleep  container waydroid
+2026-12-15T14:18:06Z
+load { 4.14 5.19 4.88 }
+tug status hostMemoryBytes 1324195232 guest used 812572672
+tugd [16593]: 64-bit    Footprint: 1268 MB (16384 bytes per page)
+    phys_footprint: 1268 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T14:18:47Z
+load { 4.12 5.05 4.84 }
+tug status hostMemoryBytes 1301223304 guest used 812429312
+tugd [16593]: 64-bit    Footprint: 1241 MB (16384 bytes per page)
+    phys_footprint: 1241 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T14:19:49Z
+load { 2.99 4.54 4.66 }
+tug status hostMemoryBytes 1393416456 guest used 960937984
+tugd [16593]: 64-bit    Footprint: 1332 MB (16384 bytes per page)
+    phys_footprint: 1332 MB
+    phys_footprint_peak: 6139 MB
+2026-12-15T14:20:32Z
+load { 2.97 4.33 4.58 }
+tug status hostMemoryBytes 1416566808 guest used 959139840
+tugd [16593]: 64-bit    Footprint: 1351 MB (16384 bytes per page)
+    phys_footprint: 1351 MB
+    phys_footprint_peak: 6139 MB

@@ -1,0 +1,6 @@
+load { 4.15 3.76 3.38 } free 58%
+already connected to 127.0.0.1:15665
+android is running, adb at 127.0.0.1:15665
+tug android start returned: 0.06 s
+start to sys.boot_completed: 10.32 s
+no window after 60 s

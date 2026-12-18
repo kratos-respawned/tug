@@ -1,0 +1,11 @@
+load { 2.49 3.08 3.49 } free 64%
+already connected to 127.0.0.1:15566
+first is running, adb at 127.0.0.1:15566
+settings processes at hand-out: 1
+start 1: TotalTime: 87
+start 2: TotalTime: 87
+start 3: TotalTime: 76
+start 4: TotalTime: 94
+start 5: TotalTime: 85
+start 6: TotalTime: 104
+load { 2.68 3.00 3.43 } free 63%

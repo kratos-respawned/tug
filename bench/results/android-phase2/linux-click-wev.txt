@@ -1,0 +1,8 @@
+Linux app session s3 (container nervous_almeida, image wev:local = alpine + wev), new compositor and host. Stage clicks: wev 100,100, Settings window, wev 300,200, Settings Suggestions window, wev 500,300. wev's pointer, keyboard and button lines:
+[        14:     wl_keyboard] enter: serial: 2; surface: 3
+[        13:      wl_pointer] enter: serial: 4; surface: 3, x, y: 100.000000, 100.000000
+[        13:      wl_pointer] motion: time: 7558; x, y: 100.000000, 100.000000
+[        13:      wl_pointer] button: serial: 5; time: 7577; button: 272 (left), state: 1 (pressed)
+[        13:      wl_pointer] button: serial: 6; time: 7603; button: 272 (left), state: 0 (released)
+[        13:      wl_pointer] motion: time: 7889; x, y: 300.000000, 200.000000
+[        13:      wl_pointer] button: serial: 8; time: 7906; button: 272 (left), state: 1 (pressed)

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The wallpaper is drawn by SystemUI, which is gone; without this the window manager waits 30 s for it at boot. -->
+    <bool name="config_checkWallpaperAtBoot">false</bool>
+</resources>

@@ -45,6 +45,7 @@ pub mod kind {
     pub const DRAG_MOTION: u16 = 63;
     pub const DRAG_LEAVE: u16 = 64;
     pub const DROP: u16 = 65;
+    pub const PINCH: u16 = 66;
 }
 
 pub const SCALE_UNIT: f64 = 120.0;
@@ -93,6 +94,7 @@ pub struct HostHello {
     pub keyboard: Keyboard,
     #[serde(rename = "sharedFrames")]
     pub shared_frames: bool,
+    pub claim: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -239,6 +241,14 @@ pub struct Axis {
     pub stop: bool,
 }
 
+/// A trackpad pinch: each event scales the gap between the fingers by `1 + magnification`.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Pinch {
+    pub magnification: f64,
+    pub end: bool,
+}
+
 #[derive(Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Key {
@@ -313,6 +323,7 @@ pub enum Incoming {
     PointerMotion(u32, Motion),
     PointerButton(Button),
     PointerAxis(Axis),
+    Pinch(Pinch),
     PointerLeave,
     Key(u32, Key),
     Modifiers(Modifiers),
@@ -377,6 +388,7 @@ pub fn decode(kind: u16, surface: u32, payload: &[u8]) -> Result<Option<Incoming
         kind::DRAG_MOTION => Incoming::DragMotion(surface, json(payload)?),
         kind::DRAG_LEAVE => Incoming::DragLeave,
         kind::DROP => Incoming::Drop,
+        kind::PINCH => Incoming::Pinch(json(payload)?),
         _ => return Ok(None),
     }))
 }

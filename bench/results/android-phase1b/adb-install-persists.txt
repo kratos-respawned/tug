@@ -1,0 +1,6 @@
+Performing Streamed Install
+Success
+already connected to 127.0.0.1:15565
+android is running, adb at 127.0.0.1:15565
+after restart:
+package:org.fdroid.fdroid

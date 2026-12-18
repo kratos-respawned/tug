@@ -1,0 +1,1 @@
+13:27:40 hostMemoryBytes 1875 MB; footprint 1754 MB; guest resident 1.0G dirty 714.2M swapped 318.2M; Metal resident 630.2M; Mac compressor 11369 MB stored in 5088 MB; free 61%; load { 2.81 2.61 3.07 }

@@ -1,0 +1,12 @@
+round 1 fraction 0: start median 0.115 s (0.106 to 0.126), fill 2 GiB 0.434 s, 4 x 512 MiB at once 0.239 s, load { 3.27 3.39 3.60 }
+round 1 fraction 10000: start median 0.114 s (0.108 to 0.136), fill 2 GiB 0.396 s, 4 x 512 MiB at once 0.190 s, load { 3.00 3.33 3.58 }
+round 2 fraction 10000: start median 0.114 s (0.109 to 0.121), fill 2 GiB 0.389 s, 4 x 512 MiB at once 0.173 s, load { 3.01 3.32 3.57 }
+round 2 fraction 0: start median 0.114 s (0.103 to 0.131), fill 2 GiB 0.426 s, 4 x 512 MiB at once 0.183 s, load { 2.84 3.27 3.55 }
+round 3 fraction 0: start median 0.113 s (0.107 to 0.124), fill 2 GiB 0.428 s, 4 x 512 MiB at once 0.177 s, load { 2.62 3.22 3.53 }
+round 3 fraction 10000: start median 0.115 s (0.107 to 0.132), fill 2 GiB 0.429 s, 4 x 512 MiB at once 0.202 s, load { 2.83 3.24 3.54 }
+round 4 fraction 10000: start median 0.116 s (0.102 to 0.122), fill 2 GiB 0.398 s, 4 x 512 MiB at once 0.180 s, load { 3.01 3.27 3.54 }
+round 4 fraction 0: start median 0.116 s (0.108 to 0.123), fill 2 GiB 0.426 s, 4 x 512 MiB at once 0.178 s, load { 2.85 3.22 3.52 }
+round 5 fraction 0: start median 0.113 s (0.107 to 0.130), fill 2 GiB 0.417 s, 4 x 512 MiB at once 0.179 s, load { 2.86 3.22 3.52 }
+round 5 fraction 10000: start median 0.114 s (0.105 to 0.136), fill 2 GiB 0.432 s, 4 x 512 MiB at once 0.169 s, load { 2.49 3.13 3.48 }
+round 6 fraction 10000: start median 0.118 s (0.108 to 0.126), fill 2 GiB 0.422 s, 4 x 512 MiB at once 0.193 s, load { 2.42 3.09 3.47 }
+round 6 fraction 0: start median 0.117 s (0.106 to 0.127), fill 2 GiB 0.399 s, 4 x 512 MiB at once 0.165 s, load { 2.52 3.09 3.46 }

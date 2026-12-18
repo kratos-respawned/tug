@@ -1,0 +1,34 @@
+load { 5.62 4.69 4.80 } free 62%
+am start to the window of com.android.settings.intelligence/.search.SearchActivity: 0.57 s
+== after app 3
+20:52:38 hostMemoryBytes 1615 MB; footprint 1540 MB; guest resident 1.5G dirty 1.2G swapped 313.4M; Metal resident 0; Mac compressor 10804 MB stored in 5020 MB; free 62%; load { 5.81 4.96 4.89 }
+load { 5.81 4.96 4.89 }
+Mac hostMemoryBytes 1615 MB; VM used 1317 MB
+  android running cgroup 951 MB
+  android: Total RAM: 5,107,996K (status normal)
+  android:  Free RAM: 3,838,595K (   77,935K cached pss +    19,812K cached kernel + 3,740,848K free)
+  android:  Used RAM: 1,054,547K (  649,183K used pss +   405,364K kernel)
+MemTotal:        5107996 kB
+MemFree:         3742216 kB
+MemAvailable:    3817876 kB
+Cached:           586800 kB
+AnonPages:        469552 kB
+Shmem:            207084 kB
+Slab:             112052 kB
+PageTables:        46060 kB
+SecPageTables:         0 kB
+pid 104 main ksm_merging_pages 361
+pid 132 surfaceflinger ksm_merging_pages 4365
+pid 276 system_server ksm_merging_pages 808
+ksm run 1
+ksm pages_shared 3084
+ksm pages_sharing 46597
+ksm pages_unshared 25375
+ksm full_scans 53
+ksm general_profit 169634432
+window host footprint 182 MB
+SESSION  APP       IN  WINDOW                SIZE      SCALE
+s1       Waydroid      Settings              540x1200  2
+s1       Waydroid      LineageOS Settings    540x1200  2
+s1       Waydroid      Settings Suggestions  540x1200  2
+s2       Waydroid

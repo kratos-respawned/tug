@@ -1,0 +1,6 @@
+Fri Dec 18 12:43:22 IST 2026
+/dev/disk3s1s1   460Gi    13Gi    14Gi    48%    484k  146M    0%   /
+12:43  up 1 day,  1:38, 7 users, load averages: 4.49 6.31 6.79
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=23003235)	93%; discharging; 2:27 remaining present: true
+System-wide memory free percentage: 64%

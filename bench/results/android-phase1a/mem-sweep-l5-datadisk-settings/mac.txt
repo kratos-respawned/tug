@@ -1,0 +1,6 @@
+2026-12-15T14:19:49Z
+load { 2.99 4.54 4.66 }
+tug status hostMemoryBytes 1393416456 guest used 960937984
+tugd [16593]: 64-bit    Footprint: 1332 MB (16384 bytes per page)
+    phys_footprint: 1332 MB
+    phys_footprint_peak: 6139 MB

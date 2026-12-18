@@ -1,0 +1,33 @@
+load { 2.26 4.07 4.62 } free 64%
+am start to the window of org.lineageos.lineageparts/.logo.PlatLogoActivity: 0.39 s
+== after app 2
+20:51:17 hostMemoryBytes 1507 MB; footprint 1437 MB; guest resident 1.4G dirty 1.0G swapped 390.3M; Metal resident 0; Mac compressor 11249 MB stored in 5228 MB; free 62%; load { 5.62 4.69 4.80 }
+load { 5.62 4.69 4.80 }
+Mac hostMemoryBytes 1507 MB; VM used 1215 MB
+  android running cgroup 848 MB
+  android: Total RAM: 5,107,996K (status normal)
+  android:  Free RAM: 3,953,301K (   79,645K cached pss +    11,852K cached kernel + 3,861,804K free)
+  android:  Used RAM:   899,411K (  564,307K used pss +   335,104K kernel)
+MemTotal:        5107996 kB
+MemFree:         3862696 kB
+MemAvailable:    3916776 kB
+Cached:           501264 kB
+AnonPages:        441172 kB
+Shmem:            141816 kB
+Slab:             108932 kB
+PageTables:        44588 kB
+SecPageTables:         0 kB
+pid 104 main ksm_merging_pages 356
+pid 132 surfaceflinger ksm_merging_pages 4358
+pid 276 system_server ksm_merging_pages 762
+ksm run 1
+ksm pages_shared 2632
+ksm pages_sharing 35970
+ksm pages_unshared 26419
+ksm full_scans 50
+ksm general_profit 127881024
+window host footprint 150 MB
+SESSION  APP       IN  WINDOW              SIZE      SCALE
+s1       Waydroid      Settings            540x1200  2
+s1       Waydroid      LineageOS Settings  540x1200  2
+s2       Waydroid

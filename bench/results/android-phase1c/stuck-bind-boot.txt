@@ -1,0 +1,27 @@
+== boot, images bind mounted from the Mac (phase 1a steps 0 to 4)
+docker run to sys.boot_completed: 20.41 s; session start to it: 12.27 s
+load { 2.51 2.80 3.19 }
+t=0 mac=2325 used=870 free=4670 cache=625 scattered=257 compact_isolated=763610
+t=16 mac=1706 used=772 free=4765 cache=628 scattered=289 compact_isolated=763610
+t=32 mac=1699 used=766 free=4725 cache=673 scattered=253 compact_isolated=763610
+t=49 mac=1700 used=764 free=4727 cache=674 scattered=256 compact_isolated=763610
+t=65 mac=1673 used=772 free=4894 cache=499 scattered=401 compact_isolated=763610
+t=81 mac=1673 used=771 free=4894 cache=500 scattered=401 compact_isolated=763610
+t=97 mac=1673 used=773 free=4892 cache=500 scattered=400 compact_isolated=763610
+t=113 mac=1673 used=771 free=4892 cache=502 scattered=400 compact_isolated=763610
+t=129 mac=1298 used=773 free=4946 cache=444 scattered=62 compact_isolated=957361
+t=145 mac=1285 used=773 free=4946 cache=445 scattered=62 compact_isolated=957361
+t=162 mac=1285 used=772 free=4945 cache=446 scattered=62 compact_isolated=957361
+t=178 mac=1285 used=773 free=4945 cache=446 scattered=61 compact_isolated=957361
+t=194 mac=1285 used=772 free=4942 cache=449 scattered=59 compact_isolated=957361
+t=210 mac=1285 used=771 free=4943 cache=449 scattered=59 compact_isolated=957361
+t=226 mac=1280 used=765 free=4949 cache=450 scattered=55 compact_isolated=965211
+t=242 mac=1281 used=768 free=4945 cache=450 scattered=53 compact_isolated=966319
+t=258 mac=1290 used=774 free=4934 cache=456 scattered=51 compact_isolated=974052
+t=274 mac=1292 used=774 free=4934 cache=456 scattered=50 compact_isolated=974052
+t=291 mac=1292 used=775 free=4933 cache=456 scattered=49 compact_isolated=974052
+t=307 mac=1280 used=771 free=5004 cache=389 scattered=109 compact_isolated=974052
+t=323 mac=1280 used=780 free=4951 cache=432 scattered=57 compact_isolated=974052
+t=339 mac=2084 used=835 free=4646 cache=676 scattered=328 compact_isolated=974052
+t=355 mac=1976 used=823 free=4654 cache=680 scattered=341 compact_isolated=974052
+t=371 mac=1730 used=844 free=4853 cache=462 scattered=206 compact_isolated=1085169

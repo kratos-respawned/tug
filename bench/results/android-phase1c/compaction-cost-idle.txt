@@ -1,0 +1,5 @@
+wall_ms=4.9 cpu_ms=4.9 scattered_mib=46->50 isolated_pages=3587
+wall_ms=2.9 cpu_ms=2.9 scattered_mib=49->49 isolated_pages=1098
+wall_ms=2.9 cpu_ms=2.9 scattered_mib=47->47 isolated_pages=1071
+wall_ms=2.6 cpu_ms=2.6 scattered_mib=49->49 isolated_pages=566
+wall_ms=2.9 cpu_ms=2.9 scattered_mib=48->48 isolated_pages=1411

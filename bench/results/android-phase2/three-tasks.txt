@@ -1,0 +1,10 @@
+      * Task{3edd152 #7 type=standard A=10069:com.android.settings.intelligence U=0 visible=true visibleRequested=true mode=freeform translucent=false sz=1}
+        bounds=[0,0][1080,2400]
+      * Task{59bf416 #6 type=standard A=10055:com.android.documentsui U=0 visible=true visibleRequested=true mode=freeform translucent=false sz=1}
+        bounds=[0,0][1080,2400]
+      * Task{211cd9f #5 type=standard A=10055:com.android.documentsui U=0 visible=false visibleRequested=false mode=freeform translucent=true sz=1}
+        bounds=[0,0][1080,2400]
+      * Task{6eb9029 #4 type=standard A=1000:com.android.settings.root U=0 visible=true visibleRequested=true mode=freeform translucent=false sz=1}
+        bounds=[0,0][1080,2400]
+      * Task{7343aa0 #1 type=home U=0 visible=true visibleRequested=true mode=fullscreen translucent=true sz=1}
+        bounds=[0,0][1080,2400]

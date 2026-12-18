@@ -1,0 +1,26 @@
+Option (a) of round 5: SurfaceFlinger's RenderEngine on Skia over Vulkan. One instance on the round 4 root disk,
+2026-12-16 about 15:50, copied from the terminal output.
+
+setprop debug.angle.feature_overrides_disabled ""; setprop debug.renderengine.backend skiavk; stop; start
+After sys.boot_completed, logcat of the new SurfaceFlinger (pid 2035):
+  I RenderEngine: renderer  : ANGLE (Apple, Vulkan 1.4.357 (Virtio-GPU Venus (Apple M4 Pro) (0x00000064)), venus-26.99.99)
+  I RenderEngine: version   : OpenGL ES 3.1.0 (ANGLE 2.1.20440 git hash: 353815e0d958)
+  D RenderEngine: Shader cache generated 75 shaders in 137.836472 ms
+dumpsys SurfaceFlinger: "GLES: Google Inc. (Apple), ANGLE (...)" and "Skia's GPU Caches", so still SkiaGL on ANGLE.
+tugd's 128 MB Metal regions: 1 (provokingVertex on in SurfaceFlinger again).
+
+Why: Android 13's SurfaceFlinger has no Vulkan RenderEngine. strings /system/bin/surfaceflinger finds
+debug.renderengine.backend, SkiaGLRenderEngine and REThreaded, and no SkiaVk symbol; grep -c skiavk is 0 for
+/system/bin/surfaceflinger and the string is only in /system/lib64/libhwui.so (HWUI's own renderer). The skiavk and
+skiavkthreaded RenderEngine backends came with Android 14.
+
+Composition on Tug: dumpsys SurfaceFlinger shows usesDeviceComposition=true, usesClientComposition=false and the
+app layer as DEVICE, so Settings' window reaches the Mac without RenderEngine drawing it. With HWC disabled
+(service call SurfaceFlinger 1008 i32 1) composition became client and tugd listed no window for the session, so
+RenderEngine's own output could not be looked at through Stage. Put back with 1008 i32 0; the window came back.
+
+Settings' window through Stage, round 4 root disk, same instance, framework restarted between the two:
+  settings-sf-provoking-on.png   SurfaceFlinger with provokingVertex (prop empty)
+  settings-sf-provoking-off.png  SurfaceFlinger without it (prop provokingVertex)
+  The two PNGs decode to the same 540x1200 pixels: 0 of 2,592,000 bytes differ (sips to BMP, compared in Python).
+settings-new-build.png: the window on the round 5 root disk (SurfaceFlinger alone without provokingVertex).

@@ -1,0 +1,4 @@
+load 8.48 above 8 at the start, waiting 120 s once
+before: 12:46:18 Now drawing from 'Battery Power'  -InternalBattery-0 (id=23003235) 92%; discharging; 2:26 remaining present: true  load { 5.87 6.38 6.75 } free 56%
+after: 12:47:10 Now drawing from 'Battery Power'  -InternalBattery-0 (id=23003235) 92%; discharging; 2:26 remaining present: true  load { 4.11 5.80 6.51 } free 58%
+exit 0

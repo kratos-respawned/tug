@@ -43,14 +43,18 @@ type Window struct {
 	Width  int     `json:"width"`
 	Height int     `json:"height"`
 	Scale  float64 `json:"scale"`
+	AppID  string  `json:"appId,omitempty"`
 }
 
 type Session struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	AppID     string    `json:"appId"`
-	Machine   string    `json:"machine,omitempty"`
-	Container string    `json:"container,omitempty"`
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	AppID     string `json:"appId"`
+	Machine   string `json:"machine,omitempty"`
+	Container string `json:"container,omitempty"`
+	// The Android instance whose apps draw here; each app's windows go to a host that claims its app id.
+	Android   string    `json:"android,omitempty"`
+	Claims    []string  `json:"claims,omitempty"`
 	Command   []string  `json:"command"`
 	Host      string    `json:"host"`
 	StartedAt time.Time `json:"startedAt"`
@@ -151,6 +155,9 @@ func start(session *Session, wayland, x11 *os.File) error {
 	defer theirs.Close()
 	command := exec.Command(compositor, session.ID, session.Name, fmt.Sprint(session.display), session.cgroup)
 	command.Env = append(os.Environ(), fmt.Sprintf("TUG_X11_SCALE=%d", session.x11Scale))
+	if session.Android != "" {
+		command.Env = append(command.Env, "TUG_ANDROID=1")
+	}
 	command.ExtraFiles = []*os.File{theirs, wayland, x11}
 	command.Stderr = os.Stderr
 	if err := command.Start(); err != nil {
@@ -198,6 +205,7 @@ func listen(session *Session) {
 			AppID   string   `json:"appId"`
 			Host    string   `json:"host"`
 			Clients int      `json:"clients"`
+			Claims  []string `json:"claims"`
 			Windows []Window `json:"windows"`
 		}
 		if json.Unmarshal([]byte(rest), &state) != nil {
@@ -214,6 +222,7 @@ func listen(session *Session) {
 			session.hidden = false
 		}
 		session.AppID, session.Host, session.clients, session.Windows = state.AppID, state.Host, state.Clients, state.Windows
+		session.Claims = state.Claims
 		notify()
 		mutex.Unlock()
 	}
@@ -415,7 +424,15 @@ func handOver(conn vsock.Conn) {
 		return
 	}
 	conn.Close()
+	if session.Android != "" && AndroidKeyboard != nil {
+		var keys struct{ Keyboard struct{ Layout, Variant string } }
+		json.Unmarshal(payload, &keys)
+		go AndroidKeyboard(session.Android, keys.Keyboard.Layout, keys.Keyboard.Variant)
+	}
 }
+
+// AndroidKeyboard sets an instance's keyboard layout to the Mac's, which each host says in its hello.
+var AndroidKeyboard func(instance, layout, variant string)
 
 // bye answers a host the agent cannot serve, and waits for it to hang up first.
 func bye(conn vsock.Conn, reason string) {

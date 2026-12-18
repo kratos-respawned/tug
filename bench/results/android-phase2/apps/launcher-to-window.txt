@@ -1,0 +1,7 @@
+Settings launcher opened through Stage, host's own log: launch to first window shown
+run 1: Settings process cold (first open since the VM booted); runs 2-5: Settings' process cached, task closed by the previous Quit
+pid 44375: tugapp: first window 0.373806083 seconds after launch
+pid 44423: tugapp: first window 0.217580167 seconds after launch
+pid 44452: tugapp: first window 0.218863167 seconds after launch
+pid 44495: tugapp: first window 0.188964666 seconds after launch
+pid 44524: tugapp: first window 0.23988575 seconds after launch

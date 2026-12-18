@@ -1,0 +1,55 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 139278 Realtime: 139278
+
+** MEMINFO in pid 711 [com.android.launcher3] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    91536    91456        0        0    94332   193096   191652     1443
+  Dalvik Heap     6438     6180        0        0    15260    28787     4211    24576
+ Dalvik Other     2212     2168        0        0     5016                           
+        Stack      880      880        0        0      896                           
+    Other dev       12        0       12        0      288                           
+     .so mmap     6748     1184     1268        0    34208                           
+    .jar mmap     1055        0      360        0     3156                           
+    .apk mmap     1988        0      976        0     3448                           
+    .ttf mmap      126        0        0        0      376                           
+    .dex mmap    12872       28    12844        0    12884                           
+    .oat mmap     1045        0      184        0     7932                           
+    .art mmap     1680     1164        0        0    19680                           
+   Other mmap    31376      880        0        0    63208                           
+      Unknown     1077     1072        0        0     1668                           
+        TOTAL   159045   105012    15644        0   262352   221883   195863    26019
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     7344                          34940
+         Native Heap:    91456                          94332
+                Code:    16860                          62044
+               Stack:      880                            896
+            Graphics:        0                              0
+       Private Other:     4116
+              System:    38389
+             Unknown:                                   70140
+ 
+           TOTAL PSS:   159045            TOTAL RSS:   262352      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:      190         ViewRootImpl:        1
+         AppContexts:       15           Activities:        1
+              Assets:        8        AssetManagers:        0
+       Local Binders:       60        Proxy Binders:       62
+       Parcel memory:       27         Parcel count:       91
+    Death Recipients:        1      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:      661
+  PAGECACHE_OVERFLOW:      474          MALLOC_SIZE:       46
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b)          cache  Dbname
+         4      348            111        52/19/6  /data/user/0/com.android.launcher3/databases/app_icons.db
+         4       16             77         8/19/4  /data/user/0/com.android.launcher3/databases/launcher_6_by_5.db
+         4       20             32        23/16/2  /data/user/0/com.android.launcher3/databases/trust_apps_db

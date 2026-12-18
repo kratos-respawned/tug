@@ -1,0 +1,5 @@
+b0437abf695dc805db447fab94a07ffa
+  * Task{7fc526e #25 type=standard A=1000:com.android.settings.root U=0 visible=true visibleRequested=true mode=freeform translucent=false sz=1}
+true
+ls: /data/system/display_settings.xml: No such file or directory
+/vendor/etc/display_settings.xml

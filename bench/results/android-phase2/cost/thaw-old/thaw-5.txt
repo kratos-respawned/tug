@@ -1,0 +1,7 @@
+zram 514670592 90070865 94302208 0 95113216 7491 0 318 975
+slot0 memory.current 74948608 swap 240037888
+load { 4.79 4.69 5.02 } free 53%
+thaw command: 0.03 s
+am start returned: 0.10 s
+thaw to Settings window: 0.49 s
+load { 4.97 4.73 5.03 } free 54%

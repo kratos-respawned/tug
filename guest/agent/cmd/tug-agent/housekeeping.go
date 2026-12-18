@@ -22,13 +22,15 @@ const quietBindRequests = 20000
 func keepHandingBack() {
 	moved := diskBytesMoved()
 	requests := bindMountRequests()
-	settled := scatteredFreeBytes()
+	used := usedMemory()
+	var floor int64
 	for range time.Tick(time.Minute) {
-		nowMoved, nowRequests := diskBytesMoved(), bindMountRequests()
+		nowMoved, nowRequests, nowUsed := diskBytesMoved(), bindMountRequests(), usedMemory()
 		diskQuiet := nowMoved-moved < quietDiskBytes
 		bindsQuiet := nowRequests-requests < quietBindRequests
-		moved, requests = nowMoved, nowRequests
-		settled = returnFreeMemory(diskQuiet, bindsQuiet, settled)
+		memoryQuiet := max(nowUsed-used, used-nowUsed) < compactionGrowth
+		moved, requests, used = nowMoved, nowRequests, nowUsed
+		floor = returnFreeMemory(diskQuiet, bindsQuiet, memoryQuiet, floor)
 		if diskQuiet {
 			trim("/data")
 		}

@@ -1,0 +1,41 @@
+== five b's VM, after the step's drop_caches and compaction: free pages on per-CPU lists and the other pages in partly free blocks (rt-blocks.py other)
+pcp DMA 50.1 MiB
+pcp Normal 145.9 MiB
+nr_free_pages 887217
+nr_zspages 44347
+nr_kernel_stack 46672
+flags 0x0 mapped False in a memory cgroup False: 93.8 MB
+flags 0x8 mapped False in a memory cgroup False: 28.0 MB
+flags 0x0 mapped False in a memory cgroup True: 17.9 MB
+flags 0x800000008 mapped False in a memory cgroup False: 15.3 MB
+flags 0x0 mapped True in a memory cgroup False: 1.6 MB
+flags 0x0 mapped True in a memory cgroup True: 0.3 MB
+flags 0x10000 mapped False in a memory cgroup True: 0.3 MB
+
+== the same VM, per-CPU lists shrunk at run time: echo 10000 > /proc/sys/vm/percpu_pagelist_high_fraction after the second line (Mac = hostMemoryBytes)
+16:11:44 mac 2066 MB; pcp DMA 50 MiB pcp Normal 139 MiB MemFree: 3561216 kB
+16:12:05 mac 2061 MB; pcp DMA 50 MiB pcp Normal 135 MiB MemFree: 3561908 kB
+16:12:21 mac 1823 MB; pcp DMA 16 MiB pcp Normal 2 MiB MemFree: 3724276 kB
+16:12:38 mac 1797 MB; pcp DMA 4 MiB pcp Normal 3 MiB MemFree: 3734720 kB
+16:12:54 mac 1703 MB; pcp DMA 4 MiB pcp Normal 2 MiB MemFree: 3747296 kB
+16:13:10 mac 1703 MB; pcp DMA 4 MiB pcp Normal 2 MiB MemFree: 3746716 kB
+
+== blocks after the lists drained (rt-blocks.sh); hostMemoryBytes 1746 MB right after
+footprint 1718 MB; guest RAM blocks held by the Mac 1703 MB (40960 blocks); outside guest RAM 15 MB
+guest pages by kind, MB: free 3816, anon 349, file 432, slab 184, pagetable 98, reserved 138, other 353; MemFree 3822
+blocks                              count  Mac holds  guest used  guest free  Mac beyond used  kernel pages
+whole free                          28304       50MB         0MB      3710MB             50MB           0MB
+partly free, only anon and file       334       44MB        17MB        26MB             26MB           0MB
+partly free, kernel pages in it      1436      186MB       108MB        80MB             78MB          97MB
+no free                             10886     1423MB      1427MB         0MB              0MB         675MB
+in partly free blocks, free in wholly free 64/32/16 KiB pieces: 31/70/88 MB; of what the Mac holds there beyond used, at most 30/69/87 MB
+meminfo MemFree:         3732108 kB
+meminfo Slab:             186480 kB
+meminfo KernelStack:       46704 kB
+meminfo PageTables:        95380 kB
+meminfo VmallocUsed:      106848 kB
+buddyinfo Node 0, zone      DMA    199    180    139    106     56     36     18     13     11     13    487
+buddyinfo Node 0, zone   Normal   1384   1531   1244   1094    414    379    267    188    142    121    236
+
+== per-CPU list limits on the one-a VM before the change (/proc/zoneinfo, Normal zone, 4 CPUs; batch 63)
+cpu 0 count 1821 high 23755 high_min 3215 high_max 23755; cpu 1 count 2792 high 23117; cpu 2 count 1400 high 19632; cpu 3 count 3360

@@ -1,0 +1,30 @@
+== no app open
+20:48:37 hostMemoryBytes 1253 MB; footprint 1195 MB; guest resident 1.1G dirty 1.0G swapped 110.2M; Metal resident 0; Mac compressor 9847 MB stored in 4556 MB; free 64%; load { 2.48 4.64 4.85 }
+load { 2.48 4.64 4.85 }
+Mac hostMemoryBytes 1253 MB; VM used 964 MB
+  android running cgroup 577 MB
+  android: Total RAM: 5,107,996K (status normal)
+  android:  Free RAM: 4,260,886K (   81,542K cached pss +    87,396K cached kernel + 4,091,948K free)
+  android:  Used RAM:   533,058K (  304,898K used pss +   228,160K kernel)
+MemTotal:        5107996 kB
+MemFree:         4092856 kB
+MemAvailable:    4161928 kB
+Cached:           416552 kB
+AnonPages:        302400 kB
+Shmem:             43884 kB
+Slab:             103904 kB
+PageTables:        41652 kB
+SecPageTables:         0 kB
+pid 104 main ksm_merging_pages 360
+pid 132 surfaceflinger ksm_merging_pages 4356
+pid 276 system_server ksm_merging_pages 835
+ksm run 1
+ksm pages_shared 1607
+ksm pages_sharing 24717
+ksm pages_unshared 15371
+ksm full_scans 43
+ksm general_profit 85102848
+window host footprint 22 MB
+SESSION  APP       IN  WINDOW  SIZE  SCALE
+s1       Waydroid
+s2       Waydroid

@@ -1,0 +1,10 @@
+== before: wm 15 14 16 | input 15 14 16 13 | focus 15
+== click in the middle of the LineageOS Settings window (task 16): the logo changed colour
+12-16 15:44:21.211 I/wm_task_to_front(  275): [0,16]
+12-16 15:44:21.220 I/wm_focused_root_task(  275): [0,0,16,15,setFocusedTask]
+12-16 15:44:21.221 I/input_focus(  275): [Focus request a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity,reason=UpdateInputWindows]
+12-16 15:44:21.267 I/input_focus(  275): [Focus leaving e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-16 15:44:21.267 I/input_focus(  275): [Focus entering a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-16 15:44:21.282 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-16 15:44:21.285 I/input_interaction(  275): Interaction with: a2ed123 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), e8398a9 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+== after: wm 16 15 14 | input 16 15 14 13 | focus 16

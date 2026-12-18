@@ -1,0 +1,22 @@
+== agent's bind: /run/xdg/pulse in Android
+total 0
+drwxr-xr-x 2 root root  60 2026-12-18 09:08 .
+drwxr-xr-x 4 root root 100 2026-12-18 09:08 ..
+srwxrwxrwx 1 root root   0 2026-12-18 09:08 native
+/run/xdg/pulse
+== during a 4 s DTMF tone (ToneGenerator, STREAM_MUSIC) played by app_process in Android
+0	mac	module-pipe-sink.c	s16le 2ch 48000Hz	RUNNING
+Sink Input #1
+	Sink: 0
+	Sample Specification: s16le 2ch 48000Hz
+	Corked: no
+		application.name = "Waydroid"
+		application.process.user = "system"
+		application.process.binary = "threaded-ml"
+played 4000 ms
+== 3 s after the tone
+0	mac	module-pipe-sink.c	s16le 2ch 48000Hz	SUSPENDED
+== 10 s after the tone
+0	mac	module-pipe-sink.c	s16le 2ch 48000Hz	SUSPENDED
+== 20 s after the tone
+0	mac	module-pipe-sink.c	s16le 2ch 48000Hz	SUSPENDED

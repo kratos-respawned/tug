@@ -1,0 +1,13 @@
+(eval):1: command not found: setsid
+15:58:45.515 VM ready at 192.168.234.2 in 0.37 s
+15:58:45.615 opened tcp 127.0.0.1:15565
+15:58:46.334 window host for Waydroid left to the tester: --session s1
+15:58:56.299 opened tcp 127.0.0.1:15566
+15:58:56.624 window host for Waydroid left to the tester: --session s2
+15:59:51.026 closed tcp 127.0.0.1:15566
+15:59:51.155 closed tcp 127.0.0.1:15565
+15:59:53.190 VM ready at 192.168.234.2 in 0.26 s
+15:59:53.294 opened tcp 127.0.0.1:15565
+15:59:53.822 window host for Waydroid left to the tester: --session s1
+16:00:03.756 opened tcp 127.0.0.1:15566
+16:00:04.098 window host for Waydroid left to the tester: --session s2
