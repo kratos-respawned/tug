@@ -10,6 +10,8 @@ public enum AndroidRequest: Sendable, Equatable {
     case thaw(String)
     // An FCM HTTP v1 message body for one app, delivered by the Play services stub (research/android.md, 2.8).
     case push(AndroidPush)
+    // Starts an activity (package/class), booting the instance if needed; the reply names its window session.
+    case open(name: String, component: String)
     // No reply line: the connection carries the shell's frames from here on (MachineFrame).
     case shell(MachineShell)
 
@@ -41,7 +43,7 @@ public struct AndroidInfo: Codable, Sendable, Equatable {
 
 extension AndroidRequest: Codable {
     private enum Keys: String, CodingKey {
-        case action, name, shell, push
+        case action, name, shell, push, component
     }
 
     public init(from decoder: any Decoder) throws {
@@ -55,6 +57,7 @@ extension AndroidRequest: Codable {
         case "thaw": self = .thaw(try name())
         case "shell": self = .shell(try values.decode(MachineShell.self, forKey: .shell))
         case "push": self = .push(try values.decode(AndroidPush.self, forKey: .push))
+        case "open": self = .open(name: try name(), component: try values.decode(String.self, forKey: .component))
         case let other:
             throw DecodingError.dataCorruptedError(forKey: .action, in: values, debugDescription: "unknown android action \(other)")
         }
@@ -73,6 +76,10 @@ extension AndroidRequest: Codable {
         case .push(let push):
             try values.encode("push", forKey: .action)
             try values.encode(push, forKey: .push)
+        case .open(let name, let component):
+            try values.encode("open", forKey: .action)
+            try values.encode(name, forKey: .name)
+            try values.encode(component, forKey: .component)
         }
     }
 
@@ -85,6 +92,7 @@ extension AndroidRequest: Codable {
         case .freeze(let name): ["freeze", name]
         case .thaw(let name): ["thaw", name]
         case .shell: ["shell"]
+        case .open(let name, let component): ["open", name, component]
         // One line of JSON: the message may hold spaces, and the agent reads a request as one line.
         case .push(let push): ["push", String(decoding: (try? JSONEncoder().encode(push)) ?? Data(), as: UTF8.self)]
         }

@@ -35,14 +35,16 @@ type Forwards interface {
 }
 
 type running struct {
-	pid      int
-	exited   chan struct{}
+	pid       int
+	exited    chan struct{}
 	adb       net.Listener
 	adbPort   int
 	published chan struct{}
 	pipes     []*os.File
 	forward   int
 	forwards  Forwards
+	// Its launcher apps are being told to tugd (apps.go).
+	watchingApps bool
 }
 
 var (
@@ -81,6 +83,7 @@ func runningPid(name string) (int, bool) {
 }
 
 func start(name string) error {
+	defer watchApps(name)
 	instance, err := load(name)
 	if err != nil && validName.MatchString(name) {
 		if handed, err := handOutSpare(name); handed || err != nil {

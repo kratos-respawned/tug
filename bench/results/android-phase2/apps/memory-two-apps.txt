@@ -1,0 +1,7 @@
+Fri Dec 18 12:21:34 IST 2026
+tugd [44193]: 64-bit    Footprint: 1454 MB (16384 bytes per page)
+host 44524 Settings.app/Contents/MacOS/tugapp
+tugapp [44524]: 64-bit    Footprint: 47 MB (16384 bytes per page)
+host 44627 GMS test.app/Contents/MacOS/tugapp
+tugapp [44627]: 64-bit    Footprint: 37 MB (16384 bytes per page)
+tugapp: first window 0.454004334 seconds after launch

@@ -161,7 +161,8 @@ pub struct Session {
     pub windows: BTreeMap<u32, Window>,
     ids: HashMap<WlSurface, u32>,
     next_id: u32,
-    pub host: Option<Host>,
+    /// Every attached host: at most one claims no app id, and at most one claims each app id.
+    pub hosts: Vec<Host>,
     /// Host connections so far, numbering each.
     pub connections: u64,
     /// Hosts that were sent `bye`, read until they hang up.
@@ -290,7 +291,7 @@ impl Session {
             windows: BTreeMap::new(),
             ids: HashMap::new(),
             next_id: 1,
-            host: None,
+            hosts: Vec::new(),
             connections: 0,
             leaving: Vec::new(),
             detached_at: None,
@@ -484,6 +485,63 @@ impl Session {
         }
     }
 
+    /// The app id of the toplevel a window belongs to.
+    fn window_app_id(&self, id: u32) -> Option<String> {
+        let mut window = self.windows.get(&id)?;
+        while let Some(parent) = window.parent() {
+            window = self.windows.get(&parent)?;
+        }
+        let Role::Toplevel(toplevel) = &window.role else {
+            return None;
+        };
+        compositor::with_states(toplevel.wl_surface(), |states| {
+            states
+                .data_map
+                .get::<XdgToplevelSurfaceData>()
+                .unwrap()
+                .lock()
+                .unwrap()
+                .app_id
+                .clone()
+        })
+    }
+
+    /// The host that shows a window: the one that claimed its app id, else the one that claimed none.
+    fn owner(&self, id: u32) -> u64 {
+        let app_id = self.window_app_id(id);
+        let claimed = self
+            .hosts
+            .iter()
+            .find(|host| host.claim.is_some() && host.claim == app_id);
+        claimed
+            .or_else(|| self.hosts.iter().find(|host| host.claim.is_none()))
+            .map_or(0, |host| host.serial)
+    }
+
+    /// Gives each window to the host that should show it now, after a host came or went or an app id changed.
+    fn rehome(&mut self) {
+        let ids: Vec<u32> = self.windows.keys().copied().collect();
+        for id in ids {
+            let owner = self.owner(id);
+            let window = self.windows.get_mut(&id).unwrap();
+            if window.owner == owner {
+                continue;
+            }
+            let before = std::mem::replace(&mut window.owner, owner);
+            window.waiting_for_host = false;
+            window.committed = true;
+            if window.shown.take().is_some() {
+                if let Some(host) = find(&mut self.hosts, before) {
+                    wire::empty(host.out(), wire::kind::REMOVE, id);
+                }
+            }
+        }
+    }
+
+    fn owner_of(&self, id: u32) -> u64 {
+        self.windows.get(&id).map_or(0, |window| window.owner)
+    }
+
     /// The first toplevel's app id, for `hello` and the agent.
     pub fn app_id(&self) -> String {
         self.windows
@@ -552,10 +610,7 @@ impl Session {
 
     /// Sends the host what changed in each window, as far as the link has room.
     pub fn send_windows(&mut self) {
-        let Some(host) = &self.host else { return };
-        if host.closed {
-            return;
-        }
+        self.rehome();
         let ids: Vec<u32> = self
             .windows
             .iter()
@@ -563,12 +618,13 @@ impl Session {
             .map(|(id, _)| *id)
             .collect();
         for id in ids {
-            if self.host.as_ref().is_none_or(|host| host.backlog() > BACKLOG_LIMIT) {
-                break;
+            let owner = self.owner_of(id);
+            if find(&mut self.hosts, owner).is_none_or(|host| host.backlog() > BACKLOG_LIMIT) {
+                continue;
             }
             self.send_window(id);
         }
-        if let Some(host) = &mut self.host {
+        for host in &mut self.hosts {
             host.flush();
         }
     }
@@ -661,8 +717,10 @@ impl Session {
             self.waiting_callbacks.push(root);
             return;
         }
-        let Some(host) = self.host.as_mut() else { return };
         let Some(window) = self.windows.get_mut(&id) else {
+            return;
+        };
+        let Some(host) = find(&mut self.hosts, window.owner) else {
             return;
         };
         if let Some(folder) = &self.frames {
@@ -713,7 +771,9 @@ impl Session {
                 });
                 let now = self.describe(toplevel, &requested);
                 let window = self.windows.get_mut(&id).unwrap();
-                let host = self.host.as_mut().unwrap();
+                let Some(host) = find(&mut self.hosts, window.owner) else {
+                    return;
+                };
                 match &mut window.shown {
                     None => {
                         wire::json(host.out(), wire::kind::TOPLEVEL, id, &now);
@@ -766,7 +826,9 @@ impl Session {
                 let window = self.windows.get_mut(&id).unwrap();
                 window.position = position;
                 if window.shown.as_ref().and_then(|shown| shown.popup) != Some(popup) {
-                    let host = self.host.as_mut().unwrap();
+                    let Some(host) = find(&mut self.hosts, window.owner) else {
+                        return;
+                    };
                     wire::json(host.out(), wire::kind::POPUP, id, &popup);
                     match &mut window.shown {
                         Some(shown) => shown.popup = Some(popup),
@@ -789,7 +851,7 @@ impl Session {
             return;
         };
         if window.shown.take().is_some() {
-            if let Some(host) = &mut self.host {
+            if let Some(host) = find(&mut self.hosts, window.owner) {
                 wire::empty(host.out(), wire::kind::REMOVE, id);
             }
         }
@@ -817,7 +879,7 @@ impl Session {
         if let Some(id) = self.ids.get(surface).copied() {
             if let Some(window) = self.windows.remove(&id) {
                 if window.shown.is_some() {
-                    if let Some(host) = &mut self.host {
+                    if let Some(host) = find(&mut self.hosts, window.owner) {
                         wire::empty(host.out(), wire::kind::REMOVE, id);
                     }
                 }
@@ -828,19 +890,12 @@ impl Session {
 
     /// After `hello`, everything the host needs to draw the session from nothing.
     pub fn send_everything(&mut self) {
-        for window in self.windows.values_mut() {
-            window.shown = None;
-            window.committed = true;
-        }
-        let ids: Vec<u32> = self.windows.keys().copied().collect();
-        for id in ids {
-            self.send_window(id);
-        }
+        self.send_windows();
         let cursor = self.cursor.clone();
         self.send_cursor(&cursor);
         self.text_shown = None;
         self.tell_host_text_input();
-        if let Some(host) = &mut self.host {
+        for host in &mut self.hosts {
             host.flush();
         }
     }
@@ -896,7 +951,10 @@ impl Session {
 
     fn send_cursor(&mut self, status: &CursorImageStatus) {
         let window = self.pointer_window;
-        let Some(host) = &mut self.host else { return };
+        let owner = self.owner_of(window);
+        let Some(host) = find(&mut self.hosts, owner) else {
+            return;
+        };
         match status {
             CursorImageStatus::Hidden => {
                 wire::json(host.out(), wire::kind::CURSOR, window, &wire::Shape { shape: "none" })
@@ -956,11 +1014,12 @@ impl Session {
 
     /// Sends the agent the session as `gui list` reports it, when it changed.
     pub fn report(&mut self) {
-        let host = match (&self.host, self.detached_at) {
-            (Some(_), _) => "attached",
-            (None, Some(_)) => "detached",
-            (None, None) => "waiting",
+        let host = match (self.hosts.is_empty(), self.detached_at) {
+            (false, _) => "attached",
+            (true, Some(_)) => "detached",
+            (true, None) => "waiting",
         };
+        let claims: Vec<&String> = self.hosts.iter().filter_map(|host| host.claim.as_ref()).collect();
         let windows: Vec<serde_json::Value> = self
             .windows
             .values()
@@ -981,6 +1040,7 @@ impl Session {
                 Some(serde_json::json!({
                     "id": window.id,
                     "title": now.title.unwrap_or_default(),
+                    "appId": now.app_id.unwrap_or_default(),
                     "width": geometry.width,
                     "height": geometry.height,
                     "scale": scale,
@@ -990,6 +1050,7 @@ impl Session {
         let state = serde_json::json!({
             "appId": self.app_id(),
             "host": host,
+            "claims": claims,
             "clients": self.clients.load(Ordering::SeqCst),
             "windows": windows,
         })
@@ -1079,12 +1140,12 @@ impl Session {
     }
 
     /// The host asks for the Linux clipboard: read it from the app that owns it, off the event loop.
-    pub fn clipboard_request(&mut self, request: wire::Request) {
+    pub fn clipboard_request(&mut self, serial: u64, request: wire::Request) {
         let Ok((reader, writer)) = rustix::pipe::pipe() else {
             return;
         };
         if request_data_device_client_selection(&self.seat, request.mime.clone(), writer).is_err() {
-            if let Some(host) = &mut self.host {
+            if let Some(host) = find(&mut self.hosts, serial) {
                 wire::clipboard_data(host.out(), &request.mime, &[]);
             }
             return;
@@ -1099,14 +1160,14 @@ impl Session {
         let mime = request.mime;
         let inserted = self.handle.insert_source(channel, move |event, _, session| {
             if let smithay::reexports::calloop::channel::Event::Msg(data) = event {
-                if let Some(host) = &mut session.host {
+                if let Some(host) = find(&mut session.hosts, serial) {
                     wire::clipboard_data(host.out(), &mime, &data);
                     host.flush();
                 }
             }
         });
         if inserted.is_err() {
-            if let Some(host) = &mut self.host {
+            if let Some(host) = find(&mut self.hosts, serial) {
                 wire::clipboard_data(host.out(), "", &[]);
             }
         }
@@ -1157,7 +1218,8 @@ impl Session {
         let Some(id) = self.ids.get(toplevel.wl_surface()).copied() else {
             return;
         };
-        if let Some(host) = &mut self.host {
+        let owner = self.owner_of(id);
+        if let Some(host) = find(&mut self.hosts, owner) {
             wire::json(host.out(), wire::kind::STATE_REQUEST, id, &wire::StateRequest { state });
         }
     }
@@ -1184,7 +1246,7 @@ impl DmabufHandler for Session {
         match dmabuf.map_plane(0, DmabufMappingMode::READ) {
             Ok(mapping) => {
                 self.dmabuf_pixels.insert(dmabuf.weak(), mapping);
-            }
+            },
             // A buffer created with create_immed cannot fail without killing the client, so it is taken and drawn as
             // nothing.
             Err(error) => tracing::warn!("dmabuf {}x{} not mappable: {error:?}", dmabuf.width(), dmabuf.height()),
@@ -1366,7 +1428,8 @@ impl XdgShellHandler for Session {
         let Some(id) = self.ids.get(surface.wl_surface()).copied() else {
             return;
         };
-        if let Some(host) = &mut self.host {
+        let owner = self.owner_of(id);
+        if let Some(host) = find(&mut self.hosts, owner) {
             wire::empty(host.out(), wire::kind::MOVE_REQUEST, id);
             host.flush();
         }
@@ -1392,7 +1455,8 @@ impl XdgShellHandler for Session {
             xdg_toplevel::ResizeEdge::BottomLeft => "bottom-left",
             _ => "bottom-right",
         };
-        if let Some(host) = &mut self.host {
+        let owner = self.owner_of(id);
+        if let Some(host) = find(&mut self.hosts, owner) {
             wire::json(host.out(), wire::kind::RESIZE_REQUEST, id, &wire::Edges { edges });
         }
     }
@@ -1505,8 +1569,13 @@ impl SelectionHandler for Session {
             return;
         }
         let types = source.map(|source| source.mime_types()).unwrap_or_default();
-        if let Some(host) = &mut self.host {
-            wire::json(host.out(), wire::kind::CLIPBOARD_OFFER, 0, &wire::Offer { types });
+        for host in &mut self.hosts {
+            wire::json(
+                host.out(),
+                wire::kind::CLIPBOARD_OFFER,
+                0,
+                &wire::Offer { types: types.clone() },
+            );
         }
     }
 
@@ -1514,7 +1583,9 @@ impl SelectionHandler for Session {
         if target != SelectionTarget::Clipboard {
             return;
         }
-        let Some(host) = &mut self.host else { return };
+        let Some(host) = self.hosts.iter_mut().find(|host| !host.closed) else {
+            return;
+        };
         wire::json(host.out(), wire::kind::CLIPBOARD_REQUEST, 0, &wire::Request { mime });
         self.pastes.push_back(fd);
     }
@@ -1558,3 +1629,7 @@ smithay::delegate_viewporter!(Session);
 smithay::delegate_fractional_scale!(Session);
 smithay::delegate_cursor_shape!(Session);
 smithay::delegate_xdg_activation!(Session);
+
+pub fn find(hosts: &mut [Host], serial: u64) -> Option<&mut Host> {
+    hosts.iter_mut().find(|host| host.serial == serial && !host.closed)
+}

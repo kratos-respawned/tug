@@ -1,0 +1,4 @@
+Performing Streamed Install
+Success
+install returned 0.08 s, launcher 2.04 s after install start, 1.97 s after install returned
+second install: launcher 13.54 s after install start

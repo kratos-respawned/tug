@@ -1,0 +1,14 @@
+"Settings" ASN:0x0-0x493493: 
+    bundleID="dev.tug.app.android.com.android.settings-com.android.settings.Settings"
+    bundle path="/Users/kratos/.config/stage/sessions/agent-0156/apps/clones/1797576498345/Settings.app"
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type="Foreground" flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none 
+
+"GMS test" ASN:0x0-0x496496: 
+    bundleID="dev.tug.app.android.dev.tug.gmstest-dev.tug.gmstest.MainActivity"
+    bundle path="/Users/kratos/.config/stage/sessions/agent-0156/apps/clones/1797576542346/GMS test.app"
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type="Foreground" flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none 
+
+s1 android ['waydroid.com.android.settings', 'waydroid.dev.tug.gmstest'] [('Settings', 'waydroid.com.android.settings'), ('GMS test', 'waydroid.dev.tug.gmstest')]
+s2 .spare None []

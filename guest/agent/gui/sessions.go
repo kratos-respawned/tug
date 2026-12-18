@@ -43,14 +43,18 @@ type Window struct {
 	Width  int     `json:"width"`
 	Height int     `json:"height"`
 	Scale  float64 `json:"scale"`
+	AppID  string  `json:"appId,omitempty"`
 }
 
 type Session struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	AppID     string    `json:"appId"`
-	Machine   string    `json:"machine,omitempty"`
-	Container string    `json:"container,omitempty"`
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	AppID     string `json:"appId"`
+	Machine   string `json:"machine,omitempty"`
+	Container string `json:"container,omitempty"`
+	// The Android instance whose apps draw here; each app's windows go to a host that claims its app id.
+	Android   string    `json:"android,omitempty"`
+	Claims    []string  `json:"claims,omitempty"`
 	Command   []string  `json:"command"`
 	Host      string    `json:"host"`
 	StartedAt time.Time `json:"startedAt"`
@@ -198,6 +202,7 @@ func listen(session *Session) {
 			AppID   string   `json:"appId"`
 			Host    string   `json:"host"`
 			Clients int      `json:"clients"`
+			Claims  []string `json:"claims"`
 			Windows []Window `json:"windows"`
 		}
 		if json.Unmarshal([]byte(rest), &state) != nil {
@@ -214,6 +219,7 @@ func listen(session *Session) {
 			session.hidden = false
 		}
 		session.AppID, session.Host, session.clients, session.Windows = state.AppID, state.Host, state.Clients, state.Windows
+		session.Claims = state.Claims
 		notify()
 		mutex.Unlock()
 	}

@@ -23,6 +23,8 @@ type App struct {
 	Command []string `json:"command"`
 	Icon    string   `json:"icon,omitempty"`
 	WMClass string   `json:"wmClass,omitempty"`
+	// Set for an Android app: Machine is then the instance, ID the activity's component and Icon a hash of the picture.
+	Android bool `json:"android,omitempty"`
 }
 
 // The machines package sets this: each machine's name and its user's home inside it.
@@ -40,8 +42,12 @@ const (
 var (
 	appsMutex   sync.Mutex
 	apps        []App
-	appWatchers = map[chan struct{}]bool{}
-	lookAgain   = make(chan struct{}, 1)
+	machineApps []App
+	// Per Android instance, its launcher apps and their icons as PNG.
+	androidApps  = map[string][]App{}
+	androidIcons = map[string]map[string][]byte{}
+	appWatchers  = map[chan struct{}]bool{}
+	lookAgain    = make(chan struct{}, 1)
 )
 
 // Most important first: a user's own entry hides the system's entry with the same id.
@@ -108,6 +114,10 @@ func WatchApps(host io.Writer) {
 // Icon reads an app's icon file from its machine, and says whether it is png or svg.
 func Icon(machine, id string) (string, []byte, error) {
 	appsMutex.Lock()
+	if icon, ok := androidIcons[machine][id]; ok {
+		appsMutex.Unlock()
+		return "png", icon, nil
+	}
 	path := ""
 	for _, app := range apps {
 		if app.Machine == machine && app.ID == id {
@@ -193,7 +203,37 @@ func watchApps() {
 func publish(found []App) {
 	appsMutex.Lock()
 	defer appsMutex.Unlock()
-	apps = found
+	machineApps = found
+	tellAppWatchers()
+}
+
+// SetAndroidApps replaces an instance's launcher apps; nil removes them.
+func SetAndroidApps(instance string, found []App, icons map[string][]byte) {
+	appsMutex.Lock()
+	defer appsMutex.Unlock()
+	if found == nil {
+		delete(androidApps, instance)
+		delete(androidIcons, instance)
+	} else {
+		androidApps[instance], androidIcons[instance] = found, icons
+	}
+	tellAppWatchers()
+}
+
+// The caller holds appsMutex.
+func tellAppWatchers() {
+	if machineApps == nil {
+		return
+	}
+	apps = append([]App{}, machineApps...)
+	instances := make([]string, 0, len(androidApps))
+	for instance := range androidApps {
+		instances = append(instances, instance)
+	}
+	sort.Strings(instances)
+	for _, instance := range instances {
+		apps = append(apps, androidApps[instance]...)
+	}
 	for watcher := range appWatchers {
 		select {
 		case watcher <- struct{}{}:

@@ -105,6 +105,7 @@ final class AppShims: Sendable {
             ExistingLauncher.iconKey: app.icon ?? "",
             ExistingLauncher.hostKey: Self.hostVersion,
         ]
+        if app.android == true { info[AppLauncher.androidKey] = true }
         if !Paths.isInstalledHome { info["LSEnvironment"] = ["TUG_HOME": Paths.home.path] }
         if let replacing = placement.replacing,
            let x11Scale = NSDictionary(contentsOf: replacing.appending(path: "Contents/Info.plist"))?[AppLauncher.x11ScaleKey] {
@@ -189,6 +190,7 @@ struct LinuxApp: Codable, Sendable, Equatable {
     var name: String
     var icon: String?
     var wmClass: String?
+    var android: Bool?
 
     func shows(appId: String) -> Bool {
         [id, wmClass].contains { $0?.caseInsensitiveCompare(appId) == .orderedSame }

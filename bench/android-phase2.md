@@ -180,3 +180,61 @@ window did nothing). Not seen again on the fixed host; not retried.
 - Scroll and hover over a background window still go to Android's top app; giving focus on scroll would take the
   keys from the key window.
 - Non-resizeable apps: Android may still open them fullscreen, which hides every other app. Not tried.
+
+## Third part: launchers and one Dock icon per app (2026-12-18)
+
+Same dev tugd and settings, after a rebuild of every `build/` folder (the Docker engine was OrbStack, context
+`orbstack`; the image's `services.jar` was copied out of the dev data disk through a read-only loop mount in an
+OrbStack container, since the dev tugd could not run before its root disk existed). Raw files and screenshots in
+`bench/results/android-phase2/apps/`. Every result is from a run unless marked.
+
+What was built:
+- A helper in Android, `guest/android/apps` (`dev.tug.apps.Apps`, 2.4 KB of dex in
+  `/system/framework/tug-apps.jar`), run by the agent with `app_process` as scrcpy's server is: no APK. It prints every
+  launcher activity with its label and its icon as a 256x256 PNG. It needs the boot classpath, which only init's
+  services have, so the agent takes it from zygote's environment, and adaptive icons need an application context, which
+  it makes itself.
+- The agent runs the helper once the instance has booted and again whenever `/data/system/packages.xml` is rewritten
+  (inotify through `/proc/<init>/root`, 1 s settle), and adds the apps to `gui apps`. `AppShims` writes
+  `Tug Apps/<Name>.app` for them as it does for machine apps, with `TugAndroid` in the launcher's `Info.plist`.
+- Several window hosts on one session. A host's `hello` may claim an app id; the compositor gives each toplevel to the
+  host that claimed its app id, else to the host without a claim (`docs/window-protocol.md`, Changes). An Android
+  launcher asks tugd for `android open <instance> <package/class>`, attaches with the claim `waydroid.<package>`, and
+  the agent runs `am start` once the claim is in, so the first window never reaches tugd without a host. tugd opens a
+  host with a claim, in the app's launcher when there is one, for any Waydroid app id with a window and no host (an app
+  Android opened by itself).
+
+Results:
+- Rebuild check: a new instance (`fresh`, handed the frozen spare) ran Settings in a Mac window through Stage
+  (`rebuild-fresh-settings.png`). A cold boot of a new instance was not run; the `android` instance cold-booted at
+  every VM start and wrote its launchers each time.
+- Two Android apps from their launchers: Settings and GMS test opened as two processes, each a foreground app with its
+  own name and bundle id (`dev.tug.app.android.com.android.settings-...`, `dev.tug.app.android.dev.tug.gmstest-...`);
+  the session listed both claims and one window per app (`two-apps-dock.txt`, `launcher-settings.png`,
+  `launcher-gmstest.png`, icons `icon-Settings.png`, `icon-GMS-test.png`). The Dock itself was not looked at: Stage's
+  desk is hidden, so the evidence is the process list (`lsappinfo`), not a picture of the Dock.
+- Installing the test APK (`gmstest-debug.apk`, 12.8 MB): its launcher was there 2.04 s after `adb install` started
+  (the install returned after 0.08 s); a second install, after the uninstall, 13.54 s, install time included
+  (`install-launcher.txt`). `adb uninstall`: the launcher was gone 2.11 s after it started (`uninstall-launcher.txt`).
+- Linux launchers: an Alpine machine with `foot` got `Foot.app`, which opened its window under its own app as before
+  (`linux-launcher-foot.png`).
+- Launcher to window, 5 runs, Settings, timed by the host from its own start to its first window shown: 0.374 s with
+  Settings' process cold, then 0.218, 0.219, 0.189 and 0.240 s with its process cached (Quit closes the task, Android
+  keeps the process). GMS test's first open: 0.454 s (`launcher-to-window.txt`, `memory-two-apps.txt`). Not counted:
+  the time macOS takes from the click to the host's `main`.
+- Helper per icon refresh, 3 apps, 5 runs: 898 to 929 ms, peak RSS 149 MB, which counts the shared framework pages the
+  process maps; it exits after each refresh (`helper-runs.txt`). In the agent: 901 ms to 1.02 s.
+- Window host per Android app: 37 MB footprint with one 540x1200 window (Settings alone 37 MB; with GMS test open,
+  Settings 47 MB and GMS test 37 MB) (`memory-one-app.txt`, `memory-two-apps.txt`). Against the 140 to 237 MB per extra
+  app of the second part, which also held Android's own cost of the app: that part could not be read in this run,
+  since tugd's footprint fell from 2,196 to 1,454 MB while the second app opened (compaction returning memory), so the
+  Android side of an extra app is not measured here.
+
+Not done or not run:
+- Transparent parts of Android windows still show white: not fixed and not looked into in this round.
+- tugd opening a host for an app id with no host (an app Android starts by itself) is built but was not exercised: the
+  runs had `TUG_NO_WINDOW_HOSTS=1`, and no app opened another package's window.
+- Files' launcher was written but not opened (Files hangs on open in this image, as before).
+- The pre-phase-2 disk is built (`build/guest/rootfs-before.img`, from `c3d7925`) but the A/B against it was not run.
+- `swift test`: one failure in `PortForwardsTests` ("port is already allocated" on 0.0.0.0:58150), which this change
+  does not touch; every other test passed. Agent tests passed in its build.

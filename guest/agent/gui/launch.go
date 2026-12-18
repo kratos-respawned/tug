@@ -186,7 +186,20 @@ func ArmMachine(machine string) error {
 
 // ArmAndroid keeps an Android instance's Wayland socket ready in scope; its composer connects at every boot.
 func ArmAndroid(name, scope, rootfs, cgroup string) error {
-	return arm(Session{Name: name, scope: scope, rootfs: rootfs, cgroup: cgroup})
+	return arm(Session{Name: name, Android: name, scope: scope, rootfs: rootfs, cgroup: cgroup})
+}
+
+// AndroidSession is the session an instance's apps draw in, once its composer has connected, also while it has
+// no window yet: Android's home draws nothing.
+func AndroidSession(name string) (Session, bool) {
+	mutex.Lock()
+	defer mutex.Unlock()
+	for _, session := range sessions {
+		if session.Android == name {
+			return *session, true
+		}
+	}
+	return Session{}, false
 }
 
 func arm(template Session) error {
@@ -213,7 +226,7 @@ func activate(template Session, wayland, x11 *os.File) {
 		go activate(template, wayland, x11)
 		return
 	}
-	session := &Session{ID: newID(), Name: template.Name, Machine: template.Machine, Command: []string{}, scope: template.scope,
+	session := &Session{ID: newID(), Name: template.Name, Machine: template.Machine, Android: template.Android, Command: []string{}, scope: template.scope,
 		rootfs: template.rootfs, cgroup: template.cgroup, x11Scale: 1, hidden: true, programsLeft: true,
 		rearm: func() { go activate(template, wayland, x11) }}
 	if err := start(session, wayland, x11); err != nil {

@@ -86,6 +86,8 @@ public struct HostHello: Codable, Sendable, Equatable {
     public var keyboard: Keyboard
     // The host can map canvas files from the frames folder.
     public var sharedFrames: Bool?
+    // The app id whose windows this host shows, in a session several hosts share (an Android instance's).
+    public var claim: String?
 
     public struct Keyboard: Codable, Sendable, Equatable {
         public var layout: String
@@ -101,12 +103,13 @@ public struct HostHello: Codable, Sendable, Equatable {
         }
     }
 
-    public init(session: String, scale: Double, screen: Size, keyboard: Keyboard, sharedFrames: Bool? = nil) {
+    public init(session: String, scale: Double, screen: Size, keyboard: Keyboard, sharedFrames: Bool? = nil, claim: String? = nil) {
         self.session = session
         self.scale = scale
         self.screen = screen
         self.keyboard = keyboard
         self.sharedFrames = sharedFrames
+        self.claim = claim
     }
 }
 
