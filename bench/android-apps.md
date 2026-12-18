@@ -90,8 +90,8 @@ instance took the freed slot (port 15569).
 ## Not done
 
 - The Tug app grid's tile was not clicked through Stage (see 1).
-- Handing out the spare restarted the `android` instance's window session (s1 became s5, then s4 became s4 again
-  after a later hand-out); this happened with the old agent too and was not looked into. Windows of that instance
-  may close when a new instance is made.
+- Handing out the spare gave the `android` instance's window session a new id (s1 to s5 with the old agent, s1 to
+  s4 with the new one), so it was restarted; not looked into. Windows of that instance may close when a new
+  instance is made.
 - A stopped or deleted instance's session stays in `tug app windows` for a while, as before.
 - The open time from a real click, Dock to window, was not measured: Stage starts the process itself.
