@@ -7,6 +7,7 @@ enum Android {
                tug android list [--json]
                tug android shell [<name>] [-- <command>...]
                tug android push [<name>] <package> '<FCM HTTP v1 message JSON>'
+               tug android open [<name>] <url>
         """
 
     static func run(_ arguments: [String]) async throws -> Bool {
@@ -20,6 +21,8 @@ enum Android {
         case ("list", 2) where arguments[1] == "--json": try await list(json: true)
         case ("push", 3): try await push(AndroidPush(name: AndroidRequest.defaultName, package: arguments[1], message: arguments[2]))
         case ("push", 4): try await push(AndroidPush(name: arguments[1], package: arguments[2], message: arguments[3]))
+        case ("open", 2): try await view(AndroidRequest.defaultName, url: arguments[1])
+        case ("open", 3): try await view(arguments[1], url: arguments[2])
         case ("shell", 1...2): try await shell(named(1), command: [])
         case ("shell", 3...) where arguments[1] == "--": try await shell(AndroidRequest.defaultName, command: Array(arguments[2...]))
         case ("shell", 4...) where arguments[2] == "--": try await shell(arguments[1], command: Array(arguments[3...]))
@@ -51,6 +54,11 @@ enum Android {
             throw ControlError.refused("the message is not a JSON object: \(push.message)")
         }
         try await ask(.push(push)).notes?.forEach { print($0) }
+    }
+
+    // The agent reads a request as words, so a URL must be one: spaces are sent as %20, as a browser would.
+    private static func view(_ name: String, url: String) async throws {
+        try await ask(.view(name: name, url: url.replacingOccurrences(of: " ", with: "%20"))).notes?.forEach { print($0) }
     }
 
     private static func list(json: Bool) async throws {

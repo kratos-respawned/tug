@@ -147,3 +147,111 @@ launcher for comparison:
 - The first key after a raise can be lost (above).
 - Hover over a window behind: not checked by a run.
 - Pinch zoom in a real app; images on the clipboard; non-US layouts from a real input source; a real trackpad.
+
+# Second batch: focus, resize, sound, APK drop, /Users, URLs
+
+Same dev tugd, 2026-12-18. The root disk is batch one's with two files written in place by the new
+`spike/android/rt-patch-rootfs.sh` (debugfs in an OrbStack container, no package downloads): the new agent and the
+new patched `services.jar`. The compositor did not change. Window host: `build/rt-host/Tug Linux App RT.app` with the
+new host binary, through Stage. Raw files in `bench/results/android-phase4/`.
+
+## 1. First key after a raise: works, built
+
+Android moves key focus 3 to 34 ms after the raise: the window manager asks for it, SurfaceFlinger
+hands the request to the input dispatcher on its own schedule, and phase 2's `syncInputTransactions` waits for the
+window list only. The patched `services.jar` now also wraps `WindowManagerService.reportFocusChanged`, where the
+dispatcher reports each focus change, and `setFocusedTask` returns only once the reported focus is the window the
+window manager chose (polled every 2 ms, at most 200 ms). Waydroid sends the key after that call on the same thread,
+so it lands in the raised app. Nothing changed for Linux sessions; the compositor is as it was.
+
+Run (`keys-after-raise-10-tries.txt`, `.png`, `-start.png`): Settings and Settings search open, search the key window.
+Ten times: a swipe on Settings raises it in Android, then two letters and a space go to the search window, which
+raises search again. The field reads "ab cd ef gh ij kl mn op qr st": 10 of 10, no first letter lost. The log shows
+ten raises of search, each with its focus arriving 3 to 34 ms later (28, 11, 9, 13, 20, 8, 18, 5, 3 and 34 ms). Batch one's lost key was one run on the old jar; the old
+jar was not run again today, so there is no side-by-side count.
+
+## 2. Window resize: not built, choice written down
+
+Checked on the running instance:
+- Waydroid's composer gives every task's Mac window a root surface the size of the whole display and places the task's
+  layers on it (`apply_hwc_layer_to_window`, `wayland-hwc.cpp`). An `xdg_toplevel.configure` with a size changes the
+  display itself and replugs it, for every app.
+- `am task resize 53 0 0 1080 1400` on Settings' freeform task works in Android: the task's bounds become
+  1080x1400 px and Settings lays out at 700 points high. The Mac window stays 540x1200, with nothing below 700 points
+  (`resize-task-1400px-window-stays.jpg`).
+
+So the route is per-task bounds inside the shared display, not the display following the window
+(`research/android.md`, phase 4). What it still needs:
+1. The compositor sizes a Waydroid window by the union of its layer subsurfaces instead of the root surface, so the
+   Mac window follows the task.
+2. A configure from the host for a Waydroid window becomes an agent request, `am task resize` (or
+   `ActivityTaskManager.resizeTask` in the helper, which avoids the 0.3 to 0.9 s of starting `am`) on that app's top
+   task, sent at the end of a live resize and never to Waydroid.
+3. Sizes wider than the phone need a wider display: today the display is 1080x2400 px, so a task can only shrink.
+   A larger display costs SurfaceFlinger bigger client buffers; not measured.
+Not built in this batch: the turn budget went to the other five items.
+
+## 3. Sound out: works, built
+
+Waydroid's audio HAL is ALSA's PulseAudio plugin and looks for the server in `waydroid.pulse_runtime_path`, which
+the agent already set to `/run/xdg/pulse`; nothing was there. The Android bundle now binds the VM's PulseAudio client
+folder (the one machines get) at that path. No HAL or image change.
+
+Run (`sound-out.txt`): a 4 s DTMF tone from `ToneGenerator` on the music stream, played by a small test class run with
+`app_process` (`Tone.java`, kept out of git). During it the VM's PulseAudio lists sink `mac` RUNNING with one sink
+input, `application.name = "Waydroid"`, process `threaded-ml` as user `system`, 48 kHz stereo s16le. Three seconds
+after, the stream is gone and `mac` is SUSPENDED, so the Mac's audio engine stops as for Linux apps. A first run with
+the socket hard-linked by hand gave the same (`sound-hand-linked.txt`).
+
+Needs the user's ears: Stage cannot hear. Steps: open any Android app that makes sound (Settings > Sound > Ringtone
+preview), and check it plays from the Mac's speakers.
+
+## 4. Drag an APK onto an Android window: works, built
+
+The host takes a drag whose files are all APKs in `/Users` over an Android window itself, since Android's windows take
+no drops: on drop it asks tugd for `android install <session> <file URL>`, and the agent finds the session's instance
+and streams the file to `cmd package install -S <size>`, as `adb install` does. A failure shows an alert with the
+package manager's answer; success is the launcher appearing through phase 2's watch. Every other drag goes to the
+guest as before.
+
+Run (`apk-drop.txt`): `build/android/linktest.apk` (a code-free test APK, `spike/android/linktest/`) dragged onto
+Settings through the host's debug socket `drag`, which calls the same `SurfaceView` drag methods AppKit calls.
+`dropped: true`, `pm` lists `dev.tug.linktest`, and `Link test.app` was in `Tug Apps` 2.3 s after the drag started.
+A text file dragged over the same window still goes to the guest.
+
+Needs the user's hands: a real drag from Finder. Steps: drag an `.apk` from Downloads onto any Android window; its
+launcher should appear in `~/Applications/Tug Apps` within a few seconds. Expected limit: an APK outside `/Users` (a
+mounted disk) is refused, as for Linux drops.
+
+## 5. `/Users` in Android: works read-only, built
+
+The bundle binds the VM's `/Users` at `/mnt_extra/mac`, read-only, nosuid, nodev, noexec. Why there: Android's init
+mounts its own tmpfs on `/mnt` and `/storage` after the container starts, which hides a bind at `/mnt/mac`, and a
+folder under `/sdcard` would have the media scanner index the Mac's home. `/mnt_extra` is the container's own tmpfs,
+already in every app's mount namespace.
+
+Run (`users-in-android.txt`): `ls` and `head` read the Mac's files as root; `touch` fails with "Read-only file
+system". Limit: the share shows the Mac user's folders as uid 0 with mode 700, so `adb shell` and root read them, and
+apps (uid 10000 and up) read only what is world-readable on the Mac. Not tried: a file picker in an app.
+
+## 6. `tug android open <url>`: works, built
+
+`tug android open [<instance>] <url>` runs `am start -a android.intent.action.VIEW -d <url>` in the instance, starting
+or thawing it first. Spaces become `%20`. Run (`open-url.txt`):
+- The image has no browser or other app for http, https, geo or content URLs: each exits 1 with
+  `tug: no app in Android android opens <url>`.
+- With `linktest.apk` installed (it takes https), `tug android open "https://example.com/a b"` printed
+  `opened https://example.com/a%20b`, Android created its activity for the URL, and a "Link test" window joined the
+  session.
+
+## Linux apps
+
+- Drops: a host change. Foot in the Alpine machine `lx` with the new host: an APK and a text file dragged over it
+  both reach the guest as files, as before (`linux-foot-drag.txt`; drop false, so nothing went into the shell).
+- The agent's machine bundle and the compositor did not change; the PulseAudio bind is in the Android bundle only.
+
+## Tests
+
+- `swift test`: every test passed; the request coding test now covers `view` and `install`.
+- Agent: `go vet` and `go test ./...` passed in `guest/agent/build.sh`.
+- Compositor: not changed, its tests not run.

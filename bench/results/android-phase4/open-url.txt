@@ -1,0 +1,31 @@
+$ tug android open https://example.com
+tug: no app in Android android opens https://example.com
+exit 1
+$ tug android open geo:0,0?q=Pune
+tug: no app in Android android opens geo:0,0?q=Pune
+exit 1
+$ tug android open content://settings/system
+tug: no app in Android android opens content://settings/system
+exit 1
+$ tug android open android https://example.com
+tug: no app in Android android opens https://example.com
+exit 1
+$ tug android open
+tug: wrong usage "android open", run tug help for the commands
+exit 2
+No activities found
+$ tug android open package:com.android.settings
+tug: no app in Android android opens package:com.android.settings
+exit 1
+
+== after installing linktest.apk, which takes https VIEW
+$ tug android open https://example.com/a b
+opened https://example.com/a%20b
+exit 0
+12-18 09:11:54.003   294   309 I wm_create_activity: [0,228915858,55,dev.tug.linktest/android.app.Activity,android.intent.action.VIEW,NULL,https://example.com/...,268435456]
+    * Hist  #0: ActivityRecord{da4fa92 u0 dev.tug.linktest/android.app.Activity} t55}
+SESSION  APP       IN  WINDOW                SIZE      SCALE
+s1       Waydroid      Settings              540x1200  2
+s1       Waydroid      Settings Suggestions  540x1200  2
+s1       Waydroid      Link test             540x1200  2
+s2       Waydroid

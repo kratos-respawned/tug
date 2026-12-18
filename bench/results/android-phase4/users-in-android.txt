@@ -1,0 +1,15 @@
+$ tug android shell -- sh -c "grep mnt_extra/mac /proc/self/mountinfo; ls -ln /mnt_extra/mac/kratos | head; head -3 /mnt_extra/mac/kratos/hehe/tug-android-runtime/AGENTS.md; touch /mnt_extra/mac/kratos/x"
+133 132 0:31 / /mnt_extra/mac ro,nosuid,nodev,noexec,relatime shared:24 - virtiofs users rw
+total 20
+drwx------  14 0 0   448 2026-12-14 06:16 Applications
+drwx------  47 0 0  1504 2026-12-18 06:33 Desktop
+drwx------  63 0 0  2016 2026-12-16 15:23 Documents
+drwx------ 121 0 0  3872 2026-12-18 08:36 Downloads
+drwx------  86 0 0  2752 2026-12-14 06:12 Library
+drwx------   4 0 0   128 2026-08-21 07:09 Movies
+drwx------   5 0 0   160 2026-12-11 14:32 Music
+# Driving Tug from scripts and tools
+
+Tug is a Docker engine for macOS. Talk to Docker as usual; use `tug` only for the VM itself, health and clocks.
+touch: '/mnt_extra/mac/kratos/x': Read-only file system
+touch exit 1

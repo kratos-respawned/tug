@@ -1,0 +1,7 @@
+== Foot (Linux, machine lx), new host binary: drags with drop false (no drop into the shell)
+APK file:
+{"dropped":false,"operations":["copy","copy","copy"]}
+
+text file:
+{"dropped":false,"operations":["copy","copy","copy"]}
+

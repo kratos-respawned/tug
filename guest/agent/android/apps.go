@@ -145,15 +145,9 @@ func launcherActivities(instance Instance) ([]launcherActivity, error) {
 // open answers with the session an app's windows draw in, booting the instance first if needed, and starts the
 // app's activity once a host has claimed its app id, so tugd never sees its first window without a host.
 func open(name, component string) (string, error) {
-	if err := locked(start, name); err != nil {
-		return "", err
-	}
-	instance, err := load(name)
+	instance, err := booted(name)
 	if err != nil {
 		return "", err
-	}
-	if !waitFor(instance, "/system/bin/getprop", "sys.boot_completed") {
-		return "", fmt.Errorf("Android %s did not finish booting", name)
 	}
 	for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
 		if session, ok := gui.AndroidSession(name); ok {

@@ -114,6 +114,8 @@ final class AppHost: NSObject, NSApplicationDelegate {
         input = Input(appKeys: (try? Settings.load())?.appKeys ?? .mac, clipboard: clipboard, measurements: measurements, send: send)
         windows = WindowHost(input: input, measurements: measurements, send: send)
         input.isAndroid = { [unowned self] surface in windows.toplevels[surface]?.fields.appId?.hasPrefix("waydroid.") == true }
+        input.drops.isAndroid = input.isAndroid
+        input.drops.install = { [unowned self] apks in install(apks) }
         input.method.view = { [unowned self] surface in windows.window(of: surface)?.contentView as? SurfaceView }
         windows.lastToplevelRemoved = { [unowned self] in if quitting { NSApp.terminate(nil) } }
         if let debugSocketPath {
@@ -124,6 +126,23 @@ final class AppHost: NSObject, NSApplicationDelegate {
             }
         }
         connection.connect()
+    }
+
+    // The app's launcher appears once Android has it, as after adb install; only a failure is said here.
+    private func install(_ apks: [URL]) {
+        let session = session
+        Task {
+            for apk in apks {
+                do {
+                    _ = try await ControlClient().android(.install(session: session, file: apk.absoluteString))
+                } catch {
+                    let alert = NSAlert()
+                    alert.messageText = "\(apk.lastPathComponent) was not installed"
+                    alert.informativeText = "\(error)"
+                    alert.runModal()
+                }
+            }
+        }
     }
 
     // Quit asks every window to close, as the app's own Quit would; the app may ask to save first.

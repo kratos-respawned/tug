@@ -9,6 +9,8 @@ struct ControlCodingTests {
         .clock("2026-01-01T09:00:00+05:30", of: .project("shop")),
         .app(.run(AppLaunch(image: "tug-gui-test", command: ["foot", "-e", "date"], clock: "-30d"))), .app(.windows), .app(.stop("s1")),
         .app(.launch(machine: "dev", desktop: "org.gimp.GIMP")), .app(.launch(machine: "dev", desktop: "com.jetbrains.goland", x11Scale: "native")),
+        .android(.view(name: "android", url: "https://example.com/a%20b")),
+        .android(.install(session: "s1", file: "file:///Users/me/My%20Apps/app.apk")),
     ]
 
     @Test(arguments: requests)

@@ -5,11 +5,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 
+	"tug/gui"
 	"tug/machines"
 )
 
@@ -40,6 +44,10 @@ func Answer(words []string) (string, error) {
 		return "ok", locked(thawNamed, words[1])
 	case len(words) == 3 && words[0] == "open":
 		return open(words[1], words[2])
+	case len(words) == 3 && words[0] == "view":
+		return view(words[1], words[2])
+	case len(words) == 3 && words[0] == "install":
+		return install(words[1], words[2])
 	}
 	return "", fmt.Errorf("unknown Android request %q", strings.Join(words, " "))
 }
@@ -147,4 +155,82 @@ func pushResult(output string, ran error) (string, error) {
 		return "", fmt.Errorf("push not sent: %s", found[2])
 	}
 	return "", fmt.Errorf("push not sent: %s %v", strings.TrimSpace(output), ran)
+}
+
+// view opens a URL in the app Android picks for it, as a tapped link would.
+func view(name, address string) (string, error) {
+	instance, err := booted(name)
+	if err != nil {
+		return "", err
+	}
+	command, done, err := execIn(instance, []string{"/system/bin/am", "start", "-a", "android.intent.action.VIEW", "-d", address}, false)
+	if err != nil {
+		return "", err
+	}
+	defer done()
+	output, err := command.CombinedOutput()
+	switch {
+	case strings.Contains(string(output), "unable to resolve Intent"):
+		return "", fmt.Errorf("no app in Android %s opens %s", name, address)
+	case err != nil || strings.Contains(string(output), "Error"):
+		return "", fmt.Errorf("am start: %s %v", strings.TrimSpace(string(output)), err)
+	}
+	return "opened " + address, nil
+}
+
+// install installs an APK from the Mac's /Users into the Android instance whose apps draw in a window session,
+// streaming it to Android's package manager as adb install does.
+func install(sessionID, file string) (string, error) {
+	location, err := url.Parse(file)
+	if err != nil || location.Scheme != "file" || !strings.HasPrefix(location.Path, "/Users/") {
+		return "", fmt.Errorf("not a file in /Users: %s", file)
+	}
+	name := ""
+	for _, session := range gui.List() {
+		if session.ID == sessionID {
+			name = session.Android
+		}
+	}
+	if name == "" {
+		return "", fmt.Errorf("window session %s shows no Android", sessionID)
+	}
+	instance, err := booted(name)
+	if err != nil {
+		return "", err
+	}
+	apk, err := os.Open(location.Path)
+	if err != nil {
+		return "", err
+	}
+	defer apk.Close()
+	info, err := apk.Stat()
+	if err != nil {
+		return "", err
+	}
+	command, done, err := execIn(instance, []string{"/system/bin/cmd", "package", "install", "-S", strconv.FormatInt(info.Size(), 10)}, false)
+	if err != nil {
+		return "", err
+	}
+	defer done()
+	command.Stdin = apk
+	output, err := command.CombinedOutput()
+	if !strings.HasPrefix(strings.TrimSpace(string(output)), "Success") {
+		return "", fmt.Errorf("%s not installed: %s %v", filepath.Base(location.Path), strings.TrimSpace(string(output)), err)
+	}
+	return "installed " + filepath.Base(location.Path), nil
+}
+
+// booted starts or thaws an instance and waits for Android to finish booting.
+func booted(name string) (Instance, error) {
+	if err := locked(start, name); err != nil {
+		return Instance{}, err
+	}
+	instance, err := load(name)
+	if err != nil {
+		return Instance{}, err
+	}
+	if !waitFor(instance, "/system/bin/getprop", "sys.boot_completed") {
+		return Instance{}, fmt.Errorf("Android %s did not finish booting", name)
+	}
+	return instance, nil
 }
