@@ -1,0 +1,8 @@
+ninja: Entering directory `build-kk'
+[1/6] Generating src/git_sha1.h with a custom command
+[2/5] Compiling C object src/kosmickrisp/vulkan/libkk.a.p/kk_shader.c.o
+[3/5] Linking static target src/kosmickrisp/vulkan/libkk.a
+[4/5] Linking target src/kosmickrisp/kosmicomp
+ld: warning: ignoring duplicate libraries: '-lz'
+[5/5] Linking target src/kosmickrisp/vulkan/libvulkan_kosmickrisp.dylib
+ld: warning: ignoring duplicate libraries: '-lz'

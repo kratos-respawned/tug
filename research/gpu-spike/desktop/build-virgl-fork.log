@@ -1,0 +1,165 @@
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /Users/kratos/hehe/tug-gpu-spike/venv-fork/bin/python3.15 -m pip install --upgrade pip
+Cloning into 'venus-protocol-1.1.3'...
+The Meson build system
+Version: 1.12.1
+Source dir: /Users/kratos/hehe/tug-gpu-spike/virglrenderer-fork
+Build dir: /Users/kratos/hehe/tug-gpu-spike/build-virgl-fork
+Build type: native build
+Project name: virglrenderer
+Project version: 1.3.0
+C compiler for the host machine: cc (clang 21.0.0 "Apple clang version 21.0.0 (clang-2100.4.1.1)")
+C linker for the host machine: cc ld64 27106.1
+Host machine cpu family: aarch64
+Host machine cpu: aarch64
+Compiler for C supports arguments -Werror=enum-int-mismatch: NO 
+Compiler for C supports arguments -Werror=implicit-function-declaration: YES 
+Compiler for C supports arguments -Werror=missing-prototypes: YES 
+Compiler for C supports arguments -Werror=pedantic: YES 
+Compiler for C supports arguments -Wmissing-prototypes: YES 
+Compiler for C supports arguments -Werror=incompatible-pointer-types: YES 
+Compiler for C supports arguments -Werror=int-to-pointer-cast: YES 
+Compiler for C supports arguments -Werror=switch: YES 
+Compiler for C supports arguments -Wno-overlength-strings: YES 
+Compiler for C supports arguments -Wno-missing-field-initializers: YES 
+Compiler for C supports arguments -Werror=format: YES 
+Compiler for C supports arguments -fvisibility=hidden: YES 
+Compiler for C supports arguments -fno-strict-aliasing: YES 
+Program python3 found: YES (/Users/kratos/hehe/tug-gpu-spike/venv-fork/bin/python3)
+Run-time dependency threads found: YES
+Found pkg-config: YES (/opt/homebrew/bin/pkg-config) 3.0.11
+Run-time dependency epoxy found: YES 1.5.10
+Library m found: YES
+Did not find CMake 'cmake'
+Found CMake: NO
+Run-time dependency libdrm found: NO  (tried pkg-config, framework and cmake)
+Run-time dependency libdrm_amdgpu found: NO  (tried pkg-config, framework and cmake)
+Has header "sys/uio.h" : YES 
+Has header "dlfcn.h" : YES 
+Checking for function "pthread_setaffinity_np" with dependency threads: NO 
+Has header "pthread_np.h" : NO 
+Has header "sys/eventfd.h" : NO 
+Has header "sys/select.h" : YES 
+Has header "linux/dma-buf.h" : NO 
+Has header "linux/udmabuf.h" : NO 
+Run-time dependency appleframeworks found: YES (Metal)
+Checking for function "bswap32" : YES 
+Checking for function "bswap64" : YES 
+Checking for function "clz" : YES 
+Checking for function "clzll" : YES 
+Checking for function "expect" : YES 
+Checking for function "ffs" : YES 
+Checking for function "ffsll" : YES 
+Checking for function "popcount" : YES 
+Checking for function "popcountll" : YES 
+Checking for function "types_compatible_p" : YES 
+Checking for function "unreachable" : YES 
+Compiler for C supports function attribute const: YES 
+Compiler for C supports function attribute flatten: YES 
+Compiler for C supports function attribute format: YES 
+Compiler for C supports function attribute malloc: YES 
+Compiler for C supports function attribute noreturn: YES 
+Compiler for C supports function attribute packed: YES 
+Compiler for C supports function attribute pure: YES 
+Compiler for C supports function attribute returns_nonnull: YES 
+Compiler for C supports function attribute unused: YES 
+Compiler for C supports function attribute warn_unused_result: YES 
+Compiler for C supports function attribute weak: YES 
+Compiler for C supports function attribute aligned: YES 
+Checking for function "memfd_create" : NO 
+Checking for function "pipe2" : YES 
+Checking for function "strtok_r" : YES 
+Checking for function "timespec_get" : YES 
+Has header "epoxy/egl.h" with dependency epoxy: NO 
+Has header "epoxy/glx.h" with dependency epoxy: NO 
+Header "stdlib.h" has symbol "__STDC_NO_VLA__" : NO 
+../../../virglrenderer-fork/meson.build:378: WARNING: add_languages is missing native:, assuming languages are wanted for both host and build.
+Objective-C compiler for the host machine: clang (clang 21.0.0)
+Objective-C linker for the host machine: clang ld64 27106.1
+Compiler for Objective-C supports arguments -Werror=enum-int-mismatch: NO 
+Compiler for Objective-C supports arguments -Werror=implicit-function-declaration: YES 
+Compiler for Objective-C supports arguments -Werror=missing-prototypes: YES 
+Compiler for Objective-C supports arguments -Werror=pedantic: YES 
+Compiler for Objective-C supports arguments -Wmissing-prototypes: YES 
+Compiler for Objective-C supports arguments -Werror=incompatible-pointer-types: YES 
+Compiler for Objective-C supports arguments -Werror=int-to-pointer-cast: YES 
+Compiler for Objective-C supports arguments -Werror=switch: YES 
+Compiler for Objective-C supports arguments -Wno-overlength-strings: YES 
+Compiler for Objective-C supports arguments -Wno-missing-field-initializers: YES 
+Compiler for Objective-C supports arguments -Werror=format: YES 
+Compiler for Objective-C supports arguments -fvisibility=hidden: YES 
+Compiler for Objective-C supports arguments -fno-strict-aliasing: YES 
+Run-time dependency venus-protocol found: NO  (tried pkg-config, framework and cmake)
+Looking for a fallback subproject for the dependency venus-protocol
+
+Executing subproject venus-protocol for machine: host 
+
+venus-protocol| Project name: venus-protocol
+venus-protocol| Project version: 1.1.3
+venus-protocol| C compiler for the host machine: cc (clang 21.0.0 "Apple clang version 21.0.0 (clang-2100.4.1.1)")
+venus-protocol| C linker for the host machine: cc ld64 27106.1
+venus-protocol| Program python3 (mako) found: YES (/Users/kratos/hehe/tug-gpu-spike/venv-fork/bin/python3) modules: mako
+venus-protocol| Build targets in project: 3
+venus-protocol| Subproject venus-protocol finished.
+
+Dependency venus-protocol for host machine from subproject subprojects/venus-protocol-1.1.3 found: YES 1.1.3
+Run-time dependency appleframeworks found: YES (Foundation)
+Configuring config.h using configuration
+Program python3 (yaml) found: YES (/Users/kratos/hehe/tug-gpu-spike/venv-fork/bin/python3) modules: yaml
+Dependency appleframeworks (modules: Foundation) for host machine found: YES unknown (cached)
+Found pkg-config: YES (/opt/homebrew/bin/pkg-config) 3.0.11
+Configuring virgl-version.h using configuration
+Build targets in project: 10
+NOTICE: Future-deprecated features used:
+ * 1.1.0: {'"boolean option" keyword argument "value" of type str'}
+
+virglrenderer 1.3.0
+
+  Directories
+    prefix              : /Users/kratos/hehe/tug-gpu-spike/out-fork
+    libdir              : lib
+
+  Configuration
+    c_args              : 
+    vrend               : true
+    egl                 : false
+    glx                 : false
+    gbm                 : false
+    metal               : true
+    venus               : true
+    neptune             : false
+    drm-amdgpu          : false
+    drm-asahi           : false
+    drm-i915            : false
+    drm-panfrost        : false
+    drm-msm             : false
+    render server mode  : thread
+    render server worker: thread
+    video               : false
+    vtest               : false
+    tests               : false
+    fuzzer              : false
+    tracing             : none
+    unstable-apis       : false
+
+  Subprojects (for host machine)
+    venus-protocol      : YES
+
+  User defined options
+    buildtype           : release
+    check-gl-errors     : false
+    libdir              : lib
+    neptune             : false
+    prefix              : /Users/kratos/hehe/tug-gpu-spike/out-fork
+    render-server-mode  : thread
+    render-server-worker: thread
+    tests               : false
+    venus               : true
+    video               : false
+    vtest               : false
+    vulkan-dload        : true
+
+Found ninja-1.13.2 at /opt/homebrew/bin/ninja
+/Users/kratos/hehe/tug-gpu-spike/out-fork/lib/libvirglrenderer.1.dylib: replacing existing signature
+-rwxr-xr-x@ 1 kratos  staff  1795712  9 Dec 21:41 /Users/kratos/hehe/tug-gpu-spike/out-fork/lib/libvirglrenderer.1.dylib

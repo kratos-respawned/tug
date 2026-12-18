@@ -1,0 +1,1 @@
+seconds 11  frames a second 87.5  min second 74  1% low 40.0  copy+upload 2.11 ms  app CPU avg 66 % max 85 %  footprint last 5815MB

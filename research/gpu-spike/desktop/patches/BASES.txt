@@ -1,0 +1,3 @@
+mesa: https://gitlab.freedesktop.org/mesa/mesa.git at f8069bb2f043fa6064cd50b2ab6ce8873cde6a7b
+libkrun: https://github.com/libkrun/libkrun at c4d283c233bc0ae1993c289ec2a1b4da2242f1f8
+virglrenderer-fork: https://github.com/utmapp/virglrenderer.git at 5d8ee23e6c98eac198f31af184fa18f32577ac26

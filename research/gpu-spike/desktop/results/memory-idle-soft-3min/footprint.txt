@@ -1,0 +1,52 @@
+======================================================================
+TugGpuSpike [88573]: 64-bit    Footprint: 4686 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+4247 MB        0 B          0 B      49249    Untagged
+ 221 MB        0 B          0 B         11    Malloc Large
+ 101 MB        0 B          0 B         14    IOSurface
+  56 MB        0 B          0 B         28    Malloc Small
+  43 MB        0 B      2288 KB         30    IOAccelerator (graphics)
+7082 KB        0 B          0 B          1    page table
+1792 KB        0 B        16 KB         59    Stack
+1625 KB        0 B          0 B        940    __DATA_DIRTY
+1568 KB        0 B          0 B         16    Malloc Metadata
+1536 KB        0 B          0 B         11    Owned physical footprint (unmapped) (graphics)
+1178 KB        0 B          0 B       1066    __DATA
+1008 KB        0 B          0 B          7    CoreUI Image Data
+ 688 KB      32 KB          0 B       1066    __DATA_CONST
+ 547 KB        0 B          0 B       2856    unused dyld shared cache area
+ 443 KB        0 B          0 B        700    __AUTH
+ 416 KB        0 B          0 B         22    CoreAnimation
+ 272 KB        0 B          0 B          1    Malloc Tiny
+ 256 KB        0 B          0 B          2    Accelerate Framework
+ 128 KB        0 B          0 B          8    VM_MEMORY_28
+ 112 KB        0 B          0 B          4    __TPRO_CONST
+  80 KB        0 B          0 B          3    Malloc Nano
+  64 KB        0 B          0 B          2    IOAccelerator
+  64 KB        0 B          0 B          7    IOKit
+  47 KB        0 B          0 B          1    __OBJC_RW
+  32 KB        0 B          0 B          1    Activity Tracing
+  32 KB        0 B          0 B          2    CoreGraphics
+  16 KB        0 B          0 B          1    Deferred Reclaim
+  16 KB        0 B          0 B          1    OS Alloc Once
+  16 KB        0 B          0 B          1    CG Image
+  16 KB        0 B          0 B          1    Foundation
+  16 KB        0 B          0 B          1    ColorSync
+    0 B      16 MB          0 B         30    mapped file
+    0 B    9088 KB          0 B       1152    __TEXT
+    0 B     640 KB          0 B          9    __LINKEDIT
+    0 B        0 B          0 B          1    __OBJC_RO
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B       1053    __AUTH_CONST
+    0 B        0 B          0 B         15    Owned physical footprint (unmapped)
+    ---        ---          ---        ---    ---
+4686 MB      26 MB      2304 KB      58376    TOTAL
+
+Auxiliary data:
+    phys_footprint: 4687 MB
+    phys_footprint_peak: 6739 MB
+

@@ -1,0 +1,1 @@
+memory footprint 6673 MB: guest blocks 6148, graphics 13, internal 6531, compressed 3523, peak 6796

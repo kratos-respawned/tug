@@ -1,0 +1,3 @@
+fragment not applied: CONFIG_DRM=n (have y)
+fragment not applied: CONFIG_SOUND=n (have y)
+kernel 6.18.66-tug -> build/guest/Image-gpu

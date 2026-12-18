@@ -1,0 +1,5 @@
+debugfs 1.47.4 (6-Mar-2025)
+rm: File not found by ext2_lookup while trying to resolve filename
+Building for production...
+Build complete! (0.16 sec)
+/Users/kratos/hehe/tug-gpu-spike/TugGpuSpike.app: replacing existing signature

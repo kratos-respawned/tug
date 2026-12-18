@@ -1,0 +1,8 @@
+/Users/kratos/hehe/tug-gpu-spike/launcher: replacing existing signature
+debugfs 1.47.4 (6-Mar-2025)
+rm: File not found by ext2_lookup while trying to resolve filename
+[2026-12-08T17:46:21.667460Z WARN  krun_rutabaga_gfx::virgl_renderer] virglrenderer: proxy: proxy server with pid -1
+[2026-12-08T17:46:23.148445Z WARN  krun_rutabaga_gfx::virgl_renderer] virglrenderer: server: socket disconnected
+[2026-12-08T17:48:33.332829Z WARN  krun_rutabaga_gfx::virgl_renderer] virglrenderer: server: socket disconnected
+[2026-12-08T17:52:53.810451Z WARN  krun_rutabaga_gfx::virgl_renderer] virglrenderer: server: socket disconnected
+exit 0

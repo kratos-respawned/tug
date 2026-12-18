@@ -1,0 +1,290 @@
+diff --git a/src/kosmickrisp/vulkan/kk_bo.c b/src/kosmickrisp/vulkan/kk_bo.c
+index e12ee6b01c3..a6b9285af7e 100644
+--- a/src/kosmickrisp/vulkan/kk_bo.c
++++ b/src/kosmickrisp/vulkan/kk_bo.c
+@@ -95,11 +95,11 @@ fail_heap:
+ void
+ kk_destroy_bo(struct kk_device *dev, struct kk_bo *bo)
+ {
+-   /* We may only have a mapped buffer, for example if the memory was imported
+-    * from a host pointer */
++   /* A host pointer import keeps its buffer resident, and has a heap only once
++    * a tiled image was bound to it */
+    if (bo->mtl_handle)
+       kk_device_remove_heap_from_residency_set(dev, bo->mtl_handle);
+-   else
++   if (bo->host_import)
+       kk_device_remove_buffer_from_residency_set(dev, bo->map);
+ 
+    mtl_release(bo->map);
+diff --git a/src/kosmickrisp/vulkan/kk_bo.h b/src/kosmickrisp/vulkan/kk_bo.h
+index d1590b99140..7bdd5ba52d2 100644
+--- a/src/kosmickrisp/vulkan/kk_bo.h
++++ b/src/kosmickrisp/vulkan/kk_bo.h
+@@ -23,6 +23,9 @@ struct kk_bo {
+    uint64_t size_B;
+    uint64_t gpu; // GPU address
+    void *cpu;    // CPU address
++   /* map was imported from a host pointer; mtl_handle, if set, is a private
++    * heap that only backs tiled images */
++   bool host_import;
+ };
+ 
+ struct kk_ptr {
+diff --git a/src/kosmickrisp/vulkan/kk_buffer.c b/src/kosmickrisp/vulkan/kk_buffer.c
+index 73fd1f5bd44..1301f3fc4df 100644
+--- a/src/kosmickrisp/vulkan/kk_buffer.c
++++ b/src/kosmickrisp/vulkan/kk_buffer.c
+@@ -155,13 +155,13 @@ kk_bind_buffer_memory(struct kk_device *dev, const VkBindBufferMemoryInfo *info)
+    VK_FROM_HANDLE(kk_device_memory, mem, info->memory);
+    VK_FROM_HANDLE(kk_buffer, buffer, info->buffer);
+ 
+-   if (mem->bo->mtl_handle) {
++   if (!mem->bo->host_import) {
+       buffer->metal.handle = mtl_new_buffer_with_length(
+          mem->bo->mtl_handle, buffer->vk.size, info->memoryOffset);
+       buffer->metal.offset = 0u;
+    } else {
+-      /* If the memory is not heap backed, for example if we imported a host
+-       * pointer, use the mapped buffer directly and retain a reference */
++      /* A host pointer import uses its mapped buffer directly, even once a
++       * tiled image gave it a private heap, and retains a reference */
+       buffer->metal.handle = mem->bo->map;
+       buffer->metal.offset = info->memoryOffset;
+       mtl_retain(buffer->metal.handle);
+diff --git a/src/kosmickrisp/vulkan/kk_device_memory.c b/src/kosmickrisp/vulkan/kk_device_memory.c
+index 797175ef4b9..d3b27292198 100644
+--- a/src/kosmickrisp/vulkan/kk_device_memory.c
++++ b/src/kosmickrisp/vulkan/kk_device_memory.c
+@@ -80,8 +80,7 @@ kk_GetMemoryHostPointerPropertiesEXT(
+    default:
+       return vk_error(dev, VK_ERROR_INVALID_EXTERNAL_HANDLE);
+    }
+-   pMemoryHostPointerProperties->memoryTypeBits =
+-      BITFIELD_MASK(pdev->mem_type_count);
++   pMemoryHostPointerProperties->memoryTypeBits = pdev->host_visible_mem_types;
+ 
+    return VK_SUCCESS;
+ }
+@@ -131,10 +130,12 @@ kk_AllocateMemory(VkDevice device, const VkMemoryAllocateInfo *pAllocateInfo,
+          mem->bo->size_B = mtl_heap_get_size(mem->bo->mtl_handle);
+          kk_device_add_heap_to_residency_set(dev, mem->bo->mtl_handle);
+       } else if (import_host) {
+-         /* We can't create a heap from a host pointer. The imported memory will
+-          * only be usable for buffers */
++         /* We can't create a heap from a host pointer. Buffers and linear
++          * images use the imported buffer; tiled images get a private heap
++          * when first bound (kk_image_plane_bind) */
+          mem->bo->map = mtl_new_buffer_with_bytes_no_copy(
+             dev->mtl_handle, host_info->pHostPointer, mem->vk.size);
++         mem->bo->host_import = true;
+          mem->bo->size_B = mtl_buffer_get_length(mem->bo->map);
+          kk_device_add_buffer_to_residency_set(dev, mem->bo->map);
+       }
+@@ -296,8 +297,9 @@ kk_GetMemoryMetalHandleEXT(
+           VK_EXTERNAL_MEMORY_HANDLE_TYPE_MTLHEAP_BIT_EXT);
+    VK_FROM_HANDLE(kk_device_memory, mem, pGetMetalHandleInfo->memory);
+ 
+-   /* In some cases, such as host pointer imports, we don't have a MTLHeap */
+-   if (!mem->bo->mtl_handle)
++   /* A host pointer import has no MTLHeap to export; a private heap there only
++    * backs tiled images */
++   if (mem->bo->host_import)
+       return vk_error(device, VK_ERROR_INVALID_EXTERNAL_HANDLE);
+ 
+    /* From the Vulkan spec of vkGetMemoryMetalHandleEXT:
+diff --git a/src/kosmickrisp/vulkan/kk_image.c b/src/kosmickrisp/vulkan/kk_image.c
+index dd4ad75a911..7f34ec17749 100644
+--- a/src/kosmickrisp/vulkan/kk_image.c
++++ b/src/kosmickrisp/vulkan/kk_image.c
+@@ -16,6 +16,8 @@
+ #include "kosmickrisp/bridge/mtl_bridge.h"
+ #include "kosmickrisp/bridge/vk_to_mtl_map.h"
+ 
++#include "util/u_atomic.h"
++
+ #include "vk_enum_defines.h"
+ #include "vk_enum_to_str.h"
+ #include "vk_format.h"
+@@ -107,9 +109,11 @@ kk_get_image_plane_format_features(struct kk_physical_device *pdev,
+       features |= VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_DEPTH_COMPARISON_BIT;
+    }
+ 
+-   /* We disable A8 format due to lower blend pass issues */
+-   if (va_format->color && tiling != VK_IMAGE_TILING_LINEAR &&
+-       vk_format != VK_FORMAT_A8_UNORM) {
++   /* We disable A8 format due to lower blend pass issues. Linear (buffer
++    * backed) textures can be render targets in Metal too: dma-buf sharing in
++    * virtual machines (virglrenderer on macOS) needs renderable linear images.
++    */
++   if (va_format->color && vk_format != VK_FORMAT_A8_UNORM) {
+       features |= VK_FORMAT_FEATURE_2_COLOR_ATTACHMENT_BIT;
+       features |= VK_FORMAT_FEATURE_2_BLIT_DST_BIT;
+       // TODO_KOSMICKRISP Support snorm formats once the following spec issue is
+@@ -322,15 +326,13 @@ kk_GetPhysicalDeviceImageFormatProperties2(
+        pImageFormatInfo->type == VK_IMAGE_TYPE_3D)
+       return VK_ERROR_FORMAT_NOT_SUPPORTED;
+ 
+-   /* TODO_KOSMICKRISP Linear images cannot be used as color attachments as long
+-    * as input attachments are changed to arrays. Vulkan specifies that any
+-    * image format supporting the color attachment feature also supports being
+-    * used as an input attachment, and Metal disallows arrays for linear
+-    * textures.
++   /* Linear (buffer-backed) textures are 2D only, input attachments are 2D
++    * arrays: a linear plane gets a 2D texture and a 2D array view of it (see
++    * kk_image_plane_create_texture), so linear images can be input attachments.
++    * Depth/stencil formats have no linear support in Metal.
+     */
+    if (pImageFormatInfo->tiling == VK_IMAGE_TILING_LINEAR &&
+-       (all_usage & (VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+-                     VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT)))
++       (all_usage & VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT))
+       return VK_ERROR_FORMAT_NOT_SUPPORTED;
+ 
+    if (ycbcr_info && pImageFormatInfo->type != VK_IMAGE_TYPE_2D)
+@@ -450,14 +452,10 @@ kk_GetPhysicalDeviceImageFormatProperties2(
+          ext_mem_props = &kk_mtlheap_mem_props;
+          break;
+       case VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT:
+-      case VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_MAPPED_FOREIGN_MEMORY_BIT_EXT: {
+-         if (pImageFormatInfo->tiling != VK_IMAGE_TILING_LINEAR) {
+-            return vk_errorf(pdev, VK_ERROR_FORMAT_NOT_SUPPORTED,
+-                             "host memory import image must be linear");
+-         }
++      case VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_MAPPED_FOREIGN_MEMORY_BIT_EXT:
++         /* Tiled images get a private heap when bound (kk_image_plane_bind) */
+          ext_mem_props = &kk_host_mem_props;
+          break;
+-      }
+       default:
+          /* From the Vulkan 1.3.256 spec:
+           *
+@@ -615,6 +613,31 @@ kk_image_init(struct kk_device *dev, struct kk_image *image,
+                            &image->planes[plane].layout);
+    }
+ 
++   /* virglrenderer (Venus on macOS) emulates dma-bufs with LINEAR host images
++    * and keeps the importer's VkImageDrmFormatModifierExplicitCreateInfoEXT
++    * chained: the image must use the exporter's row pitch, or the shared
++    * memory is read with the wrong stride.
++    */
++   const VkImageDrmFormatModifierExplicitCreateInfoEXT *explicit_info =
++      vk_find_struct_const(pCreateInfo->pNext,
++                           IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT);
++   if (explicit_info && pCreateInfo->tiling == VK_IMAGE_TILING_LINEAR) {
++      struct kk_image_layout *layout = &image->planes[0].layout;
++      const VkSubresourceLayout *plane_layout = &explicit_info->pPlaneLayouts[0];
++      const uint64_t row_B =
++         util_format_get_stride(layout->format.pipe, layout->width_px);
++      if (image->plane_count != 1 ||
++          explicit_info->drmFormatModifierPlaneCount != 1 ||
++          plane_layout->offset != 0 || plane_layout->rowPitch < row_B ||
++          plane_layout->rowPitch > UINT32_MAX ||
++          plane_layout->rowPitch % layout->align_B)
++         return VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT;
++      layout->linear_stride_B = plane_layout->rowPitch;
++      layout->layer_stride_B = plane_layout->rowPitch * layout->height_px;
++      layout->size_B = layout->layer_stride_B;
++      layout->level_offsets_B[1] = layout->layer_stride_B;
++   }
++
+    return VK_SUCCESS;
+ }
+ 
+@@ -886,9 +909,32 @@ kk_image_plane_create_texture(struct kk_image_plane *plane,
+    uint64_t mem_offset_B = plane->mem_offset_B + offset_B;
+ 
+    /* Linear textures in Metal need to be allocated through a buffer... */
+-   if (plane->layout.linear)
+-      return mtl_new_texture_with_descriptor_linear(plane->mem->bo->map, layout,
+-                                                    mem_offset_B);
++   if (plane->layout.linear) {
++      /* Metal requires buffer-backed textures to be plain 2D, so a linear
++       * array layout gets a 2D texture and an array view of it. */
++      if (layout->type != MTL_TEXTURE_TYPE_2D_ARRAY || layout->layers != 1)
++         return mtl_new_texture_with_descriptor_linear(plane->mem->bo->map,
++                                                       layout, mem_offset_B);
++
++      struct kk_image_layout layout_2d = *layout;
++      layout_2d.type = MTL_TEXTURE_TYPE_2D;
++      mtl_texture *texture = mtl_new_texture_with_descriptor_linear(
++         plane->mem->bo->map, &layout_2d, mem_offset_B);
++      if (!texture)
++         return NULL;
++
++      const struct kk_view_layout view_layout = {
++         .view_type = VK_IMAGE_VIEW_TYPE_2D_ARRAY,
++         .sample_count_sa = 1,
++         .format.pipe = layout->format.pipe,
++         .format.mtl = layout->format.mtl,
++         .num_levels = 1,
++         .array_len = 1,
++      };
++      mtl_texture *view = mtl_new_texture_view_with(texture, &view_layout, false);
++      mtl_release(texture);
++      return view;
++   }
+ 
+    return mtl_new_texture_with_descriptor(plane->mem->bo->mtl_handle, layout,
+                                           mem_offset_B);
+@@ -904,7 +950,20 @@ kk_image_plane_bind(struct kk_device *dev, struct kk_image *image,
+                                &plane_align_B);
+    *offset_B = align64(*offset_B, plane_align_B);
+ 
+-   assert(plane->layout.linear || mem->bo->mtl_handle);
++   /* Memory imported from a host pointer has no heap, which tiled textures
++    * need. Give it a private heap of its size on the first tiled bind: tiled
++    * contents are opaque to the host, so they needn't live in the imported
++    * pages. Binds may race, so only one heap is kept. */
++   if (!plane->layout.linear && !mem->bo->mtl_handle) {
++      mtl_heap *heap =
++         mtl_new_heap(dev->mtl_handle, mem->bo->size_B, KK_MTL_RESOURCE_OPTIONS);
++      if (!heap)
++         return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
++      if (p_atomic_cmpxchg_ptr(&mem->bo->mtl_handle, NULL, heap) == NULL)
++         kk_device_add_heap_to_residency_set(dev, heap);
++      else
++         mtl_release(heap);
++   }
+ 
+    plane->mem = mem;
+    plane->mem_offset_B = *offset_B;
+diff --git a/src/kosmickrisp/vulkan/kk_physical_device.c b/src/kosmickrisp/vulkan/kk_physical_device.c
+index a6e4a1ca726..cabded5bd12 100644
+--- a/src/kosmickrisp/vulkan/kk_physical_device.c
++++ b/src/kosmickrisp/vulkan/kk_physical_device.c
+@@ -1216,13 +1216,22 @@ kk_enumerate_physical_devices(struct vk_instance *_instance)
+       .used = kk_get_sysmem_heap_used,
+    };
+ 
++   /* Must precede the host-visible type: the spec orders a type whose
++    * propertyFlags are a strict subset of another's first. */
+    pdev->mem_types[pdev->mem_type_count++] = (VkMemoryType){
++      .propertyFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
++      .heapIndex = sysmem_heap_idx,
++   };
++
++   uint32_t host_visible_idx = pdev->mem_type_count++;
++   pdev->mem_types[host_visible_idx] = (VkMemoryType){
+       .propertyFlags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                        VK_MEMORY_PROPERTY_HOST_COHERENT_BIT |
+                        VK_MEMORY_PROPERTY_HOST_CACHED_BIT |
+                        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+       .heapIndex = sysmem_heap_idx,
+    };
++   pdev->host_visible_mem_types = BITFIELD_BIT(host_visible_idx);
+ 
+    assert(pdev->mem_heap_count <= ARRAY_SIZE(pdev->mem_heaps));
+    assert(pdev->mem_type_count <= ARRAY_SIZE(pdev->mem_types));
+diff --git a/src/kosmickrisp/vulkan/kk_physical_device.h b/src/kosmickrisp/vulkan/kk_physical_device.h
+index 1c05ffcdb63..b3948bff90c 100644
+--- a/src/kosmickrisp/vulkan/kk_physical_device.h
++++ b/src/kosmickrisp/vulkan/kk_physical_device.h
+@@ -71,6 +71,7 @@ struct kk_physical_device {
+    // TODO: add mapable VRAM heap if possible
+    struct kk_memory_heap mem_heaps[3];
+    VkMemoryType mem_types[3];
++   uint32_t host_visible_mem_types;
+    uint8_t mem_heap_count;
+    uint8_t mem_type_count;
+ 
