@@ -206,6 +206,10 @@ final class SurfaceView: NSView {
     var offset: CGPoint = .zero {
         didSet { placePicture() }
     }
+    // Mac points per surface point: below 1 when the window shows the app smaller than it draws.
+    var zoom = 1.0 {
+        didSet { placePicture() }
+    }
 
     init(surface: UInt32, input: Input) {
         self.surface = surface
@@ -246,7 +250,7 @@ final class SurfaceView: NSView {
     }
 
     private func placePicture() {
-        picture.frame = CGRect(origin: CGPoint(x: -offset.x, y: -offset.y), size: pictureSize)
+        picture.frame = CGRect(x: -offset.x * zoom, y: -offset.y * zoom, width: pictureSize.width * zoom, height: pictureSize.height * zoom)
     }
 
     func surfacePoint(_ event: NSEvent) -> CGPoint {
@@ -256,7 +260,7 @@ final class SurfaceView: NSView {
 
     func surfacePoint(inWindow location: CGPoint) -> CGPoint {
         let point = convert(location, from: nil)
-        return CGPoint(x: point.x + offset.x, y: point.y + offset.y)
+        return CGPoint(x: point.x / zoom + offset.x, y: point.y / zoom + offset.y)
     }
 
     override func mouseMoved(with event: NSEvent) { input.pointerMoved(in: self, event) }
