@@ -123,6 +123,28 @@ func publishApps(instance Instance) {
 	}
 	gui.SetAndroidApps(instance.Name, apps, icons)
 	log.Printf("Android %s: %d launcher apps in %v", instance.Name, len(apps), time.Since(started).Round(time.Millisecond))
+	packages := []string{}
+	for _, activity := range activities {
+		if !slices.Contains(packages, activity.Package) {
+			packages = append(packages, activity.Package)
+		}
+	}
+	verifyCode(instance, packages)
+}
+
+// Android skips dexopt when it installs a debuggable app, as every debug build is, so the app checks its code at
+// each cold start: 0.8 s of PagarBook's 1.1 s. verify keeps the app debuggable and skips an app compiled already.
+func verifyCode(instance Instance, packages []string) {
+	script := "for p in " + strings.Join(packages, " ") + "; do cmd package compile -m verify $p >/dev/null; done"
+	command, done, err := execIn(instance, []string{"/system/bin/sh", "-c", script}, false)
+	if err != nil {
+		log.Printf("Android %s: %v", instance.Name, err)
+		return
+	}
+	defer done()
+	if output, err := command.CombinedOutput(); err != nil {
+		log.Printf("Android %s: verify: %v %s", instance.Name, err, output)
+	}
 }
 
 func launcherActivities(instance Instance) ([]launcherActivity, error) {
