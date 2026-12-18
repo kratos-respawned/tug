@@ -30,6 +30,7 @@ struct Sidebar: View {
         case .networks: engine.networks.value?.count
         case .machines: engine.machines.count
         case .vms: engine.virtualMachines.count
+        case .android: engine.state.isUp ? engine.androids.count : nil
         case .settings: nil
         }
     }

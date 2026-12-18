@@ -153,7 +153,7 @@ private struct RunningDesktops: View {
                                 SmallButton(title: "Open a shell in \(machine.name)", symbol: "apple.terminal") {
                                     MachineCommands(engine: engine, navigation: navigation, askToDelete: { _ in }).openShell(machine)
                                 }
-                                SmallButton(title: "Stop \(machine.name)", symbol: "stop.fill") { engine.perform(.stop, on: machine.id) }
+                                SmallButton(title: "Stop \(machine.name)", symbol: "stop.fill") { engine.perform(MachineAction.stop, on: machine.id) }
                             }
                         }
                     }

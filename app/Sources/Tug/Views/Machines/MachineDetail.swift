@@ -60,11 +60,11 @@ struct MachineDetail: View {
     private var actions: some View {
         HStack(spacing: 6) {
             if machine.state == .running || machine.state == .stopping {
-                Button("Stop") { engine.perform(.stop, on: machine.id) }
+                Button("Stop") { engine.perform(MachineAction.stop, on: machine.id) }
                     .buttonStyle(FlatButtonStyle())
                     .disabled(machine.state.isBusy)
             } else {
-                Button("Start") { engine.perform(.start, on: machine.id) }
+                Button("Start") { engine.perform(MachineAction.start, on: machine.id) }
                     .buttonStyle(FlatButtonStyle(kind: .primary))
                     .disabled(machine.state.isBusy)
                     .help(engine.state.isUp ? "Start \(machine.name)" : "Start the engine, then \(machine.name)")

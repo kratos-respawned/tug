@@ -14,6 +14,8 @@ final class LiveEngine: Engine {
     private(set) var machine = MachineUsage(cpu: 0, cpuCount: 0, memory: 0, memoryLimit: 0)
     private(set) var failure: EngineFailure?
     private(set) var machines: [Machine] = []
+    private(set) var androids: [AndroidInstance] = []
+    private(set) var androidApps: [AndroidApp] = []
     let vmLimits = VMLimits.mac
     private var status: Status?
     private var savedSettings: Settings
@@ -54,6 +56,9 @@ final class LiveEngine: Engine {
     @ObservationIgnored private var listedMachines: [MachineInfo] = []
     @ObservationIgnored private var machineWork: [Machine.ID: MachineStatus] = [:]
     @ObservationIgnored private var newMachines: [Machine.ID: Machine] = [:]
+    @ObservationIgnored private var listedAndroids: [AndroidInfo] = []
+    @ObservationIgnored private var androidWork: [AndroidInstance.ID: AndroidStatus] = [:]
+    @ObservationIgnored private var appsReadAt: Date?
 
     init() {
         savedSettings = (try? Settings.load()) ?? Settings()
@@ -69,6 +74,7 @@ final class LiveEngine: Engine {
         connect()
         vms.reload()
         Task { await refreshMachines() }
+        refreshAndroidApps()
     }
 
     // tugd's sockets, the saved machine list and the VMs folder all live in the home.
@@ -136,6 +142,8 @@ final class LiveEngine: Engine {
         mirror.stop()
         meter.stopAll()
         status = nil
+        listedAndroids = []
+        showAndroids()
         machine = Self.resting(savedSettings)
         settle()
         Task { await refreshMachines() }
@@ -196,6 +204,11 @@ final class LiveEngine: Engine {
         if let machines = status.machines {
             listedMachines = machines
             showMachines()
+        }
+        if let androids = status.androids {
+            listedAndroids = androids
+            showAndroids()
+            refreshAndroidApps()
         }
     }
 
@@ -452,6 +465,66 @@ final class LiveEngine: Engine {
         machines = (listed + waiting).sorted { $0.name < $1.name }
     }
 
+    // MARK: Android
+
+    func perform(_ action: AndroidAction, on name: AndroidInstance.ID) {
+        androidWork[name] = action.busy
+        showAndroids()
+        Task {
+            do {
+                try await wake()
+                _ = try await ControlClient().android(action.request(for: name))
+            } catch {
+                fail(error)
+            }
+            androidWork[name] = nil
+            if let listed = try? await ControlClient().android(.list).androids { listedAndroids = listed }
+            showAndroids()
+        }
+    }
+
+    // Through the instance's window session, as an APK dropped on one of its windows.
+    func install(_ apks: [URL], on name: AndroidInstance.ID) {
+        Task {
+            do {
+                let sessions = try await ControlClient().apps(.windows).sessions ?? []
+                guard let session = sessions.first(where: { $0.android == name }) else { throw AndroidError.noWindowSession(name) }
+                for apk in apks {
+                    _ = try await ControlClient().android(.install(session: session.id, file: apk.absoluteString))
+                }
+            } catch {
+                fail(error)
+            }
+        }
+    }
+
+    private func showAndroids() {
+        let listed = listedAndroids.map { info in
+            AndroidInstance(name: info.name, state: androidWork[info.name] ?? AndroidStatus(reported: info.state), adbPort: info.adbPort,
+                            memory: info.memoryBytes)
+        }
+        let new = androidWork.filter { name, _ in !listed.contains { $0.name == name } }
+            .map { AndroidInstance(name: $0.key, state: $0.value, adbPort: 0) }
+        androids = (listed + new).sorted { $0.name < $1.name }
+    }
+
+    // Launchers change only when Android installs or removes an app, so the folder is read again only when it changed.
+    private func refreshAndroidApps() {
+        let readAt = appsReadAt
+        Task {
+            guard let (changedAt, apps) = await Self.androidApps(changedSince: readAt) else { return }
+            appsReadAt = changedAt
+            androidApps = apps
+        }
+    }
+
+    @concurrent
+    private static func androidApps(changedSince readAt: Date?) async -> (Date, [AndroidApp])? {
+        let changedAt = (try? FileManager.default.attributesOfItem(atPath: Paths.appLaunchers.path))?[.modificationDate] as? Date ?? .distantPast
+        guard changedAt != readAt else { return nil }
+        return (changedAt, AndroidApp.installed())
+    }
+
     // MARK: Desktop VMs
 
     func perform(_ action: VMAction, on vm: VirtualMachine.ID) {
@@ -501,6 +574,16 @@ private extension EngineSettings {
         changed.subnet = subnet.isEmpty ? nil : subnet
         changed.idleStopSeconds = idleStopSeconds
         return changed
+    }
+}
+
+private enum AndroidError: Error, CustomStringConvertible {
+    case noWindowSession(String)
+
+    var description: String {
+        switch self {
+        case .noWindowSession(let name): "Start \(name) to install an APK in it."
+        }
     }
 }
 
