@@ -10,12 +10,15 @@ final class AppHost: NSObject, NSApplicationDelegate {
     enum Start {
         case session(String, claim: String?)
         case launch(machine: String, desktop: String)
-        case android(instance: String, component: String)
+        case android(AndroidApp)
     }
 
     private let start: Start
     private var session = ""
     private var claim: String?
+    // Set when the host knows the Android app it shows, so a click on its Dock icon can start the app again.
+    private var app: AndroidApp?
+    private var quitWhenEmpty: Task<Void, Never>?
     private let debugSocketPath: String?
     private let clipboard = Clipboard()
     private let measurements = Measurements()
@@ -27,6 +30,8 @@ final class AppHost: NSObject, NSApplicationDelegate {
     private var quitting = false
     private var quitAskedAt: ContinuousClock.Instant?
     private var firstWindowLogged = false
+    private var openedAt: ContinuousClock.Instant?
+    private var helloAt: ContinuousClock.Instant?
 
     init(start: Start, debugSocketPath: String?) {
         self.start = start
@@ -38,13 +43,17 @@ final class AppHost: NSObject, NSApplicationDelegate {
         case .session(let id, let claim):
             let launcherName = Bundle.main.object(forInfoDictionaryKey: AppLauncher.machineKey) == nil ? nil : Self.bundleName
             AppMenu.install(name: claim.map { launcherName ?? $0 } ?? "Linux App")
+            app = AndroidApp(launcher: Bundle.main.infoDictionary ?? [:]).flatMap { $0.appId == claim ? $0 : nil }
             attach(to: id, claim: claim)
-        case .android(let instance, let component):
-            let name = Self.bundleName ?? component
+        case .android(let app):
+            self.app = app
+            let name = Self.bundleName ?? app.component
             AppMenu.install(name: name)
             Task {
                 do {
-                    attach(to: try await Self.open(instance: instance, component: component), claim: Self.appId(of: component))
+                    let session = try await Self.open(app)
+                    openedAt = .now
+                    attach(to: session, claim: app.appId)
                 } catch {
                     let alert = NSAlert()
                     alert.messageText = "\(name) did not start"
@@ -87,13 +96,8 @@ final class AppHost: NSObject, NSApplicationDelegate {
 
     private static var bundleName: String? { Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String }
 
-    // Waydroid names each app's windows after its package.
-    private static func appId(of component: String) -> String {
-        "waydroid." + component.prefix { $0 != "/" }
-    }
-
-    private static func open(instance: String, component: String) async throws -> String {
-        let request = AndroidRequest.open(name: instance, component: component)
+    private static func open(_ app: AndroidApp) async throws -> String {
+        let request = AndroidRequest.open(name: app.instance, component: app.component)
         let reply: ControlReply
         do {
             reply = try await ControlClient().android(request)
@@ -117,7 +121,13 @@ final class AppHost: NSObject, NSApplicationDelegate {
         input.drops.isAndroid = input.isAndroid
         input.drops.install = { [unowned self] apks in install(apks) }
         input.method.view = { [unowned self] surface in windows.window(of: surface)?.contentView as? SurfaceView }
-        windows.lastToplevelRemoved = { [unowned self] in if quitting { NSApp.terminate(nil) } }
+        windows.lastToplevelRemoved = { [unowned self] in
+            if quitting {
+                NSApp.terminate(nil)
+            } else if AndroidApp.quitsWithItsLastWindow(claim: claim) {
+                quitUnlessAWindowComes()
+            }
+        }
         if let debugSocketPath {
             do {
                 debugSocket = try DebugSocket(path: debugSocketPath, host: windows, input: input, measurements: measurements)
@@ -145,6 +155,30 @@ final class AppHost: NSObject, NSApplicationDelegate {
         }
     }
 
+    // Android removed the app's last task, so like a phone app it is gone. The wait lets an app swap one task's
+    // window for the next, as a splash screen does.
+    private func quitUnlessAWindowComes() {
+        quitWhenEmpty?.cancel()
+        quitWhenEmpty = Task {
+            try? await Task.sleep(for: .seconds(1))
+            if !Task.isCancelled && windows.toplevels.isEmpty { NSApp.terminate(nil) }
+        }
+    }
+
+    // A click on the Dock icon or the launcher of an app with no window starts it again, as reopening a Mac app does.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        guard let app, let windows, windows.toplevels.isEmpty, !quitting else { return true }
+        quitWhenEmpty?.cancel()
+        Task {
+            do {
+                _ = try await Self.open(app)
+            } catch {
+                log("\(app.component) did not open again: \(error)")
+            }
+        }
+        return false
+    }
+
     // Quit asks every window to close, as the app's own Quit would; the app may ask to save first.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let connection, !sessionOver, !windows.toplevels.isEmpty else {
@@ -167,6 +201,7 @@ final class AppHost: NSObject, NSApplicationDelegate {
     private func handle(_ event: SessionConnection.Event) {
         switch event {
         case .hello(let hello):
+            helloAt = helloAt ?? .now
             windows.removeAll()
             if claim == nil { AppMenu.rename(hello.name) }
         case .picture(let picture, let surface, let shown):
@@ -174,7 +209,8 @@ final class AppHost: NSObject, NSApplicationDelegate {
             shown()
             if !firstWindowLogged {
                 firstWindowLogged = true
-                log("first window \(launchedAt.duration(to: .now)) after launch")
+                log("first window \(milliseconds(.now)) ms after main, \(processStartToMain) ms from process start to main, "
+                    + "open answered at \(openedAt.map(milliseconds) ?? 0) ms, hello at \(helloAt.map(milliseconds) ?? 0) ms")
             }
         case .message(.bye(let reason), _):
             log("session \(session) ended: \(reason)")
@@ -195,6 +231,22 @@ final class AppHost: NSObject, NSApplicationDelegate {
 }
 
 let launchedAt = ContinuousClock.now
+func milliseconds(_ since: ContinuousClock.Instant) -> Int {
+    let elapsed = launchedAt.duration(to: since).components
+    return Int(elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000)
+}
+// From the kernel's start of this process, so the time macOS takes before main counts too.
+let processStartToMain: Int = {
+    var info = kinfo_proc()
+    var size = MemoryLayout<kinfo_proc>.size
+    var query = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
+    guard sysctl(&query, 4, &info, &size, nil, 0) == 0 else { return 0 }
+    let started = info.kp_proc.p_starttime
+    var now = timeval()
+    gettimeofday(&now, nil)
+    let sinceStart = (now.tv_sec - started.tv_sec) * 1000 + Int(now.tv_usec - started.tv_usec) / 1000
+    return sinceStart - milliseconds(.now)
+}()
 let arguments = Array(CommandLine.arguments.dropFirst())
 func option(_ name: String) -> String? {
     arguments.firstIndex(of: name).flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil }
@@ -202,10 +254,8 @@ func option(_ name: String) -> String? {
 let start: AppHost.Start
 if let session = option("--session") {
     start = .session(session, claim: option("--claim"))
-} else if let instance = Bundle.main.object(forInfoDictionaryKey: AppLauncher.machineKey) as? String,
-          let component = Bundle.main.object(forInfoDictionaryKey: AppLauncher.desktopKey) as? String,
-          Bundle.main.object(forInfoDictionaryKey: AppLauncher.androidKey) as? Bool == true {
-    start = .android(instance: instance, component: component)
+} else if let app = AndroidApp(launcher: Bundle.main.infoDictionary ?? [:]) {
+    start = .android(app)
 } else if let machine = Bundle.main.object(forInfoDictionaryKey: AppLauncher.machineKey) as? String,
           let desktop = Bundle.main.object(forInfoDictionaryKey: AppLauncher.desktopKey) as? String {
     start = .launch(machine: machine, desktop: desktop)

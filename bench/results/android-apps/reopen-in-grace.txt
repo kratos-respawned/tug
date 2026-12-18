@@ -1,0 +1,7 @@
+17:04:31.606018000
+reopen sent to 85141: 0
+17:04:31.853367000
+85141 /Users/kratos/.config/stage/sessions/agent-0156/apps/clones/1797593641190/Settings (android).app/Contents/MacOS/tugapp
+host alive
+s1 android ['waydroid.com.android.settings'] ['Settings']
+s4 .spare None []
