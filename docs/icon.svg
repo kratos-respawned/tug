@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
-  <g clip-path="url(#tile)">
-    <rect x="100" y="100" width="824" height="824" fill="#FFFFFF"/>
-    <circle cx="512" cy="540" r="212" fill="#F54900"/>
-    <rect x="100" y="636" width="824" height="288" fill="#0C0A09"/>
-    <g fill="#0C0A09"><path d="M252 612L632 612L772 550L722 690L252 690Z"/><path d="M392 634L392 422L467 446L467 634Z"/><path d="M514 516L674 516L674 636L514 636Z"/><path d="M500 494L688 494L688 518L500 518Z"/><path d="M584 432L604 432L604 494L584 494Z"/></g>
-    <g fill="#FFFFFF"><rect x="250" y="716" width="200" height="14"/><rect x="330" y="768" width="260" height="14"/></g>
-
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><clipPath id="tile"><rect width="824" height="824" x="100" y="100" rx="185"/></clipPath><g clip-path="url(#tile)"><rect width="824" height="824" x="100" y="100" fill="#FFF"/><circle cx="512" cy="540" r="212" fill="#F54900"/><rect width="824" height="288" x="100" y="636" fill="#0C0A09"/><g fill="#0C0A09"><path d="M252 612L632 612L772 550L722 690L252 690Z"/><path d="M392 634L392 422L467 446L467 634Z"/><path d="M514 516L674 516L674 636L514 636Z"/><path d="M500 494L688 494L688 518L500 518Z"/><path d="M584 432L604 432L604 494L584 494Z"/></g><g fill="#FFF"><rect width="200" height="14" x="250" y="716"/><rect width="260" height="14" x="330" y="768"/></g></g></svg>
