@@ -1,0 +1,19 @@
+Required Notice: Copyright (c) 2026 kratos-respawned (https://github.com/kratos-respawned)
+
+Tug is licensed under the PolyForm Noncommercial License 1.0.0 (see LICENSE).
+
+That license does not cover the following parts, each of which keeps its own:
+
+- guest/compositor contains code from wprs, Copyright 2024 Google LLC, under
+  the Apache License 2.0 (see guest/compositor/LICENSE and
+  guest/compositor/NOTICE).
+- Patches to the Linux kernel, including those in guest/kernel/patches, are
+  under the GNU General Public License, version 2.
+- Patches to libkrun, virglrenderer, Mesa, FEX and any other third-party
+  project, including those in vendor/libkrun/patches, guest/fex/patches,
+  spike/gpu and spike/gpu/kosmickrisp-patches, are under the license of the
+  project they change. A patch whose header names another author remains that
+  author's work.
+- Third-party software that Tug downloads, builds, runs or links to, including
+  the Linux kernel, Docker, containerd, runc, FEX, QEMU, Mesa, libkrun and
+  virglrenderer.

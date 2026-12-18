@@ -234,7 +234,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func windowDidResignKey(_ notification: Notification) { view?.releaseEverything() }
     func windowWillMiniaturize(_ notification: Notification) { view?.releaseEverything() }
     func applicationDidResignActive(_ notification: Notification) { view?.releaseEverything() }
-    func applicationWillTerminate(_ notification: Notification) { view?.pointer.release() }
+    func applicationWillTerminate(_ notification: Notification) {
+        view?.pointer.release()
+        Machine.network?.stop()
+    }
 
     func windowDidResize(_ notification: Notification) {
         guard window.inLiveResize else { return sendSize() }

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 375 181" width="375" height="181">
+<style>
+text{font:12px ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;fill:#8b949e}
+.m{fill:#6e7781} .o{fill:#F54900}
+.boat{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.w1{animation:flow 6s linear infinite} .w2{animation:flow 10s linear infinite}
+@keyframes flow{from{transform:translateX(0)}to{transform:translateX(361.0px)}}
+.f1{animation:flap 0.9s steps(1) infinite} .f2{animation:flap 0.9s steps(1) infinite reverse}
+@keyframes flap{0%{opacity:1}50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<clipPath id="c"><rect x="0" y="0" width="375.4" height="181.0"/></clipPath>
+<g clip-path="url(#c)">
+<g class="boat">
+<text x="57.8" y="12.0" class="" xml:space="preserve">|</text><text x="65.0" y="12.0" class="o f1" xml:space="preserve">&gt;</text><text x="65.0" y="12.0" class="o f2" xml:space="preserve">)</text><text x="79.4" y="12.0" class="o" xml:space="preserve">linux on a mac</text>
+<text x="0.0" y="29.4" class="" xml:space="preserve">     ___|___</text>
+<text x="0.0" y="46.8" class="" xml:space="preserve">    |  TUG  |             .-----..-----..-----.</text>
+<text x="0.0" y="64.2" class="" xml:space="preserve">  __|_______|__           | web || db  || api |</text>
+<text x="0.0" y="81.6" class="" xml:space="preserve">  \           /===========|_____||_____||_____|</text>
+<text x="0.0" y="99.0" class="" xml:space="preserve">   \_________/             \_________________/</text>
+</g>
+<g class="w1"><text x="-361.0" y="116.4" class="m" xml:space="preserve">~~~~ ~~~~~~  ~~~ ~~~~~~~~ ~~  ~~~~~ ~~~~~~~ ~ ~~~~</text><text x="0.0" y="116.4" class="m" xml:space="preserve">~~~~ ~~~~~~  ~~~ ~~~~~~~~ ~~  ~~~~~ ~~~~~~~ ~ ~~~~</text></g>
+<g class="w2"><text x="-361.0" y="133.8" class="m" xml:space="preserve"> ~   ~~~     ~~    ~   ~~~~    ~  ~~     ~~~   ~  </text><text x="0.0" y="133.8" class="m" xml:space="preserve"> ~   ~~~     ~~    ~   ~~~~    ~  ~~     ~~~   ~  </text></g>
+</g>
+<text x="0.0" y="168.6" class="m" xml:space="preserve">docker / desktop VMs / games on the Mac's GPU</text>
+</svg>

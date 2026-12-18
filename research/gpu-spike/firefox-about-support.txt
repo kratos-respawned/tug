@@ -1,0 +1,513 @@
+Application Basics
+------------------
+
+Name: Firefox
+Version: 161.0
+Build ID: 20261123101519
+Distribution ID: fedora
+User Agent: Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0
+OS: Linux 7.3.8-200.fc44.aarch64 #1 SMP PREEMPT_DYNAMIC Sun Dec 6 18:02:10 UTC 2026
+OS Theme: Adwaita / Adwaita
+Multiprocess Windows: 1/1
+Fission Windows: 1/1 Enabled by default
+Remote Processes: 3
+Enterprise Policies: Inactive
+Google Location Service Key: Found
+Google Safebrowsing Key: Found
+Mozilla Location Service Key: Found
+Safe Mode: false
+Memory Size (RAM): 5.8 GB
+Disk Space Available: 23.8 GB
+
+Remote Features
+---------------
+
+Account Adoption Callout Passwords - Global Rollout 2026 V2: (treatment-e)
+Addresses Storage Migration \u2013 Release Rollout (Min version 161): (control)
+autofill-cvv-desktop-support-release: (control)
+autofill-suppress-unrecognized-autocomplete-release: (control)
+Compression Dictionaries Rollout - 153 release: (control)
+Context ID rotation every 3 days: (control)
+Credit Card Storage Migration \u2013 Release Rollout (Min version 161; Mac/Linux): (control)
+Desktop Address Autofill - India (Release | Rollout): (treatment-a)
+Desktop Credit Card Autofill Global Enablement Rollout (Release): (creditcard-enable)
+Desktop VPN Holiday Promo 2026/27 Updated: (control)
+Disable Address Autofill ML Pref in Firefox 154: (control)
+Disable legacy spoc ping by default: (control)
+Disable legacy top-sites ping by default: (control)
+Enable OHTTP for MARS communications on Release: (control)
+Limit use of OCSP - Rollout: (enforce)
+Error Pages Rollout - Search CTA for dnsNotFound v2: (control)
+Fetch Streaming upload rollout: (control)
+Fx Accounts Ping (release rollout 2): (control)
+Happy Eyeballs release rollout: (rollout)
+HNT Wattle / CM India 4 Widgets Rollout, Jul 16 TH: (widgets-medium)
+HNT Wattle / WCW Pref Flip, Jul 22: (no-wcw)
+HNT Wattle / WCW Pref Flip, Jul 22 V2: (no-wcw)
+Message Rollout: Make Firefox Home Your Homepage: (control)
+Multiple Profile Switching Rollout Messages with Kit: (treatment-a-multi-profiles)
+New Tab content ping (rest of world rollout): (treatment)
+New Tab train-hop 161.0.20261102.193311 to Release 159.0.1: (rollout)
+New Tab train-hop 162.1.20261118.30642 to Release 160: (rollout)
+New Tab train-hop 163.0.20261126.170749 to Release 161: (rollout)
+Password Storage Migration \u2013 Release Rollout: (control)
+Pin Frequently Used Websites - Promo Rollout, Day 3+ users, All Locales, Kit: (rollout-branch)
+Restore CHIPS (133+): (control)
+Sections in India - Rollout: (sections-in-content)
+smart shortcuts RV3: (bmark_learning)
+Split View Onboarding - Rollout Nova Style: (rollout-branch)
+Suppress legacy launch-on-login infobars: (treatment)
+Unified API for spocs and top sites - controlled rollout for release 133+: (control)
+Vertical tabs Promo Rollout - Day 3 Profiles, All Locales 2026: (treatment-a)
+Win10 EoS HNT Mobile Rollout v3: (treatment-a)
+Wind down old Contile metrics: (control)
+
+Remote Processes
+----------------
+
+Type: Extension
+Count: 1
+
+Type: Fork Server
+Count: 1
+
+Type: RDD
+Count: 1
+
+Add-ons
+-------
+
+Name: Add-ons Search Detection
+Type: extension
+Version: 3.0.0
+Enabled: true
+Location: app-builtin-addons
+ID: addons-search-detection@mozilla.com
+
+Name: Form Autofill
+Type: extension
+Version: 1.0.1
+Enabled: true
+Location: app-builtin-addons
+ID: formautofill@mozilla.org
+
+Name: IPP Activator
+Type: extension
+Version: 0.4
+Enabled: true
+Location: app-builtin-addons
+ID: ipp-activator@mozilla.com
+
+Name: New Tab
+Type: extension
+Version: 163.0.20261126.170749
+Enabled: true
+Location: app-profile
+ID: newtab@mozilla.org
+
+Name: Picture-In-Picture
+Type: extension
+Version: 1.0.0
+Enabled: true
+Location: app-builtin-addons
+ID: pictureinpicture@mozilla.org
+
+Name: Web Compatibility Interventions
+Type: extension
+Version: 161.1.0
+Enabled: true
+Location: app-builtin-addons
+ID: webcompat@mozilla.org
+
+Name: Default
+Type: theme
+Version: 1.4.2
+Enabled: true
+Location: app-builtin
+ID: default-theme@mozilla.org
+
+Name: Dark
+Type: theme
+Version: 1.3.4
+Enabled: false
+Location: app-builtin
+ID: firefox-compact-dark@mozilla.org
+
+Name: Firefox Alpenglow
+Type: theme
+Version: 1.5.3
+Enabled: false
+Location: app-builtin
+ID: firefox-alpenglow@mozilla.org
+
+Name: Light
+Type: theme
+Version: 1.3.4
+Enabled: false
+Location: app-builtin
+ID: firefox-compact-light@mozilla.org
+
+Legacy User Stylesheets
+-----------------------
+
+Active: false
+Stylesheets: No stylesheets found
+
+Graphics
+--------
+
+Features
+Window Device Pixel Ratios: 2.2222222222222223
+Compositing: WebRender
+Font Visibility Debug Info: Fedora Unknown - ID=fedora
+Asynchronous Pan/Zoom: wheel input enabled; scrollbar drag enabled; keyboard enabled; autoscroll enabled; smooth pinch-zoom enabled
+WebGL 1 Driver WSI Info: EGL_VENDOR: Mesa Project EGL_VERSION: 1.5 EGL_EXTENSIONS: EGL_ANDROID_blob_cache EGL_ANDROID_native_fence_sync EGL_EXT_buffer_age EGL_EXT_config_select_group EGL_EXT_create_context_robustness EGL_EXT_image_dma_buf_import EGL_EXT_image_dma_buf_import_modifiers EGL_EXT_present_opaque EGL_EXT_query_reset_notification_strategy EGL_EXT_surface_compression EGL_EXT_swap_buffers_with_damage EGL_KHR_cl_event2 EGL_KHR_config_attribs EGL_KHR_context_flush_control EGL_KHR_create_context EGL_KHR_create_context_no_error EGL_KHR_fence_sync EGL_KHR_get_all_proc_addresses EGL_KHR_gl_colorspace EGL_KHR_gl_renderbuffer_image EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_3D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_image_base EGL_KHR_no_config_context EGL_KHR_partial_update EGL_KHR_reusable_sync EGL_KHR_surfaceless_context EGL_KHR_swap_buffers_with_damage EGL_EXT_pixel_format_float EGL_KHR_wait_sync EGL_MESA_configless_context EGL_MESA_gl_interop EGL_MESA_image_dma_buf_export EGL_MESA_query_driver EGL_MESA_x11_native_visual_id EGL_EXTENSIONS(nullptr): EGL_EXT_device_base EGL_EXT_device_enumeration EGL_EXT_device_query EGL_EXT_platform_base EGL_KHR_client_get_all_proc_addresses EGL_EXT_client_extensions EGL_KHR_debug EGL_EXT_platform_device EGL_EXT_explicit_device EGL_EXT_platform_wayland EGL_KHR_platform_wayland EGL_EXT_platform_x11 EGL_KHR_platform_x11 EGL_EXT_platform_xcb EGL_MESA_platform_gbm EGL_KHR_platform_gbm EGL_MESA_platform_surfaceless
+WebGL 1 Driver Renderer: Mesa -- zink Vulkan 1.4(Virtio-GPU Venus (Apple M4 Pro) (MESA_KOSMICKRISP))
+WebGL 1 Driver Version: OpenGL ES 3.1 Mesa 26.2.8
+WebGL 1 Driver Extensions: GL_EXT_blend_minmax GL_EXT_multi_draw_arrays GL_EXT_texture_filter_anisotropic GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_format_BGRA8888 GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth24 GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_mapbuffer GL_OES_rgb8_rgba8 GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_texture_3D GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_vertex_half_float GL_EXT_draw_instanced GL_EXT_texture_sRGB_decode GL_OES_EGL_image GL_OES_depth_texture GL_AMD_performance_monitor GL_OES_packed_depth_stencil GL_EXT_texture_type_2_10_10_10_REV GL_NV_conditional_render GL_OES_get_program_binary GL_APPLE_texture_max_level GL_EXT_discard_framebuffer GL_EXT_read_format_bgra GL_EXT_texture_storage GL_NV_pack_subimage GL_NV_texture_barrier GL_EXT_frag_depth GL_NV_fbo_color_attachments GL_OES_EGL_image_external GL_OES_EGL_sync GL_OES_vertex_array_object GL_OES_viewport_array GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_EXT_occlusion_query_boolean GL_EXT_robustness GL_EXT_sRGB GL_EXT_texture_rg GL_EXT_unpack_subimage GL_NV_draw_buffers GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_APPLE_sync GL_EXT_draw_buffers GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_shadow_samplers GL_KHR_debug GL_KHR_robustness GL_KHR_texture_compression_astc_hdr GL_KHR_texture_compression_astc_ldr GL_NV_generate_mipmap_sRGB GL_NV_pixel_buffer_object GL_OES_depth_texture_cube_map GL_OES_required_internalformat GL_OES_surfaceless_context GL_EXT_color_buffer_float GL_EXT_debug_label GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_base_instance GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_copy_image GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_gpu_shader5 GL_EXT_multi_draw_indirect GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_render_snorm GL_EXT_shader_io_blocks GL_EXT_texture_border_clamp GL_EXT_texture_cube_map_array GL_EXT_texture_norm16 GL_EXT_texture_view GL_KHR_blend_equation_advanced GL_KHR_context_flush_control GL_KHR_robust_buffer_access_behavior GL_NV_image_formats GL_NV_shader_noperspective_interpolation GL_OES_copy_image GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_gpu_shader5 GL_OES_primitive_bounding_box GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_border_clamp GL_OES_texture_cube_map_array GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_EXT_blend_func_extended GL_EXT_buffer_storage GL_EXT_float_blend GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_KHR_no_error GL_KHR_texture_compression_astc_sliced_3d GL_NV_sample_locations GL_OES_EGL_image_external_essl3 GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_shader_image_atomic GL_EXT_clear_texture GL_EXT_clip_cull_distance GL_EXT_conservative_depth GL_EXT_disjoint_timer_query GL_EXT_multisampled_render_to_texture GL_EXT_multisampled_render_to_texture2 GL_EXT_texture_compression_s3tc_srgb GL_MESA_shader_integer_functions GL_EXT_clip_control GL_EXT_color_buffer_half_float GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_semaphore GL_EXT_semaphore_fd GL_EXT_texture_compression_bptc GL_EXT_texture_mirror_clamp_to_edge GL_KHR_parallel_shader_compile GL_EXT_EGL_image_storage GL_MESA_framebuffer_flip_y GL_OVR_multiview GL_OVR_multiview2 GL_OVR_multiview_multisampled_render_to_texture GL_EXT_demote_to_helper_invocation GL_EXT_depth_clamp GL_EXT_texture_query_lod GL_MESA_sampler_objects GL_EXT_EGL_image_storage_compression GL_EXT_texture_storage_compression GL_MESA_bgra
+WebGL 1 Extensions: ANGLE_instanced_arrays EXT_blend_minmax EXT_clip_control EXT_color_buffer_half_float EXT_depth_clamp EXT_float_blend EXT_frag_depth EXT_polygon_offset_clamp EXT_sRGB EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge MOZ_debug OES_element_index_uint OES_fbo_render_mipmap OES_standard_derivatives OES_texture_float OES_texture_float_linear OES_texture_half_float OES_texture_half_float_linear OES_vertex_array_object WEBGL_color_buffer_float WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_depth_texture WEBGL_draw_buffers WEBGL_lose_context
+WebGL 2 Driver WSI Info: EGL_VENDOR: Mesa Project EGL_VERSION: 1.5 EGL_EXTENSIONS: EGL_ANDROID_blob_cache EGL_ANDROID_native_fence_sync EGL_EXT_buffer_age EGL_EXT_config_select_group EGL_EXT_create_context_robustness EGL_EXT_image_dma_buf_import EGL_EXT_image_dma_buf_import_modifiers EGL_EXT_present_opaque EGL_EXT_query_reset_notification_strategy EGL_EXT_surface_compression EGL_EXT_swap_buffers_with_damage EGL_KHR_cl_event2 EGL_KHR_config_attribs EGL_KHR_context_flush_control EGL_KHR_create_context EGL_KHR_create_context_no_error EGL_KHR_fence_sync EGL_KHR_get_all_proc_addresses EGL_KHR_gl_colorspace EGL_KHR_gl_renderbuffer_image EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_3D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_image_base EGL_KHR_no_config_context EGL_KHR_partial_update EGL_KHR_reusable_sync EGL_KHR_surfaceless_context EGL_KHR_swap_buffers_with_damage EGL_EXT_pixel_format_float EGL_KHR_wait_sync EGL_MESA_configless_context EGL_MESA_gl_interop EGL_MESA_image_dma_buf_export EGL_MESA_query_driver EGL_MESA_x11_native_visual_id EGL_EXTENSIONS(nullptr): EGL_EXT_device_base EGL_EXT_device_enumeration EGL_EXT_device_query EGL_EXT_platform_base EGL_KHR_client_get_all_proc_addresses EGL_EXT_client_extensions EGL_KHR_debug EGL_EXT_platform_device EGL_EXT_explicit_device EGL_EXT_platform_wayland EGL_KHR_platform_wayland EGL_EXT_platform_x11 EGL_KHR_platform_x11 EGL_EXT_platform_xcb EGL_MESA_platform_gbm EGL_KHR_platform_gbm EGL_MESA_platform_surfaceless
+WebGL 2 Driver Renderer: Mesa -- zink Vulkan 1.4(Virtio-GPU Venus (Apple M4 Pro) (MESA_KOSMICKRISP))
+WebGL 2 Driver Version: OpenGL ES 3.1 Mesa 26.2.8
+WebGL 2 Driver Extensions: GL_EXT_blend_minmax GL_EXT_multi_draw_arrays GL_EXT_texture_filter_anisotropic GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_format_BGRA8888 GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth24 GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_mapbuffer GL_OES_rgb8_rgba8 GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_texture_3D GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_vertex_half_float GL_EXT_draw_instanced GL_EXT_texture_sRGB_decode GL_OES_EGL_image GL_OES_depth_texture GL_AMD_performance_monitor GL_OES_packed_depth_stencil GL_EXT_texture_type_2_10_10_10_REV GL_NV_conditional_render GL_OES_get_program_binary GL_APPLE_texture_max_level GL_EXT_discard_framebuffer GL_EXT_read_format_bgra GL_EXT_texture_storage GL_NV_pack_subimage GL_NV_texture_barrier GL_EXT_frag_depth GL_NV_fbo_color_attachments GL_OES_EGL_image_external GL_OES_EGL_sync GL_OES_vertex_array_object GL_OES_viewport_array GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_EXT_occlusion_query_boolean GL_EXT_robustness GL_EXT_sRGB GL_EXT_texture_rg GL_EXT_unpack_subimage GL_NV_draw_buffers GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_APPLE_sync GL_EXT_draw_buffers GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_shadow_samplers GL_KHR_debug GL_KHR_robustness GL_KHR_texture_compression_astc_hdr GL_KHR_texture_compression_astc_ldr GL_NV_generate_mipmap_sRGB GL_NV_pixel_buffer_object GL_OES_depth_texture_cube_map GL_OES_required_internalformat GL_OES_surfaceless_context GL_EXT_color_buffer_float GL_EXT_debug_label GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_base_instance GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_copy_image GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_gpu_shader5 GL_EXT_multi_draw_indirect GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_render_snorm GL_EXT_shader_io_blocks GL_EXT_texture_border_clamp GL_EXT_texture_cube_map_array GL_EXT_texture_norm16 GL_EXT_texture_view GL_KHR_blend_equation_advanced GL_KHR_context_flush_control GL_KHR_robust_buffer_access_behavior GL_NV_image_formats GL_NV_shader_noperspective_interpolation GL_OES_copy_image GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_gpu_shader5 GL_OES_primitive_bounding_box GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_border_clamp GL_OES_texture_cube_map_array GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_EXT_blend_func_extended GL_EXT_buffer_storage GL_EXT_float_blend GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_KHR_no_error GL_KHR_texture_compression_astc_sliced_3d GL_NV_sample_locations GL_OES_EGL_image_external_essl3 GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_shader_image_atomic GL_EXT_clear_texture GL_EXT_clip_cull_distance GL_EXT_conservative_depth GL_EXT_disjoint_timer_query GL_EXT_multisampled_render_to_texture GL_EXT_multisampled_render_to_texture2 GL_EXT_texture_compression_s3tc_srgb GL_MESA_shader_integer_functions GL_EXT_clip_control GL_EXT_color_buffer_half_float GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_semaphore GL_EXT_semaphore_fd GL_EXT_texture_compression_bptc GL_EXT_texture_mirror_clamp_to_edge GL_KHR_parallel_shader_compile GL_EXT_EGL_image_storage GL_MESA_framebuffer_flip_y GL_OVR_multiview GL_OVR_multiview2 GL_OVR_multiview_multisampled_render_to_texture GL_EXT_demote_to_helper_invocation GL_EXT_depth_clamp GL_EXT_texture_query_lod GL_MESA_sampler_objects GL_EXT_EGL_image_storage_compression GL_EXT_texture_storage_compression GL_MESA_bgra
+WebGL 2 Extensions: EXT_clip_control EXT_color_buffer_float EXT_depth_clamp EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 MOZ_debug OES_draw_buffers_indexed OES_texture_float_linear OVR_multiview2 WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context
+Window Protocol: wayland
+Desktop Environment: gnome
+Target Frame Rate: 60
+WebGPU Default Adapter: { "navigator.gpu": null }
+WebGPU Fallback Adapter: { "navigator.gpu": null }
+GPU #1
+Active: Yes
+Description: zink Vulkan 1.4(Virtio-GPU Venus (Apple M4 Pro) (MESA_KOSMICKRISP))
+Vendor ID: 0xf330
+Device ID: 0xe5e8
+Driver Vendor: mesa/zink
+Driver Version: 26.2.8.0
+RAM: 0
+Diagnostics
+AzureCanvasBackend: skia
+AzureContentBackend: skia
+AzureFallbackCanvasBackend: skia
+CMSOutputProfile: Empty profile data
+CMSOutputProfileInUse: sRGB (no display profile)
+CMSOutputProfileSource: system
+Display0: 2880x1800@120Hz scales:2.250000|2.250000 SDR
+DisplayCount: 1
+Font Visibility Debug Info: Fedora Unknown - ID=fedora
+Decision Log
+HW_COMPOSITING:
+default: available,
+OPENGL_COMPOSITING:
+default: available,
+WEBRENDER:
+default: available,
+WEBRENDER_COMPOSITOR:
+default: available,
+env: blocklisted, Blocklisted by gfxInfo, Blocklisted; failure code FEATURE_FAILURE_WEBRENDER_COMPOSITOR_DISABLED
+WEBRENDER_PARTIAL:
+default: available,
+WEBRENDER_SHADER_CACHE:
+default: disabled, Disabled by default, Blocklisted; failure code FEATURE_FAILURE_DISABLED
+WEBRENDER_OPTIMIZED_SHADERS:
+default: available,
+WEBRENDER_ANGLE:
+default: disabled, Disabled by default, Blocklisted; failure code FEATURE_FAILURE_DISABLED
+env: unavailable, OS not supported, Blocklisted; failure code FEATURE_FAILURE_OS_NOT_SUPPORTED
+WEBRENDER_DCOMP_PRESENT:
+default: available,
+user: disabled, User disabled via pref, Blocklisted; failure code FEATURE_FAILURE_DCOMP_PREF_DISABLED
+env: unavailable, Requires GPU process, Blocklisted; failure code FEATURE_FAILURE_NO_GPU_PROCESS
+runtime: unavailable, Requires ANGLE, Blocklisted; failure code FEATURE_FAILURE_DCOMP_NOT_ANGLE
+WEBRENDER_SCISSORED_CACHE_CLEARS:
+default: available,
+WEBGPU:
+default: available,
+X11_EGL:
+default: available,
+DMABUF:
+default: available,
+HARDWARE_VIDEO_DECODING:
+default: available,
+env: blocklisted, Blocklisted by gfxInfo, Blocklisted; failure code FEATURE_FAILURE_VIDEO_DECODING_TEST_FAILED
+runtime: unavailable, Force disabled by gfxInfo, Blocklisted; failure code FEATURE_FAILURE_VIDEO_DECODING_TEST_FAILED
+HARDWARE_VIDEO_DECODING_VULKAN:
+default: available,
+user: disabled, User disabled via media.hardware-video-decoding-vulkan.enabled, Blocklisted; failure code FEATURE_HARDWARE_VIDEO_DECODING_VULKAN_PREF_DISABLED
+env: blocklisted, Blocklisted by gfxInfo, Blocklisted; failure code FEATURE_HARDWARE_VIDEO_DECODING_VULKAN_PREF_DISABLED
+runtime: unavailable, Force disabled by gfxInfo, Blocklisted; failure code FEATURE_HARDWARE_VIDEO_DECODING_VULKAN_PREF_DISABLED
+HARDWARE_VIDEO_ENCODING:
+default: available,
+DMABUF_SURFACE_EXPORT:
+default: available,
+env: blocked, Blocklisted by gfxInfo, Blocklisted; failure code FEATURE_FAILURE_BROKEN_DRIVER
+BACKDROP_FILTER:
+default: available,
+CANVAS_RENDERER_THREAD:
+default: available,
+ACCELERATED_CANVAS2D:
+default: available,
+DMABUF_WEBGL:
+default: available,
+VP8_HW_ENCODE:
+default: available,
+env: blocklisted, #BLOCKLIST_FEATURE_FAILURE_VIDEO_ENCODING_MISSING, Blocklisted; failure code FEATURE_FAILURE_VIDEO_ENCODING_MISSING
+VP9_HW_ENCODE:
+default: available,
+env: blocklisted, #BLOCKLIST_FEATURE_FAILURE_VIDEO_ENCODING_MISSING, Blocklisted; failure code FEATURE_FAILURE_VIDEO_ENCODING_MISSING
+H264_HW_ENCODE:
+default: available,
+env: blocklisted, #BLOCKLIST_FEATURE_FAILURE_VIDEO_ENCODING_MISSING, Blocklisted; failure code FEATURE_FAILURE_VIDEO_ENCODING_MISSING
+AV1_HW_ENCODE:
+default: available,
+env: blocklisted, #BLOCKLIST_FEATURE_FAILURE_VIDEO_ENCODING_MISSING, Blocklisted; failure code FEATURE_FAILURE_VIDEO_ENCODING_MISSING
+HEVC_HW_ENCODE:
+default: available,
+env: blocklisted, #BLOCKLIST_FEATURE_FAILURE_VIDEO_ENCODING_MISSING, Blocklisted; failure code FEATURE_FAILURE_VIDEO_ENCODING_MISSING
+GL_NORM16_TEXTURES:
+default: available,
+WEBGPU_EXTERNAL_TEXTURE:
+default: disabled, Disabled by default, Blocklisted; failure code FEATURE_FAILURE_DISABLED
+runtime: blocked, WebGPU external textures are not supported on this Operating Sy, Blocklisted; failure code WEBGPU_EXTERNAL_TEXTURE_UNSUPPORTED_OS
+MESA_THREADING:
+default: available,
+WEBGL:
+default: available,
+VIDEO_HDR:
+default: available,
+env: blocklisted, Blocklisted by gfxInfo, Blocklisted; failure code FEATURE_VIDEO_HDR_DISABLED
+
+Media
+-----
+
+Audio Backend: pulse-rust
+Max Channels: 2
+Preferred Sample Rate: 48000
+Roundtrip latency (standard deviation): 449.47ms (302.58)
+Codec Support Information:
+Codec Name: Software Decoding, Hardware Decoding, Software Encoding, Hardware Encoding
+H264: Supported, Unsupported, Unsupported, Unsupported
+VP9: Supported, Unsupported, Unsupported, Unsupported
+VP8: Supported, Unsupported, Unsupported, Unsupported
+AV1: Supported, Unsupported, Unsupported, Unsupported
+HEVC: Unsupported, Unsupported, Unsupported, Unsupported
+AAC: Supported, Unsupported, Unsupported, Unsupported
+MP3: Supported, Unsupported, Unsupported, Unsupported
+Opus: Supported, Unsupported, Unsupported, Unsupported
+Vorbis: Supported, Unsupported, Unsupported, Unsupported
+FLAC: Supported, Unsupported, Unsupported, Unsupported
+Wave: Supported, Unsupported, Unsupported, Unsupported
+Output Devices
+Name: Group, Vendor, State, Preferred, Format, Channels, Rate, Latency
+Built-in Audio Stereo: /devices/platform/a00c000.virtio_mmio/virtio9/sound/card0, Enabled, All, default: F32LE, support: S16LE S16BE F32LE F32BE, 2, default: 48000, support: 1 - 384000, 0 - 0
+Gaurav\u2019s MacBook Pro: Enabled, None, default: S16LE, support: S16LE S16BE F32LE F32BE, 2, default: 44100, support: 1 - 384000, 0 - 0
+Input Devices
+Name: Group, Vendor, State, Preferred, Format, Channels, Rate, Latency
+Built-in Audio Stereo: /devices/platform/a00c000.virtio_mmio/virtio9/sound/card0, Enabled, All, default: F32LE, support: S16LE S16BE F32LE F32BE, 2, default: 48000, support: 1 - 384000, 0 - 0
+Monitor of Built-in Audio Stereo: /devices/platform/a00c000.virtio_mmio/virtio9/sound/card0, Enabled, None, default: F32LE, support: S16LE S16BE F32LE F32BE, 2, default: 48000, support: 1 - 384000, 0 - 0
+Monitor of Gaurav\u2019s MacBook Pro: Enabled, None, default: S16LE, support: S16LE S16BE F32LE F32BE, 2, default: 44100, support: 1 - 384000, 0 - 0
+Content Decryption Modules Information
+Key System Name: Video Robustness, Audio Robustness, Capabilities, Clear Lead
+org.w3.clearkey: {"persistent":"Optional","distinctive":"NotAllowed","sessionType":"[Temporary]","codec":{"decodingAndDecrypting":[],"decryptingOnly":["h264(all)","aac(all)","flac(all)","opus(all)","vp9(all)","av1(all)","vorbis(all)","vp8(all)"]}}, No
+
+Environment Variables
+---------------------
+
+MOZ_ALLOW_DOWNGRADE: 1
+MOZ_APP_LAUNCHER: /usr/bin/firefox
+DISPLAY: :0
+MOZ_USE_XINPUT2: 1
+MOZ_APP_REMOTINGNAME: org.mozilla.firefox
+MOZ_ASSUME_USER_NS: 1
+MOZ_LAUNCHED_CHILD:
+MOZ_APP_SILENT_START:
+XRE_START_OFFLINE:
+XRE_RESTARTED_BY_PROFILE_MANAGER:
+
+Remote Settings
+---------------
+
+Status: OK
+
+Status: 2026-12-11T10:43:27.000Z
+
+Status: 1796978993815
+
+Status: Status Date Infos successFri Dec 11 2026 14:19:53 GMT+0530 (India Standard Time){}successFri Dec 11 2026 12:06:50 GMT+0530 (India Standard Time){}successThu Dec 10 2026 00:11:05 GMT+0530 (India Standard Time){}
+Date: success
+Infos: Fri Dec 11 2026 14:19:53 GMT+0530 (India Standard Time)
+{}
+success
+Fri Dec 11 2026 12:06:50 GMT+0530 (India Standard Time)
+{}
+success
+Thu Dec 10 2026 00:11:05 GMT+0530 (India Standard Time)
+{}
+
+Status: success
+Date: Fri Dec 11 2026 14:19:53 GMT+0530 (India Standard Time)
+Infos: {}
+
+Status: success
+Date: Fri Dec 11 2026 12:06:50 GMT+0530 (India Standard Time)
+Infos: {}
+
+Status: success
+Date: Thu Dec 10 2026 00:11:05 GMT+0530 (India Standard Time)
+Infos: {}
+
+Remote Experiments
+------------------
+
+Highlight to Search Pilot: no-highlight-to-search
+Long term holdback 2026 Growth Desktop: delivery
+Tracker Blocking in Onboarding: control
+
+Important Modified Preferences
+------------------------------
+
+browser.contentblocking.category: standard
+browser.search.region: IN
+browser.sessionstore.upgradeBackup.latestBuildID: 20261123101519
+browser.startup.homepage_override.buildID: 20261123101519
+browser.startup.homepage_override.mstone: 161.0
+browser.theme.toolbar-theme: 0
+browser.urlbar.placeholderName: Google
+browser.urlbar.placeholderName.private: Google
+browser.urlbar.quicksuggest.migrationVersion: 7
+doh-rollout.doneFirstRun: true
+doh-rollout.home-region: IN
+dom.forms.autocomplete.formautofill: true
+extensions.formautofill.addresses.storage.rust.active: true
+extensions.formautofill.addresses.storage.rust.enabled: true
+extensions.formautofill.creditCards.storage.rust.active: true
+extensions.formautofill.creditCards.storage.rust.enabled: true
+extensions.lastAppVersion: 161.0
+media.autoplay.default: 0
+media.gmp-manager.buildID: 20261123101519
+media.gmp-manager.lastCheck: 1796844305
+media.gmp-manager.lastEmptyCheck: 1796844305
+media.gmp.storage.version.observed: 1
+network.cookie.CHIPS.lastMigrateDatabase: 2
+network.cookie.validation.lastEpoch: 1
+privacy.bounceTrackingProtection.hasMigratedUserActivationData: true
+privacy.clearOnShutdown_v2.formdata: true
+privacy.sanitize.clearOnShutdown.hasMigratedToNewPrefs3: true
+privacy.sanitize.pending: [{"id":"newtab-container","itemsToClear":[],"options":{}}]
+privacy.trackingprotection.allow_list.hasMigratedCategoryPrefs: true
+services.sync.engine.addresses.available: true
+signon.storage.rust.active: true
+signon.storage.rust.enabled: true
+signon.storage.rust.restoreAttemptsVersion: 1
+
+user.js Preferences
+-------------------
+
+Your profile folder contains a user.js file, which includes preferences that were not created by Firefox.
+
+Important Locked Preferences
+----------------------------
+
+browser.sessionstore.encryption.available: false
+fission.autostart.session: true
+media.utility-process.enabled: true
+
+Places Database
+---------------
+
+Last Idle Maintenance Date: Missing
+Last Vacuum Date: Missing
+Last Integrity Corruption Date: Missing
+
+Accessibility
+-------------
+
+Activated: false
+Prevent Accessibility: 0
+
+PDF Viewer
+----------
+
+PDF.js Version: 6.5.447
+Enabled: true
+Annotation Editor Enabled: true
+XFA Forms Enabled: true
+Open PDF Attachments Inline: false
+
+Library Versions
+----------------
+
+NSPR
+Expected minimum version: 4.39
+Version in use: 4.41
+
+NSS
+Expected minimum version: 3.133
+Version in use: 3.134
+
+NSSSMIME
+Expected minimum version: 3.133
+Version in use: 3.134
+
+NSSSSL
+Expected minimum version: 3.133
+Version in use: 3.134
+
+NSSUTIL
+Expected minimum version: 3.133
+Version in use: 3.134
+
+Sandbox
+-------
+
+Seccomp-BPF (System Call Filtering): true
+Seccomp Thread Synchronization: true
+User Namespaces: true
+Content Process Sandboxing: true
+Media Plugin Sandboxing: true
+Content Process Sandbox Level: 6
+Effective Content Process Sandbox Level: 6
+
+Rejected System Calls
+---------------------
+
+Startup Cache
+-------------
+
+Ignore Disk Cache: false
+Found Disk Cache on Init: true
+Wrote to Disk Cache: false
+
+Internationalization & Localization
+-----------------------------------
+
+Application Settings
+Requested Locales: ["en-US"]
+Available Locales: ["en-US"]
+App Locales: ["en-US"]
+Regional Preferences: ["en-US"]
+Default Locale: "en-US"
+Operating System
+System Locales: ["en-US"]
+Regional Preferences: ["en-US"]
+
+Remote Debugging (Chromium Protocol)
+------------------------------------
+
+Accepting Connections: false
+URL:
+
+Printing
+--------
+
+Modified print settings
+-----------------------
+
+Content Analysis (DLP)
+----------------------
+
+Active: false
+Connected to Agent:
+Agent Path:
+Agent Failed Signature Verification:
+Request Count:
+

@@ -1,4 +1,6 @@
-// Prints the device name and API version a Vulkan driver dylib reports, without a loader.
+// Prints the device name and API version a Vulkan driver dylib reports, without a loader,
+// and for each further argument whether the device has that extension: host_device <dylib> [VK_EXT_...]...
+#include <string.h>
 #include <dlfcn.h>
 #include <stdio.h>
 #include <vulkan/vulkan.h>
@@ -29,6 +31,17 @@ int main(int argc, char **argv)
         props(devs[i], &p);
         printf("%s  Vulkan %u.%u.%u\n", p.deviceName, VK_API_VERSION_MAJOR(p.apiVersion),
                VK_API_VERSION_MINOR(p.apiVersion), VK_API_VERSION_PATCH(p.apiVersion));
+        PFN_vkEnumerateDeviceExtensionProperties exts =
+            (PFN_vkEnumerateDeviceExtensionProperties)gipa(inst, "vkEnumerateDeviceExtensionProperties");
+        uint32_t count = 0;
+        exts(devs[i], NULL, &count, NULL);
+        VkExtensionProperties have[count ? count : 1];
+        exts(devs[i], NULL, &count, have);
+        for (int a = 2; a < argc; a++) {
+            int found = 0;
+            for (uint32_t e = 0; e < count; e++) found |= !strcmp(have[e].extensionName, argv[a]);
+            printf("  %s %s\n", found ? "have" : "MISSING", argv[a]);
+        }
     }
     return n ? 0 : 1;
 }
