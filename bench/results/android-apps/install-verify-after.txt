@@ -1,0 +1,6 @@
+17:18:07.404844000
+Performing Streamed Install
+Success
+      arm64: [status=run-from-apk] [reason=unknown]
+17:18:13.924359000
+      arm64: [status=verify] [reason=cmdline]

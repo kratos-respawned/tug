@@ -1,0 +1,15 @@
+# new agent: start a new instance, handed the frozen spare (s3 was .spare)
+connected to 127.0.0.1:15569
+throwaway is running, adb at 127.0.0.1:15569
+s2 work None
+s3 throwaway None
+Files (android).app
+Files.app
+Foot Client.app
+Foot Server.app
+Foot.app
+GMS test.app
+Link test.app
+PagarBook.app
+Settings (android).app
+Settings.app

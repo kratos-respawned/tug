@@ -1,0 +1,4 @@
+$ tug android delete android   (with Settings open)
+tug: close the windows of android first: com.android.settings
+exit 1
+android  running  adb 127.0.0.1:15665  900.2 MB

@@ -1,0 +1,23 @@
+# why run-from-apk:
+## cmd package compile -m verify -f
+Success
+real 1.92
+user 0.00
+sys 0.00
+      arm64: [status=verify] [reason=cmdline]
+run 1: TotalTime: 309 WaitTime: 312 
+run 2: TotalTime: 290 WaitTime: 292 
+run 3: TotalTime: 303 WaitTime: 305 
+run 4: TotalTime: 385 WaitTime: 387 
+run 5: TotalTime: 265 WaitTime: 266 
+## cmd package compile -m speed-profile -f
+Success
+real 0.43
+user 0.00
+sys 0.00
+      arm64: [status=verify] [reason=cmdline]
+run 1: TotalTime: 276 WaitTime: 278 
+run 2: TotalTime: 296 WaitTime: 298 
+run 3: TotalTime: 357 WaitTime: 359 
+run 4: TotalTime: 295 WaitTime: 296 
+run 5: TotalTime: 300 WaitTime: 303 

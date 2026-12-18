@@ -1,0 +1,10 @@
+# old agent: start a new instance, handed the frozen spare
+connected to 127.0.0.1:15568
+work is running, adb at 127.0.0.1:15568
+$T android start work  0.01s user 0.01s system 54% cpu 0.034 total
+s4 .spare None
+s5 android None
+android  running  adb 127.0.0.1:15665  1.04 GB
+fresh  stopped  adb 127.0.0.1:15566
+qa-1  stopped  adb 127.0.0.1:15567
+work  running  adb 127.0.0.1:15568  134.8 MB

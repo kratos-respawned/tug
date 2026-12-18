@@ -1,0 +1,6 @@
+# host 95928 for Settings in reopen-test; remove its task, then open its bundle with NSWorkspace as Tug's Android grid does
+17:23:59.973908000
+opened pid 95928 error nil
+95928
+host 95928 still running
+s6 reopen-test ['waydroid.com.android.settings'] ['Settings']
