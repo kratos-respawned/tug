@@ -38,6 +38,14 @@ func Answer(words []string) (string, error) {
 		return encode(instance.info())
 	case len(words) == 2 && words[0] == "stop":
 		return "ok", locked(stop, words[1])
+	case len(words) == 2 && words[0] == "delete":
+		lifecycle.Lock()
+		defer lifecycle.Unlock()
+		closed, err := remove(words[1])
+		if err != nil {
+			return "", err
+		}
+		return encode(closed)
 	case len(words) == 2 && words[0] == "freeze":
 		return "ok", locked(freeze, words[1])
 	case len(words) == 2 && words[0] == "thaw":

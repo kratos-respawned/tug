@@ -12,7 +12,7 @@ nonisolated struct AndroidInstance: Identifiable, Hashable, Sendable {
 }
 
 nonisolated enum AndroidStatus: Hashable, Sendable {
-    case running, frozen, stopped, starting, stopping, freezing, thawing
+    case running, frozen, stopped, starting, stopping, freezing, thawing, deleting
 
     init(reported: String) {
         self = switch reported {
@@ -31,6 +31,7 @@ nonisolated enum AndroidStatus: Hashable, Sendable {
         case .stopping: "Stopping"
         case .freezing: "Freezing"
         case .thawing: "Thawing"
+        case .deleting: "Deleting"
         }
     }
 
@@ -38,7 +39,7 @@ nonisolated enum AndroidStatus: Hashable, Sendable {
 }
 
 nonisolated enum AndroidAction: Hashable, Sendable {
-    case start, stop, freeze, thaw
+    case start, stop, freeze, thaw, delete
 
     var busy: AndroidStatus {
         switch self {
@@ -46,6 +47,7 @@ nonisolated enum AndroidAction: Hashable, Sendable {
         case .stop: .stopping
         case .freeze: .freezing
         case .thaw: .thawing
+        case .delete: .deleting
         }
     }
 
@@ -55,6 +57,7 @@ nonisolated enum AndroidAction: Hashable, Sendable {
         case .stop: .stop(name)
         case .freeze: .freeze(name)
         case .thaw: .thaw(name)
+        case .delete: .delete(name)
         }
     }
 

@@ -59,8 +59,9 @@ var dockerAPI = &http.Client{Transport: &http.Transport{
 var (
 	// Containers from `gui run --image`, waiting for tug-runc to ask for their session.
 	waiting = map[string]chan *Session{}
-	// Scopes of machines and Android instances whose default sockets wait for a first program.
-	armed = map[string]bool{}
+	// Scopes of machines and Android instances whose default sockets wait for a first program, with the session
+	// each next starts.
+	armed = map[string]*Session{}
 )
 
 func MachineScope(machine string) string { return filepath.Join(root, "machines", machine) }
@@ -189,6 +190,24 @@ func ArmAndroid(name, scope, rootfs, cgroup string) error {
 	return arm(Session{Name: name, Android: name, scope: scope, rootfs: rootfs, cgroup: cgroup})
 }
 
+// RenameAndroid gives an instance's session, and the one its next boot starts, the instance's new name, as when
+// the spare is handed out.
+func RenameAndroid(from, to string) {
+	mutex.Lock()
+	defer mutex.Unlock()
+	for _, template := range armed {
+		if template.Android == from {
+			template.Name, template.Android = to, to
+		}
+	}
+	for _, session := range sessions {
+		if session.Android == from {
+			session.Name, session.Android = to, to
+		}
+	}
+	notify()
+}
+
 // AndroidSession is the session an instance's apps draw in, once its composer has connected, also while it has
 // no window yet: Android's home draws nothing.
 func AndroidSession(name string) (Session, bool) {
@@ -205,19 +224,21 @@ func AndroidSession(name string) (Session, bool) {
 func arm(template Session) error {
 	mutex.Lock()
 	defer mutex.Unlock()
-	if armed[template.scope] {
+	// A slot's next instance may have another name than the one that armed it.
+	if armed := armed[template.scope]; armed != nil {
+		armed.Name, armed.Android = template.Name, template.Android
 		return nil
 	}
 	wayland, x11, err := sockets(template.scope, 0)
 	if err != nil {
 		return err
 	}
-	armed[template.scope] = true
-	go activate(template, wayland, x11)
+	armed[template.scope] = &template
+	go activate(&template, wayland, x11)
 	return nil
 }
 
-func activate(template Session, wayland, x11 *os.File) {
+func activate(template *Session, wayland, x11 *os.File) {
 	ready := []unix.PollFd{{Fd: int32(wayland.Fd()), Events: unix.POLLIN}, {Fd: int32(x11.Fd()), Events: unix.POLLIN}}
 	if _, err := unix.Poll(ready, -1); err != nil && err != unix.EINTR {
 		return
@@ -226,7 +247,10 @@ func activate(template Session, wayland, x11 *os.File) {
 		go activate(template, wayland, x11)
 		return
 	}
-	session := &Session{ID: newID(), Name: template.Name, Machine: template.Machine, Android: template.Android, Command: []string{}, scope: template.scope,
+	mutex.Lock()
+	name, android := template.Name, template.Android
+	mutex.Unlock()
+	session := &Session{ID: newID(), Name: name, Machine: template.Machine, Android: android, Command: []string{}, scope: template.scope,
 		rootfs: template.rootfs, cgroup: template.cgroup, x11Scale: 1, hidden: true, programsLeft: true,
 		rearm: func() { go activate(template, wayland, x11) }}
 	if err := start(session, wayland, x11); err != nil {

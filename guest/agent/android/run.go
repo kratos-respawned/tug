@@ -354,6 +354,27 @@ func stop(name string) error {
 	return instance.save()
 }
 
+// remove deletes an instance and its /data, which frees its slot and so its address and adb port, and answers
+// with the titles of the app windows it closed. The default instance keeps its open windows from a slip.
+func remove(name string) ([]string, error) {
+	instance, err := load(name)
+	if err != nil {
+		return nil, err
+	}
+	closed := []string{}
+	if session, ok := gui.AndroidSession(name); ok {
+		for _, window := range session.Windows {
+			closed = append(closed, window.Title)
+		}
+	}
+	if name == DefaultName && len(closed) > 0 {
+		return nil, fmt.Errorf("close the windows of %s first: %s", name, strings.Join(closed, ", "))
+	}
+	halt(instance)
+	gui.SetAndroidApps(name, nil, nil)
+	return closed, os.RemoveAll(instance.directory())
+}
+
 // Android's init has no clean shutdown without a power HAL to ask it, so it is killed, as Waydroid's lxc-stop -k does.
 func halt(instance Instance) {
 	state.Lock()

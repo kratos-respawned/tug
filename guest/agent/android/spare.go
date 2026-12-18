@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"tug/gui"
 )
 
 // A spare is a booted, frozen instance that a new name takes over, so a new Android is a thaw away. Its name is
@@ -31,6 +33,7 @@ func handOutSpare(name string) (bool, error) {
 	instances[name] = instances[spareName]
 	delete(instances, spareName)
 	state.Unlock()
+	gui.RenameAndroid(spareName, name)
 	spare.Name, spare.Running = name, true
 	if err := spare.save(); err != nil {
 		return true, err

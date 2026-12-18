@@ -35,3 +35,34 @@ func TestDesktopNameFindsTheEntryThatRunsTheCommand(t *testing.T) {
 		}
 	}
 }
+
+func TestAHandedOutSpareKeepsItsSessionUnderItsNewName(t *testing.T) {
+	scope := t.TempDir()
+	if err := ArmAndroid(".spare", scope, "/", "/android/slot-3"); err != nil {
+		t.Fatal(err)
+	}
+	mutex.Lock()
+	sessions["s9"] = &Session{ID: "s9", Name: ".spare", Android: ".spare", scope: scope}
+	mutex.Unlock()
+	t.Cleanup(func() {
+		mutex.Lock()
+		delete(sessions, "s9")
+		delete(armed, scope)
+		mutex.Unlock()
+	})
+
+	RenameAndroid(".spare", "work")
+
+	if session, ok := AndroidSession("work"); !ok || session.ID != "s9" || session.Name != "work" {
+		t.Errorf("work's session %+v, %v; want the spare's s9 under the name work", session, ok)
+	}
+	if _, ok := AndroidSession(".spare"); ok {
+		t.Error("the spare's name still has a session")
+	}
+	if err := ArmAndroid("work", scope, "/", "/android/slot-3"); err != nil {
+		t.Fatal(err)
+	}
+	if template := armed[scope]; template.Android != "work" {
+		t.Errorf("the instance's next boot starts a session for %q, want work", template.Android)
+	}
+}

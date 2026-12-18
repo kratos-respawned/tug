@@ -1,0 +1,15 @@
+17:14  up 1 day,  6:09, 6 users, load averages: 4.01 4.31 4.76
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=23003235)	59%; discharging; 3:13 remaining present: true
+## Settings
+run 1: TotalTime: 281 WaitTime: 285 
+run 2: TotalTime: 238 WaitTime: 240 
+run 3: TotalTime: 231 WaitTime: 233 
+run 4: TotalTime: 227 WaitTime: 232 
+run 5: TotalTime: 232 WaitTime: 235 
+## PagarBook
+run 1: TotalTime: 1205 WaitTime: 1207 
+run 2: TotalTime: 1099 WaitTime: 1101 
+run 3: TotalTime: 1119 WaitTime: 1121 
+run 4: TotalTime: 1105 WaitTime: 1107 
+run 5: TotalTime: 1098 WaitTime: 1099 

@@ -76,7 +76,7 @@ struct AndroidDetail: View {
     private var actions: some View {
         HStack(spacing: 6) {
             switch android.state {
-            case .running, .frozen, .freezing, .thawing, .stopping:
+            case .running, .frozen, .freezing, .thawing, .stopping, .deleting:
                 Button("Stop") { commands.perform(.stop, on: android) }
                     .buttonStyle(FlatButtonStyle())
                     .disabled(android.state.isBusy)
@@ -97,6 +97,8 @@ struct AndroidDetail: View {
             if let address = android.adbAddress {
                 IconButton("Copy adb Address", symbol: "doc.on.doc") { commands.navigation.copy(address, saying: "Copied \(address)") }
             }
+            IconButton("Delete", symbol: "trash") { commands.askToDelete(android) }
+                .disabled(android.state.isBusy)
         }
     }
 }

@@ -356,12 +356,18 @@ final class StubEngine: Engine {
             return
         }
         updateAndroid(name) { $0.state = action.busy }
+        if action == .delete {
+            return later(wait) { engine in
+                engine.androids.removeAll { $0.name == name }
+                engine.androidApps.removeAll { $0.instance == name }
+            }
+        }
         later(action == .freeze || action == .thaw ? 0.4 : wait) { engine in
             engine.updateAndroid(name) { android in
                 switch action {
                 case .start, .thaw: android.state = .running; android.memory = 1_290 << 20
                 case .freeze: android.state = .frozen; android.memory = 92 << 20
-                case .stop: android.state = .stopped; android.memory = nil
+                case .stop, .delete: android.state = .stopped; android.memory = nil
                 }
             }
         }

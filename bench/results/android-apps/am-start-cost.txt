@@ -1,0 +1,14 @@
+#!/system/bin/sh
+
+if [ "$1" != "instrument" ] ; then
+    cmd activity "$@"
+else
+Starting: Intent { cmp=com.android.settings/.Settings }
+real 0.03
+Starting: Intent { cmp=com.android.settings/.Settings }
+real 0.02
+Starting: Intent { cmp=com.android.settings/.Settings }
+real 0.06
+12-18 11:48:38.416   306   341 I wm_activity_launch_time: [0,172170392,com.android.settings/.Settings,262]
+12-18 11:48:39.367   306   341 I wm_activity_launch_time: [0,102151824,com.gyantech.pagarbook.debug/com.gyantech.pagarbook.splash.SplashActivity,325]
+12-18 11:48:39.967   306   341 I wm_activity_launch_time: [0,177916199,com.gyantech.pagarbook.debug/com.gyantech.pagarbook.onboarding.OnBoardingActivity,189]

@@ -1,0 +1,8 @@
+connected to 127.0.0.1:15665
+17:16:56
+Performing Streamed Install
+Success
+real 0.37
+user 0.00
+sys 0.03
+      arm64: [status=run-from-apk] [reason=unknown]

@@ -4,6 +4,7 @@ import TugCore
 enum Android {
     static let usage = """
         tug android start | stop | freeze | thaw [<name>]
+               tug android delete <name>
                tug android list [--json]
                tug android shell [<name>] [-- <command>...]
                tug android push [<name>] <package> '<FCM HTTP v1 message JSON>'
@@ -17,6 +18,7 @@ enum Android {
         case ("stop", 1...2): _ = try await ask(.stop(named(1)))
         case ("freeze", 1...2): _ = try await ask(.freeze(named(1)))
         case ("thaw", 1...2): _ = try await ask(.thaw(named(1)))
+        case ("delete", 2): try await delete(arguments[1])
         case ("list", 1): try await list(json: false)
         case ("list", 2) where arguments[1] == "--json": try await list(json: true)
         case ("push", 3): try await push(AndroidPush(name: AndroidRequest.defaultName, package: arguments[1], message: arguments[2]))
@@ -36,6 +38,11 @@ enum Android {
         guard android.adbPort != 0 else { return print("\(android.name) is \(android.state), with no adb: the Mac gave none of its ports") }
         print("\(android.name) is \(android.state), adb at \(android.adbAddress)")
         connectAdb(android)
+    }
+
+    private static func delete(_ name: String) async throws {
+        let closed = try await ask(.delete(name)).notes ?? []
+        print(closed.isEmpty ? "deleted \(name)" : "deleted \(name), closing \(closed.joined(separator: ", "))")
     }
 
     // Android Studio and adb then list the device without a step of the user's.

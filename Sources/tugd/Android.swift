@@ -10,6 +10,7 @@ enum Android {
         case .list: reply.androids = try JSONDecoder().decode([AndroidInfo].self, from: Data(answer.utf8))
         case .start: reply.android = try JSONDecoder().decode(AndroidInfo.self, from: Data(answer.utf8))
         case .push, .view, .install: reply.notes = [answer]
+        case .delete: reply.notes = try JSONDecoder().decode([String].self, from: Data(answer.utf8))
         case .open:
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
