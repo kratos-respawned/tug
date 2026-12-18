@@ -22,7 +22,7 @@ import (
 var helper = []string{"/system/bin/sh", "-c", `for setting in $(tr '\0' '\n' < /proc/$(pidof zygote64)/environ | grep CLASSPATH=); do
 	export "$setting"
 done
-exec app_process /system/bin dev.tug.apps.Apps`}
+exec app_process /system/bin dev.tug.apps.Apps "$@"`, "helper"}
 
 const (
 	helperClasspath = "CLASSPATH=/system/framework/tug-apps.jar"

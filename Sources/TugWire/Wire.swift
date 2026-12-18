@@ -47,7 +47,7 @@ enum MessageType: UInt16 {
     case hello = 1, clipboardOffer, clipboardRequest, clipboardData
     case toplevel = 16, popup, update, remove, frame, cursor, cursorImage, moveRequest, resizeRequest, stateRequest, bye, textInput, dragStatus
     case configure = 48, close, focus, pointerMotion, pointerButton, pointerAxis, pointerLeave, key, modifiers, frameDone, output, popupDismiss
-    case textCommit = 60, textPreedit, dragEnter, dragMotion, dragLeave, drop
+    case textCommit = 60, textPreedit, dragEnter, dragMotion, dragLeave, drop, pinch
 }
 
 public struct Rect: Codable, Sendable, Equatable {
@@ -623,6 +623,8 @@ public enum HostMessage: Sendable, Equatable {
     case dragMotion(x: Double, y: Double)
     case dragLeave
     case drop
+    // A trackpad pinch: each one scales the gap between the fingers by 1 + magnification.
+    case pinch(magnification: Double, end: Bool)
 
     private struct Focus: Codable { var focused: Bool }
 
@@ -643,6 +645,12 @@ public enum HostMessage: Sendable, Equatable {
         var key: Int
         var pressed: Bool
         var message: HostMessage { .key(code: key, pressed: pressed) }
+    }
+
+    private struct Pinch: Codable {
+        var magnification: Double
+        var end: Bool
+        var message: HostMessage { .pinch(magnification: magnification, end: end) }
     }
 
     private struct Commit: Codable {
@@ -680,6 +688,7 @@ public enum HostMessage: Sendable, Equatable {
         case .dragMotion(let x, let y): message(.dragMotion, surface, json(Position(x: x, y: y)))
         case .dragLeave: message(.dragLeave, surface, Data())
         case .drop: message(.drop, surface, Data())
+        case .pinch(let magnification, let end): message(.pinch, surface, json(Pinch(magnification: magnification, end: end)))
         }
     }
 
@@ -705,6 +714,7 @@ public enum HostMessage: Sendable, Equatable {
         case .dragMotion: try value(payload, as: Position.self).dragMotion
         case .dragLeave: .dragLeave
         case .drop: .drop
+        case .pinch: try value(payload, as: Pinch.self).message
         default: nil
         }
     }

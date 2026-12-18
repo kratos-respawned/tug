@@ -1,0 +1,3 @@
+Stage, Settings Suggestions search field (Android): typed "hello", pressed cmd+a then cmd+c.
+Stage reply: The app copied "hello", which Stage keeps as your session's clipboard.
+Then cmd+a, cmd+x on "from mac 42": The app copied "from mac 42".

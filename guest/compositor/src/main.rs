@@ -265,6 +265,7 @@ fn handle(session: &mut Session, serial: u64, message: Incoming) {
         Incoming::PointerMotion(id, motion) => session.pointer_motion(id, motion),
         Incoming::PointerButton(button) => session.pointer_button(button),
         Incoming::PointerAxis(axis) => session.pointer_axis(axis),
+        Incoming::Pinch(pinch) => session.pinch(pinch),
         Incoming::PointerLeave => session.pointer_leave(),
         Incoming::Key(id, key) => session.key(id, key.key, key.pressed),
         Incoming::Modifiers(modifiers) => session.modifiers(modifiers),

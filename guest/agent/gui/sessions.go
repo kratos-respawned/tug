@@ -155,6 +155,9 @@ func start(session *Session, wayland, x11 *os.File) error {
 	defer theirs.Close()
 	command := exec.Command(compositor, session.ID, session.Name, fmt.Sprint(session.display), session.cgroup)
 	command.Env = append(os.Environ(), fmt.Sprintf("TUG_X11_SCALE=%d", session.x11Scale))
+	if session.Android != "" {
+		command.Env = append(command.Env, "TUG_ANDROID=1")
+	}
 	command.ExtraFiles = []*os.File{theirs, wayland, x11}
 	command.Stderr = os.Stderr
 	if err := command.Start(); err != nil {
@@ -421,7 +424,15 @@ func handOver(conn vsock.Conn) {
 		return
 	}
 	conn.Close()
+	if session.Android != "" && AndroidKeyboard != nil {
+		var keys struct{ Keyboard struct{ Layout, Variant string } }
+		json.Unmarshal(payload, &keys)
+		go AndroidKeyboard(session.Android, keys.Keyboard.Layout, keys.Keyboard.Variant)
+	}
 }
+
+// AndroidKeyboard sets an instance's keyboard layout to the Mac's, which each host says in its hello.
+var AndroidKeyboard func(instance, layout, variant string)
 
 // bye answers a host the agent cannot serve, and waits for it to hang up first.
 func bye(conn vsock.Conn, reason string) {

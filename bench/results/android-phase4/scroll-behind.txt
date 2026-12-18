@@ -1,0 +1,10 @@
+== swipe in Settings (surface 2) while Settings Suggestions (surface 3) is the key window and Android's top app
+12-18 08:53:47.595   301   425 I input_focus: [Focus leaving 3e4c83 com.android.settings/com.android.settings.Settings (server),reason=Waiting for window because NOT_FOCUSABLE]
+12-18 08:53:47.629   301   334 I input_focus: [Focus request 275fcaf com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity,reason=UpdateInputWindows]
+12-18 08:53:47.863   301   425 I input_focus: [Focus entering 275fcaf com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-18 08:53:53.601   301   523 I wm_task_to_front: [0,53]
+12-18 08:53:53.603   301   523 I wm_focused_root_task: [0,0,53,54,setFocusedTask]
+12-18 08:53:53.604   301   334 I input_focus: [Focus request 3e4c83 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-18 08:53:53.635   301   425 I input_focus: [Focus leaving 275fcaf com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-18 08:53:53.635   301   425 I input_focus: [Focus entering 3e4c83 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+wm 53 54 | input 53 54 52 | focus 53

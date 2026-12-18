@@ -272,6 +272,7 @@ final class SurfaceView: NSView {
     override func otherMouseDown(with event: NSEvent) { input.button(in: self, event, pressed: true) }
     override func otherMouseUp(with event: NSEvent) { input.button(in: self, event, pressed: false) }
     override func scrollWheel(with event: NSEvent) { input.scroll(in: self, event) }
+    override func magnify(with event: NSEvent) { input.pinch(in: self, event) }
     override func cursorUpdate(with event: NSEvent) { input.cursors.current.set() }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { input.drops.entered(sender, in: self) }

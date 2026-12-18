@@ -45,6 +45,8 @@ type running struct {
 	forwards  Forwards
 	// Its launcher apps are being told to tugd (apps.go).
 	watchingApps bool
+	// The keyboard layout last set in it (keyboard.go).
+	keyboard string
 }
 
 var (

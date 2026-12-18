@@ -1,0 +1,9 @@
+== tug app windows after Stage: click in Settings, press cmd+w
+SESSION  APP       IN  WINDOW                SIZE      SCALE
+s1       Waydroid      Settings Suggestions  540x1200  2
+s2       Waydroid
+== Android events
+12-18 08:49:51.801   352   582 I wm_finish_activity: [0,114599495,62,com.android.settings/.SubSettings,remove-task]
+12-18 08:49:51.840   352   582 I wm_finish_activity: [0,169230986,62,com.android.settings/.Settings,remove-task]
+12-18 08:49:51.973   352  1444 I wm_task_removed: [62,removeChild:removeChild last r=TaskFragment{d1798e5 mode=freeform} in t=Task{802522c #62 type=standard A=1000:com.android.settings.root}]
+12-18 08:49:51.973   352  1444 I wm_task_removed: [62,removeChild]

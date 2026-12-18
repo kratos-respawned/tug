@@ -172,6 +172,9 @@ pub struct Session {
     pub clients: Arc<AtomicUsize>,
     cursor: CursorImageStatus,
     pub pointer_window: u32,
+    /// Where the pointer is in `pointer_window`, for a motion sent again after an Android app is raised.
+    pub pointer_at: Point<f64, Logical>,
+    pub touches: Option<crate::input::Touches>,
     pastes: VecDeque<OwnedFd>,
     /// Surfaces that asked for a frame callback with nothing new to show.
     pub waiting_callbacks: Vec<WlSurface>,
@@ -257,6 +260,10 @@ impl Session {
         seat.add_keyboard(Default::default(), 500, 30)
             .expect("the default keymap compiles");
         seat.add_pointer();
+        // Android scrolls, flings and zooms from touches; Linux sessions keep a seat without a touch device.
+        if std::env::var_os("TUG_ANDROID").is_some() {
+            seat.add_touch();
+        }
         let output = Output::new(
             "tug".into(),
             PhysicalProperties {
@@ -299,6 +306,8 @@ impl Session {
             clients: Arc::new(AtomicUsize::new(0)),
             cursor: CursorImageStatus::default_named(),
             pointer_window: 0,
+            pointer_at: Point::default(),
+            touches: None,
             pastes: VecDeque::new(),
             waiting_callbacks: Vec::new(),
             callbacks_armed: false,
