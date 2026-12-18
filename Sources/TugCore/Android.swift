@@ -8,6 +8,8 @@ public enum AndroidRequest: Sendable, Equatable {
     case stop(String)
     case freeze(String)
     case thaw(String)
+    // Stops the instance and removes it with its /data; the reply lists the app windows that closed.
+    case delete(String)
     // An FCM HTTP v1 message body for one app, delivered by the Play services stub (research/android.md, 2.8).
     case push(AndroidPush)
     // Starts an activity (package/class), booting the instance if needed; the reply names its window session.
@@ -59,6 +61,7 @@ extension AndroidRequest: Codable {
         case "stop": self = .stop(try name())
         case "freeze": self = .freeze(try name())
         case "thaw": self = .thaw(try name())
+        case "delete": self = .delete(try name())
         case "shell": self = .shell(try values.decode(MachineShell.self, forKey: .shell))
         case "push": self = .push(try values.decode(AndroidPush.self, forKey: .push))
         case "open": self = .open(name: try name(), component: try values.decode(String.self, forKey: .component))
@@ -74,7 +77,7 @@ extension AndroidRequest: Codable {
         var values = encoder.container(keyedBy: Keys.self)
         switch self {
         case .list: try values.encode("list", forKey: .action)
-        case .start(let name), .stop(let name), .freeze(let name), .thaw(let name):
+        case .start(let name), .stop(let name), .freeze(let name), .thaw(let name), .delete(let name):
             try values.encode(agentWords[0], forKey: .action)
             try values.encode(name, forKey: .name)
         case .shell(let shell):
@@ -106,6 +109,7 @@ extension AndroidRequest: Codable {
         case .stop(let name): ["stop", name]
         case .freeze(let name): ["freeze", name]
         case .thaw(let name): ["thaw", name]
+        case .delete(let name): ["delete", name]
         case .shell: ["shell"]
         case .open(let name, let component): ["open", name, component]
         case .view(let name, let url): ["view", name, url]

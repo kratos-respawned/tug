@@ -112,3 +112,28 @@ func TestSpareIsHandedOutWithItsSlot(t *testing.T) {
 		t.Error("the spare's folder is still there")
 	}
 }
+
+func TestDeletingAStoppedInstanceFreesItsSlotAndLeavesTheSpare(t *testing.T) {
+	useHome(t)
+	for _, name := range []string{"work", spareName, "throwaway"} {
+		if _, err := create(name); err != nil {
+			t.Fatal(err)
+		}
+	}
+	closed, err := remove("throwaway")
+	if err != nil || len(closed) != 0 {
+		t.Fatalf("delete: %v, closed %v", err, closed)
+	}
+	if _, err := read("throwaway"); err == nil {
+		t.Error("the instance is still there")
+	}
+	if next, _ := create("next"); next.Slot != 2 {
+		t.Errorf("the next instance got slot %d, want the deleted one's 2", next.Slot)
+	}
+	if _, err := remove(spareName); err == nil {
+		t.Error("the spare was deleted")
+	}
+	if _, err := read(spareName); err != nil {
+		t.Errorf("the spare is gone: %v", err)
+	}
+}

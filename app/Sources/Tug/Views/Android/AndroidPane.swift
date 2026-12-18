@@ -7,6 +7,7 @@ struct AndroidPane: View {
     let navigation: Navigation
     @State private var selection: AndroidInstance.ID?
     @State private var isCreating = false
+    @State private var deleting: AndroidInstance?
 
     var body: some View {
         content
@@ -22,6 +23,12 @@ struct AndroidPane: View {
             }
             .sheet(isPresented: $isCreating) {
                 NewAndroidSheet(engine: engine) { selection = $0 }
+            }
+            .confirmationDialog("Delete \(deleting?.name ?? "")?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                                presenting: deleting) { android in
+                Button("Delete", role: .destructive) { commands.perform(.delete, on: android) }
+            } message: { android in
+                Text("Its apps and their data are erased, and its open app windows close. Files under /Users belong to the Mac and stay.")
             }
     }
 
@@ -57,7 +64,7 @@ struct AndroidPane: View {
     }
 
     private var commands: AndroidCommands {
-        AndroidCommands(engine: engine, navigation: navigation)
+        AndroidCommands(engine: engine, navigation: navigation, askToDelete: { deleting = $0 })
     }
 
     private var subtitle: String {
@@ -128,12 +135,15 @@ private struct AndroidMenu: View {
             Divider()
             Button("Copy adb Address") { commands.navigation.copy(address, saying: "Copied \(address)") }
         }
+        Divider()
+        Button("Delete…", role: .destructive) { commands.askToDelete(android) }.disabled(android.state.isBusy)
     }
 }
 
 struct AndroidCommands {
     let engine: any Engine
     let navigation: Navigation
+    let askToDelete: (AndroidInstance) -> Void
 
     func perform(_ action: AndroidAction, on android: AndroidInstance) {
         engine.perform(action, on: android.id)
@@ -167,7 +177,7 @@ extension StateDot {
         look = switch state {
         case .running: .on
         case .frozen, .stopped: .off
-        case .starting, .stopping, .freezing, .thawing: .busy
+        case .starting, .stopping, .freezing, .thawing, .deleting: .busy
         }
     }
 }

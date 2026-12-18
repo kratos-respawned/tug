@@ -167,7 +167,17 @@ final class AppHost: NSObject, NSApplicationDelegate {
 
     // A click on the Dock icon or the launcher of an app with no window starts it again, as reopening a Mac app does.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        guard let app, let windows, windows.toplevels.isEmpty, !quitting else { return true }
+        !startAgainIfWindowless()
+    }
+
+    // Cmd-Tab and Hop only activate; an Android app that showed a window once and has none now starts again too.
+    func applicationDidBecomeActive(_ notification: Notification) {
+        if firstWindowLogged { startAgainIfWindowless() }
+    }
+
+    @discardableResult
+    private func startAgainIfWindowless() -> Bool {
+        guard let app, let windows, windows.toplevels.isEmpty, !quitting else { return false }
         quitWhenEmpty?.cancel()
         Task {
             do {
@@ -176,7 +186,7 @@ final class AppHost: NSObject, NSApplicationDelegate {
                 log("\(app.component) did not open again: \(error)")
             }
         }
-        return false
+        return true
     }
 
     // Quit asks every window to close, as the app's own Quit would; the app may ask to save first.
