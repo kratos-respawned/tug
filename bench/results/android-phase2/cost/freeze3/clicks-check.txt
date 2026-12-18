@@ -1,0 +1,5 @@
+click  1  raised task 49  at 12-18 08:16:09.155  press at 12-18 08:16:09.170  wanted com.android.settings                   got com.android.settings                   ok
+click  2  raised task 50  at 12-18 08:16:10.783  press at 12-18 08:16:10.809  wanted com.android.settings.intelligence      got com.android.settings.intelligence      ok
+click  3  raised task 51  at 12-18 08:16:12.169  press at 12-18 08:16:12.171  wanted org.lineageos.lineageparts             got org.lineageos.lineageparts             ok
+click  4  raised task 49  at 12-18 08:16:13.711  press at 12-18 08:16:13.736  wanted com.android.settings                   got com.android.settings                   ok
+4 of 4 clicks landed in the window clicked; 4 raises in the log

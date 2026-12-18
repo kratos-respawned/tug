@@ -170,6 +170,7 @@ window did nothing). Not seen again on the fixed host; not retried.
 
 ## Not done or not checked
 
+- (Run later the same day, see "Cost against phase 1d"; the three items below were not run when this part was written.)
 - Settings' cold open, new disk against `build/guest/rootfs-before.img` the same day: not run. The 0.38 s against
   phase 1d's 0.32 s is still not tied to freeform.
 - Spare hand-out and thaw times on the new disk: not run.
@@ -238,3 +239,121 @@ Not done or not run:
 - The pre-phase-2 disk is built (`build/guest/rootfs-before.img`, from `c3d7925`) but the A/B against it was not run.
 - `swift test`: one failure in `PortForwardsTests` ("port is already allocated" on 0.0.0.0:58150), which this change
   does not touch; every other test passed. Agent tests passed in its build.
+
+## Cost against phase 1d (2026-12-18)
+
+Question: did phase 2 (freeform tasks, the layer and focus wraps in `services.jar`, the compositor's click rule) make
+Android instances slower or heavier than phase 1d? Same dev tugd (`~/.tug-android-rt`, 4 CPUs, 5,120 MiB), the same
+day, one disk then the other, restarted with `spike/android/rt-swap-disk.sh old|new`. The old disk is
+`build/guest/rootfs-before.img` (built from `c3d7925`), the new one `build/guest/rootfs.img`. The swap script printed
+the window mode each time: `mode=fullscreen` and no `display_settings.xml` on the old disk, `mode=freeform` and
+`/vendor/etc/display_settings.xml` on the new one (`swap-*.txt`; `swap-new-3.txt` was cut by a closed pipe, see
+`swap-new-3-note.txt`). The old disk booted and showed Settings before anything was timed
+(`old-disk-settings.jpg`). Raw files are in `bench/results/android-phase2/cost/`. Scripts: `rt-phase2.sh open`,
+`rt-phase1d.sh handout|thaw|cost`, `rt-order.sh` and `rt-clicks.py` as they were, plus two small new ones,
+`rt-cost.sh` (waits once if the load is above 8, writes the battery, load and free memory before and after each
+run into `<run>-env.txt`) and `rt-empty.sh` (the empty VM with a 100 s settle), and `rt-freeze3.sh` (item 4, built from
+the same helpers).
+
+**Conditions, which differ from phase 1d.** The Mac ran on battery the whole time (93 % falling to 31 %, `pmset` in
+every `*-env.txt`, no mains available), and two other dev VMs ran beside it: load average 3.6 to 6.5 during runs
+(8.5 at the very start, so the first open run waited 120 s once, `open-old-a/open-old-a-env.txt`), free memory 35 to 64 %.
+Phase 1d's numbers were taken on mains with a different load, so an absolute gap to phase 1d is not evidence of
+anything; the old disk against the new disk on the same day is the comparison. The battery, load and free memory are
+recorded per run of five (before and after), not per single start; every timing file carries its own load line.
+
+### 1. Settings' cold open, `am start` to its Mac window (window host attached through Stage)
+
+| Run | Seconds, 5 runs in order | Median | Raw files |
+|---|---|---|---|
+| Old disk, first | 0.41, 0.40, 0.41, 0.40, 0.30 | 0.40 | `open-old-a/` |
+| New disk | 0.40, 0.42, 0.41, 0.40, 0.41 | 0.41 | `open-new/` |
+| Old disk, again | 0.29, 0.31, 0.42, 0.40, 0.41 | 0.40 | `open-old-b/` |
+
+The old disk gave 0.40 s as the median of all ten (0.29 to 0.42) and the new disk 0.41 s (0.40 to 0.42). Three of the ten old
+runs were fast, at 0.29 to 0.31 s, and none of the five new runs were. Five runs cannot show whether the new disk has no
+fast runs or just missed them. If freeform costs time, it costs the 0.1 s between the fast and the common run in some
+share of opens, not the common 0.40 s. The 0.38 s of the first part and the 0.32 s of phase 1d sit between the two
+modes, so the gap was the day, not freeform.
+
+### 2. Spare hand-out and thaw (5 each, `rt-phase1d.sh handout` and `thaw`)
+
+| | New disk | Old disk | Phase 1d |
+|---|---|---|---|
+| Hand-out of the frozen spare to Settings' first window, s | 0.70, 0.67, 0.64, 0.52, 0.45; median 0.64 (`handout-new/`) | 0.59, 0.47, 0.52, 0.78, 0.62; median 0.59 (`handout-old/`) | median 0.47 (0.46 to 0.49) |
+| Thaw to Settings' window, s | 0.55, 0.46, 0.46, 0.56, 0.47; median 0.47 (`thaw-new/`) | 0.51, 0.49, 0.50, 0.51, 0.49; median 0.50 (`thaw-old/`) | median 0.46 (0.37 to 0.49) |
+| The thaw command itself, s | 0.02 to 0.03 | 0.02 to 0.04 | |
+
+Thaw is the same on both disks and the same as phase 1d. Hand-outs were slower than phase 1d on both disks
+(0.59 and 0.64 s against 0.47 s), so that gap is this day's Mac (battery, load 4 to 5.5), not freeform. The
+0.05 s between the disks is smaller than the spread of five runs on either disk (0.30 s old, 0.25 s new); the new
+disk's runs fell from 0.70 to 0.45 s over the five, the old one's did not, and that trend was not looked into. A cold
+boot of the first instance to Settings' window: 10.33 s on the new disk, 10.38 s on the old one
+(`handout-new/handout-first-boot.txt`, `handout-old/handout-first-boot.txt`).
+
+### 3. Mac memory, idle (Tug's `hostMemoryBytes`, MB, after the 100 s settle and one compaction)
+
+| Setup | Old disk | New disk | Raw files |
+|---|---|---|---|
+| Empty VM, no Android running | 586 | 644 | `empty-old/empty.txt`, `empty-new/empty.txt` |
+| One idle instance, spare frozen | 1,192 and 1,245 | 1,278 and 1,275 | `idle-old/cost-frozen.txt`, `idle-old-2/`, `idle-new/`, `idle-new-2/` |
+| One idle instance, no spare | 1,112 and 1,193 | 1,221 and 1,220 | `cost-one.txt` in the same four folders |
+| Android's own share (one idle, no spare, less the empty VM) | 526 and 607 | 577 and 576 | |
+
+Each disk was sampled twice, old, new, old, new, one VM restart apart. The Mac's free memory was 54 % at the first
+old sample and 42 to 44 % at the other three, and the old disk moved by 81 MB between its own two runs. The two
+samples taken at 42 to 44 % free put the new disk 27 MB over the old one (1,193 against 1,221 and 1,220 MB, no spare);
+against the first old sample the gap is 109 MB. So the new disk is about 27 MB heavier at idle when the Mac's state is
+matched, and the Mac's state alone moves the figure by 81 MB; this does not show freeform costing memory, and it
+does not rule out 30 MB. The
+`cost-empty.txt` files inside the `idle-*` folders are not used: their 30 s settle follows a boot (1,392 to 1,542 MB
+in three of four), only `idle-old/cost-empty.txt` (651 MB) was taken from a VM that had been stopped for minutes.
+Phase 1d's run 6 had 1,140 to 1,149 MB for one idle instance, with the spare killed; the old disk gave 1,112 and
+1,193 MB today, so the old disk is about where phase 1d was. The empty VM's 586 to 644 MB was not measured in phase 1d.
+
+### 4. Freeze and thaw with three windows open (new disk, `rt-freeze3.sh`, `freeze3/`)
+
+Settings, Settings search and `org.lineageos.lineageparts/.logo.PlatLogoActivity`, one VM, no spare. Mac `hostMemoryBytes`
+at each step (`freeze3.txt`; Mac free 36 to 41 %, compressor 20 GB stored, tighter than the item 3 runs):
+
+| Step | Mac, MB | Cgroup of `android` |
+|---|---|---|
+| Frozen, no app open, 115 s settle | 826 | 61 MB, 260 MB in zram swap |
+| Running, three apps open, 75 s settle | 1,254 | 571 MB |
+| Frozen, three windows open, 115 s settle | 816 | 100 MB, 562 MB in swap |
+
+- Freeze command: 0.99 s. Thaw command: 0.03 s.
+- Windows: three before the freeze, three while frozen (the compositor keeps them), three after the thaw
+  (`tug app windows`: Settings, Settings Suggestions, LineageOS Settings, each 540x1200 points).
+- Android's task order before and after the thaw was the same, `wm 51 49 50 | input 51 49 50 47 | focus 51`
+  (`rt-order.sh` in `freeze3.txt`).
+- Clicks after the thaw, through Stage, one in each window in turn and a fourth back in Settings: 4 of 4 landed in the
+  window clicked (`clicks-check.txt`, from `rt-clicks.py` on `clicks-logcat-from-clicks.txt`). Each raise
+  (`wm_focused_root_task`) came 2 to 26 ms before its press, and `input_focus` moved to the clicked app's window each
+  time (`clicks-logcat.txt`, `clicks-order-after.txt`, `clicks-tasks.txt`). The first click opened a Settings sub page,
+  as a click on "Network & internet" does.
+- Frozen cost: three windows open (816 MB) is 10 MB under an idle frozen instance (826 MB) in the same VM, so open
+  windows add nothing the Mac keeps. Against the empty VM of the same disk (644 MB), a frozen instance with three apps
+  costs 172 MB and an idle frozen one 182 MB. That is above phase 1d's 118 to 129 MB, but the two measure different
+  things: phase 1d took one running plus four frozen against one idle, divided by four, and this is one frozen instance
+  over an empty VM, at 36 to 38 % free memory. The setup of phase 1d was not repeated on either disk, so the figure
+  neither confirms nor breaks 118 to 129 MB.
+
+### What this says
+
+- Open time: no cost from freeform seen. Common case 0.40 to 0.41 s on both disks; the old disk also gave a fast
+  0.29 to 0.31 s in 3 of 10 runs, the new disk in none of 5.
+- Thaw, hand-out: no cost seen; thaw 0.47 against 0.50 s, hand-out 0.64 against 0.59 s (inside the spread).
+- Idle memory: the new disk is about 27 MB over the old one with the Mac's state matched (109 MB against the first old
+  sample, taken at a quieter Mac), with an 81 MB swing on the old disk alone. Not shown to be freeform.
+- Freeze with three windows: works, 4 of 4 clicks land after the thaw, three windows open add no Mac memory over a
+  frozen idle instance.
+
+### Not run, and what broke
+
+- More than 5 runs of the open time on the new disk; the cause of the old disk's fast runs.
+- A frozen instance's cost on the old disk, and phase 1d's one running plus four frozen setup on either disk.
+- Mains power: every run was on battery. Hand-out against phase 1d's 0.47 s is not like for like for that reason.
+- Nothing broke in the instances. The dev home still has a running Linux machine `lx` (3 MB) and a stopped `fresh`
+  instance from earlier phases; they were left alone. `rt-phase1d.sh cost`'s 30 s empty-VM sample is not reliable
+  right after a boot (above), and `rt-swap-disk.sh | head` closes the pipe early; neither was fixed.

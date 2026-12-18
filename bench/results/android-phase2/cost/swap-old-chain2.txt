@@ -1,0 +1,5 @@
+d8171189bc63966ec45ff67a055a0f95
+  * Task{93e6904 #60 type=standard A=1000:com.android.settings.root U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+
+ls: /vendor/etc/display_settings.xml: No such file or directory
+ls: /data/system/display_settings.xml: No such file or directory

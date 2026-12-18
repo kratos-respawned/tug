@@ -1,0 +1,1222 @@
+--------- beginning of events
+01-01 00:00:00.004    37    37 I auditd  : type=2000 audit(0.0:1): state=initialized audit_enabled=0 res=1
+12-18 07:59:00.124   117   117 I boot_progress_start: 70053
+12-18 07:59:00.170   117   117 I snet_event_log: [200284993,-1,]
+12-18 07:59:00.178   117   117 I boot_progress_preload_start: 70107
+12-18 07:59:00.375   117   117 I boot_progress_preload_end: 70304
+12-18 07:59:00.522   308   308 I system_server_start: [1,70451,70451]
+12-18 07:59:00.522   308   308 I boot_progress_system_run: 70452
+12-18 07:59:00.618   308   334 I commit_sys_config_file: [batterystats,1]
+12-18 07:59:00.619   308   334 I commit_sys_config_file: [batterystats,1]
+12-18 07:59:00.655   308   308 I rescue_note: [0,1,70584]
+12-18 07:59:00.708   308   308 I boot_progress_pms_start: 70637
+12-18 07:59:00.749   308   308 I pm_critical_info: Package com.android.providers.media was user id 0 but is now user SharedUserSetting{fad1f97 android.media/10056} with id 10056; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.providers.downloads was user id 0 but is now user SharedUserSetting{fad1f97 android.media/10056} with id 10056; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.providers.downloads.ui was user id 0 but is now user SharedUserSetting{fad1f97 android.media/10056} with id 10056; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.networkstack was user id 0 but is now user SharedUserSetting{58ff5ee android.uid.networkstack/1073} with id 1073; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package android was user id 0 but is now user SharedUserSetting{39dd125 android.uid.system/1000} with id 1000; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.providers.settings was user id 0 but is now user SharedUserSetting{39dd125 android.uid.system/1000} with id 1000; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.inputdevices was user id 0 but is now user SharedUserSetting{39dd125 android.uid.system/1000} with id 1000; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.keychain was user id 0 but is now user SharedUserSetting{39dd125 android.uid.system/1000} with id 1000; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.localtransport was user id 0 but is now user SharedUserSetting{39dd125 android.uid.system/1000} with id 1000; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.networkstack.tethering was user id 0 but is now user SharedUserSetting{58ff5ee android.uid.networkstack/1073} with id 1073; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.soundpicker was user id 0 but is now user SharedUserSetting{fad1f97 android.media/10056} with id 10056; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.settings was user id 0 but is now user SharedUserSetting{39dd125 android.uid.system/1000} with id 1000; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.cts.ctsshim was user id 0 but is now user SharedUserSetting{2c89eaa com.android.cts.ctsshim/10068} with id 10068; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package org.lineageos.lineageparts was user id 0 but is now user SharedUserSetting{39dd125 android.uid.system/1000} with id 1000; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package org.lineageos.lineagesettings was user id 0 but is now user SharedUserSetting{39dd125 android.uid.system/1000} with id 1000; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package lineageos.platform was user id 0 but is now user SharedUserSetting{39dd125 android.uid.system/1000} with id 1000; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.shell was user id 0 but is now user SharedUserSetting{cdab213 android.uid.shell/2000} with id 2000; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.providers.blockednumber was user id 0 but is now user SharedUserSetting{bb1034e android.uid.shared/10054} with id 10054; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.providers.userdictionary was user id 0 but is now user SharedUserSetting{bb1034e android.uid.shared/10054} with id 10054; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.location.fused was user id 0 but is now user SharedUserSetting{39dd125 android.uid.system/1000} with id 1000; I am not changing its files so it will probably fail!
+12-18 07:59:00.750   308   308 I pm_critical_info: Package com.android.providers.contacts was user id 0 but is now user SharedUserSetting{bb1034e android.uid.shared/10054} with id 10054; I am not changing its files so it will probably fail!
+12-18 07:59:00.751   308   308 I service_manager_stats: [100,2,70681]
+12-18 07:59:00.762   308   308 I boot_progress_pms_system_scan_start: 70691
+12-18 07:59:00.819   308   308 I boot_progress_pms_data_scan_start: 70749
+12-18 07:59:00.821   308   308 I boot_progress_pms_scan_end: 70751
+12-18 07:59:00.850   308   308 I commit_sys_config_file: [package-user-0,1]
+12-18 07:59:00.850   308   308 I commit_sys_config_file: [package,7]
+12-18 07:59:00.850   308   308 I boot_progress_pms_ready: 70779
+12-18 07:59:00.862   308   308 I am_uid_running: 1000
+12-18 07:59:00.863   308   308 I am_uid_active: 1000
+12-18 07:59:00.867   308   385 I pm_critical_info: Failed to migrate com.android.sdksandbox: android.os.ServiceSpecificException: Failed to mark default storage /data/data/com.android.sdksandbox (code 2)
+12-18 07:59:00.887   308   308 I commit_sys_config_file: [overlays,1]
+12-18 07:59:00.895   308   333 I battery_status: [2,2,1,1,Li-ion]
+12-18 07:59:00.895   308   333 I battery_level: [85,3600,350]
+12-18 07:59:00.936   308   335 I am_wtf  : [0,308,system_server,-1,AlarmManager,SysUI package not found!]
+12-18 07:59:00.981   308   308 I wm_task_created: [1,-1]
+12-18 07:59:00.983   308   328 I sysui_multi_action: [757,1594,758,4,759,0,806,NULL]
+12-18 07:59:01.003   308   308 I configuration_changed: 536894968
+12-18 07:59:01.004   308   308 I sysui_multi_action: [757,1659,758,4,759,1,1660,0]
+12-18 07:59:01.006   308   308 I configuration_changed: 8
+12-18 07:59:01.028   308   308 I device_idle: [0,boot]
+12-18 07:59:01.028   308   308 I device_idle_light: [0,boot]
+12-18 07:59:01.060   308   335 I am_wtf  : [0,308,system_server,-1,SupplicantStaIfaceHal,Failed to get internal ISupplicantStaIfaceHal instance.]
+12-18 07:59:01.062   308   335 I am_wtf  : [0,308,system_server,-1,SupplicantP2pIfaceHal,Failed to get internal ISupplicantP2pIfaceHal instance.]
+--------- beginning of radio
+12-18 07:59:01.063   308   308 D TelephonyRegistry: listen oscl: mHasNotifySubscriptionInfoChangedOccurred==false no callback
+12-18 07:59:01.104   308   479 I storage_state: [41217664-9172-527a-b3d5-edabb50a7d69,0,0,59432796160,67049664512]
+12-18 07:59:01.140   308   483 I stream_devices_changed: [4,0,2]
+12-18 07:59:01.140   308   483 I stream_devices_changed: [6,0,2]
+12-18 07:59:01.140   308   483 I stream_devices_changed: [3,0,2]
+12-18 07:59:01.140   308   483 I stream_devices_changed: [5,0,2]
+12-18 07:59:01.141   308   483 I stream_devices_changed: [2,0,2]
+12-18 07:59:01.141   308   483 I stream_devices_changed: [0,0,2]
+12-18 07:59:01.210   308   308 I configuration_changed: 512
+12-18 07:59:01.231   308   308 I commit_sys_config_file: [package-session,1]
+12-18 07:59:01.250   308   308 I boot_progress_ams_ready: 71179
+12-18 07:59:01.251   308   308 I configuration_changed: 268435456
+12-18 07:59:01.257   308   395 I commit_sys_config_file: [log-files,3]
+12-18 07:59:01.258   308   395 I commit_sys_config_file: [log-files,4]
+12-18 07:59:01.259   308   395 I commit_sys_config_file: [log-files,4]
+12-18 07:59:01.260   308   395 I commit_sys_config_file: [log-files,6]
+12-18 07:59:01.266   308   453 D TelephonyRegistry: listen oscl: mHasNotifySubscriptionInfoChangedOccurred==false no callback
+12-18 07:59:01.352   308   327 I commit_sys_config_file: [notification-policy,3]
+12-18 07:59:01.484   308   390 I am_uid_running: 1037
+12-18 07:59:01.485   308   454 I commit_sys_config_file: [net-policy,1]
+12-18 07:59:01.493   308   454 D TelephonyRegistry: listen oscl: mHasNotifySubscriptionInfoChangedOccurred==false no callback
+12-18 07:59:01.496   308   308 D TelephonyRegistry: listen oscl: mHasNotifySubscriptionInfoChangedOccurred==false no callback
+12-18 07:59:01.500   308   336 I am_proc_start: [0,571,1037,WebViewLoader-arm64-v8a,,]
+12-18 07:59:01.503   308   522 I am_proc_bound: [0,571,WebViewLoader-arm64-v8a]
+12-18 07:59:01.503   308   522 I am_uid_active: 1037
+12-18 07:59:01.504   308   453 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741504]
+12-18 07:59:01.504   308   453 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741504]
+12-18 07:59:01.507   308   453 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741507]
+12-18 07:59:01.507   308   453 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741507]
+12-18 07:59:01.514   308   522 I am_proc_died: [0,571,WebViewLoader-arm64-v8a,-700,0]
+12-18 07:59:01.514   308   522 I am_uid_stopped: 1037
+12-18 07:59:01.514   308   522 I am_mem_factor: [3,0]
+12-18 07:59:01.514   308   522 I am_low_memory: 1
+12-18 07:59:01.519   308   308 I am_uid_running: 1073
+12-18 07:59:01.520   308   334 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741520]
+12-18 07:59:01.520   308   334 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741520]
+12-18 07:59:01.522   308   336 I am_proc_start: [0,614,1073,com.android.networkstack.process,service,{com.android.networkstack/com.android.server.NetworkStackService}]
+12-18 07:59:01.524   308   522 I am_proc_bound: [0,614,com.android.networkstack.process]
+12-18 07:59:01.525   308   334 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741525]
+12-18 07:59:01.525   308   334 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741525]
+12-18 07:59:01.525   308   522 I am_uid_active: 1073
+12-18 07:59:01.527   308   334 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741527]
+12-18 07:59:01.527   308   334 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741527]
+12-18 07:59:01.528   308   334 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741528]
+12-18 07:59:01.528   308   334 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741528]
+12-18 07:59:01.529   308   334 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741529]
+12-18 07:59:01.529   308   334 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741529]
+12-18 07:59:01.529   308   334 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741529]
+12-18 07:59:01.529   308   334 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741529]
+12-18 07:59:01.529   308   334 D TelephonyRegistry: listen oscl: mHasNotifySubscriptionInfoChangedOccurred==false no callback
+12-18 07:59:01.535   308   308 I commit_sys_config_file: [input-state,2]
+12-18 07:59:01.535   308   308 D TelephonyRegistry: systemRunning register for intents
+12-18 07:59:01.536   308   308 I ssm_user_starting: 0
+12-18 07:59:01.536   308   328 I commit_sys_config_file: [input-state,3]
+12-18 07:59:01.556   308   308 I wm_task_created: [2,-1]
+12-18 07:59:01.556   308   308 I wm_task_moved: [2,1,2147483647]
+12-18 07:59:01.557   308   308 I wm_task_moved: [1,1,0]
+12-18 07:59:01.557   308   308 I wm_create_task: [0,2]
+12-18 07:59:01.557   308   308 I wm_create_activity: [0,118063920,2,com.android.settings/.FallbackHome,android.intent.action.MAIN,NULL,NULL,276824320]
+12-18 07:59:01.557   308   308 I wm_task_moved: [1,1,0]
+12-18 07:59:01.557   308   308 I wm_task_moved: [2,1,2147483647]
+12-18 07:59:01.557   308   308 I wm_task_to_front: [0,2]
+12-18 07:59:01.559   308   308 I uc_send_user_broadcast: [0,android.intent.action.USER_FOREGROUND]
+12-18 07:59:01.559   308   308 I uc_send_user_broadcast: [0,android.intent.action.USER_SWITCHED]
+12-18 07:59:01.561   308   336 I am_proc_start: [0,634,1000,com.android.settings,top-activity,{com.android.settings/com.android.settings.FallbackHome}]
+12-18 07:59:01.563   308   335 I am_wtf  : [0,308,system_server,-1,SystemServerTiming,SystemServer init took too long. uptimeMillis=71492]
+12-18 07:59:01.563   308   308 I notification_cancel_all: [1000,308,android,0,0,0,20,NULL]
+12-18 07:59:01.563   308   308 I notification_cancel_all: [1000,308,android,0,0,0,20,NULL]
+12-18 07:59:01.566   614   614 W CarrierConfigManager: Error getting config for subId -1 ICarrierConfigLoader is null
+12-18 07:59:01.566   308   308 I am_uid_running: 10087
+12-18 07:59:01.567   308   523 I am_proc_bound: [0,634,com.android.settings]
+12-18 07:59:01.569   308   523 I wm_restart_activity: [0,118063920,2,com.android.settings/.FallbackHome]
+12-18 07:59:01.569   308   523 I wm_set_resumed_activity: [0,com.android.settings/.FallbackHome,minimalResumeActivityLocked - onActivityStateChanged]
+12-18 07:59:01.574   308   336 I am_proc_start: [0,650,10087,android.ext.services,service,{android.ext.services/android.ext.services.autofill.InlineSuggestionRenderServiceImpl}]
+12-18 07:59:01.574   308   523 I am_proc_bound: [0,650,android.ext.services]
+12-18 07:59:01.575   308   523 I am_uid_active: 10087
+12-18 07:59:01.596   634   634 I wm_on_create_called: [118063920,com.android.settings.FallbackHome,performCreate]
+12-18 07:59:01.597   634   634 I wm_on_start_called: [118063920,com.android.settings.FallbackHome,handleStartActivity]
+12-18 07:59:01.597   634   634 I wm_on_resume_called: [118063920,com.android.settings.FallbackHome,RESUME_ACTIVITY]
+12-18 07:59:01.605   634   634 I wm_on_top_resumed_gained_called: [118063920,com.android.settings.FallbackHome,topStateChangedWhenResumed]
+12-18 07:59:01.607   308   329 I input_focus: [Focus request 6a8339d com.android.settings/com.android.settings.FallbackHome,reason=UpdateInputWindows]
+12-18 07:59:01.630   308   328 I boot_progress_enable_screen: 71559
+12-18 07:59:01.630   308   328 I screen_toggled: 1
+12-18 07:59:01.649   308   471 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741649]
+12-18 07:59:01.649   308   471 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741649]
+12-18 07:59:01.651   308   471 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741651]
+12-18 07:59:01.651   308   471 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741651]
+12-18 07:59:01.702   308   398 I commit_sys_config_file: [settings-0-0,1]
+12-18 07:59:01.783   308   453 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741783]
+12-18 07:59:01.783   308   453 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580741783]
+12-18 07:59:01.810   308   613 I ntp_success: [time.android.com/216.239.35.0,154,-27]
+12-18 07:59:05.988   308   422 I service_manager_stats: [442,36,5237]
+12-18 07:59:06.652   308   308 I force_gc: mem
+12-18 07:59:09.744   155   155 I sf_frame_dur: [bbq-wrapper#2,445,28,2,4,0,0,0]
+12-18 07:59:09.795   155   538 I sf_stop_bootanim: 79725
+12-18 07:59:09.796   308   328 I wm_boot_animation_done: 79725
+12-18 07:59:09.799   308   335 I am_wtf  : [0,308,system_server,-1,SystemServiceRegistry,No service published for: contexthub]
+12-18 07:59:09.800   308   335 I am_wtf  : [0,308,system_server,-1,SystemServiceRegistry,Manager wrapper not available: contexthub]
+12-18 07:59:09.809   308   423 I input_focus: [Focus entering 6a8339d com.android.settings/com.android.settings.FallbackHome (server),reason=Window became focusable. Previous reason: NO_WINDOW]
+12-18 07:59:09.810   308   328 I uc_finish_user_boot: 0
+12-18 07:59:09.810   308   328 I am_user_state_changed: [0,1]
+12-18 07:59:09.811   308   328 I uc_send_user_broadcast: [0,android.intent.action.LOCKED_BOOT_COMPLETED]
+12-18 07:59:09.812   308   328 I uc_finish_user_unlocking: 0
+12-18 07:59:09.814   308   348 I am_uid_running: 10076
+12-18 07:59:09.817   308   336 I am_proc_start: [0,1346,10076,org.lineageos.settingsconfig,broadcast,{org.lineageos.settingsconfig/org.lineageos.settingsconfig.BootReceiver}]
+12-18 07:59:09.818   308   325 I am_user_state_changed: [0,2]
+12-18 07:59:09.818   308   335 I ssm_user_unlocking: 0
+12-18 07:59:09.822   308   521 I am_proc_bound: [0,1346,org.lineageos.settingsconfig]
+12-18 07:59:09.824   308   521 I am_uid_active: 10076
+12-18 07:59:09.826   308   432 I am_uid_running: 10086
+12-18 07:59:09.828   308   335 I uc_finish_user_unlocked: 0
+12-18 07:59:09.828   308   335 I am_user_state_changed: [0,3]
+12-18 07:59:09.828   308   335 I uc_send_user_broadcast: [0,android.intent.action.USER_UNLOCKED]
+12-18 07:59:09.829   308   336 I am_proc_start: [0,1372,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 07:59:09.830   308   325 I wm_task_created: [46,-1]
+12-18 07:59:09.830   308   335 I uc_finish_user_unlocked_completed: 0
+12-18 07:59:09.831   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,Attempt to invoke interface method 'void android.os.IStoraged.onUserStarted(int)' on a null object reference]
+12-18 07:59:09.831   308   325 I uc_send_user_broadcast: [0,android.intent.action.BOOT_COMPLETED]
+12-18 07:59:09.832   308   521 I am_proc_bound: [0,1372,com.android.providers.media.module]
+12-18 07:59:09.833   308  1363 I wm_finish_activity: [0,118063920,2,com.android.settings/.FallbackHome,app-request]
+12-18 07:59:09.834   308  1363 I wm_pause_activity: [0,118063920,com.android.settings/.FallbackHome,userLeaving=false,finish]
+12-18 07:59:09.835   634   634 I wm_on_top_resumed_lost_called: [118063920,com.android.settings.FallbackHome,topStateChangedWhenResumed]
+12-18 07:59:09.835   308   328 I sysui_multi_action: [757,1144,758,7,806,com.android.settings,871,com.android.settings.FallbackHome]
+12-18 07:59:09.835   634   634 I wm_on_paused_called: [118063920,com.android.settings.FallbackHome,performPause]
+12-18 07:59:09.837   308   323 I wm_task_created: [47,-1]
+12-18 07:59:09.837   308   521 I am_uid_active: 10086
+12-18 07:59:09.837   308   323 I wm_task_moved: [47,1,2147483647]
+12-18 07:59:09.837   308   323 I wm_task_moved: [1,1,0]
+12-18 07:59:09.837   308   323 I wm_create_task: [0,47]
+12-18 07:59:09.837   308   323 I wm_create_activity: [0,33096325,47,dev.tug.home/.Home,android.intent.action.MAIN,NULL,NULL,276824320]
+12-18 07:59:09.837   308   323 I wm_task_moved: [1,1,0]
+12-18 07:59:09.838   308   323 I wm_task_moved: [47,1,2147483647]
+12-18 07:59:09.838   308   323 I wm_task_to_front: [0,47]
+12-18 07:59:09.839   308   325 I sysui_multi_action: [757,803,799,window_time_0,802,9]
+12-18 07:59:09.839   308   335 I dvm_lock_sample: [system_server,1,ActivityManager,7,BroadcastQueue.java,1154,void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean),ActivityManagerService.java,5091,void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long),1]
+12-18 07:59:09.839   308   335 I ssm_user_unlocked: 0
+12-18 07:59:09.841   308   508 I am_uid_running: 10072
+12-18 07:59:09.843   308   336 I am_proc_start: [0,1394,10072,org.protonaosp.deviceconfig,broadcast,{org.protonaosp.deviceconfig/org.protonaosp.deviceconfig.BootReceiver}]
+12-18 07:59:09.844   308   423 I input_focus: [Focus leaving 6a8339d com.android.settings/com.android.settings.FallbackHome (server),reason=NO_WINDOW]
+12-18 07:59:09.845   308   328 I am_uid_running: 10074
+12-18 07:59:09.847   308   336 I am_proc_start: [0,1400,10074,dev.tug.home,top-activity,{dev.tug.home/dev.tug.home.Home}]
+12-18 07:59:09.849   308   508 I am_proc_bound: [0,1394,org.protonaosp.deviceconfig]
+12-18 07:59:09.849   308   508 I am_uid_active: 10072
+12-18 07:59:09.853   308   323 I am_proc_bound: [0,1400,dev.tug.home]
+12-18 07:59:09.854   308   323 I wm_restart_activity: [0,33096325,47,dev.tug.home/.Home]
+12-18 07:59:09.855   308   323 I wm_set_resumed_activity: [0,dev.tug.home/.Home,minimalResumeActivityLocked - onActivityStateChanged]
+12-18 07:59:09.857   308   328 I am_uid_active: 10074
+12-18 07:59:09.865  1400  1400 I wm_on_create_called: [33096325,dev.tug.home.Home,performCreate]
+12-18 07:59:09.866   308   336 I am_proc_start: [0,1432,1000,org.lineageos.lineageparts,broadcast,{org.lineageos.lineageparts/org.lineageos.lineageparts.BootReceiver}]
+12-18 07:59:09.866  1400  1400 I wm_on_start_called: [33096325,dev.tug.home.Home,handleStartActivity]
+12-18 07:59:09.867  1400  1400 I wm_on_resume_called: [33096325,dev.tug.home.Home,RESUME_ACTIVITY]
+12-18 07:59:09.869  1400  1400 I wm_on_top_resumed_gained_called: [33096325,dev.tug.home.Home,topStateChangedWhenResumed]
+12-18 07:59:09.869   308   508 I am_proc_bound: [0,1432,org.lineageos.lineageparts]
+12-18 07:59:09.873   308   329 I input_focus: [Focus request d4ab6b2 dev.tug.home/dev.tug.home.Home,reason=UpdateInputWindows]
+12-18 07:59:09.884   308  1371 I am_uid_running: 10054
+12-18 07:59:09.887   308   336 I am_proc_start: [0,1466,10054,android.process.acore,content provider,{com.android.providers.contacts/com.android.providers.contacts.ContactsProvider2}]
+12-18 07:59:09.890   308   521 I am_proc_bound: [0,1466,android.process.acore]
+12-18 07:59:09.892   308   325 I sysui_multi_action: [319,55,322,55,325,79,757,761,758,7,759,2,806,dev.tug.home,871,dev.tug.home.Home,905,0,945,18,1320,4,1321,2]
+12-18 07:59:09.892   308   325 I wm_activity_launch_time: [0,33096325,dev.tug.home/.Home,55]
+12-18 07:59:09.893   308   523 I wm_destroy_activity: [0,118063920,2,com.android.settings/.FallbackHome,finish-idle]
+12-18 07:59:09.895   308   521 I am_uid_active: 10054
+12-18 07:59:09.896   308   328 I am_mem_factor: [2,3]
+12-18 07:59:09.897   308   335 I am_wtf  : [0,308,system_server,-1,BootReceiver,open failed: ENOENT (No such file or directory)]
+12-18 07:59:09.898   308   308 I am_uid_running: 10053
+12-18 07:59:09.900   308   336 I am_proc_start: [0,1484,10053,com.android.packageinstaller,broadcast,{com.android.packageinstaller/com.android.packageinstaller.TemporaryFileManager}]
+12-18 07:59:09.900   308  1482 I commit_sys_config_file: [log-files,8646]
+12-18 07:59:09.901   308  1482 I am_uid_running: 10056
+12-18 07:59:09.903   308   523 I am_proc_bound: [0,1484,com.android.packageinstaller]
+12-18 07:59:09.904   308   523 I am_uid_active: 10053
+12-18 07:59:09.904   308   336 I am_proc_start: [0,1499,10056,android.process.media,content provider,{com.android.providers.downloads/com.android.providers.downloads.DownloadProvider}]
+12-18 07:59:09.906   308   322 I am_proc_bound: [0,1499,android.process.media]
+12-18 07:59:09.907   308   322 I am_uid_active: 10056
+12-18 07:59:09.907   634   634 I wm_on_stop_called: [118063920,com.android.settings.FallbackHome,LIFECYCLER_STOP_ACTIVITY]
+12-18 07:59:09.908   634   634 I wm_on_destroy_called: [118063920,com.android.settings.FallbackHome,performDestroy]
+12-18 07:59:09.909   308   423 I input_focus: [Focus entering d4ab6b2 dev.tug.home/dev.tug.home.Home (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-18 07:59:09.911   308   508 I wm_task_removed: [2,cleanUpResourcesForDestroy]
+12-18 07:59:09.911   308   508 I wm_task_removed: [2,removeChild:removeChild last r=ActivityRecord{7098330 u0 com.android.settings/.FallbackHome} t-1 f}} in t=Task{4dcbce2 #2 type=home A=1000:com.android.settings.FallbackHome}]
+12-18 07:59:09.911   308   508 I wm_task_removed: [2,removeChild]
+12-18 07:59:09.914   308   323 I am_uid_running: 10084
+12-18 07:59:09.918   308   336 I am_proc_start: [0,1525,10084,com.android.permissioncontroller,broadcast,{com.android.permissioncontroller/com.android.permissioncontroller.permission.service.LocationAccessCheck$SetupPeriodicBackgroundLocationAccessCheck}]
+12-18 07:59:09.921   308   323 I am_proc_bound: [0,1525,com.android.permissioncontroller]
+12-18 07:59:09.922   308   323 I am_uid_active: 10084
+12-18 07:59:09.926   155   155 I sf_frame_dur: [TID:2#com.android.settings/com.android.settings.FallbackHome#50,369,1,1,0,0,0,1]
+12-18 07:59:09.939   308   508 I am_mem_factor: [1,2]
+12-18 07:59:09.984   308   508 I wm_task_created: [48,-1]
+12-18 07:59:09.985   308   508 I wm_task_moved: [48,1,1]
+12-18 07:59:09.985   308   508 I wm_task_to_front: [0,48]
+12-18 07:59:09.985   308   508 I wm_create_task: [0,48]
+12-18 07:59:09.985   308   508 I wm_create_activity: [0,119942467,48,com.android.settings/.Settings,NULL,NULL,NULL,268435456]
+12-18 07:59:09.985  1400  1400 I wm_on_top_resumed_lost_called: [33096325,dev.tug.home.Home,topStateChangedWhenResumed]
+12-18 07:59:09.985   308   508 I wm_task_moved: [48,1,1]
+12-18 07:59:09.986   308   508 I wm_restart_activity: [0,119942467,48,com.android.settings/.Settings]
+12-18 07:59:09.986   308   508 I wm_set_resumed_activity: [0,com.android.settings/.Settings,minimalResumeActivityLocked - onActivityStateChanged]
+12-18 07:59:09.988   308   329 I input_focus: [Requesting to set focus to null window,reason=UpdateInputWindows]
+12-18 07:59:10.003   634   634 I wm_on_create_called: [119942467,com.android.settings.Settings,performCreate]
+12-18 07:59:10.009   308   423 I input_focus: [Focus leaving d4ab6b2 dev.tug.home/dev.tug.home.Home (server),reason=Waiting for window because NOT_FOCUSABLE]
+12-18 07:59:10.020   634   634 I wm_on_start_called: [119942467,com.android.settings.Settings,handleStartActivity]
+12-18 07:59:10.020   634   634 I snet_event_log: [120484087,-1,]
+12-18 07:59:10.020   634   634 I wm_on_resume_called: [119942467,com.android.settings.Settings,RESUME_ACTIVITY]
+12-18 07:59:10.021   634   634 I sysui_multi_action: [757,35,758,1,833,0,1089,16]
+12-18 07:59:10.027   634   634 I sysui_multi_action: [757,1729,758,4,854,isParalleledControllers:false,1089,22]
+12-18 07:59:10.029   634   634 I wm_on_top_resumed_gained_called: [119942467,com.android.settings.Settings,topStateChangedWhenResumed]
+12-18 07:59:10.047   308   329 I input_focus: [Focus request 81ced33 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-18 07:59:10.195   308   329 I sysui_multi_action: [324,1,757,1090,758,12,806,com.android.settings,871,com.android.settings.Settings,1091,212]
+12-18 07:59:10.202   308   325 I sysui_multi_action: [319,212,322,212,325,79,757,761,758,8,759,2,806,com.android.settings,871,com.android.settings.Settings,904,com.android.shell,905,0,1320,4,1321,23]
+12-18 07:59:10.202   308   325 I wm_activity_launch_time: [0,119942467,com.android.settings/.Settings,212]
+12-18 07:59:10.211   308   423 I input_focus: [Focus entering 81ced33 com.android.settings/com.android.settings.Settings (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-18 07:59:10.328   308   323 I am_kill : [0,634,com.android.settings,0,stop com.android.settings due to from pid 1618]
+12-18 07:59:10.328   308   323 I wm_finish_activity: [0,119942467,48,com.android.settings/.Settings,proc died without state saved]
+12-18 07:59:10.331   308   323 I wm_task_removed: [48,removeChild:removeChild last r=ActivityRecord{7262d43 u0 com.android.settings/.Settings} t-1 f}} in t=Task{29f5fd #48 type=standard A=1000:com.android.settings.root}]
+12-18 07:59:10.331   308   323 I wm_task_removed: [48,removeChild]
+12-18 07:59:10.331   308   323 I am_mem_factor: [2,1]
+12-18 07:59:10.332   308   329 I input_focus: [Focus request d4ab6b2 dev.tug.home/dev.tug.home.Home,reason=UpdateInputWindows]
+12-18 07:59:10.333   308   308 I notification_cancel_all: [1000,308,com.android.settings,0,0,0,5,NULL]
+12-18 07:59:10.343   308   423 I input_focus: [Focus entering d4ab6b2 dev.tug.home/dev.tug.home.Home (server),reason=setFocusedWindow]
+12-18 07:59:10.344   155   155 I sf_frame_dur: [TID:48#com.android.settings/com.android.settings.Settings#59,7,0,0,0,0,0,0]
+12-18 07:59:10.762   308   373 I commit_sys_config_file: [package-user-0,1]
+12-18 07:59:10.762   308   373 I commit_sys_config_file: [package,10]
+12-18 07:59:11.251   308   558 I commit_sys_config_file: [appops,4]
+12-18 07:59:11.823   308   327 I commit_sys_config_file: [jobs,1]
+12-18 07:59:12.858   308  1386 I backup_transport_lifecycle: [com.android.localtransport/.LocalTransportService,1]
+12-18 07:59:12.860   308   336 I am_proc_start: [0,1650,1000,com.android.localtransport,service,{com.android.localtransport/com.android.localtransport.LocalTransportService}]
+12-18 07:59:12.863   308   521 I am_proc_bound: [0,1650,com.android.localtransport]
+12-18 07:59:12.873   308   308 I backup_transport_connection: [com.android.localtransport/.LocalTransportService,1]
+12-18 07:59:12.876   308  1386 I backup_transport_lifecycle: [com.android.localtransport/.LocalTransportService,0]
+12-18 07:59:12.876   308  1386 I backup_transport_connection: [com.android.localtransport/.LocalTransportService,0]
+12-18 07:59:12.877   308  1622 I am_mem_factor: [1,2]
+12-18 07:59:14.866   308   335 I ssm_user_completed_event: [0,2]
+12-18 07:59:28.010   308   422 I service_manager_stats: [100,19,22021]
+12-18 07:59:29.829   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,]
+12-18 07:59:29.842   308  1689 I am_anr  : [0,1372,com.android.providers.media.module,684211781,executing service com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl]
+12-18 07:59:29.863   308  1689 I am_kill : [0,1372,com.android.providers.media.module,-700,bg anr]
+12-18 07:59:29.866   308  1621 I am_proc_died: [0,1372,com.android.providers.media.module,-700,0]
+12-18 07:59:29.866   308  1621 I am_broadcast_discard_app: [0,130821983,android.intent.action.BOOT_COMPLETED,12,ResolveInfo{e9e00bb com.android.providers.media.module/com.android.providers.media.MediaReceiver m=0x108000}]
+12-18 07:59:29.867   308  1621 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,10000]
+12-18 07:59:29.867   308  1621 I am_uid_stopped: 10086
+12-18 07:59:29.868   308   335 I am_uid_running: 2000
+12-18 07:59:29.870   308   336 I am_proc_start: [0,1691,2000,com.android.shell,broadcast,{com.android.shell/com.android.shell.HeapDumpReceiver}]
+12-18 07:59:29.872   308   336 I am_proc_start: [0,1692,1000,com.android.keychain,service,{com.android.keychain/com.android.keychain.KeyChainService}]
+12-18 07:59:29.874   308   523 I am_proc_bound: [0,1691,com.android.shell]
+12-18 07:59:29.875   308   523 I am_uid_active: 2000
+12-18 07:59:29.876   308  1621 I am_proc_bound: [0,1692,com.android.keychain]
+12-18 07:59:29.908   308   334 I am_meminfo: [915767296,3320954880,49967104,226197504,160936960]
+12-18 07:59:29.909   308   334 I am_pss  : [650,10087,android.ext.services,7382016,2330624,0,95469568,2,5,0]
+12-18 07:59:29.910   308   334 I am_pss  : [614,1073,com.android.networkstack.process,12283904,5582848,0,108429312,2,0,1]
+12-18 07:59:29.912   308   334 I am_pss  : [308,1000,system,102737920,53628928,0,278753280,2,0,2]
+12-18 07:59:29.914   308   334 I am_pss  : [1400,10074,dev.tug.home,26199040,17903616,0,173092864,0,2,1]
+12-18 07:59:29.914   308   334 I am_pss  : [1394,10072,org.protonaosp.deviceconfig,6004736,1458176,0,90570752,0,19,1]
+12-18 07:59:29.915   308   334 I am_pss  : [1346,10076,org.lineageos.settingsconfig,5915648,1372160,0,90165248,0,19,0]
+12-18 07:59:29.916   308   334 I am_pss  : [1499,10056,android.process.media,8928256,3923968,0,99651584,0,5,1]
+12-18 07:59:29.917   308   334 I am_pss  : [1484,10053,com.android.packageinstaller,8160256,3616768,0,93589504,0,19,1]
+12-18 07:59:29.917   308   334 I am_pss  : [1466,10054,android.process.acore,13008896,5947392,0,110321664,0,5,0]
+12-18 07:59:29.918   308   334 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,19949]
+12-18 07:59:29.918   308   334 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,9948]
+12-18 07:59:29.918   308   334 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,19948]
+12-18 07:59:29.923   308   334 I sysui_multi_action: [757,1717,758,1,759,0]
+12-18 07:59:29.923   308   334 I sysui_multi_action: [757,1717,758,2,759,0]
+12-18 07:59:29.923   308   334 I sysui_multi_action: [757,1717,758,3,759,0]
+12-18 07:59:29.923   308   334 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,9944]
+12-18 07:59:39.873   308   335 I am_uid_running: 10086
+12-18 07:59:39.875   308   336 I am_proc_start: [0,1740,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 07:59:39.879   308  1621 I am_proc_bound: [0,1740,com.android.providers.media.module]
+12-18 07:59:39.879   308  1621 I am_uid_active: 10086
+12-18 07:59:39.891   308   334 I am_pss  : [308,1000,system,103513088,54603776,0,280035328,0,0,1]
+12-18 07:59:49.911   308   334 I am_pss  : [1525,10084,com.android.permissioncontroller,16304128,11161600,0,108457984,0,19,1]
+12-18 07:59:49.912   308   334 I am_pss  : [1692,1000,com.android.keychain,10246144,5910528,0,96841728,0,19,1]
+12-18 07:59:49.913   308   334 I am_pss  : [1432,1000,org.lineageos.lineageparts,11454464,6488064,0,100782080,0,19,1]
+12-18 07:59:49.913   308   334 I am_pss  : [1691,2000,com.android.shell,6112256,1871872,0,91377664,0,19,0]
+12-18 07:59:49.914   308   334 I am_pss  : [1650,1000,com.android.localtransport,5970944,1589248,0,92364800,0,19,1]
+12-18 07:59:49.915   308   334 I am_pss  : [1400,10074,dev.tug.home,25901056,17838080,0,173219840,0,2,1]
+12-18 07:59:49.916   308   334 I am_pss  : [1394,10072,org.protonaosp.deviceconfig,5735424,1449984,0,90570752,0,19,0]
+12-18 07:59:49.916   308   334 I am_pss  : [1346,10076,org.lineageos.settingsconfig,5634048,1347584,0,90165248,0,19,1]
+12-18 07:59:49.917   308   334 I am_pss  : [614,1073,com.android.networkstack.process,11929600,5468160,0,108437504,0,0,0]
+12-18 07:59:53.555   308   453 I netstats_mobile_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580793528]
+12-18 07:59:53.555   308   453 I netstats_wifi_sample: [0,0,0,0,0,0,0,0,0,0,0,0,1797580793528]
+12-18 07:59:59.061   308   422 I service_manager_stats: [100,9,31052]
+12-18 08:00:02.838   308   353 I sysui_multi_action: [757,1696,758,6,759,2]
+12-18 08:00:11.270   308   334 I am_pss  : [1740,10086,com.android.providers.media.module,9964544,3149824,0,101462016,0,0,1]
+12-18 08:00:29.920   308   335 I am_uid_idle: 10076
+12-18 08:00:29.921   308   335 I am_uid_idle: 10072
+12-18 08:00:29.921   308   335 I am_uid_idle: 10053
+12-18 08:00:29.924   308   335 I am_uid_idle: 10054
+12-18 08:00:29.942   308   335 I am_uid_idle: 10056
+12-18 08:00:30.122   308   422 I service_manager_stats: [100,9,31061]
+12-18 08:00:49.846   308   335 I am_uid_stopped: 10086
+12-18 08:00:49.847   308   335 I am_kill : [0,1740,com.android.providers.media.module,-700,stop com.android.providers.media.module due to storage_session_controller reset]
+12-18 08:00:49.850   308   335 I am_mem_factor: [0,1]
+12-18 08:00:49.854   308   334 I am_pss  : [1692,1000,com.android.keychain,10365952,5971968,0,94085120,0,19,3]
+12-18 08:00:49.855   308   334 I am_pss  : [1432,1000,org.lineageos.lineageparts,11493376,6504448,0,97480704,0,19,1]
+12-18 08:00:49.856   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,Attempt to invoke interface method 'void android.os.IStoraged.onUserStarted(int)' on a null object reference]
+12-18 08:00:49.857   308   334 I am_pss  : [1691,2000,com.android.shell,6176768,1818624,0,88748032,0,19,2]
+12-18 08:00:49.858   308   334 I am_pss  : [1650,1000,com.android.localtransport,6069248,1585152,0,89587712,0,19,1]
+12-18 08:00:49.859   308   334 I am_pss  : [1499,10056,android.process.media,8598528,3764224,0,96542720,0,19,1]
+12-18 08:00:49.861   308   432 I am_uid_running: 10086
+12-18 08:00:49.862   308   334 I am_pss  : [1484,10053,com.android.packageinstaller,7712768,3280896,0,90849280,0,19,1]
+12-18 08:00:49.863   308   334 I am_pss  : [1466,10054,android.process.acore,11832320,5251072,0,105054208,0,19,2]
+12-18 08:00:49.866   308   336 I am_proc_start: [0,1839,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:00:49.877   308  1621 I am_proc_bound: [0,1839,com.android.providers.media.module]
+12-18 08:00:49.879   308  1621 I am_uid_active: 10086
+12-18 08:00:49.910   308   335 I am_uid_idle: 2000
+12-18 08:01:02.486   308   334 I service_manager_stats: [100,11,32363]
+12-18 08:01:09.867   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,]
+12-18 08:01:09.884   308  1883 I am_anr  : [0,1839,com.android.providers.media.module,684211781,executing service com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl]
+12-18 08:01:09.908   308  1883 I am_kill : [0,1839,com.android.providers.media.module,-700,bg anr]
+12-18 08:01:09.911   308  1621 I am_proc_died: [0,1839,com.android.providers.media.module,-700,0]
+12-18 08:01:09.911   308  1621 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,1000]
+12-18 08:01:09.911   308  1621 I am_uid_stopped: 10086
+12-18 08:01:09.913   308   334 I am_pss  : [1499,10056,android.process.media,8590336,3760128,0,96477184,0,19,1]
+12-18 08:01:09.914   308   334 I am_pss  : [1466,10054,android.process.acore,11820032,5242880,0,104988672,0,19,0]
+12-18 08:01:09.915   308   334 I am_pss  : [1400,10074,dev.tug.home,25862144,17833984,0,168128512,0,2,0]
+12-18 08:01:10.918   308   335 I am_uid_running: 10086
+12-18 08:01:10.920   308   336 I am_proc_start: [0,1886,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:01:10.925   308   522 I am_proc_bound: [0,1886,com.android.providers.media.module]
+12-18 08:01:10.926   308   522 I am_uid_active: 10086
+12-18 08:01:11.270   308   335 I am_uid_idle: 10084
+12-18 08:01:21.214   308   522 I am_meminfo: [77279232,4154433536,49967104,229847040,155649024]
+12-18 08:01:35.198   308   334 I service_manager_stats: [100,9,32712]
+12-18 08:02:08.058   308   422 I service_manager_stats: [100,9,32861]
+12-18 08:02:29.879   308   335 I am_uid_stopped: 10086
+12-18 08:02:29.880   308   335 I am_kill : [0,1886,com.android.providers.media.module,-700,stop com.android.providers.media.module due to storage_session_controller reset]
+12-18 08:02:29.887   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,Attempt to invoke interface method 'void android.os.IStoraged.onUserStarted(int)' on a null object reference]
+12-18 08:02:29.893   308   432 I am_uid_running: 10086
+12-18 08:02:29.900   308   336 I am_proc_start: [0,2016,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:02:29.907   308   523 I am_proc_bound: [0,2016,com.android.providers.media.module]
+12-18 08:02:29.909   308   523 I am_uid_active: 10086
+12-18 08:02:39.106   308   422 I service_manager_stats: [100,10,31048]
+12-18 08:02:49.896   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,]
+12-18 08:02:49.913   308  2060 I am_anr  : [0,2016,com.android.providers.media.module,684211781,executing service com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl]
+12-18 08:02:49.937   308  2060 I am_kill : [0,2016,com.android.providers.media.module,-700,bg anr]
+12-18 08:02:49.939   308  1676 I am_proc_died: [0,2016,com.android.providers.media.module,-700,0]
+12-18 08:02:49.940   308  1676 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,1000]
+12-18 08:02:49.940   308  1676 I am_uid_stopped: 10086
+12-18 08:02:49.942   308   334 I am_pss  : [1400,10074,dev.tug.home,32137216,18616320,0,167997440,0,2,1]
+12-18 08:02:50.942   308   335 I am_uid_running: 10086
+12-18 08:02:50.945   308   336 I am_proc_start: [0,2063,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:02:50.950   308   521 I am_proc_bound: [0,2063,com.android.providers.media.module]
+12-18 08:02:50.951   308   521 I am_uid_active: 10086
+12-18 08:03:11.159   308   422 I service_manager_stats: [100,9,32052]
+12-18 08:03:24.469   308   521 I am_meminfo: [80470016,4258045952,675840,181252096,213124096]
+12-18 08:03:43.523   308   334 I service_manager_stats: [100,9,32364]
+12-18 08:04:09.906   308   335 I am_uid_stopped: 10086
+12-18 08:04:09.906   308   335 I am_kill : [0,2063,com.android.providers.media.module,-700,stop com.android.providers.media.module due to storage_session_controller reset]
+12-18 08:04:09.908   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,Attempt to invoke interface method 'void android.os.IStoraged.onUserStarted(int)' on a null object reference]
+12-18 08:04:09.910   308   432 I am_uid_running: 10086
+12-18 08:04:09.913   308   336 I am_proc_start: [0,2194,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:04:09.917   308  1676 I am_proc_bound: [0,2194,com.android.providers.media.module]
+12-18 08:04:09.918   308  1676 I am_uid_active: 10086
+12-18 08:04:14.721   308   334 I service_manager_stats: [100,8,31199]
+12-18 08:04:29.934   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,]
+12-18 08:04:29.939   308  2238 I am_anr  : [0,2194,com.android.providers.media.module,684211781,executing service com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl]
+12-18 08:04:29.978   308  2238 I am_kill : [0,2194,com.android.providers.media.module,-700,bg anr]
+12-18 08:04:29.985   308  1676 I am_proc_died: [0,2194,com.android.providers.media.module,-700,0]
+12-18 08:04:29.986   308  1676 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,1000]
+12-18 08:04:29.986   308  1676 I am_uid_stopped: 10086
+12-18 08:04:30.990   308   335 I am_uid_running: 10086
+12-18 08:04:30.999   308   336 I am_proc_start: [0,2241,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:04:31.008   308  1676 I am_proc_bound: [0,2241,com.android.providers.media.module]
+12-18 08:04:31.010   308  1676 I am_uid_active: 10086
+12-18 08:04:47.478   308   422 I service_manager_stats: [100,10,32756]
+12-18 08:05:10.714   308   334 I am_pss  : [2241,10086,com.android.providers.media.module,16327680,8736768,0,105041920,0,0,1]
+12-18 08:05:10.715   308   308 I notification_cancel_all: [1000,308,com.android.settings,0,0,0,5,NULL]
+12-18 08:05:10.716   308   334 I am_pss  : [1400,10074,dev.tug.home,31788032,18616320,0,167997440,0,2,1]
+12-18 08:05:10.720   308  1676 I am_kill : [0,1432,org.lineageos.lineageparts,925,stop org.lineageos.lineageparts due to from pid 2314]
+12-18 08:05:10.723   308   308 I notification_cancel_all: [1000,308,org.lineageos.lineageparts,0,0,0,5,NULL]
+12-18 08:05:10.730   308   308 I notification_cancel_all: [1000,308,com.android.settings.intelligence,0,0,0,5,NULL]
+12-18 08:07:11.550   308   373 I commit_sys_config_file: [package-user-0,8]
+12-18 08:07:16.603   308  1363 I wm_task_created: [49,-1]
+12-18 08:07:16.608   308  1363 I wm_set_resumed_activity: [0,dev.tug.home/.Home,addChildTask]
+12-18 08:07:16.611  1400  1400 I wm_on_top_resumed_gained_called: [33096325,dev.tug.home.Home,topStateChangedWhenResumed]
+12-18 08:07:16.612   308  1363 I wm_task_moved: [49,1,1]
+12-18 08:07:16.612   308  1363 I wm_task_to_front: [0,49]
+12-18 08:07:16.612  1400  1400 I wm_on_top_resumed_lost_called: [33096325,dev.tug.home.Home,topStateChangedWhenResumed]
+12-18 08:07:16.612   308  1363 I wm_create_task: [0,49]
+12-18 08:07:16.612   308  1363 I wm_create_activity: [0,238955818,49,com.android.settings/.Settings,NULL,NULL,NULL,268435456]
+12-18 08:07:16.614   308  1363 I wm_task_moved: [49,1,1]
+12-18 08:07:16.629   308   336 I am_proc_start: [0,2336,1000,com.android.settings,top-activity,{com.android.settings/com.android.settings.Settings}]
+12-18 08:07:16.642   308  1363 I am_proc_bound: [0,2336,com.android.settings]
+12-18 08:07:16.646   308  1363 I wm_restart_activity: [0,238955818,49,com.android.settings/.Settings]
+12-18 08:07:16.647   308  1363 I wm_set_resumed_activity: [0,com.android.settings/.Settings,minimalResumeActivityLocked - onActivityStateChanged]
+12-18 08:07:16.647   308   329 I input_focus: [Requesting to set focus to null window,reason=UpdateInputWindows]
+12-18 08:07:16.660   308   423 I input_focus: [Focus leaving d4ab6b2 dev.tug.home/dev.tug.home.Home (server),reason=Waiting for window because NOT_FOCUSABLE]
+12-18 08:07:16.772  2336  2336 I wm_on_create_called: [238955818,com.android.settings.Settings,performCreate]
+12-18 08:07:16.793  2336  2336 I wm_on_start_called: [238955818,com.android.settings.Settings,handleStartActivity]
+12-18 08:07:16.793  2336  2336 I snet_event_log: [120484087,-1,]
+12-18 08:07:16.794  2336  2336 I wm_on_resume_called: [238955818,com.android.settings.Settings,RESUME_ACTIVITY]
+12-18 08:07:16.795  2336  2336 I sysui_multi_action: [757,35,758,1,833,0,1089,21]
+12-18 08:07:16.809  2336  2336 I sysui_multi_action: [757,1729,758,4,854,isParalleledControllers:false,1089,36]
+12-18 08:07:16.814  2336  2336 I wm_on_top_resumed_gained_called: [238955818,com.android.settings.Settings,topStateChangedWhenResumed]
+12-18 08:07:16.815   308  1363 I am_uid_active: 10084
+12-18 08:07:16.821   308   334 I am_pss  : [2241,10086,com.android.providers.media.module,10037248,196608,5435392,51281920,0,0,1]
+12-18 08:07:16.841   308   329 I input_focus: [Focus request 3d61b18 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-18 08:07:17.077   308   329 I sysui_multi_action: [324,0,757,1090,758,12,806,com.android.settings,871,com.android.settings.Settings,1091,489]
+12-18 08:07:17.080   308   325 I sysui_multi_action: [319,489,322,489,325,566,757,761,758,7,759,2,806,com.android.settings,871,com.android.settings.Settings,904,com.android.shell,905,0,945,55,1320,4,1321,23]
+12-18 08:07:17.081   308   325 I wm_activity_launch_time: [0,238955818,com.android.settings/.Settings,489]
+12-18 08:07:17.092   308   423 I input_focus: [Focus entering 3d61b18 com.android.settings/com.android.settings.Settings (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-18 08:07:17.201   308   508 I wm_task_created: [50,-1]
+12-18 08:07:17.202   308   508 I wm_task_moved: [50,1,2]
+12-18 08:07:17.202   308   508 I wm_task_to_front: [0,50]
+12-18 08:07:17.203   308   508 I wm_create_task: [0,50]
+12-18 08:07:17.203   308   508 I wm_create_activity: [0,171757357,50,com.android.settings.intelligence/.search.SearchActivity,NULL,NULL,NULL,268435456]
+12-18 08:07:17.203  2336  2336 I wm_on_top_resumed_lost_called: [238955818,com.android.settings.Settings,topStateChangedWhenResumed]
+12-18 08:07:17.203   308   508 I wm_task_moved: [50,1,2]
+12-18 08:07:17.205   308   328 I am_uid_running: 10069
+12-18 08:07:17.208   308   336 I am_proc_start: [0,2384,10069,com.android.settings.intelligence,top-activity,{com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity}]
+12-18 08:07:17.212   308  2373 I am_proc_bound: [0,2384,com.android.settings.intelligence]
+12-18 08:07:17.214   308  2373 I wm_restart_activity: [0,171757357,50,com.android.settings.intelligence/.search.SearchActivity]
+12-18 08:07:17.214   308  2373 I wm_set_resumed_activity: [0,com.android.settings.intelligence/.search.SearchActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-18 08:07:17.215   308   329 I input_focus: [Requesting to set focus to null window,reason=UpdateInputWindows]
+12-18 08:07:17.215   308  2373 I am_uid_active: 10069
+12-18 08:07:17.226   308   423 I input_focus: [Focus leaving 3d61b18 com.android.settings/com.android.settings.Settings (server),reason=Waiting for window because NOT_FOCUSABLE]
+12-18 08:07:17.255  2384  2384 I wm_on_create_called: [171757357,com.android.settings.intelligence.search.SearchActivity,performCreate]
+12-18 08:07:17.269  2384  2384 I wm_on_start_called: [171757357,com.android.settings.intelligence.search.SearchActivity,handleStartActivity]
+12-18 08:07:17.270  2384  2384 I wm_on_resume_called: [171757357,com.android.settings.intelligence.search.SearchActivity,RESUME_ACTIVITY]
+12-18 08:07:17.274  2384  2384 I wm_on_top_resumed_gained_called: [171757357,com.android.settings.intelligence.search.SearchActivity,topStateChangedWhenResumed]
+12-18 08:07:17.291   308   329 I input_focus: [Focus request 2bd7809 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity,reason=UpdateInputWindows]
+12-18 08:07:17.321   308   508 I service_manager_stats: [100,22,149843]
+12-18 08:07:17.395  2336  2366 W CarrierConfigManager: Error getting config for subId -1 ICarrierConfigLoader is null
+12-18 08:07:17.464   308   336 I am_proc_start: [0,2422,1000,org.lineageos.lineageparts,content provider,{org.lineageos.lineageparts/org.lineageos.lineageparts.search.LineagePartsSearchIndexablesProvider}]
+12-18 08:07:17.470   308  1621 I am_proc_bound: [0,2422,org.lineageos.lineageparts]
+12-18 08:07:17.539   308   325 I sysui_multi_action: [319,343,322,342,325,567,757,761,758,7,759,2,806,com.android.settings.intelligence,871,com.android.settings.intelligence.search.SearchActivity,904,com.android.shell,905,0,945,17,1320,4,1321,23]
+12-18 08:07:17.539   308   325 I wm_activity_launch_time: [0,171757357,com.android.settings.intelligence/.search.SearchActivity,342]
+12-18 08:07:17.543   308   423 I input_focus: [Focus entering 2bd7809 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-18 08:07:26.622   308   373 I commit_sys_config_file: [package-user-0,1]
+12-18 08:07:27.223   308   334 I am_pss  : [2384,10069,com.android.settings.intelligence,91020288,58503168,1465344,232001536,0,2,2]
+12-18 08:07:27.225   308   334 I am_pss  : [2336,1000,com.android.settings,133254144,82755584,1266688,288919552,0,2,1]
+12-18 08:07:31.549   308   335 I am_uid_stopped: 10086
+12-18 08:07:31.549   308   335 I am_kill : [0,2241,com.android.providers.media.module,-700,stop com.android.providers.media.module due to storage_session_controller reset]
+12-18 08:07:31.552   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,Attempt to invoke interface method 'void android.os.IStoraged.onUserStarted(int)' on a null object reference]
+12-18 08:07:31.556   308   432 I am_uid_running: 10086
+12-18 08:07:31.557   308   336 I am_proc_start: [0,2461,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:07:31.562   308   508 I am_proc_bound: [0,2461,com.android.providers.media.module]
+12-18 08:07:31.563   308   508 I am_uid_active: 10086
+12-18 08:07:48.586   308   422 I service_manager_stats: [100,8,31265]
+12-18 08:07:51.587   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,]
+12-18 08:07:51.595   308  2505 I am_anr  : [0,2461,com.android.providers.media.module,684211781,executing service com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl]
+12-18 08:07:51.646   308  2505 I am_kill : [0,2461,com.android.providers.media.module,-700,bg anr]
+12-18 08:07:51.648   308   508 I am_proc_died: [0,2461,com.android.providers.media.module,-700,0]
+12-18 08:07:51.649   308   508 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,1000]
+12-18 08:07:51.649   308   508 I am_uid_stopped: 10086
+12-18 08:07:51.651   308   334 I am_pss  : [2422,1000,org.lineageos.lineageparts,15006720,7561216,1735680,51216384,0,3,0]
+12-18 08:07:51.652   308   334 I am_pss  : [2384,10069,com.android.settings.intelligence,72608768,51478528,1490944,182767616,0,2,1]
+12-18 08:07:51.653   308   334 I am_pss  : [1525,10084,com.android.permissioncontroller,11352064,3936256,4638720,37699584,0,3,1]
+12-18 08:07:51.654   308   334 I am_pss  : [2336,1000,com.android.settings,117485568,77520896,1275904,241549312,0,2,1]
+12-18 08:07:52.651   308   335 I am_uid_running: 10086
+12-18 08:07:52.655   308   336 I am_proc_start: [0,2509,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:07:52.663   308   508 I am_proc_bound: [0,2509,com.android.providers.media.module]
+12-18 08:07:52.665   308   508 I am_uid_active: 10086
+12-18 08:08:20.625   308   422 I service_manager_stats: [100,8,32040]
+12-18 08:08:51.665   308   422 I service_manager_stats: [100,9,31039]
+12-18 08:09:11.600   308   335 I am_uid_stopped: 10086
+12-18 08:09:11.601   308   335 I am_kill : [0,2509,com.android.providers.media.module,-700,stop com.android.providers.media.module due to storage_session_controller reset]
+12-18 08:09:11.606   308   334 I am_pss  : [2422,1000,org.lineageos.lineageparts,14997504,7557120,1735680,51216384,0,3,1]
+12-18 08:09:11.608   308   334 I am_pss  : [2384,10069,com.android.settings.intelligence,72597504,51466240,1490944,182833152,0,2,1]
+12-18 08:09:11.608   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,Attempt to invoke interface method 'void android.os.IStoraged.onUserStarted(int)' on a null object reference]
+12-18 08:09:11.609   308   334 I am_pss  : [1525,10084,com.android.permissioncontroller,11350016,3936256,4638720,37699584,0,3,0]
+12-18 08:09:11.611   308   334 I am_pss  : [2336,1000,com.android.settings,118971392,78688256,1275904,243449856,0,2,2]
+12-18 08:09:11.613   308   334 I am_pss  : [1400,10074,dev.tug.home,15711232,716800,9477120,51163136,0,2,1]
+12-18 08:09:11.614   308   432 I am_uid_running: 10086
+12-18 08:09:11.618   308   336 I am_proc_start: [0,2609,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:09:11.627   308  1621 I am_proc_bound: [0,2609,com.android.providers.media.module]
+12-18 08:09:11.629   308  1621 I am_uid_active: 10086
+12-18 08:09:23.700   308   422 I service_manager_stats: [100,9,32035]
+12-18 08:09:31.618   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,]
+12-18 08:09:31.632   308  2653 I am_anr  : [0,2609,com.android.providers.media.module,684211781,executing service com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl]
+12-18 08:09:31.669   308  2653 I am_kill : [0,2609,com.android.providers.media.module,-700,bg anr]
+12-18 08:09:31.672   308   508 I am_proc_died: [0,2609,com.android.providers.media.module,-700,0]
+12-18 08:09:31.672   308   508 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,1000]
+12-18 08:09:31.672   308   508 I am_uid_stopped: 10086
+12-18 08:09:31.674   308   334 I am_pss  : [650,10087,android.ext.services,6488064,126976,4721664,27971584,0,5,1]
+12-18 08:09:32.673   308   335 I am_uid_running: 10086
+12-18 08:09:32.677   308   336 I am_proc_start: [0,2656,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:09:32.683   308  1621 I am_proc_bound: [0,2656,com.android.providers.media.module]
+12-18 08:09:32.684   308  1621 I am_uid_active: 10086
+12-18 08:09:55.737   308   422 I service_manager_stats: [100,10,32037]
+12-18 08:10:28.712   308   334 I service_manager_stats: [100,9,32975]
+12-18 08:10:51.629   308   335 I am_uid_stopped: 10086
+12-18 08:10:51.630   308   335 I am_kill : [0,2656,com.android.providers.media.module,-700,stop com.android.providers.media.module due to storage_session_controller reset]
+12-18 08:10:51.634   308   334 I am_pss  : [2384,10069,com.android.settings.intelligence,72597504,51466240,1490944,182833152,0,2,1]
+12-18 08:10:51.635   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,Attempt to invoke interface method 'void android.os.IStoraged.onUserStarted(int)' on a null object reference]
+12-18 08:10:51.637   308   334 I am_pss  : [2336,1000,com.android.settings,118968320,78684160,1275904,243449856,0,2,2]
+12-18 08:10:51.638   308   334 I am_pss  : [1692,1000,com.android.keychain,6089728,196608,4438016,27144192,0,19,1]
+12-18 08:10:51.639   308   334 I am_pss  : [1691,2000,com.android.shell,5697536,94208,4193280,26710016,0,19,1]
+12-18 08:10:51.639   308   334 I am_pss  : [1650,1000,com.android.localtransport,5811200,356352,3979264,27598848,0,19,0]
+12-18 08:10:51.640   308   432 I am_uid_running: 10086
+12-18 08:10:51.640   308   334 I am_pss  : [1484,10053,com.android.packageinstaller,5865472,94208,4334592,26959872,0,19,1]
+12-18 08:10:51.641   308   334 I am_pss  : [1394,10072,org.protonaosp.deviceconfig,5709824,180224,4116480,26877952,0,19,1]
+12-18 08:10:51.642   308   334 I am_pss  : [1346,10076,org.lineageos.settingsconfig,5513216,90112,4035584,26431488,0,19,1]
+12-18 08:10:51.643   308   334 I am_pss  : [614,1073,com.android.networkstack.process,11650048,2260992,6461440,36757504,0,0,0]
+12-18 08:10:51.643   308   336 I am_proc_start: [0,2758,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:10:51.645   308   334 I am_pss  : [308,1000,system,95237120,66899968,12849152,147451904,0,0,1]
+12-18 08:10:51.649   308   522 I am_proc_bound: [0,2758,com.android.providers.media.module]
+12-18 08:10:51.650   308   522 I am_uid_active: 10086
+12-18 08:10:59.816   308   422 I service_manager_stats: [100,8,31104]
+12-18 08:11:11.643   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,]
+12-18 08:11:11.654   308  2802 I am_anr  : [0,2758,com.android.providers.media.module,684211781,executing service com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl]
+12-18 08:11:11.683   308  2802 I am_kill : [0,2758,com.android.providers.media.module,-700,bg anr]
+12-18 08:11:11.685   308   522 I am_proc_died: [0,2758,com.android.providers.media.module,-700,0]
+12-18 08:11:11.686   308   522 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,1000]
+12-18 08:11:11.686   308   522 I am_uid_stopped: 10086
+12-18 08:11:11.687   308   334 I am_pss  : [1499,10056,android.process.media,6853632,409600,4529152,30912512,0,19,1]
+12-18 08:11:11.687   308   334 I am_pss  : [1466,10054,android.process.acore,9956352,450560,7332864,32292864,0,19,0]
+12-18 08:11:12.691   308   335 I am_uid_running: 10086
+12-18 08:11:12.693   308   336 I am_proc_start: [0,2805,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:11:12.699   308   323 I am_proc_bound: [0,2805,com.android.providers.media.module]
+12-18 08:11:12.700   308   323 I am_uid_active: 10086
+12-18 08:11:31.856   308   422 I service_manager_stats: [100,9,32040]
+12-18 08:12:03.895   308   422 I service_manager_stats: [100,8,32039]
+12-18 08:12:29.620   308   323 I wm_task_moved: [49,1,2]
+12-18 08:12:29.620   308   323 I wm_task_to_front: [0,49]
+12-18 08:12:29.628   308   323 I wm_set_resumed_activity: [0,com.android.settings/.Settings,positionChildTaskAt]
+12-18 08:12:29.628   308   323 I wm_focused_root_task: [0,0,49,50,setFocusedTask]
+12-18 08:12:29.628   308   323 I wm_set_resumed_activity: [0,com.android.settings/.Settings,setFocusedTask]
+12-18 08:12:29.628   308   328 I dvm_lock_sample: [system_server,1,android.display,7,RootWindowContainer.java,3591,void com.android.server.wm.RootWindowContainer$RankTaskLayersRunnable.run(),ActivityTaskManagerService.java,2041,void com.android.server.wm.ActivityTaskManagerService.setFocusedTask__$wrapSource(int),1]
+12-18 08:12:29.630   308   329 I input_focus: [Focus request 3d61b18 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-18 08:12:29.630   308   334 I am_pss  : [2805,10086,com.android.providers.media.module,26822656,12214272,1598464,74608640,0,0,1]
+12-18 08:12:31.649   308   335 I am_uid_stopped: 10086
+12-18 08:12:31.650   308   335 I am_kill : [0,2805,com.android.providers.media.module,-700,stop com.android.providers.media.module due to storage_session_controller reset]
+12-18 08:12:31.653   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,Attempt to invoke interface method 'void android.os.IStoraged.onUserStarted(int)' on a null object reference]
+12-18 08:12:31.655   308   432 I am_uid_running: 10086
+12-18 08:12:31.657   308   336 I am_proc_start: [0,2907,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:12:31.661   308  1621 I am_proc_bound: [0,2907,com.android.providers.media.module]
+12-18 08:12:31.662   308  1621 I am_uid_active: 10086
+12-18 08:12:34.647   308   423 I input_focus: [Focus leaving 2bd7809 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-18 08:12:34.648   308   423 I input_focus: [Focus entering 3d61b18 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-18 08:12:34.714  2336  2336 I wm_on_top_resumed_gained_called: [238955818,com.android.settings.Settings,topStateChangedWhenResumed]
+12-18 08:12:34.724  2384  2384 I wm_on_top_resumed_lost_called: [171757357,com.android.settings.intelligence.search.SearchActivity,topStateChangedWhenResumed]
+12-18 08:12:34.850   308   323 I wm_task_created: [51,-1]
+12-18 08:12:34.851   308   323 I wm_task_moved: [51,1,3]
+12-18 08:12:34.851   308   323 I wm_task_to_front: [0,51]
+12-18 08:12:34.851   308   323 I wm_create_task: [0,51]
+12-18 08:12:34.851   308   323 I wm_create_activity: [0,162791151,51,org.lineageos.lineageparts/.logo.PlatLogoActivity,NULL,NULL,NULL,268435456]
+12-18 08:12:34.852   308   323 I wm_task_moved: [51,1,3]
+12-18 08:12:34.852   308   323 I wm_restart_activity: [0,162791151,51,org.lineageos.lineageparts/.logo.PlatLogoActivity]
+12-18 08:12:34.853   308   323 I wm_set_resumed_activity: [0,org.lineageos.lineageparts/.logo.PlatLogoActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-18 08:12:34.855  2336  2336 I wm_on_top_resumed_lost_called: [238955818,com.android.settings.Settings,topStateChangedWhenResumed]
+12-18 08:12:34.857   308   329 I input_focus: [Requesting to set focus to null window,reason=UpdateInputWindows]
+12-18 08:12:34.875  2422  2422 I wm_on_create_called: [162791151,org.lineageos.lineageparts.logo.PlatLogoActivity,performCreate]
+12-18 08:12:34.875   308   423 I input_focus: [Focus leaving 3d61b18 com.android.settings/com.android.settings.Settings (server),reason=Waiting for window because NOT_FOCUSABLE]
+12-18 08:12:34.876  2422  2422 I wm_on_start_called: [162791151,org.lineageos.lineageparts.logo.PlatLogoActivity,handleStartActivity]
+12-18 08:12:34.877  2422  2422 I wm_on_resume_called: [162791151,org.lineageos.lineageparts.logo.PlatLogoActivity,RESUME_ACTIVITY]
+12-18 08:12:34.888  2422  2422 I wm_on_top_resumed_gained_called: [162791151,org.lineageos.lineageparts.logo.PlatLogoActivity,topStateChangedWhenResumed]
+12-18 08:12:34.891   308   329 I input_focus: [Focus request 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity,reason=UpdateInputWindows]
+12-18 08:12:34.939   308   422 I service_manager_stats: [100,8,31045]
+12-18 08:12:35.093   308   423 I input_focus: [Focus entering 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-18 08:12:35.105   308   325 I sysui_multi_action: [319,250,322,249,325,884,757,761,758,8,759,2,806,org.lineageos.lineageparts,871,org.lineageos.lineageparts.logo.PlatLogoActivity,904,com.android.shell,905,0,1320,4,1321,23]
+12-18 08:12:35.106   308   325 I wm_activity_launch_time: [0,162791151,org.lineageos.lineageparts/.logo.PlatLogoActivity,249]
+12-18 08:12:37.518   308   334 I service_manager_slow: [10,storaged]
+12-18 08:12:38.535   308   334 I service_manager_slow: [11,storaged]
+12-18 08:12:51.658   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,]
+12-18 08:12:51.677   308  2977 I am_anr  : [0,2907,com.android.providers.media.module,684211781,executing service com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl]
+12-18 08:12:51.746   308  2977 I am_kill : [0,2907,com.android.providers.media.module,-700,bg anr]
+12-18 08:12:51.753   308   323 I am_proc_died: [0,2907,com.android.providers.media.module,-700,0]
+12-18 08:12:51.753   308   323 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,1000]
+12-18 08:12:51.753   308   323 I am_uid_stopped: 10086
+12-18 08:12:51.771   308   334 I am_pss  : [2422,1000,org.lineageos.lineageparts,109153280,70569984,1562624,210698240,0,2,1]
+12-18 08:12:52.754   308   335 I am_uid_running: 10086
+12-18 08:12:52.770   308   336 I am_proc_start: [0,2980,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:12:52.777   308  1621 I am_proc_bound: [0,2980,com.android.providers.media.module]
+12-18 08:12:52.779   308  1621 I am_uid_active: 10086
+12-18 08:13:07.781   308   334 I service_manager_stats: [100,141,32842]
+12-18 08:13:27.982   308   334 I service_manager_slow: [12,storaged]
+12-18 08:13:29.015   308   334 I service_manager_slow: [27,storaged]
+12-18 08:13:39.729   308   335 I am_uid_idle: 10084
+12-18 08:13:40.016   308   422 I service_manager_stats: [100,199,32234]
+12-18 08:13:55.016   308  1621 I am_meminfo: [-139264,4265127936,36503552,301563904,223696896]
+12-18 08:15:56.316   308   335 I am_uid_stopped: 10086
+12-18 08:15:56.319   308   335 I am_kill : [0,2980,com.android.providers.media.module,-700,stop com.android.providers.media.module due to storage_session_controller reset]
+12-18 08:15:56.341   308   335 I am_wtf  : [0,308,system_server,-1,StorageManagerService,Attempt to invoke interface method 'void android.os.IStoraged.onUserStarted(int)' on a null object reference]
+12-18 08:15:56.343   308   334 I am_pss  : [2422,1000,org.lineageos.lineageparts,103001088,28930048,59268096,108363776,0,2,1]
+12-18 08:15:56.345   308   334 I am_pss  : [1525,10084,com.android.permissioncontroller,11488256,417792,8325120,34222080,0,19,0]
+12-18 08:15:56.346   308   334 I am_pss  : [2384,10069,com.android.settings.intelligence,36275200,282624,24830976,73383936,0,2,1]
+12-18 08:15:56.347   308   334 I am_pss  : [2336,1000,com.android.settings,83303424,479232,70594560,77152256,0,2,1]
+12-18 08:15:56.347   308   432 I am_uid_running: 10086
+12-18 08:15:56.348   308   334 I am_pss  : [1400,10074,dev.tug.home,14752768,229376,9821184,49733632,0,2,1]
+12-18 08:15:56.351   308   336 I am_proc_start: [0,3113,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:15:56.402   308   323 I am_proc_bound: [0,3113,com.android.providers.media.module]
+12-18 08:15:56.413   308   323 I am_uid_active: 10086
+12-18 08:15:58.344   308   334 I service_manager_slow: [10,storaged]
+--------- beginning of kernel
+12-18 08:16:03.224     0     0 D pps0    : PPS event at 1797581763.223571479
+12-18 08:16:03.224     0     0 D pps0    : capture assert seq #1066
+--------- beginning of main
+12-18 08:16:03.294   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:03.294   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:03.294    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:03.294   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:03.294   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:03.299     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:03.298    40  3184 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:03.298    40  3184 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:03.303   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:03.303   308   422 E CameraManagerGlobal: Camera service is unavailable
+--------- beginning of system
+12-18 08:16:03.394   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:04.247     0     0 D pps0    : PPS event at 1797581764.246563396
+12-18 08:16:04.247     0     0 D pps0    : capture assert seq #1067
+12-18 08:16:04.294   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:04.294   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:04.294   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:04.294    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:04.294   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:04.297    40  3185 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:04.298     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:04.297    40  3185 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:04.303   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:04.303   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:04.404   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:05.272     0     0 D pps0    : PPS event at 1797581765.271562272
+12-18 08:16:05.272     0     0 D pps0    : capture assert seq #1068
+12-18 08:16:05.295   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:05.295   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:05.300   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:05.300    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:05.300   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:05.301    40  3186 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:05.301    40  3186 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:05.302     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:05.304   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:05.304   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:05.411   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:06.295     0     0 D pps0    : PPS event at 1797581766.294562272
+12-18 08:16:06.295     0     0 D pps0    : capture assert seq #1069
+12-18 08:16:06.295   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:06.298   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:06.300   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:06.300    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:06.300   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:06.302    40  3187 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:06.302    40  3187 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:06.303     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:06.304   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:06.304   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:06.420   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:07.299   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:07.299   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:07.304   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:07.304   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:07.306   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:07.309    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:07.309   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:07.312    40  3188 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:07.312    40  3188 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:07.313     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:07.320     0     0 D pps0    : PPS event at 1797581767.319560939
+12-18 08:16:07.320     0     0 D pps0    : capture assert seq #1070
+12-18 08:16:07.430   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:08.299   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:08.299   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:08.305   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:08.305   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:08.309   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:08.309    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:08.309   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:08.310    40  3189 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:08.310    40  3189 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:08.311     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:08.343     0     0 D pps0    : PPS event at 1797581768.342562023
+12-18 08:16:08.343     0     0 D pps0    : capture assert seq #1071
+12-18 08:16:08.440   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:09.143   308   323 I wm_task_moved: [49,1,3]
+12-18 08:16:09.143   308   323 I wm_task_to_front: [0,49]
+12-18 08:16:09.152   308   423 I input_interaction: Interaction with: 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-18 08:16:09.155   308   323 I wm_set_resumed_activity: [0,com.android.settings/.Settings,positionChildTaskAt]
+12-18 08:16:09.155   308   323 I wm_focused_root_task: [0,0,49,51,setFocusedTask]
+12-18 08:16:09.155   308   323 I wm_set_resumed_activity: [0,com.android.settings/.Settings,setFocusedTask]
+12-18 08:16:09.156   308   329 I input_focus: [Focus request 3d61b18 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-18 08:16:09.159    40    40 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-18 08:16:09.160   308   328 I Gralloc4: mapper 4.x is not supported
+12-18 08:16:09.160    40    40 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device VINTF manifest.
+12-18 08:16:09.161   308   328 W Gralloc3: mapper 3.x is not supported
+12-18 08:16:09.170   308   423 I input_interaction: Interaction with: 3d61b18 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-18 08:16:09.172   308   353 V DisplayPowerController[0]: Brightness [0.39763778] reason changing to: 'manual', previous reason: 'manual [ dim ]'.
+12-18 08:16:09.173    40    40 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device VINTF manifest.
+12-18 08:16:09.174   308   423 I input_interaction: Interaction with: 3d61b18 com.android.settings/com.android.settings.Settings (server), 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-18 08:16:09.174    39    39 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-18 08:16:09.174   308   328 W ProcessState: Waydroid: host binder driver /dev/host_binder unavailable; host-AIDL passthrough disabled
+12-18 08:16:09.174   308   328 W ServiceManager: Waydroid: host ProcessState unavailable for android.hardware.graphics.allocator.IAllocator/default
+12-18 08:16:09.174   308   328 E Gralloc4: AIDL IAllocator declared but failed to get service
+12-18 08:16:09.174   308   328 W Gralloc4: allocator 4.x is not supported
+12-18 08:16:09.174    40    40 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@3.0::IAllocator/default in either framework or device VINTF manifest.
+12-18 08:16:09.175   308   353 I DisplayPowerController[0]: BrightnessEvent: disp=0, physDisp=local:0, brt=0.39763778, initBrt=0.05, rcmdBrt=NaN, preBrt=NaN, lux=0.0, preLux=0.0, hbmMax=1.0, hbmMode=off, rbcStrength=50, powerFactor=1.0, thrmMax=1.0, wasShortTermModelActive=false, flags=, reason=manual, autoBrightness=false
+12-18 08:16:09.175   308   353 I sysui_multi_action: [757,1696,758,6,759,3]
+12-18 08:16:09.179   308   423 I input_focus: [Focus leaving 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-18 08:16:09.179   308   423 I input_focus: [Focus entering 3d61b18 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-18 08:16:09.181   308   328 W Gralloc3: allocator 3.x is not supported
+12-18 08:16:09.184  2336  2336 I service_manager_slow: [12,autofill]
+12-18 08:16:09.195   308   339 W libprocessgroup: Failed to open /dev/stune/top-app/cgroup.procs: No such file or directory
+12-18 08:16:09.195   308   339 W libprocessgroup: Failed to open /dev/cpuset/top-app/cgroup.procs: No such file or directory
+12-18 08:16:09.195   308   339 W libprocessgroup: Failed to open /dev/blkio//cgroup.procs: No such file or directory
+12-18 08:16:09.235  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.235  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.238  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.238  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.238  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.238  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.238  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.238  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.243  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.243  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.243  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.243  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.244  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.247  2336  2336 I sysui_multi_action: [757,830,758,4,833,0,854,top_level_network,1089,0]
+12-18 08:16:09.252  2422  2422 I wm_on_top_resumed_lost_called: [162791151,org.lineageos.lineageparts.logo.PlatLogoActivity,topStateChangedWhenResumed]
+12-18 08:16:09.262   308   521 W ActivityTaskManager: setResumedActivity on non-leaf task fragment Task{4e753cc #49 type=standard A=1000:com.android.settings.root}
+12-18 08:16:09.262   308   521 I wm_set_resumed_activity: [0,com.android.settings/.Settings,onParentChanged]
+12-18 08:16:09.286   308   521 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cmp=com.android.settings/.SubSettings (has extras)} from uid 1000
+12-18 08:16:09.292   308   521 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found
+12-18 08:16:09.298   308   521 I wm_task_moved: [49,1,3]
+12-18 08:16:09.298   308   521 I wm_create_activity: [0,14863681,49,com.android.settings/.SubSettings,android.intent.action.MAIN,NULL,NULL,0]
+12-18 08:16:09.305   308   521 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (566575)
+12-18 08:16:09.305   308   521 I wm_restart_activity: [0,14863681,49,com.android.settings/.SubSettings]
+12-18 08:16:09.308   308   521 I wm_set_resumed_activity: [0,com.android.settings/.SubSettings,minimalResumeActivityLocked - onActivityStateChanged]
+12-18 08:16:09.309   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:09.310   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:09.310   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:09.310   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:09.310   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:09.310    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:09.310   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:09.311   308   329 I input_focus: [Requesting to set focus to null window,reason=UpdateInputWindows]
+12-18 08:16:09.312    40  3190 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:09.312    40  3190 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:09.314   308   423 I input_focus: [Focus leaving 3d61b18 com.android.settings/com.android.settings.Settings (server),reason=Waiting for window because NOT_FOCUSABLE]
+12-18 08:16:09.313     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:09.368     0     0 D pps0    : PPS event at 1797581769.366777857
+12-18 08:16:09.368     0     0 D pps0    : capture assert seq #1072
+12-18 08:16:09.446  2336  2336 I wm_on_top_resumed_gained_called: [238955818,com.android.settings.Settings,topStateChangedWhenResumed]
+12-18 08:16:09.446  2336  2336 I wm_on_top_resumed_lost_called: [238955818,com.android.settings.Settings,topStateChangedWhenResumed]
+12-18 08:16:09.455   308   334 I service_manager_slow: [13,storaged]
+12-18 08:16:09.455   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:09.457  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:09.457  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:09.477  2336  2336 I android_os_HwBinder: HwBinder: Starting hwbinderthread pool for getting: vendor.waydroid.window@1.1::IWaydroidWindow/default
+12-18 08:16:09.490  2336  3191 D libEGL  : dlopen (libGLESv2_angle.so) success at 0xda0dd0c43a08d1f5
+12-18 08:16:09.506  2336  2336 D SettingsActivity: Starting onCreate
+12-18 08:16:09.519  2336  2336 D SettingsActivity: Starting to set activity title
+12-18 08:16:09.519  2336  2336 D SettingsActivity: Done setting title
+12-18 08:16:09.519  2336  2336 D SettingsActivity: Switching to fragment com.android.settings.network.NetworkDashboardFragment
+12-18 08:16:09.519  2336  2336 D SubSettings: Launching fragment com.android.settings.network.NetworkDashboardFragment
+12-18 08:16:09.528  2336  2336 I InternetUpdater: Detect an internet available network with transport type: 3
+12-18 08:16:09.532  2336  2336 I TetheringManager: registerTetheringEventCallback:com.android.settings
+12-18 08:16:09.534  2336  2336 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.AirplaneModePreferenceController
+12-18 08:16:09.535  2336  2336 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.AllInOneTetherPreferenceController
+12-18 08:16:09.535  2336  2336 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.AdaptiveConnectivityPreferenceController
+12-18 08:16:09.536  2336  2336 D MobilePlanPrefContr: onCreate: mMobilePlanDialogMessage=null
+12-18 08:16:09.538   308   521 E UserRestrictionsUtils: Unknown restriction queried by uid 1000 (org.lineageos.lineagesettings et al): null
+12-18 08:16:09.539   308   521 E UserRestrictionsUtils: Unknown restriction queried by uid 1000 (org.lineageos.lineagesettings et al): null
+12-18 08:16:09.543  2336  2336 D NetworkDashboardFrag: NO dashboard tiles for NetworkDashboardFrag
+12-18 08:16:09.543  2336  2336 D NetworkDashboardFrag: All preferences added, reporting fully drawn
+12-18 08:16:09.545  2336  2336 D SettingsActivity: Executed frag manager pendingTransactions
+12-18 08:16:09.545  2336  2336 I wm_on_create_called: [14863681,com.android.settings.SubSettings,performCreate]
+12-18 08:16:09.564   308   323 D ConnectivityService: requestNetwork for uid/pid:1000/2336 activeRequest: null callbackRequest: 21 [NetworkRequest [ REQUEST id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-18 08:16:09.565   308   471 D ConnectivityService: NetReassign [22 : null → 100]
+12-18 08:16:09.565  2336  2336 D CompatibilityChangeReporter: Compat change id reported: 147600208; UID 1000; state: ENABLED
+12-18 08:16:09.570   308  1363 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 1000; state: DISABLED
+12-18 08:16:09.570  2336  2336 I TetheringManager: registerTetheringEventCallback caller:com.android.settings
+12-18 08:16:09.587  2336  2336 I wm_on_start_called: [14863681,com.android.settings.SubSettings,handleStartActivity]
+12-18 08:16:09.587  2336  2336 I snet_event_log: [120484087,-1,]
+12-18 08:16:09.599  2336  2336 I wm_on_resume_called: [14863681,com.android.settings.SubSettings,RESUME_ACTIVITY]
+12-18 08:16:09.603   308   470 D EthernetNetworkFactory: eth0: onNetworkNeeded for request: NetworkRequest [ REQUEST id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.603   308   470 D EthernetNetworkFactory: IpClient already started
+12-18 08:16:09.604   308   471 D ConnectivityService: NetReassign [no changes]
+12-18 08:16:09.605  2336  2336 I sysui_multi_action: [757,746,758,1,833,35,1089,85]
+12-18 08:16:09.606   308   323 D ConnectivityService: requestNetwork for uid/pid:1000/2336 activeRequest: null callbackRequest: 24 [NetworkRequest [ REQUEST id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-18 08:16:09.609   308   456 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.612   308   471 D ConnectivityService: NetReassign [25 : null → 100]
+12-18 08:16:09.612   308   470 D EthernetNetworkFactory: eth0: onNetworkNeeded for request: NetworkRequest [ REQUEST id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.612   308   470 D EthernetNetworkFactory: IpClient already started
+12-18 08:16:09.613   308   456 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.613   308   456 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.613   308   456 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.613   308   456 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.613   308   456 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.618  2336  2359 D SettingsActivity: No enabled state changed, skipping updateCategory call
+12-18 08:16:09.637   308   471 D ConnectivityService: NetReassign [no changes]
+12-18 08:16:09.637   308   323 D ConnectivityService: requestNetwork for uid/pid:1000/2336 activeRequest: null callbackRequest: 27 [NetworkRequest [ REQUEST id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]] callback flags: 1 order: 2147483647
+12-18 08:16:09.637   308   323 D TelephonyRegistry: listen oscl: mHasNotifySubscriptionInfoChangedOccurred==false no callback
+12-18 08:16:09.638  2336  2336 D MobileNetworkSummaryStatus: network summary query
+12-18 08:16:09.638   308   471 D ConnectivityService: NetReassign [28 : null → 100]
+12-18 08:16:09.639  2336  2365 E TelephonyManager: Error in getUiccCardsInfo: unable to connect to Telephony service.
+12-18 08:16:09.639  2336  3196 W MobileNetworkUtils: EuiccManager is not enabled.
+12-18 08:16:09.639   308   470 D EthernetNetworkFactory: eth0: onNetworkNeeded for request: NetworkRequest [ REQUEST id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.639   308   470 D EthernetNetworkFactory: IpClient already started
+12-18 08:16:09.642   308   456 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.642   308   456 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.642   308   456 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:09.643  2336  2336 D SubscriptionGrouping: Grouping []
+12-18 08:16:09.643  2336  2336 D MobileNetworkSummaryStatus: network summary query ignored
+12-18 08:16:09.643   308   323 D TelephonyRegistry: listen oscl: mHasNotifySubscriptionInfoChangedOccurred==false no callback
+12-18 08:16:09.643  2336  3193 I InternetUpdater: Detect an internet available network with transport type: 3
+12-18 08:16:09.647  2336  2336 I sysui_multi_action: [757,1729,758,4,854,isParalleledControllers:false,1089,127]
+12-18 08:16:09.647  2336  2336 D CategoryMixin: Skip categories update
+12-18 08:16:09.682  2336  2353 W Parcel  : Expecting binder but got null!
+12-18 08:16:09.705   308  1363 D CoreBackPreview: Window{39c76f7 u0 com.android.settings/com.android.settings.SubSettings}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@29ca882, mPriority=-1}
+12-18 08:16:09.735   308   329 I input_focus: [Focus request 3d61b18 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-18 08:16:09.739   308   423 I input_focus: [Focus entering 3d61b18 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-18 08:16:09.756  2336  2353 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-18 08:16:09.797  2336  2336 I wm_on_top_resumed_gained_called: [14863681,com.android.settings.SubSettings,topStateChangedWhenResumed]
+12-18 08:16:09.803   308   325 I wm_activity_launch_time: [0,14863681,com.android.settings/.SubSettings,513]
+12-18 08:16:09.803   308   325 I ActivityTaskManager: Displayed com.android.settings/.SubSettings: +513ms
+12-18 08:16:09.803   308   325 I ActivityTaskManager: Fully drawn com.android.settings/.SubSettings: +513ms
+12-18 08:16:09.805   308   353 I DisplayPowerController[0]: BrightnessEvent: disp=0, physDisp=local:0, brt=0.39763778, initBrt=0.39763778, rcmdBrt=NaN, preBrt=NaN, lux=0.0, preLux=0.0, hbmMax=1.0, hbmMode=off, rbcStrength=50, powerFactor=1.0, thrmMax=1.0, wasShortTermModelActive=false, flags=, reason=manual, autoBrightness=false
+12-18 08:16:10.310   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:10.310   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:10.310   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:10.310   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:10.310   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:10.310    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:10.310   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:10.312    40  3200 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:10.312    40  3200 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:10.313     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:10.391     0     0 D pps0    : PPS event at 1797581770.390562149
+12-18 08:16:10.391     0     0 D pps0    : capture assert seq #1073
+12-18 08:16:10.466   308   334 I service_manager_stats: [100,166,150451]
+12-18 08:16:10.469   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:10.748   308   423 I input_interaction: Interaction with: 39c76f7 com.android.settings/com.android.settings.SubSettings (server), 3d61b18 com.android.settings/com.android.settings.Settings (server), PointerEventDispatcher0 (server), 
+12-18 08:16:10.774   308  1363 I wm_task_moved: [50,1,3]
+12-18 08:16:10.774   308  1363 I wm_task_to_front: [0,50]
+12-18 08:16:10.774   308  1363 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10069; state: ENABLED
+12-18 08:16:10.783   308  1363 I wm_set_resumed_activity: [0,com.android.settings.intelligence/.search.SearchActivity,positionChildTaskAt]
+12-18 08:16:10.783   308  1363 I wm_focused_root_task: [0,0,50,49,setFocusedTask]
+12-18 08:16:10.783   308  1363 I wm_set_resumed_activity: [0,com.android.settings.intelligence/.search.SearchActivity,setFocusedTask]
+12-18 08:16:10.783   308   329 I input_focus: [Focus request 2bd7809 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity,reason=UpdateInputWindows]
+12-18 08:16:10.783  2336  2336 I wm_on_top_resumed_lost_called: [14863681,com.android.settings.SubSettings,topStateChangedWhenResumed]
+12-18 08:16:10.797  2384  2384 I wm_on_top_resumed_gained_called: [171757357,com.android.settings.intelligence.search.SearchActivity,topStateChangedWhenResumed]
+12-18 08:16:10.802   308   339 W libprocessgroup: Failed to open /dev/stune/top-app/cgroup.procs: No such file or directory
+12-18 08:16:10.802   308   339 W libprocessgroup: Failed to open /dev/cpuset/top-app/cgroup.procs: No such file or directory
+12-18 08:16:10.803   308   339 W libprocessgroup: Failed to open /dev/blkio//cgroup.procs: No such file or directory
+12-18 08:16:10.809   308   423 I input_focus: [Focus leaving 3d61b18 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-18 08:16:10.809   308   423 I input_focus: [Focus entering 2bd7809 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-18 08:16:10.809   308   423 I input_interaction: Interaction with: 2bd7809 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-18 08:16:10.833  2384  2384 D InputMethodManager: showSoftInput() view=android.widget.SearchView$SearchAutoComplete{4ebd9f8 VFED..CL. .F.p.... 0,21-702,116 #102049a android:id/search_src_text aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-18 08:16:10.833   308   521 E InputMethodBindingController: mSelectedMethodId is null!
+12-18 08:16:10.837   308   423 I input_interaction: Interaction with: 2bd7809 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), 39c76f7 com.android.settings/com.android.settings.SubSettings (server), PointerEventDispatcher0 (server), 
+12-18 08:16:10.839  2384  2384 D InputMethodManager: showSoftInput() view=android.widget.SearchView$SearchAutoComplete{4ebd9f8 VFED..CL. .F.P.... 0,21-702,116 #102049a android:id/search_src_text aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-18 08:16:10.843   308  1363 E InputMethodBindingController: mSelectedMethodId is null!
+12-18 08:16:11.310   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:11.310    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:11.311   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:11.312    40  3202 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:11.312    40  3202 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:11.312     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:11.318   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:11.318   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:11.318   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:11.318   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:11.415     0     0 D pps0    : PPS event at 1797581771.414569775
+12-18 08:16:11.415     0     0 D pps0    : capture assert seq #1074
+12-18 08:16:11.475   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:12.125   308   423 I input_interaction: Interaction with: 2bd7809 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-18 08:16:12.166   308  1363 I wm_task_moved: [51,1,3]
+12-18 08:16:12.166   308  1363 I wm_task_to_front: [0,51]
+12-18 08:16:12.169   308  1363 I wm_set_resumed_activity: [0,org.lineageos.lineageparts/.logo.PlatLogoActivity,positionChildTaskAt]
+12-18 08:16:12.169   308  1363 I wm_focused_root_task: [0,0,51,50,setFocusedTask]
+12-18 08:16:12.169   308  1363 I wm_set_resumed_activity: [0,org.lineageos.lineageparts/.logo.PlatLogoActivity,setFocusedTask]
+12-18 08:16:12.170   308  1363 I input_focus: [Focus request 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity,reason=UpdateInputWindows]
+12-18 08:16:12.170  2384  2384 I wm_on_top_resumed_lost_called: [171757357,com.android.settings.intelligence.search.SearchActivity,topStateChangedWhenResumed]
+12-18 08:16:12.171   308   423 I input_focus: [Focus leaving 2bd7809 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server),reason=setFocusedWindow]
+12-18 08:16:12.171   308   423 I input_focus: [Focus entering 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-18 08:16:12.171   308   423 I input_interaction: Interaction with: 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-18 08:16:12.174   308   423 I input_interaction: Interaction with: 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), 2bd7809 com.android.settings.intelligence/com.android.settings.intelligence.search.SearchActivity (server), PointerEventDispatcher0 (server), 
+12-18 08:16:12.188   308   339 W libprocessgroup: Failed to open /dev/stune/top-app/cgroup.procs: No such file or directory
+12-18 08:16:12.188   308   339 W libprocessgroup: Failed to open /dev/cpuset/top-app/cgroup.procs: No such file or directory
+12-18 08:16:12.189   308   339 W libprocessgroup: Failed to open /dev/blkio//cgroup.procs: No such file or directory
+12-18 08:16:12.231  2422  2422 V PlatLogoActivity: color palette: #ff00ff5c #ffff00a3 
+12-18 08:16:12.232  2422  2422 I wm_on_top_resumed_gained_called: [162791151,org.lineageos.lineageparts.logo.PlatLogoActivity,topStateChangedWhenResumed]
+12-18 08:16:12.311   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:12.311    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:12.311   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:12.312    40  3203 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:12.312    40  3203 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:12.320   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:12.320   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:12.320   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:12.320   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:12.313     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:12.439     0     0 D pps0    : PPS event at 1797581772.438562317
+12-18 08:16:12.439     0     0 D pps0    : capture assert seq #1075
+12-18 08:16:12.477   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:13.311   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:13.311    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:13.311   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:13.312    40  3204 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:13.312    40  3204 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:13.313     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:13.320   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:13.320   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:13.320   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:13.320   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:13.464     0     0 D pps0    : PPS event at 1797581773.463562651
+12-18 08:16:13.464     0     0 D pps0    : capture assert seq #1076
+12-18 08:16:13.488   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:13.697   308   423 I input_interaction: Interaction with: 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-18 08:16:13.707   308  1363 I wm_task_moved: [49,1,3]
+12-18 08:16:13.707   308  1363 I wm_task_to_front: [0,49]
+12-18 08:16:13.711   308  1363 I wm_set_resumed_activity: [0,com.android.settings/.SubSettings,positionChildTaskAt]
+12-18 08:16:13.711   308  1363 I wm_focused_root_task: [0,0,49,51,setFocusedTask]
+12-18 08:16:13.711   308  1363 I wm_set_resumed_activity: [0,com.android.settings/.SubSettings,setFocusedTask]
+12-18 08:16:13.714   308  1363 I input_focus: [Focus request 39c76f7 com.android.settings/com.android.settings.SubSettings,reason=UpdateInputWindows]
+12-18 08:16:13.715   308   339 W libprocessgroup: Failed to open /dev/stune/top-app/cgroup.procs: No such file or directory
+12-18 08:16:13.715   308   339 W libprocessgroup: Failed to open /dev/cpuset/top-app/cgroup.procs: No such file or directory
+12-18 08:16:13.715   308   339 W libprocessgroup: Failed to open /dev/blkio//cgroup.procs: No such file or directory
+12-18 08:16:13.732   308   423 I input_focus: [Focus leaving 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server),reason=setFocusedWindow]
+12-18 08:16:13.732   308   423 I input_focus: [Focus entering 39c76f7 com.android.settings/com.android.settings.SubSettings (server),reason=setFocusedWindow]
+12-18 08:16:13.736   308   423 I input_interaction: Interaction with: 39c76f7 com.android.settings/com.android.settings.SubSettings (server), PointerEventDispatcher0 (server), 
+12-18 08:16:13.747   308   423 I input_interaction: Interaction with: 39c76f7 com.android.settings/com.android.settings.SubSettings (server), 753daa6 org.lineageos.lineageparts/org.lineageos.lineageparts.logo.PlatLogoActivity (server), PointerEventDispatcher0 (server), 
+12-18 08:16:13.763  2336  2336 I sysui_multi_action: [757,830,758,4,833,0,854,tether_settings,1089,0]
+12-18 08:16:13.768   308   323 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cmp=com.android.settings/.SubSettings (has extras)} from uid 1000
+12-18 08:16:13.769   308   323 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found
+12-18 08:16:13.772   308   323 I wm_task_moved: [49,1,3]
+12-18 08:16:13.772   308   323 I wm_create_activity: [0,147349736,49,com.android.settings/.SubSettings,android.intent.action.MAIN,NULL,NULL,0]
+12-18 08:16:13.777   308   323 I wm_set_resumed_activity: [0,com.android.settings/.Settings,startPausingLocked - onActivityStateChanged]
+12-18 08:16:13.777   308   323 I wm_pause_activity: [0,14863681,com.android.settings/.SubSettings,userLeaving=true,resumeTopActivity]
+12-18 08:16:13.785   308   329 I input_focus: [Focus request 3d61b18 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-18 08:16:13.798  2422  2422 I wm_on_top_resumed_lost_called: [162791151,org.lineageos.lineageparts.logo.PlatLogoActivity,topStateChangedWhenResumed]
+12-18 08:16:13.811   308   423 I input_focus: [Focus leaving 39c76f7 com.android.settings/com.android.settings.SubSettings (server),reason=setFocusedWindow]
+12-18 08:16:13.811   308   423 I input_focus: [Focus entering 3d61b18 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-18 08:16:13.913  2336  2336 I sysui_multi_action: [757,746,758,2,1089,4309]
+12-18 08:16:13.915  2336  2336 I wm_on_paused_called: [14863681,com.android.settings.SubSettings,performPause]
+12-18 08:16:13.915   308  1363 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (1099235)
+12-18 08:16:13.915   308  1363 I wm_add_to_stopping: [0,14863681,com.android.settings/.SubSettings,makeInvisible]
+12-18 08:16:13.916   308  1363 I wm_restart_activity: [0,147349736,49,com.android.settings/.SubSettings]
+12-18 08:16:13.917   308  1363 I wm_set_resumed_activity: [0,com.android.settings/.SubSettings,minimalResumeActivityLocked - onActivityStateChanged]
+12-18 08:16:13.922  2336  2336 I wm_on_top_resumed_gained_called: [238955818,com.android.settings.Settings,topStateChangedWhenResumed]
+12-18 08:16:13.923   308   329 I input_focus: [Requesting to set focus to null window,reason=UpdateInputWindows]
+12-18 08:16:13.928   308   325 I sysui_multi_action: [757,803,799,window_time_0,802,1024]
+12-18 08:16:13.928   308   470 D EthernetNetworkFactory: eth0: onNetworkUnneeded for request: NetworkRequest [ REQUEST id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:13.928   308   470 D EthernetNetworkFactory: eth0: onNetworkUnneeded for request: NetworkRequest [ REQUEST id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:13.941   308   423 I input_focus: [Focus leaving 3d61b18 com.android.settings/com.android.settings.Settings (server),reason=Waiting for window because NOT_FOCUSABLE]
+12-18 08:16:13.964  2336  2336 D ActivityEmbeddingUtils: isFlagEnabled = true
+12-18 08:16:13.964  2336  2336 D ActivityEmbeddingUtils: isSplitSupported = true
+12-18 08:16:13.968  2336  2336 I android_os_HwBinder: HwBinder: Starting hwbinderthread pool for getting: vendor.waydroid.window@1.1::IWaydroidWindow/default
+12-18 08:16:13.971  2336  2336 D SettingsActivity: Starting onCreate
+12-18 08:16:13.972  2336  2336 D SettingsActivity: Starting to set activity title
+12-18 08:16:13.972  2336  2336 D SettingsActivity: Done setting title
+12-18 08:16:13.972  2336  2336 D SettingsActivity: Switching to fragment com.android.settings.TetherSettings
+12-18 08:16:13.972  2336  2336 D SubSettings: Launching fragment com.android.settings.TetherSettings
+12-18 08:16:13.982   308  1363 E UserRestrictionsUtils: Unknown restriction queried by uid 1000 (org.lineageos.lineagesettings et al): null
+12-18 08:16:13.982  2336  2336 D ConstraintsHelper: construct key=tethering_allow_vpn_upstreams available=true
+12-18 08:16:13.989  2336  3205 D libEGL  : dlopen (libGLESv2_angle.so) success at 0xda0dd0c43a08d1f5
+12-18 08:16:14.002   614   633 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 1073; state: ENABLED
+12-18 08:16:14.006  2336  2336 D BluetoothPan: Binding service...
+12-18 08:16:14.006   308  1363 D BluetoothManagerService: Trying to bind to profile: 5, while Bluetooth was disabled
+12-18 08:16:14.010  2336  2336 I TetheringManager: registerTetheringEventCallback:com.android.settings
+12-18 08:16:14.023  2336  2336 D SettingsActivity: Executed frag manager pendingTransactions
+12-18 08:16:14.023  2336  2336 I wm_on_create_called: [147349736,com.android.settings.SubSettings,performCreate]
+12-18 08:16:14.027  2336  2336 V WifiManager: registerSoftApCallback: callback=com.android.settings.wifi.tether.WifiTetherSoftApManager$1@ae710d, executor=android.os.HandlerExecutor@dc648c2
+12-18 08:16:14.027  2336  2336 I TetheringManager: registerTetheringEventCallback caller:com.android.settings
+12-18 08:16:14.028  2336  2440 V WifiManager: SoftApCallbackProxy on mode 1, send InfoChanged, newInfo: SoftApInfo{bandwidth= 0, frequency= 0, wifiStandard= 0, mApInstanceIdentifier= null, mIdleShutdownTimeoutMillis= 0}
+12-18 08:16:14.028  2336  2440 V WifiManager: SoftApCallbackProxy on mode 1, send InfoChanged, changedInfoList: []
+12-18 08:16:14.028  2336  2440 V WifiManager: SoftApCallbackProxy on mode 1, send onConnectedClientsChanged(clients): []
+12-18 08:16:14.311   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:14.311    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:14.311   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:14.312    40  3206 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:14.312    40  3206 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:14.313     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:14.337   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:14.337   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:14.337   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:14.337   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:14.419   308   328 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{e3e2d2a u0 com.android.settings/.Settings} t49}
+12-18 08:16:14.487     0     0 D pps0    : PPS event at 1797581774.486562859
+12-18 08:16:14.487     0     0 D pps0    : capture assert seq #1077
+12-18 08:16:14.491   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:15.319     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:15.316   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:15.316    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:15.316   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:15.321    40  3208 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:15.321    40  3208 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:15.341   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:15.341   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:15.341   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:15.341   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:15.383   308  1390 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-18 08:16:15.496   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:15.511     0     0 D pps0    : PPS event at 1797581775.510564110
+12-18 08:16:15.511     0     0 D pps0    : capture assert seq #1078
+12-18 08:16:16.316   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:16.316    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:16.316   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:16.322    40  3209 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:16.322    40  3209 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:16.322     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:16.349   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:16.349   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:16.349   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:16.349   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:16.351   308   432 E StorageManagerService: Failed to mount volume VolumeInfo{emulated;0}:
+12-18 08:16:16.351   308   432 E StorageManagerService:     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+12-18 08:16:16.351   308   432 E StorageManagerService:     mountUserId=0 state=CHECKING 
+12-18 08:16:16.351   308   432 E StorageManagerService:     fsType=null fsUuid=null fsLabel=null 
+12-18 08:16:16.351   308   432 E StorageManagerService:     path=/storage/emulated internalPath=/data/media 
+12-18 08:16:16.351   308   432 E StorageManagerService: 
+12-18 08:16:16.351   308   432 E StorageManagerService: com.android.server.storage.StorageSessionController$ExternalStorageServiceException: Failed to start session: [SessionId: emulated;0. UpperPath: /storage/emulated. LowerPath: /data/media]
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at com.android.server.storage.StorageUserConnection$ActiveConnection.startSession(StorageUserConnection.java:394)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at com.android.server.storage.StorageUserConnection.startSession(StorageUserConnection.java:111)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at com.android.server.storage.StorageSessionController.onVolumeMount(StorageSessionController.java:129)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at com.android.server.StorageManagerService$7.onVolumeChecking(StorageManagerService.java:2357)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at android.os.IVoldMountCallback$Stub.onTransact(IVoldMountCallback.java:92)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at android.os.Binder.execTransactInternal(Binder.java:1285)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at android.os.Binder.execTransact(Binder.java:1244)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at android.os.BinderProxy.transactNative(Native Method)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at android.os.IVold$Stub$Proxy.mount(IVold.java:1657)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at com.android.server.StorageManagerService.mount(StorageManagerService.java:2349)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at com.android.server.StorageManagerService.-$$Nest$mmount(Unknown Source:0)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at com.android.server.StorageManagerService$StorageManagerServiceHandler.handleMessage(StorageManagerService.java:812)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at android.os.Looper.loop(Looper.java:288)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-18 08:16:16.351   308   432 E StorageManagerService: Caused by: java.util.concurrent.TimeoutException
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at java.util.concurrent.CompletableFuture.timedGet(CompletableFuture.java:1862)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at java.util.concurrent.CompletableFuture.get(CompletableFuture.java:1997)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at com.android.server.storage.StorageUserConnection$ActiveConnection.waitForAsync(StorageUserConnection.java:379)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at com.android.server.storage.StorageUserConnection$ActiveConnection.waitForAsyncVoid(StorageUserConnection.java:358)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	at com.android.server.storage.StorageUserConnection$ActiveConnection.startSession(StorageUserConnection.java:390)
+12-18 08:16:16.351   308   432 E StorageManagerService: 	... 16 more
+12-18 08:16:16.352   308   432 I StorageManagerService: Scheduling reset in 10s
+12-18 08:16:16.356    51    51 I vold    : fuse_unmounter scope_guard running
+12-18 08:16:16.356    51    51 I vold    : Unmounting fuse path /mnt/user/0/emulated
+12-18 08:16:16.373  2336  2336 I wm_on_start_called: [147349736,com.android.settings.SubSettings,handleStartActivity]
+12-18 08:16:16.374  2336  2336 I snet_event_log: [120484087,-1,]
+12-18 08:16:16.374  2336  2336 I wm_on_resume_called: [147349736,com.android.settings.SubSettings,RESUME_ACTIVITY]
+12-18 08:16:16.374  2336  2336 I sysui_multi_action: [757,90,758,1,833,746,1089,2398]
+12-18 08:16:16.374  2336  2336 D CategoryMixin: Skip categories update
+12-18 08:16:16.375  2336  2359 D SettingsActivity: No enabled state changed, skipping updateCategory call
+12-18 08:16:16.414  2336  2353 W Parcel  : Expecting binder but got null!
+12-18 08:16:16.419   308   335 W ActivityManager: Timeout executing service: ServiceRecord{a1b8aab u0 com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}
+12-18 08:16:16.423  2336  2336 I wm_on_top_resumed_lost_called: [238955818,com.android.settings.Settings,topStateChangedWhenResumed]
+12-18 08:16:16.423  2336  2336 I Choreographer: Skipped 149 frames!  The application may be doing too much work on its main thread.
+12-18 08:16:16.434   308  3210 I am_anr  : [0,3113,com.android.providers.media.module,684211781,executing service com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl]
+12-18 08:16:16.434   308  3210 I ActivityManager: dumpStackTraces pids=null nativepids=null
+12-18 08:16:16.451   308   323 D CoreBackPreview: Window{1be39eb u0 com.android.settings/com.android.settings.SubSettings}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ad2b592, mPriority=-1}
+12-18 08:16:16.460   308   329 I input_focus: [Focus request 3d61b18 com.android.settings/com.android.settings.Settings,reason=UpdateInputWindows]
+12-18 08:16:16.476  2336  2353 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-18 08:16:16.479   308  3210 I ActivityManager: Dumping to /data/anr/anr_2026-12-18-08-16-16-467
+12-18 08:16:16.479   308  3210 I ActivityManager: Collecting stacks for pid 3113
+12-18 08:16:16.480   308  3210 I system_server: libdebuggerd_client: started dumping process 3113
+12-18 08:16:16.485  2336  2350 I OpenGLRenderer: Davey! duration=2497ms; Flags=0, FrameTimelineVsyncId=26537, IntendedVsync=1103869420774, Vsync=1106352754008, InputEventId=0, HandleInputStart=1106353210401, AnimationStart=1106353210818, PerformTraversalsStart=1106353262818, DrawStart=1106356036276, FrameDeadline=1103907671645, FrameInterval=1106353202901, FrameStartTime=16666666, SyncQueued=1106356096110, SyncStart=1106378118276, IssueDrawCommandsStart=1106378162860, SwapBuffers=1106378397110, FrameCompleted=1106388708651, DequeueBufferDuration=2625, QueueBufferDuration=674833, GpuCompleted=1106378397110, SwapBuffersCompleted=1106388708651, DisplayPresentTime=0, CommandSubmissionCompleted=1106378397110, 
+12-18 08:16:16.492  3113  3118 I rs.media.module: Thread[4,tid=3118,WaitingInMainSignalCatcherLoop,Thread*=0xb400fffed840a000,peer=0x12c40320,"Signal Catcher"]: reacting to signal 3
+12-18 08:16:16.492  3113  3118 I rs.media.module: 
+12-18 08:16:16.492   308   423 I input_focus: [Focus entering 3d61b18 com.android.settings/com.android.settings.Settings (server),reason=setFocusedWindow]
+12-18 08:16:16.492    70    70 I tombstoned: registered intercept for pid 3113 and type kDebuggerdJavaBacktrace
+12-18 08:16:16.520   308   334 I service_manager_slow: [16,storaged]
+12-18 08:16:16.520   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:16.522  2336  2336 D TetheringSettings: onTetheredInterfacesChanged() interfaces : []
+12-18 08:16:16.522  2336  2336 I wm_on_top_resumed_gained_called: [147349736,com.android.settings.SubSettings,topStateChangedWhenResumed]
+12-18 08:16:16.545   308   325 I wm_activity_launch_time: [0,147349736,com.android.settings/.SubSettings,2757]
+12-18 08:16:16.552    70    70 I tombstoned: received crash request for pid 3113
+12-18 08:16:16.552    70    70 I tombstoned: found intercept fd 512 for pid 3113 and type kDebuggerdJavaBacktrace
+12-18 08:16:16.535     0     0 D pps0    : PPS event at 1797581776.534566735
+12-18 08:16:16.535     0     0 D pps0    : capture assert seq #1079
+12-18 08:16:16.554   308   328 I wm_stop_activity: [0,14863681,com.android.settings/.SubSettings]
+12-18 08:16:16.545   308   325 I ActivityTaskManager: Displayed com.android.settings/.SubSettings: +2s757ms
+12-18 08:16:16.555  3113  3118 I rs.media.module: Wrote stack traces to tombstoned
+12-18 08:16:16.555   308  3210 I system_server: libdebuggerd_client: done dumping process 3113
+12-18 08:16:16.559   308  3210 I ActivityManager: Done dumping
+12-18 08:16:16.563   308  3210 E ActivityManager: ANR in com.android.providers.media.module
+12-18 08:16:16.563   308  3210 E ActivityManager: PID: 3113
+12-18 08:16:16.563   308  3210 E ActivityManager: Reason: executing service com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl
+12-18 08:16:16.563   308  3210 E ActivityManager: ErrorId: 07ead60c-461a-4bac-83ba-7702313d2230
+12-18 08:16:16.563   308  3210 E ActivityManager: Frozen: false
+12-18 08:16:16.563   308  3210 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-18 08:16:16.563   308  3210 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-18 08:16:16.563   308  3210 E ActivityManager: some avg10=0.00 avg60=0.00 avg300=0.00 total=63605
+12-18 08:16:16.563   308  3210 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=50581
+12-18 08:16:16.563   308  3210 E ActivityManager: ----- End output from /proc/pressure/memory -----
+12-18 08:16:16.563   308  3210 E ActivityManager: 
+12-18 08:16:16.563   308  3210 E ActivityManager: CPU usage from 20138ms to 0ms ago (2026-12-18 08:15:56.289 to 2026-12-18 08:16:16.426):
+12-18 08:16:16.563   308  3210 E ActivityManager:   320% 2422/org.lineageos.lineageparts: 317% user + 3.2% kernel / faults: 19430 minor 21887 major
+12-18 08:16:16.563   308  3210 E ActivityManager:   1.2% 2336/com.android.settings: 1.1% user + 0.1% kernel / faults: 62686 minor 20046 major
+12-18 08:16:16.563   308  3210 E ActivityManager:   11% 123/android.hardware.graphics.composer@2.1-service: 3.8% user + 7.5% kernel / faults: 2634093 minor 19171 major
+12-18 08:16:16.563   308  3210 E ActivityManager:   1.3% 155/surfaceflinger: 0.9% user + 0.3% kernel / faults: 1996 minor 799 major
+12-18 08:16:16.563   308  3210 E ActivityManager:   1.1% 308/system_server: 0.6% user + 0.5% kernel / faults: 5877 minor 7262 major
+12-18 08:16:16.563   308  3210 E ActivityManager:   0% 2384/com.android.settings.intelligence: 0% user + 0% kernel / faults: 12675 minor 7397 major
+12-18 08:16:16.563   308  3210 E ActivityManager:   0% 1/init: 0% user + 0% kernel / faults: 59 minor 158 major
+12-18 08:16:16.563   308  3210 E ActivityManager:   0% 39/servicemanager: 0% user + 0% kernel / faults: 29 minor 90 major
+12-18 08:16:16.563   308  3210 E ActivityManager:   0% 40/hwservicemanager: 0% user + 0% kernel / faults: 156 minor 109 major
+12-18 08:16:16.563   308  3210 E ActivityManager:   0% 117/zygote64: 0% user + 0% kernel / faults: 214 minor 61 major
+12-18 08:16:16.563   308  3210 E ActivityManager:   0% 164/adbd: 0% user + 0% kernel / faults: 34 minor 97 major
+12-18 08:16:16.563   308  3210 E ActivityManager:   0% 614/com.android.networkstack.process: 0% user + 0% kernel / faults: 728 minor 540 major
+12-18 08:16:16.563   308  3210 E ActivityManager:  +0% 3113/com.android.providers.media.module: 0% user + 0% kernel
+12-18 08:16:16.563   308  3210 E ActivityManager: 97% TOTAL: 91% user + 5.2% kernel + 0% iowait + 0.1% softirq
+12-18 08:16:16.563   308  3210 E ActivityManager: CPU usage from 1106356ms to 1106356ms ago (1970-01-01 00:00:00.000 to 1970-01-01 00:00:00.000) with 0% awake:
+12-18 08:16:16.563   308  3210 E ActivityManager: 0% TOTAL: 0% user + 0% kernel
+12-18 08:16:16.564    70    70 W tombstoned: skipping tombstone file creation due to intercept
+12-18 08:16:16.580   308  3210 I ActivityManager: Killing 3113:com.android.providers.media.module/u0a86 (adj -700): bg anr
+12-18 08:16:16.580   308  3210 I am_kill : [0,3113,com.android.providers.media.module,-700,bg anr]
+12-18 08:16:16.580   308  3210 D ActivityManager: Completed ANR of com.android.providers.media.module in 160ms, latency 1ms
+12-18 08:16:16.581   308  3212 I DropBoxManagerService: add tag=system_app_anr isTagEnabled=true flags=0x6
+12-18 08:16:16.591  2336  2350 I OpenGLRenderer: Davey! duration=2560ms; Flags=1, FrameTimelineVsyncId=26537, IntendedVsync=1103869420774, Vsync=1106352754008, InputEventId=0, HandleInputStart=1106353210401, AnimationStart=1106353210818, PerformTraversalsStart=1106353262818, DrawStart=1106407249360, FrameDeadline=1103890087440, FrameInterval=1106353202901, FrameStartTime=16666666, SyncQueued=1106407977235, SyncStart=1106427566401, IssueDrawCommandsStart=1106427591901, SwapBuffers=1106432722818, FrameCompleted=1106449340776, DequeueBufferDuration=0, QueueBufferDuration=84375, GpuCompleted=1106432722818, SwapBuffersCompleted=1106449340776, DisplayPresentTime=0, CommandSubmissionCompleted=1106432722818, 
+12-18 08:16:16.604     0     0 I binder  : release 16050:16050 transaction 117216 out, still active
+12-18 08:16:16.604     0     0 I binder  : undelivered TRANSACTION_COMPLETE
+12-18 08:16:16.602   308   337 I libprocessgroup: Successfully killed process cgroup uid 10086 pid 3113 in 21ms
+12-18 08:16:16.603   308   521 I am_proc_died: [0,3113,com.android.providers.media.module,-700,0]
+12-18 08:16:16.603   308   521 W ActivityManager: Scheduling restart of crashed service com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl in 1000ms for connection
+12-18 08:16:16.603   308   521 I am_schedule_service_restart: [0,com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl,1000]
+12-18 08:16:16.603   308   521 I am_uid_stopped: 10086
+12-18 08:16:16.603   308   521 I Watchdog: Interesting Java process com.android.providers.media.module died. Pid 3113
+12-18 08:16:16.604   308   521 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:2185ms, uid:1000
+12-18 08:16:16.604  2336  2336 I TetheringManager: unregisterTetheringEventCallback caller:com.android.settings
+12-18 08:16:16.606  2336  2336 I wm_on_stop_called: [14863681,com.android.settings.SubSettings,STOP_ACTIVITY_ITEM]
+12-18 08:16:16.615   117   117 I Zygote  : Process 3113 exited due to signal 9 (Killed)
+12-18 08:16:16.619   308   334 I am_pss  : [1525,10084,com.android.permissioncontroller,11490304,385024,8439808,34222080,0,19,1]
+12-18 08:16:16.621   308   470 D EthernetNetworkFactory: eth0: onNetworkUnneeded for request: NetworkRequest [ REQUEST id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]
+12-18 08:16:16.623   155   155 I sf_frame_dur: [TID:49#com.android.settings/com.android.settings.SubSettings#83,69,61,3,0,0,0,2]
+12-18 08:16:17.316   200   244 W HidlServiceManagement: Waited one second for android.hardware.media.omx@1.0::IOmxStore/default
+12-18 08:16:17.317    40    40 I hwservicemanager: Since android.hardware.media.omx@1.0::IOmxStore/default is not registered, trying to start it as a lazy HAL.
+12-18 08:16:17.317   200   244 I HidlServiceManagement: getService: Trying again for android.hardware.media.omx@1.0::IOmxStore/default...
+12-18 08:16:17.322    40  3214 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.media.omx@1.0::IOmxStore/default": error code: 0x20
+12-18 08:16:17.322    40  3214 I hwservicemanager: Tried to start android.hardware.media.omx@1.0::IOmxStore/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-18 08:16:17.322     0     0 E init    : Control message: Could not find 'android.hardware.media.omx@1.0::IOmxStore/default' for ctl.interface_start from pid: 40 (/system/bin/hwservicemanager)
+12-18 08:16:17.349   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:17.349   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:17.349   308   422 I CameraManagerGlobal: Connecting to camera service
+12-18 08:16:17.349   308   422 E CameraManagerGlobal: Camera service is unavailable
+12-18 08:16:17.531   308   334 W StorageManagerService: storaged not found; trying again
+12-18 08:16:17.559     0     0 D pps0    : PPS event at 1797581777.558562194
+12-18 08:16:17.559     0     0 D pps0    : capture assert seq #1080
+12-18 08:16:17.606   308   335 I am_uid_running: 10086
+12-18 08:16:17.607   308   335 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10086; state: DISABLED
+12-18 08:16:17.607   308   335 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10086; state: DISABLED
+12-18 08:16:17.607   308   335 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10086; state: DISABLED
+12-18 08:16:17.607   308   335 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10086; state: ENABLED
+12-18 08:16:17.618   308   336 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10086; state: ENABLED
+12-18 08:16:17.624   117   117 D Zygote  : Forked child process 3221
+12-18 08:16:17.624   308   336 I am_proc_start: [0,3221,10086,com.android.providers.media.module,service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-18 08:16:17.624   308   336 I Watchdog: Interesting Java process com.android.providers.media.module started. Pid 3221
+12-18 08:16:17.624   308   336 I ActivityManager: Start proc 3221:com.android.providers.media.module/u0a86 for service {com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}
+12-18 08:16:17.635   164   181 I adbd    : jdwp connection from 3221
+12-18 08:16:17.638   308   322 I am_proc_bound: [0,3221,com.android.providers.media.module]
+12-18 08:16:17.638   308   322 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10086; state: DISABLED
+12-18 08:16:17.638   308   322 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10086; state: DISABLED
+12-18 08:16:17.639   308   322 I am_uid_active: 10086
+12-18 08:16:17.641  3221  3221 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10086; state: ENABLED
+12-18 08:16:17.648  3221  3221 V GraphicsEnvironment: ANGLE Developer option for 'com.android.providers.media.module' set to: 'default'
+12-18 08:16:17.648  3221  3221 V GraphicsEnvironment: ANGLE GameManagerService for com.android.providers.media.module: false
+12-18 08:16:17.648  3221  3221 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-18 08:16:17.649  3221  3221 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-18 08:16:17.649  3221  3221 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-18 08:16:17.662  3221  3221 V MediaProvider: Attached media from com.android.providers.media.module
+12-18 08:16:17.666     0     0 I logd    : logdr: UID=0 GID=0 PID=3215 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+12-18 08:16:17.668  3221  3221 I ServiceManager: Waydroid: host-AIDL whitelisted: android.hardware.camera.provider.ICameraProvider
+12-18 08:16:17.668  3221  3221 I ServiceManager: Waydroid: host-AIDL whitelisted: android.hardware.graphics.allocator.IAllocator
+12-18 08:16:17.678  3221  3221 I PickerSyncController: Empty allowed cloud providers
+12-18 08:16:17.678  3221  3221 I PickerSyncController: Found multiple cloud providers but OEM default is: 
+12-18 08:16:17.678  3221  3221 D PickerSyncController: Initialized cloud provider to: null
