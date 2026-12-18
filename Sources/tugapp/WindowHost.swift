@@ -189,6 +189,8 @@ final class Toplevel: NSObject, NSWindowDelegate {
     private var fittingToApp = false
     private var resizingForApp = false
     private var sentOutput: Output?
+    // An Android window shows the app's whole fixed-size display, scaled to the window; Linux apps are sized by the window.
+    private var scaledAppSize: CGSize?
     var resizingByScript = false
 
     init(id: UInt32, fields: WindowFields, input: Input, send: @escaping (HostMessage, UInt32) -> Void) {
@@ -196,8 +198,8 @@ final class Toplevel: NSObject, NSWindowDelegate {
         self.fields = fields
         self.input = input
         self.send = send
-        let style: NSWindow.StyleMask = fields.decoration == .server ? [.titled, .closable, .miniaturizable, .resizable]
-            : [.borderless, .miniaturizable, .resizable]
+        let titled = fields.decoration == .server || fields.isAndroid
+        let style: NSWindow.StyleMask = titled ? [.titled, .closable, .miniaturizable, .resizable] : [.borderless, .miniaturizable, .resizable]
         window = ToplevelWindow(contentRect: .zero, styleMask: style, backing: .buffered, defer: true)
         view = SurfaceView(surface: id, input: input)
         super.init()
@@ -205,9 +207,9 @@ final class Toplevel: NSObject, NSWindowDelegate {
         window.makeFirstResponder(view)
         window.delegate = self
         window.isReleasedWhenClosed = false
-        window.collectionBehavior = [.fullScreenPrimary, .managed]
+        window.collectionBehavior = fields.isAndroid ? [.fullScreenNone, .managed] : [.fullScreenPrimary, .managed]
         window.tabbingMode = .disallowed
-        if fields.decoration != .server {
+        if !titled {
             window.isOpaque = false
             window.backgroundColor = .clear
             window.hasShadow = true
@@ -220,6 +222,7 @@ final class Toplevel: NSObject, NSWindowDelegate {
         fields.apply(change)
         window.title = fields.title ?? ""
         if let geometry = fields.geometry { view.offset = CGPoint(x: geometry.x, y: geometry.y) }
+        guard !fields.isAndroid else { return }
         window.contentMinSize = NSSize(width: max(fields.minWidth ?? 0, 1), height: max(fields.minHeight ?? 0, 1))
         let maxWidth = fields.maxWidth ?? 0, maxHeight = fields.maxHeight ?? 0
         window.contentMaxSize = NSSize(width: maxWidth > 0 ? Double(maxWidth) : .greatestFiniteMagnitude,
@@ -295,7 +298,7 @@ final class Toplevel: NSObject, NSWindowDelegate {
     }
 
     func requestConfigure() {
-        let size = view.bounds.size
+        let size = scaledAppSize ?? view.bounds.size
         let configure = Configure(width: Int(size.width.rounded()), height: Int(size.height.rounded()), states: states)
         guard !waitingForAnswer else {
             wantedConfigure = configure
@@ -334,12 +337,33 @@ final class Toplevel: NSObject, NSWindowDelegate {
     }
 
     private func fitToApp(_ size: CGSize) {
-        guard window.contentRect(forFrameRect: window.frame).size != size else { return }
-        var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
+        if fields.isAndroid && scaledAppSize != size { scaleToScreen(size) }
+        let shown = CGSize(width: (size.width * view.zoom).rounded(), height: (size.height * view.zoom).rounded())
+        guard window.contentRect(forFrameRect: window.frame).size != shown else { return }
+        var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: shown))
         frame.origin = CGPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)
         fittingToApp = true
         window.setFrame(frame, display: false)
         fittingToApp = false
+    }
+
+    func scaleToScreen(_ size: CGSize) {
+        scaledAppSize = size
+        window.contentAspectRatio = size
+        window.contentMaxSize = size
+        window.contentMinSize = CGSize(width: size.width / 4, height: size.height / 4)
+        view.zoom = Self.zoom(showing: size, in: room)
+    }
+
+    // The content area the window's screen leaves below the title bar, less a margin all round.
+    private var room: CGSize {
+        guard let visible = (window.screen ?? NSScreen.main)?.visibleFrame else { return CGSize(width: Double.infinity, height: .infinity) }
+        let titleBar = window.frameRect(forContentRect: .zero).height, margin = 16.0
+        return CGSize(width: visible.width - 2 * margin, height: visible.height - titleBar - 2 * margin)
+    }
+
+    static func zoom(showing size: CGSize, in room: CGSize) -> Double {
+        min(1, room.width / size.width, room.height / size.height)
     }
 
     private func appear(_ anchor: Anchor) {
@@ -387,6 +411,10 @@ final class Toplevel: NSObject, NSWindowDelegate {
     }
 
     func windowDidResize(_ notification: Notification) {
+        if let scaledAppSize {
+            let content = window.contentRect(forFrameRect: window.frame).size
+            view.zoom = Self.zoom(showing: scaledAppSize, in: content)
+        }
         sendOutput()
         if !fittingToApp { requestConfigure() }
     }
@@ -406,6 +434,15 @@ final class Toplevel: NSObject, NSWindowDelegate {
     func windowDidEnterFullScreen(_ notification: Notification) { requestConfigure() }
     func windowDidExitFullScreen(_ notification: Notification) { requestConfigure() }
     func windowDidMove(_ notification: Notification) { sendOutput() }
-    func windowDidChangeScreen(_ notification: Notification) { sendOutput() }
+    func windowDidChangeScreen(_ notification: Notification) {
+        sendOutput()
+        guard let scaledAppSize, !isUserResizing else { return }
+        view.zoom = min(view.zoom, Self.zoom(showing: scaledAppSize, in: room))
+        fitToApp(scaledAppSize)
+    }
     func windowDidChangeBackingProperties(_ notification: Notification) { sendOutput() }
+}
+
+extension WindowFields {
+    var isAndroid: Bool { appId?.hasPrefix("waydroid.") == true }
 }

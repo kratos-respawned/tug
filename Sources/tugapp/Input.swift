@@ -129,8 +129,8 @@ final class Input {
         }
         let lines = finger ? 0 : Int((-event.scrollingDeltaY * 120).rounded())
         let columns = finger ? 0 : Int((-event.scrollingDeltaX * 120).rounded())
-        let dx = finger ? -event.scrollingDeltaX : Double(columns) / 8
-        let dy = finger ? -event.scrollingDeltaY : Double(lines) / 8
+        let dx = finger ? -event.scrollingDeltaX / view.zoom : Double(columns) / 8
+        let dy = finger ? -event.scrollingDeltaY / view.zoom : Double(lines) / 8
         guard dx != 0 || dy != 0 else { return }
         send(.pointerAxis(Scroll(dx: dx, dy: dy, stepsX: columns, stepsY: lines, source: finger ? .finger : .wheel,
                                  momentum: momentum, stop: false)), view.surface)

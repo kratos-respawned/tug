@@ -113,7 +113,7 @@ final class AppHost: NSObject, NSApplicationDelegate {
         clipboard.send = { send($0, 0) }
         input = Input(appKeys: (try? Settings.load())?.appKeys ?? .mac, clipboard: clipboard, measurements: measurements, send: send)
         windows = WindowHost(input: input, measurements: measurements, send: send)
-        input.isAndroid = { [unowned self] surface in windows.toplevels[surface]?.fields.appId?.hasPrefix("waydroid.") == true }
+        input.isAndroid = { [unowned self] surface in windows.toplevels[surface]?.fields.isAndroid == true }
         input.drops.isAndroid = input.isAndroid
         input.drops.install = { [unowned self] apks in install(apks) }
         input.method.view = { [unowned self] surface in windows.window(of: surface)?.contentView as? SurfaceView }
