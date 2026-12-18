@@ -2,6 +2,8 @@ package android
 
 import (
 	"path/filepath"
+
+	"tug/gui"
 )
 
 type spec struct {
@@ -95,6 +97,10 @@ var androidSeccomp = seccomp{
 	},
 }
 
+// The Mac's /Users, read-only. Android's init mounts its own tmpfs on /mnt and /storage after the container starts,
+// hiding anything bound there, and a folder in shared storage would have the media scanner index the Mac's home.
+const MacFolder = "/mnt_extra/mac"
+
 // Where the agent binds itself into Android, to turn on memory merging before it becomes Android's init.
 const MergingInit = "/dev/.tug-init"
 
@@ -125,9 +131,12 @@ func bundle(i Instance, androidRoot, agent string) spec {
 		{"/vendor/waydroid.prop", "bind", filepath.Join(runtime, "waydroid.prop"), []string{"bind", "ro"}},
 		{"/run", "tmpfs", "tmpfs", []string{"nosuid", "nodev", "mode=755"}},
 		{runtimeInside, "bind", filepath.Join(run, "session"), []string{"rbind"}},
+		// Where Waydroid's audio HAL looks for PulseAudio (waydroid.pulse_runtime_path).
+		{runtimeInside + "/pulse", "bind", gui.SoundSockets, []string{"rbind"}},
 		{"/tmp", "tmpfs", "tmpfs", []string{"nodev"}},
 		{"/var", "tmpfs", "tmpfs", []string{"nodev"}},
 		{"/mnt_extra", "tmpfs", "tmpfs", []string{"nodev"}},
+		{MacFolder, "bind", "/Users", []string{"rbind", "ro", "nosuid", "nodev", "noexec"}},
 	}
 	for _, device := range []string{"binder", "hwbinder", "vndbinder"} {
 		s.Mounts = append(s.Mounts, mount{"/dev/" + device, "bind", filepath.Join(run, "binderfs", device), []string{"bind"}})

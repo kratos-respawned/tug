@@ -7,6 +7,9 @@ import lanchon.dexpatcher.annotation.DexWrap;
 @DexEdit(contentOnly = true)
 class DisplayContent {
     @DexIgnore
+    WindowState mCurrentFocus;
+
+    @DexIgnore
     void assignWindowLayers(boolean setLayoutNeeded) {
         throw null;
     }

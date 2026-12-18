@@ -1,0 +1,13 @@
+== during a 4 s DTMF tone from app_process (ToneGenerator, STREAM_MUSIC) in instance android, by hand-linked socket
+0	mac	module-pipe-sink.c	s16le 2ch 48000Hz	RUNNING
+Sink Input #5
+	Sink: 0
+	Sample Specification: s16le 2ch 48000Hz
+	Corked: no
+		application.name = "Waydroid"
+		application.process.user = "system"
+		application.process.binary = "threaded-ml"
+played 4000 ms
+== after
+0	mac	module-pipe-sink.c	s16le 2ch 48000Hz	RUNNING
+5	0	3	protocol-native.c	s16le 2ch 48000Hz

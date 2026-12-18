@@ -12,6 +12,10 @@ public enum AndroidRequest: Sendable, Equatable {
     case push(AndroidPush)
     // Starts an activity (package/class), booting the instance if needed; the reply names its window session.
     case open(name: String, component: String)
+    // Opens a URL in the app Android picks for it.
+    case view(name: String, url: String)
+    // Installs an APK, a file URL in /Users, into the instance whose apps draw in a window session.
+    case install(session: String, file: String)
     // No reply line: the connection carries the shell's frames from here on (MachineFrame).
     case shell(MachineShell)
 
@@ -43,7 +47,7 @@ public struct AndroidInfo: Codable, Sendable, Equatable {
 
 extension AndroidRequest: Codable {
     private enum Keys: String, CodingKey {
-        case action, name, shell, push, component
+        case action, name, shell, push, component, url, session, file
     }
 
     public init(from decoder: any Decoder) throws {
@@ -58,6 +62,9 @@ extension AndroidRequest: Codable {
         case "shell": self = .shell(try values.decode(MachineShell.self, forKey: .shell))
         case "push": self = .push(try values.decode(AndroidPush.self, forKey: .push))
         case "open": self = .open(name: try name(), component: try values.decode(String.self, forKey: .component))
+        case "view": self = .view(name: try name(), url: try values.decode(String.self, forKey: .url))
+        case "install":
+            self = .install(session: try values.decode(String.self, forKey: .session), file: try values.decode(String.self, forKey: .file))
         case let other:
             throw DecodingError.dataCorruptedError(forKey: .action, in: values, debugDescription: "unknown android action \(other)")
         }
@@ -80,6 +87,14 @@ extension AndroidRequest: Codable {
             try values.encode("open", forKey: .action)
             try values.encode(name, forKey: .name)
             try values.encode(component, forKey: .component)
+        case .view(let name, let url):
+            try values.encode("view", forKey: .action)
+            try values.encode(name, forKey: .name)
+            try values.encode(url, forKey: .url)
+        case .install(let session, let file):
+            try values.encode("install", forKey: .action)
+            try values.encode(session, forKey: .session)
+            try values.encode(file, forKey: .file)
         }
     }
 
@@ -93,6 +108,8 @@ extension AndroidRequest: Codable {
         case .thaw(let name): ["thaw", name]
         case .shell: ["shell"]
         case .open(let name, let component): ["open", name, component]
+        case .view(let name, let url): ["view", name, url]
+        case .install(let session, let file): ["install", session, file]
         // One line of JSON: the message may hold spaces, and the agent reads a request as one line.
         case .push(let push): ["push", String(decoding: (try? JSONEncoder().encode(push)) ?? Data(), as: UTF8.self)]
         }

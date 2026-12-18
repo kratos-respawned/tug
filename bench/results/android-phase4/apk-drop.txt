@@ -1,0 +1,23 @@
+== launchers before
+Files.app
+Foot Client.app
+Foot Server.app
+Foot.app
+GMS test.app
+Settings.app
+== drag of build/android/linktest.apk onto the Settings window (surface 2), through the host's debug socket
+{"dropped":true,"operations":["copy","copy"]}
+
+launcher Link test.app there 2.327 s after the drop started
+== launchers after
+Files.app
+Foot Client.app
+Foot Server.app
+Foot.app
+GMS test.app
+Link test.app
+Settings.app
+package:dev.tug.linktest
+== drag of a text file onto the same window (not an APK: goes to the guest as before)
+{"dropped":false,"operations":["copy","copy"]}
+
