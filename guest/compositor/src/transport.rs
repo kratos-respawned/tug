@@ -28,6 +28,8 @@ pub const BACKLOG_LIMIT: usize = 4 << 20;
 pub struct Host {
     /// Tells this connection's event source apart from the next host's.
     pub serial: u64,
+    /// The app id whose windows this host shows, or none for every window no other host claimed.
+    pub claim: Option<String>,
     pub token: Option<RegistrationToken>,
     /// When it was sent `bye`.
     pub left_at: Option<Instant>,
@@ -39,11 +41,12 @@ pub struct Host {
 }
 
 impl Host {
-    pub fn new(fd: OwnedFd, serial: u64) -> io::Result<Self> {
+    pub fn new(fd: OwnedFd, serial: u64, claim: Option<String>) -> io::Result<Self> {
         let stream = UnixStream::from(fd);
         stream.set_nonblocking(true)?;
         Ok(Self {
             serial,
+            claim,
             token: None,
             left_at: None,
             stream,

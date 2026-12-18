@@ -149,21 +149,25 @@ fn main() {
         .expect("the event loop");
 }
 
-/// A host connected. It replaces the one attached before, which is told so and let go once it hangs up.
+/// A host connected. It replaces the one attached before with the same claim, which is told so and let go once it
+/// hangs up.
 fn attach(session: &mut Session, hello: &str, fd: OwnedFd) {
     session.connections += 1;
     let serial = session.connections;
-    let Ok(mut host) = Host::new(fd, serial) else { return };
+    let hello: wire::HostHello = serde_json::from_str(hello).unwrap_or_default();
+    let Ok(mut host) = Host::new(fd, serial, hello.claim.clone()) else {
+        return;
+    };
     let Ok(source) = host.stream().try_clone() else { return };
     let token = session.handle.insert_source(
         Generic::new(source, Interest::BOTH, Mode::Edge),
         move |_, _, session| Ok(host_ready(session, serial)),
     );
     host.token = token.ok();
-    if let Some(old) = session.host.take() {
+    if let Some(index) = session.hosts.iter().position(|old| old.claim == hello.claim) {
+        let old = session.hosts.remove(index);
         leave(session, old, "another host attached");
     }
-    let hello: wire::HostHello = serde_json::from_str(hello).unwrap_or_default();
     if hello.version < wire::VERSION {
         leave(session, host, "version");
         return;
@@ -178,7 +182,7 @@ fn attach(session: &mut Session, hello: &str, fd: OwnedFd) {
         version: wire::VERSION,
     };
     wire::json(host.out(), wire::kind::HELLO, 0, &ours);
-    session.host = Some(host);
+    session.hosts.push(host);
     session.detached_at = None;
     session.ending = None;
     session.send_everything();
@@ -194,12 +198,12 @@ fn leave(session: &mut Session, mut host: Host, reason: &str) {
 
 fn stop(session: &mut Session, reason: &str) {
     session.ending = Some((reason.to_string(), Instant::now()));
-    match session.host.as_mut() {
-        Some(host) => {
-            wire::json(host.out(), wire::kind::BYE, 0, &wire::Reason { reason });
-            host.flush();
-        },
-        None => session.signal.stop(),
+    if session.hosts.is_empty() {
+        session.signal.stop();
+    }
+    for host in &mut session.hosts {
+        wire::json(host.out(), wire::kind::BYE, 0, &wire::Reason { reason });
+        host.flush();
     }
 }
 
@@ -215,27 +219,31 @@ fn host_ready(session: &mut Session, serial: u64) -> PostAction {
         }
         return PostAction::Continue;
     }
-    let Some(host) = session.host.as_mut().filter(|host| host.serial == serial) else {
+    let Some(index) = session.hosts.iter().position(|host| host.serial == serial) else {
         return PostAction::Remove;
     };
+    let host = &mut session.hosts[index];
     let received = host.receive();
     host.flush();
     let closed = host.closed;
     match received {
         Ok(messages) => {
             for message in messages {
-                handle(session, message);
+                handle(session, serial, message);
             }
         },
         Err(error) => {
             eprintln!("tug-compositor: {}", error.0);
-            let host = session.host.take().unwrap();
+            let host = session.hosts.remove(index);
             leave(session, host, "protocol error");
             return PostAction::Continue;
         },
     }
     if closed {
-        session.host = None;
+        session.hosts.retain(|host| host.serial != serial);
+        if !session.hosts.is_empty() {
+            return PostAction::Remove;
+        }
         if session.ending.is_some() {
             session.signal.stop();
         } else {
@@ -246,10 +254,10 @@ fn host_ready(session: &mut Session, serial: u64) -> PostAction {
     PostAction::Continue
 }
 
-fn handle(session: &mut Session, message: Incoming) {
+fn handle(session: &mut Session, serial: u64, message: Incoming) {
     match message {
         Incoming::ClipboardOffer(offer) => session.clipboard_offer(offer),
-        Incoming::ClipboardRequest(request) => session.clipboard_request(request),
+        Incoming::ClipboardRequest(request) => session.clipboard_request(serial, request),
         Incoming::ClipboardData(data) => session.clipboard_data(data),
         Incoming::Configure(id, configure) => session.configure(id, configure),
         Incoming::Close(id) => session.close(id),
@@ -374,7 +382,7 @@ fn housekeeping(session: &mut Session) {
         keep
     });
     if let Some((_, since)) = &session.ending {
-        if session.host.as_ref().is_none_or(|host| host.closed) || now - *since > LEAVING_GRACE {
+        if session.hosts.iter().all(|host| host.closed) || now - *since > LEAVING_GRACE {
             session.signal.stop();
         }
     }

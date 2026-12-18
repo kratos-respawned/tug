@@ -93,6 +93,7 @@ pub struct HostHello {
     pub keyboard: Keyboard,
     #[serde(rename = "sharedFrames")]
     pub shared_frames: bool,
+    pub claim: Option<String>,
 }
 
 #[derive(Serialize)]

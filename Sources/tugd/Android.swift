@@ -10,6 +10,10 @@ enum Android {
         case .list: reply.androids = try JSONDecoder().decode([AndroidInfo].self, from: Data(answer.utf8))
         case .start: reply.android = try JSONDecoder().decode(AndroidInfo.self, from: Data(answer.utf8))
         case .push: reply.notes = [answer]
+        case .open:
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            reply.session = try decoder.decode(AppSession.self, from: Data(answer.utf8))
         case .stop, .freeze, .thaw, .shell: break
         }
         return reply

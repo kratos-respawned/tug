@@ -38,6 +38,8 @@ func Answer(words []string) (string, error) {
 		return "ok", locked(freeze, words[1])
 	case len(words) == 2 && words[0] == "thaw":
 		return "ok", locked(thawNamed, words[1])
+	case len(words) == 3 && words[0] == "open":
+		return open(words[1], words[2])
 	}
 	return "", fmt.Errorf("unknown Android request %q", strings.Join(words, " "))
 }

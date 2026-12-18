@@ -1,0 +1,6 @@
+Fri Dec 18 12:21:08 IST 2026
+tugd pid 44193
+tugd [44193]: 64-bit    Footprint: 2196 MB (16384 bytes per page)
+    phys_footprint: 2196 MB
+host 44524 Settings.app/Contents/MacOS/tugapp
+tugapp [44524]: 64-bit    Footprint: 37 MB (16384 bytes per page)

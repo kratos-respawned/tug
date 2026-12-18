@@ -1,0 +1,9 @@
+run 1: 929 ms, peak RSS 149492 kB, 43393 bytes for 3 apps
+run 2: 909 ms, peak RSS 149728 kB, 43393 bytes for 3 apps
+run 3: 898 ms, peak RSS 149872 kB, 43393 bytes for 3 apps
+run 4: 901 ms, peak RSS 149500 kB, 43393 bytes for 3 apps
+run 5: 916 ms, peak RSS 149328 kB, 43393 bytes for 3 apps
+tug-agent: Android android: 3 launcher apps in 906ms
+tug-agent: Android android: 2 launcher apps in 1.023s
+tug-agent: Android android: 3 launcher apps in 912ms
+tug-agent: Android android: 3 launcher apps in 934ms

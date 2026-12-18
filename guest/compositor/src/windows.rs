@@ -42,6 +42,8 @@ pub struct Window {
     /// The host has not yet answered the last shared frame with `frame_done`, so it may still be copying from
     /// the canvas, which must not change until then.
     pub waiting_for_host: bool,
+    /// The serial of the host that shows the window, 0 for none.
+    pub owner: u64,
 }
 
 pub struct Shown {
@@ -63,6 +65,7 @@ impl Window {
             raw_frames: 0,
             canvas: None,
             waiting_for_host: false,
+            owner: 0,
         }
     }
 

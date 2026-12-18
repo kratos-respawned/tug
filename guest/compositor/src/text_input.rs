@@ -101,7 +101,8 @@ impl Session {
         if self.text_shown == Some((id, now)) {
             return;
         }
-        if let Some(host) = &mut self.host {
+        let owner = self.windows.get(&id).map_or(0, |window| window.owner);
+        if let Some(host) = crate::session::find(&mut self.hosts, owner) {
             wire::json(host.out(), wire::kind::TEXT_INPUT, id, &now);
             self.text_shown = Some((id, now));
         }

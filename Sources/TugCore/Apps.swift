@@ -40,6 +40,9 @@ public struct AppSession: Codable, Sendable, Equatable {
     public var appId: String
     public var machine: String?
     public var container: String?
+    // The Android instance whose apps draw in the session, and the app ids its hosts claimed.
+    public var android: String?
+    public var claims: [String]?
     public var command: [String]
     public var host: String
     public var startedAt: Date
@@ -51,6 +54,7 @@ public struct AppSession: Codable, Sendable, Equatable {
         public var width: Int
         public var height: Int
         public var scale: Double
+        public var appId: String?
     }
 
     public var isWaitingForHost: Bool { host == "waiting" }
@@ -104,6 +108,8 @@ public struct AppLauncher: Codable, Sendable, Equatable {
     public static let machineKey = "TugMachine"
     public static let desktopKey = "TugDesktopID"
     public static let x11ScaleKey = "TugX11Scale"
+    // Set on an Android app's launcher, whose machine is the instance and whose desktop id is the activity's component.
+    public static let androidKey = "TugAndroid"
 
     // Read from the launchers themselves, so the list needs no running VM.
     public static func installed(in folder: URL = Paths.appLaunchers) -> [AppLauncher] {
