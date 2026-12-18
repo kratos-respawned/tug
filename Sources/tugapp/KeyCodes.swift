@@ -21,11 +21,12 @@ struct KeyTranslator {
         self.isISO = isISO
     }
 
-    // nil: the Mac keeps the event (Cmd+Q, Cmd+H, Cmd+M, Cmd+`, Ctrl+Cmd+F), so its menus and the system handle it.
-    mutating func translate(_ key: MacKey) -> [HostMessage]? {
+    // nil: the Mac keeps the event (Cmd+Q, Cmd+H, Cmd+M, Cmd+`, Ctrl+Cmd+F, and Cmd+W when keepingClose), so its menus
+    // and the system handle it.
+    mutating func translate(_ key: MacKey, keepingClose: Bool = false) -> [HostMessage]? {
         switch key {
         case .down(let code, let flags):
-            guard !Self.keptByMac(code, flags) else {
+            guard !Self.keptByMac(code, flags, keepingClose: keepingClose) else {
                 keptByMac.insert(code)
                 return nil
             }
@@ -100,9 +101,9 @@ struct KeyTranslator {
         }
     }
 
-    private static func keptByMac(_ code: UInt16, _ flags: NSEvent.ModifierFlags) -> Bool {
+    private static func keptByMac(_ code: UInt16, _ flags: NSEvent.ModifierFlags, keepingClose: Bool) -> Bool {
         let held = flags.intersection([.command, .control, .option, .shift])
-        if held == [.command] { return [0x0C, 0x04, 0x2E, grave, 0x30].contains(code) }
+        if held == [.command] { return [0x0C, 0x04, 0x2E, grave, 0x30].contains(code) || keepingClose && code == closeKey }
         if held == [.command, .option] { return code == 0x04 }
         return held == [.command, .control] && code == 0x03
     }
@@ -112,6 +113,7 @@ struct KeyTranslator {
     private static let capsLockKey: UInt16 = 0x39
     private static let isoSection: UInt16 = 0x0A
     private static let grave: UInt16 = 0x32
+    private static let closeKey: UInt16 = 0x0D
 
     // The left and right modifier bits of NSEvent's device-dependent flags (NX_DEVICE*KEYMASK).
     private static let deviceMasks: [UInt16: UInt] = [

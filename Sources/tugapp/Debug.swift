@@ -79,6 +79,8 @@ final class DebugSocket {
         case "key": reply = key(request)
         case "click": reply = await click(request)
         case "scroll": reply = scroll(request)
+        case "swipe": reply = await swipe(request)
+        case "pinch": reply = await pinch(request)
         case "ime": reply = ime(request)
         case "drag": reply = await drag(request)
         case "resize": reply = await resize(request)
@@ -207,6 +209,56 @@ final class DebugSocket {
         let point = CGPoint(x: content.minX + (request["x"] as? Double ?? content.width / 2), y: content.maxY - (request["y"] as? Double ?? content.height / 2))
         event.location = CGPoint(x: point.x, y: (NSScreen.screens.first?.frame.maxY ?? 0) - point.y)
         input.scroll(in: view, NSEvent(cgEvent: event)!)
+        return ["ok": true]
+    }
+
+    // {"do":"swipe","surface":1,"dy":-600,"steps":20,"momentum":10,"x":100,"y":80}: a two-finger trackpad scroll of dy
+    // points over `steps` events 8 ms apart, with its phases, then `momentum` momentum events, as macOS sends them.
+    private func swipe(_ request: [String: Any]) async -> [String: Any] {
+        guard let surface = surface(request), let window = host.window(of: surface), let view = window.contentView as? SurfaceView,
+              let dy = request["dy"] as? Double
+        else { return ["error": "swipe needs surface and dy"] }
+        let content = window.contentRect(forFrameRect: window.frame)
+        let point = CGPoint(x: content.minX + (request["x"] as? Double ?? content.width / 2), y: content.maxY - (request["y"] as? Double ?? content.height / 2))
+        let steps = request["steps"] as? Int ?? 20, momentum = request["momentum"] as? Int ?? 0
+        func post(_ delta: Double, phase: Int64, momentumPhase: Int64) async {
+            guard let event = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: Int32(delta), wheel2: 0, wheel3: 0)
+            else { return }
+            event.location = CGPoint(x: point.x, y: (NSScreen.screens.first?.frame.maxY ?? 0) - point.y)
+            event.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+            event.setDoubleValueField(.scrollWheelEventPointDeltaAxis1, value: delta)
+            event.setIntegerValueField(.scrollWheelEventScrollPhase, value: phase)
+            event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentumPhase)
+            input.scroll(in: view, NSEvent(cgEvent: event)!)
+            try? await Task.sleep(for: .milliseconds(8))
+        }
+        let step = dy / Double(steps)
+        await post(0, phase: 1, momentumPhase: 0)
+        for _ in 0..<steps { await post(step, phase: 2, momentumPhase: 0) }
+        await post(0, phase: 4, momentumPhase: 0)
+        if momentum > 0 {
+            await post(step, phase: 0, momentumPhase: 1)
+            for index in 1..<momentum { await post(step * Double(momentum - index) / Double(momentum), phase: 0, momentumPhase: 2) }
+            await post(0, phase: 0, momentumPhase: 3)
+        } else {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return ["ok": true]
+    }
+
+    // {"do":"pinch","surface":1,"scale":2,"steps":20,"x":100,"y":80}: a trackpad pinch to `scale` times the start, 16 ms a step.
+    private func pinch(_ request: [String: Any]) async -> [String: Any] {
+        guard let surface = surface(request), let window = host.window(of: surface), let scale = request["scale"] as? Double
+        else { return ["error": "pinch needs surface and scale"] }
+        let content = window.contentRect(forFrameRect: window.frame)
+        input.move(to: surface, CGPoint(x: request["x"] as? Double ?? content.width / 2, y: request["y"] as? Double ?? content.height / 2))
+        let steps = request["steps"] as? Int ?? 20
+        let magnification = pow(scale, 1 / Double(steps)) - 1
+        for _ in 0..<steps {
+            input.pinch(magnification, end: false, on: surface)
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+        input.pinch(0, end: true, on: surface)
         return ["ok": true]
     }
 

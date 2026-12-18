@@ -8,6 +8,8 @@ final class Input {
     let cursors = Cursors()
     let method: InputMethod
     let drops: Drops
+    // Android apps have no Ctrl+W of their own, so there Cmd+W stays with the Mac and closes the window.
+    var isAndroid: (UInt32) -> Bool = { _ in false }
     private let send: (HostMessage, UInt32) -> Void
     private let clipboard: Clipboard
     private let measurements: Measurements
@@ -54,7 +56,7 @@ final class Input {
     // false when the Mac keeps the key for its own menu or shortcut.
     func press(_ key: MacKey, on surface: UInt32) -> Bool {
         if case .down = key { clipboard.offerMacClipboardIfChanged() }
-        guard let messages = keys.translate(key) else { return false }
+        guard let messages = keys.translate(key, keepingClose: isAndroid(surface)) else { return false }
         for message in messages {
             send(message, surface)
             if case .key(_, true) = message { measurements.keySent(to: surface) }
@@ -132,6 +134,16 @@ final class Input {
         guard dx != 0 || dy != 0 else { return }
         send(.pointerAxis(Scroll(dx: dx, dy: dy, stepsX: columns, stepsY: lines, source: finger ? .finger : .wheel,
                                  momentum: momentum, stop: false)), view.surface)
+    }
+
+    func pinch(in view: SurfaceView, _ event: NSEvent) {
+        move(to: view.surface, view.surfacePoint(event))
+        let end = event.phase == .ended || event.phase == .cancelled
+        pinch(end ? 0 : event.magnification, end: end, on: view.surface)
+    }
+
+    func pinch(_ magnification: Double, end: Bool, on surface: UInt32) {
+        send(.pinch(magnification: magnification, end: end), surface)
     }
 
     private func stopScrolling(on surface: UInt32) {

@@ -1,0 +1,6 @@
+== after cmd+q in the host claiming waydroid.com.android.settings
+SESSION  APP       IN  WINDOW                SIZE      SCALE
+s1       Waydroid      Settings Suggestions  540x1200  2
+s2       Waydroid
+12-18 08:50:08.446   352   564 I wm_task_removed: [63,removeChild:removeChild last r=ActivityRecord{7cb81d9 u0 com.android.settings/.Settings} t-1 f}} in t=Task{dd1f723 #63 type=standard A=1000:com.android.settings.root}]
+12-18 08:50:08.446   352   564 I wm_task_removed: [63,removeChild]

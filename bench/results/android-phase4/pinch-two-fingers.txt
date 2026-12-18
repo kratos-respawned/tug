@@ -1,0 +1,12 @@
+== during a pinch of 2x around 270,600 points in Settings (debug socket pinch, 200 steps of 16 ms)
+      Last Raw Touch: pointerCount=2
+        [0]: id=0, x=334, y=1200, pressure=50, touchMajor=0, touchMinor=0, toolMajor=0, toolMinor=0, orientation=0, tiltX=0, tiltY=0, distance=0, toolType=1, isHovering=false
+        [1]: id=1, x=744, y=1200, pressure=50, touchMajor=0, touchMinor=0, toolMajor=0, toolMinor=0, orientation=0, tiltX=0, tiltY=0, distance=0, toolType=1, isHovering=false
+      Last Cooked Button State: 0x00000000
+      Last Cooked Touch: pointerCount=2
+        [0]: id=0, x=333.691, y=1199.500, dx=0.000, dy=0.000, pressure=0.196, touchMajor=0.000, touchMinor=0.000, toolMajor=0.000, toolMinor=0.000, orientation=0.000, tilt=0.000, distance=0.000, toolType=1, isHovering=false
+        [1]: id=1, x=743.312, y=1199.500, dx=0.000, dy=0.000, pressure=0.196, touchMajor=0.000, touchMinor=0.000, toolMajor=0.000, toolMinor=0.000, orientation=0.000, tilt=0.000, distance=0.000, toolType=1, isHovering=false
+      Stylus Fusion:
+== after the pinch ends
+      Last Raw Touch: pointerCount=0
+      Last Raw Touch: pointerCount=0

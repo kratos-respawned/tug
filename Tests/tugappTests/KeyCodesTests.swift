@@ -50,6 +50,15 @@ struct KeyCodesTests {
         #expect(translator.translate(.up(code: 0x0C)) == nil)
     }
 
+    @Test func `Cmd+W reaches a Linux app as Ctrl+W, and stays with the Mac for an Android window`() {
+        var translator = KeyTranslator(appKeys: .mac, isISO: false)
+        _ = translator.translate(.flagsChanged(code: 0x37, flags: command))
+        #expect(translator.translate(.down(code: 0x0D, flags: command)) == [.key(code: 17, pressed: true)])
+        _ = translator.translate(.up(code: 0x0D))
+        #expect(translator.translate(.down(code: 0x0D, flags: command), keepingClose: true) == nil)
+        #expect(translator.translate(.up(code: 0x0D)) == nil)
+    }
+
     @Test func `a Command held before the window had focus still arrives as Ctrl`() {
         #expect(keys([.down(code: 0x08, flags: command), .up(code: 0x08)]) == ["+29", "+46", "-46"])
     }
