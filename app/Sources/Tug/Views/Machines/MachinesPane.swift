@@ -128,9 +128,9 @@ private struct MachineMenu: View {
 
     var body: some View {
         if machine.state == .running {
-            Button("Stop") { commands.engine.perform(.stop, on: machine.id) }
+            Button("Stop") { commands.engine.perform(MachineAction.stop, on: machine.id) }
         } else {
-            Button("Start") { commands.engine.perform(.start, on: machine.id) }.disabled(machine.state.isBusy)
+            Button("Start") { commands.engine.perform(MachineAction.start, on: machine.id) }.disabled(machine.state.isBusy)
         }
         Button("Open Shell") { commands.openShell(machine) }.disabled(machine.state.isBusy)
         Divider()

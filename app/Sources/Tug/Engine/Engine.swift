@@ -18,6 +18,8 @@ protocol Engine: AnyObject, Observable {
     var machines: [Machine] { get }
     var virtualMachines: [VirtualMachine] { get }
     var vmLimits: VMLimits { get }
+    var androids: [AndroidInstance] { get }
+    var androidApps: [AndroidApp] { get }
 
     func start()
     func stop()
@@ -50,6 +52,10 @@ protocol Engine: AnyObject, Observable {
     // Stops a download, or clears a creation that failed.
     func cancelCreation(of vm: VirtualMachine.ID)
     func change(_ vm: VirtualMachine.ID, to choices: VMChoices)
+
+    // Starting a name that does not exist yet creates it; any action boots the engine.
+    func perform(_ action: AndroidAction, on android: AndroidInstance.ID)
+    func install(_ apks: [URL], on android: AndroidInstance.ID)
 }
 
 nonisolated struct EngineFailure: Identifiable, Equatable, Sendable {

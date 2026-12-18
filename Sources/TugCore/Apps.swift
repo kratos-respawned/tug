@@ -104,6 +104,7 @@ public struct AppLauncher: Codable, Sendable, Equatable {
     public var machine: String
     public var id: String
     public var path: String
+    public var isAndroid: Bool?
 
     public static let machineKey = "TugMachine"
     public static let desktopKey = "TugDesktopID"
@@ -118,7 +119,8 @@ public struct AppLauncher: Codable, Sendable, Equatable {
             guard bundle.pathExtension == "app", let info = NSDictionary(contentsOf: bundle.appending(path: "Contents/Info.plist")),
                   let machine = info[machineKey] as? String, let id = info[desktopKey] as? String
             else { return nil }
-            return AppLauncher(name: bundle.deletingPathExtension().lastPathComponent, machine: machine, id: id, path: bundle.path)
+            return AppLauncher(name: bundle.deletingPathExtension().lastPathComponent, machine: machine, id: id, path: bundle.path,
+                               isAndroid: info[androidKey] as? Bool == true ? true : nil)
         }.sorted { ($0.machine, $0.name) < ($1.machine, $1.name) }
     }
 }

@@ -19,6 +19,8 @@ final class StubEngine: Engine {
     private(set) var networks: Loadable<[Network]> = .loading
     private(set) var machines: [Machine] = []
     private(set) var virtualMachines: [VirtualMachine] = []
+    private(set) var androids: [AndroidInstance] = []
+    private(set) var androidApps: [AndroidApp] = []
     let vmLimits = VMLimits(macCPUs: 12, macMemoryBytes: 36 << 30)
     var settings = EngineSettings(subnet: "192.168.205.0") {
         didSet { machine.cpuCount = settings.cpus; machine.memoryLimit = Int64(settings.memoryGiB) << 30 }
@@ -88,6 +90,7 @@ final class StubEngine: Engine {
             engine.usage = [:]
             engine.setLists(.loading)
             engine.machines = engine.machines.map(\.resting)
+            engine.androids = []
         }
     }
 
@@ -303,16 +306,23 @@ final class StubEngine: Engine {
     }
 
     private func showDesktops(for scenario: Scenario) {
+        androids = StubAndroid.instances
+        androidApps = StubAndroid.apps
         switch scenario {
         case .empty:
             machines = []
             virtualMachines = []
+            androids = []
+            androidApps = []
         case .worstCase:
             machines = StubDesktops.worstCaseMachines
             virtualMachines = StubDesktops.worstCaseVMs
+            androids = StubAndroid.worstCaseInstances
+            androidApps = StubAndroid.worstCaseApps
         case .idle, .stopped:
             machines = StubDesktops.machines.map(\.resting)
             virtualMachines = StubDesktops.virtualMachines
+            androids = []
         case .vmDownloads:
             machines = StubDesktops.machines
             virtualMachines = (StubDesktops.virtualMachines + [StubDesktops.downloading, StubDesktops.failedDownload]).sorted { $0.name < $1.name }
@@ -329,6 +339,43 @@ final class StubEngine: Engine {
             let next = min(total, done + Int64.random(in: 30...60) << 20)
             updateVM(vm.name) { $0.state = next < total ? .downloading(done: next, total: total) : .stopped }
         }
+    }
+
+    // MARK: Android
+
+    func perform(_ action: AndroidAction, on name: AndroidInstance.ID) {
+        start()
+        let wait = state.isUp ? 1.2 : 3.6
+        guard androids.contains(where: { $0.name == name }) else {
+            androids.append(AndroidInstance(name: name, state: .starting, adbPort: 15_565 + androids.count))
+            androids.sort { $0.name < $1.name }
+            later(wait + 6) { engine in
+                engine.updateAndroid(name) { $0.state = .running; $0.memory = 1_310 << 20 }
+                engine.androidApps += StubAndroid.defaultApps(in: name)
+            }
+            return
+        }
+        updateAndroid(name) { $0.state = action.busy }
+        later(action == .freeze || action == .thaw ? 0.4 : wait) { engine in
+            engine.updateAndroid(name) { android in
+                switch action {
+                case .start, .thaw: android.state = .running; android.memory = 1_290 << 20
+                case .freeze: android.state = .frozen; android.memory = 92 << 20
+                case .stop: android.state = .stopped; android.memory = nil
+                }
+            }
+        }
+    }
+
+    func install(_ apks: [URL], on name: AndroidInstance.ID) {
+        later(2) { engine in
+            engine.androidApps += apks.map { StubAndroid.app($0.deletingPathExtension().lastPathComponent, in: name) }
+        }
+    }
+
+    private func updateAndroid(_ name: AndroidInstance.ID, _ change: (inout AndroidInstance) -> Void) {
+        guard let index = androids.firstIndex(where: { $0.name == name }) else { return }
+        change(&androids[index])
     }
 
     private func updateMachine(_ name: Machine.ID, _ change: (inout Machine) -> Void) {

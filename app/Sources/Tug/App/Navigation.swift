@@ -2,7 +2,7 @@ import AppKit
 import Observation
 
 enum Pane: String, CaseIterable, Identifiable {
-    case containers, images, volumes, networks, machines, vms, settings
+    case containers, images, volumes, networks, machines, vms, android, settings
 
     var id: Self { self }
 
@@ -16,11 +16,12 @@ enum Pane: String, CaseIterable, Identifiable {
         case .networks: "point.3.connected.trianglepath.dotted"
         case .machines: "terminal"
         case .vms: "macwindow"
+        case .android: "smartphone"
         case .settings: "gearshape"
         }
     }
 
-    static let lists: [Pane] = [.containers, .images, .volumes, .networks, .machines, .vms]
+    static let lists: [Pane] = [.containers, .images, .volumes, .networks, .machines, .vms, .android]
 }
 
 @Observable
